@@ -1,5 +1,8 @@
 name: Render episodes
 
+# Every day: render the next episode in each language and publish it as a GitHub Release
+# (video + ready-to-paste caption), so it can be downloaded and posted from the phone.
+
 on:
   workflow_dispatch:
     inputs:
@@ -7,66 +10,94 @@ on:
         description: "Episode id (e.g. 0001). Empty = next one not yet rendered"
         required: false
       lang:
-        description: "en or pt"
+        description: "en, pt or both"
         required: false
-        default: "en"
+        default: "both"
   schedule:
     - cron: "17 13 * * *"   # every day 13:17 UTC (10:17 Brasília)
 
 permissions:
   contents: write
 
+concurrency:
+  group: render
+  cancel-in-progress: false
+
 jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        lang: [en, pt]
     steps:
+      - name: Skip language not requested
+        id: want
+        run: |
+          REQ="${{ github.event.inputs.lang || 'both' }}"
+          if [ "$REQ" = "both" ] || [ "$REQ" = "${{ matrix.lang }}" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.want.outputs.go
       - uses: actions/setup-python@v5
+        if: steps.want.outputs.go
         with:
           python-version: "3.12"
       - uses: actions/setup-node@v4
+        if: steps.want.outputs.go
         with:
           node-version: "20"
+      - name: Pick episode
+        if: steps.want.outputs.go
+        id: pick
+        run: |
+          git pull -q --rebase origin "${GITHUB_REF_NAME}" || true
+          EP="${{ github.event.inputs.episode }}"
+          if [ -z "$EP" ]; then
+            for f in episodes/*.json; do
+              id=$(basename "$f" .json)
+              grep -qx "${id}_${{ matrix.lang }}" state/rendered.txt 2>/dev/null || { EP=$id; break; }
+            done
+          fi
+          [ -z "$EP" ] && echo "Nothing new to render for ${{ matrix.lang }}"
+          echo "ep=$EP" >> "$GITHUB_OUTPUT"
       - name: Install
+        if: steps.pick.outputs.ep
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -r requirements.txt
           cd engine3d && npm ci --silent
           # the runner ships Google Chrome; the 3D engine renders with it on the CPU (SwiftShader)
           echo "CHROME_PATH=$(which google-chrome || which chromium)" >> "$GITHUB_ENV"
-      - name: Pick episode
-        id: pick
-        run: |
-          LANG_CODE="${{ github.event.inputs.lang || 'en' }}"
-          EP="${{ github.event.inputs.episode }}"
-          if [ -z "$EP" ]; then
-            for f in episodes/*.json; do
-              id=$(basename "$f" .json)
-              grep -qx "${id}_${LANG_CODE}" state/rendered.txt 2>/dev/null || { EP=$id; break; }
-            done
-          fi
-          if [ -z "$EP" ]; then echo "Nothing new to render"; fi
-          echo "ep=$EP" >> "$GITHUB_OUTPUT"
-          echo "lang=$LANG_CODE" >> "$GITHUB_OUTPUT"
       - name: Render
-        if: steps.pick.outputs.ep != ''
+        if: steps.pick.outputs.ep
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-        run: python make_video.py "episodes/${{ steps.pick.outputs.ep }}.json" --lang "${{ steps.pick.outputs.lang }}"
-      - uses: actions/upload-artifact@v4
-        if: steps.pick.outputs.ep != ''
-        with:
-          name: video-${{ steps.pick.outputs.ep }}-${{ steps.pick.outputs.lang }}
-          path: out/*.mp4
-          retention-days: 30
-      - name: Mark rendered
-        if: steps.pick.outputs.ep != ''
         run: |
-          mkdir -p state
-          echo "${{ steps.pick.outputs.ep }}_${{ steps.pick.outputs.lang }}" >> state/rendered.txt
+          python make_video.py "episodes/${{ steps.pick.outputs.ep }}.json" --lang "${{ matrix.lang }}"
+          python tools/caption.py "episodes/${{ steps.pick.outputs.ep }}.json" "${{ matrix.lang }}" > out/caption.md
+      - name: Publish release (video + caption)
+        if: steps.pick.outputs.ep
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="ep-${{ steps.pick.outputs.ep }}-${{ matrix.lang }}"
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" "out/${{ steps.pick.outputs.ep }}_${{ matrix.lang }}.mp4" \
+            --title "$(head -n1 out/caption.md | sed 's/^# //')" --notes-file out/caption.md
+      - name: Mark rendered
+        if: steps.pick.outputs.ep
+        run: |
           git config user.name "auto-shorts-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add state/rendered.txt
-          git commit -m "Rendered ${{ steps.pick.outputs.ep }} (${{ steps.pick.outputs.lang }})"
-          git push
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}"
+            mkdir -p state
+            grep -qx "${{ steps.pick.outputs.ep }}_${{ matrix.lang }}" state/rendered.txt 2>/dev/null || \
+              echo "${{ steps.pick.outputs.ep }}_${{ matrix.lang }}" >> state/rendered.txt
+            git add state/rendered.txt
+            git diff --cached --quiet || git commit -q -m "Rendered ${{ steps.pick.outputs.ep }} (${{ matrix.lang }})"
+            git push -q && break
+            sleep $((i * 5))
+          done

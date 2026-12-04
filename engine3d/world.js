@@ -372,6 +372,12 @@ function pose(act, t, mouth, who) {
       p.tilt = 1.25; p.y = 0.05; p.shX = [-1.3, -1.3]; p.elX = [0, 0];
       p.headX = -0.6;
       break;
+    case 'pushup': {  // push-ups in rhythm: down and up about twice a second
+      const k = 0.5 + 0.5 * Math.cos(t * 7.5);
+      p.tilt = 1.25 + 0.1 * (1 - k); p.y = 0.05 + 0.22 * k; p.shX = [-1.3 + 0.5 * (1 - k), -1.3 + 0.5 * (1 - k)];
+      p.elX = [-0.9 * (1 - k), -0.9 * (1 - k)]; p.headX = -0.6;
+      break;
+    }
     case 'flop':      // lying on the back, arms out
       p.tilt = -Math.PI / 2; p.y = 0.12; p.shZ = [1.4, -1.4]; p.headY = 0.4 * Math.sin(t * 0.8);
       break;
@@ -479,7 +485,7 @@ function placeCharacter(who, t) {
     const a = pose(walkDur ? 'idle' : prev.act, t, mouth, who);
     const b = pose(cur.act, t - cur.t0, mouth, who);
     p = blendPose(a, b, k);
-    if (cur.act === 'plank') rotY = Math.PI / 2;
+    if (cur.act === 'plank' || cur.act === 'pushup') rotY = Math.PI / 2;
     if (cur.act === 'flop') rotY = 0.0;
   }
   applyPose(c, p, x, z, rotY);
@@ -528,8 +534,9 @@ function cameraAt(t) {
   const p = ease((t - start) / Math.max(end - start, 0.5));
   const yaw = [0, 0.28, -0.22, 0.15, -0.3][Math.max(li, 0) % 5] + 0.05 * Math.sin(t * 0.35);
   const h = headWorld(subject);
-  const lying = Math.abs(subject.hips.rotation.x) > 0.6;
-  if (lying && shot !== 'two' && shot !== 'wide') shot = 'top';
+  const tilt = subject.hips.rotation.x;
+  if (tilt > 0.6 && shot !== 'wide') shot = 'side';          // push-up / plank: profile at floor level
+  if (tilt < -0.6 && shot !== 'two' && shot !== 'wide') shot = 'top';   // lying on the back
   let f;
   switch (shot) {
     case 'close':
@@ -543,6 +550,8 @@ function cameraAt(t) {
       const pos = look.clone().add(new THREE.Vector3(0.0, 3.2 - 0.4 * p, 1.6));
       f = { pos, look: look.add(new THREE.Vector3(0, 0, -0.2)), fov: 40 }; break;
     }
+    case 'side':
+      f = frameShot(bodyCenter(subject).add(new THREE.Vector3(0, 0.15, 0)), 2.7 - 0.3 * p, yaw * 0.4, 0.1, 0.1, 34); break;
     case 'wide':
       f = frameShot(new THREE.Vector3(-0.3, 0.9, -0.6), 6.5 - 0.5 * p, yaw, 0.6, 0.1, 40); break;
     default: { // two-shot: both bodies in frame
@@ -557,6 +566,7 @@ function cameraAt(t) {
   if (li >= 0 && (ln.emo === 'shocked' || ln.emo === 'angry') && t - start < 0.3) {
     f.pos.x += 0.03 * Math.sin(t * 90); f.pos.y += 0.03 * Math.cos(t * 75);
   }
+  f.pos.y = Math.max(f.pos.y, 0.15);   // never below the floor
   camera.fov = f.fov; camera.updateProjectionMatrix();
   camera.position.copy(f.pos);
   camera.lookAt(f.look);

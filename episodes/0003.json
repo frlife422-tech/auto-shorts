@@ -1,0 +1,193 @@
+{
+ "id": "0003",
+ "bg": "gym_home",
+ "music": "chill.mp3",
+ "music_volume": 0.1,
+ "hook": {
+  "en": "In this town, everybody goes out partying... except Brutus",
+  "pt": "Nessa cidade, todo mundo sai pra festa... menos o Brutus"
+ },
+ "title": {
+  "en": "Everybody's partying except him 😤 #huss #shorts",
+  "pt": "Todo mundo na festa menos ele 😤 #huss #shorts"
+ },
+ "description": {
+  "en": "Friday night. Everybody's out. Brutus: huss, huss, huss. Follow for part 2.\n#huss #hussHussHuss #gym #funny #animation #roblox",
+  "pt": "Sexta à noite. Todo mundo na rua. Brutus: huss, huss, huss. Segue pra parte 2.\n#huss #academia #humor #animação #roblox"
+ },
+ "start": {
+  "bix": {
+   "act": "phone",
+   "mark": "left"
+  },
+  "brutus": {
+   "act": "pushup",
+   "mark": "gym"
+  }
+ },
+ "lines": [
+  {
+   "who": "bix",
+   "emo": "happy",
+   "react": "neutral",
+   "act": "jump",
+   "en": "Brutus! It's Friday night! Everybody is going to the party!",
+   "pt": "Brutus! É sexta à noite! Todo mundo vai pra festa!",
+   "react_act": "pushup"
+  },
+  {
+   "who": "brutus",
+   "emo": "neutral",
+   "react": "shocked",
+   "act": "pushup",
+   "en": "Huss. Huss. Huss.",
+   "pt": "Huss. Huss. Huss.",
+   "shot": "two"
+  },
+  {
+   "who": "bix",
+   "emo": "shocked",
+   "react": "neutral",
+   "act": "shocked",
+   "en": "Bro, the whole town is out! Even my grandma is out!",
+   "pt": "Mano, a cidade inteira tá na rua! Até minha avó saiu!"
+  },
+  {
+   "who": "brutus",
+   "emo": "neutral",
+   "react": "shocked",
+   "act": "pushup",
+   "en": "In this town, everybody goes out partying. Except me.",
+   "pt": "Nessa cidade, todo mundo sai pra festa. Menos eu.",
+   "shot": "low"
+  },
+  {
+   "who": "brutus",
+   "emo": "angry",
+   "react": "shocked",
+   "act": "pushup",
+   "en": "Huss. Huss. Huss.",
+   "pt": "Huss. Huss. Huss.",
+   "shot": "close"
+  },
+  {
+   "who": "bix",
+   "emo": "neutral",
+   "react": "happy",
+   "act": "shrug",
+   "en": "Okay. Fine. If you stay, I stay. Teach me the huss.",
+   "pt": "Tá bom. Se você fica, eu fico. Me ensina o huss.",
+   "mark": "floor"
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "react": "shocked",
+   "act": "flex",
+   "en": "Yes! Get down! Breathe out on every rep!",
+   "pt": "Isso! Desce! Solta o ar em cada repetição!",
+   "mark": "right",
+   "react_act": "plank"
+  },
+  {
+   "who": "bix",
+   "emo": "shocked",
+   "react": "happy",
+   "act": "plank",
+   "en": "Huss...",
+   "pt": "Huss...",
+   "shot": "two",
+   "pause": 0.3
+  },
+  {
+   "who": "bix",
+   "emo": "neutral",
+   "react": "shocked",
+   "act": "flop",
+   "en": "Okay, I'm done. That was a great workout.",
+   "pt": "Pronto, acabei. Que treino incrível."
+  },
+  {
+   "who": "brutus",
+   "emo": "shocked",
+   "react": "neutral",
+   "act": "angry",
+   "en": "That was one rep! And you didn't even go down!",
+   "pt": "Isso foi uma repetição! E você nem desceu!"
+  },
+  {
+   "who": "bix",
+   "emo": "happy",
+   "react": "angry",
+   "act": "flop",
+   "en": "I went down emotionally, Brutus.",
+   "pt": "Eu desci emocionalmente, Brutus."
+  },
+  {
+   "who": "brutus",
+   "emo": "angry",
+   "react": "neutral",
+   "act": "point",
+   "en": "Again! Huss! Huss! Huss!",
+   "pt": "De novo! Huss! Huss! Huss!"
+  },
+  {
+   "who": "bix",
+   "emo": "neutral",
+   "react": "happy",
+   "act": "flop",
+   "en": "Brutus. My body is telling me something.",
+   "pt": "Brutus. Meu corpo tá me dizendo uma coisa."
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "react": "neutral",
+   "act": "curl",
+   "en": "That it wants more reps?",
+   "pt": "Que ele quer mais repetição?"
+  },
+  {
+   "who": "bix",
+   "emo": "happy",
+   "react": "shocked",
+   "act": "jump",
+   "en": "That it wants to party!",
+   "pt": "Que ele quer ir pra festa!"
+  },
+  {
+   "who": "bix",
+   "emo": "neutral",
+   "react": "shocked",
+   "act": "phone",
+   "en": "Hello? Party? Yeah, can the party come here instead?",
+   "pt": "Alô? Festa? É, a festa pode vir pra cá?",
+   "mark": "couch"
+  },
+  {
+   "who": "bix",
+   "emo": "happy",
+   "react": "shocked",
+   "act": "sit",
+   "en": "And bring pizza. My coach says I need carbs.",
+   "pt": "E traz pizza. Meu treinador disse que eu preciso de carboidrato."
+  },
+  {
+   "who": "brutus",
+   "emo": "shocked",
+   "react": "happy",
+   "act": "facepalm",
+   "en": "In this town, everybody goes out partying.",
+   "pt": "Nessa cidade, todo mundo sai pra festa."
+  },
+  {
+   "who": "brutus",
+   "emo": "neutral",
+   "react": "happy",
+   "act": "pushup",
+   "en": "Except me. And now, except Bix. Huss.",
+   "pt": "Menos eu. E agora, menos o Bix. Huss.",
+   "mark": "gym"
+  }
+ ]
+}
