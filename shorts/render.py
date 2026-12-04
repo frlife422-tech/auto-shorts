@@ -123,6 +123,11 @@ def render_banner(text: str, size: int = 78) -> Image.Image:
     return im
 
 
+def clean_word(text: str) -> str:
+    """Caption style: upper case, no periods/commas (keep ! and ?)."""
+    return text.strip(".,;:…\"“”").replace("...", "").upper() or text.upper()
+
+
 def ease(x: float) -> float:
     x = min(max(x, 0.0), 1.0)
     return x * x * (3 - 2 * x)
@@ -210,7 +215,7 @@ class Renderer:
         for c in ([] if cta_on else self.chunks):
             if c[0]["start"] <= t < c[0]["chunk_until"]:
                 active = max(i for i, w in enumerate(c) if w["start"] <= t) if t >= c[0]["start"] else 0
-                cap = render_caption(tuple(w["text"].upper() for w in c), active)
+                cap = render_caption(tuple(clean_word(w["text"]) for w in c), active)
                 pop = 1.0 + 0.18 * (1 - ease((t - c[0]["start"]) / 0.12))
                 cap2 = cap.resize((int(cap.width * pop), int(cap.height * pop)), Image.BILINEAR)
                 if cap2.width > W - 40:
