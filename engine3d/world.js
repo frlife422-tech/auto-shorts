@@ -307,7 +307,7 @@ const ZERO = { y: 0, tilt: 0, roll: 0, torsoX: 0, torsoZ: 0, headX: 0, headY: 0,
   shX: [0, 0], shZ: [0.08, -0.08], elX: [0, 0], elZ: [0, 0], legX: [0, 0] };
 const clonePose = (p) => JSON.parse(JSON.stringify(p));
 
-function pose(act, t, mouth, who) {
+function pose(act, t, mouth, who, abs = t) {
   const p = clonePose(ZERO);
   const br = Math.sin(t * 2.1 + (who === 'bix' ? 0 : 1.3));
   p.torsoX = 0.015 * br; p.headX = 0.02 * br;
@@ -373,7 +373,18 @@ function pose(act, t, mouth, who) {
       p.headX = -0.6;
       break;
     case 'pushup': {  // push-ups in rhythm: down and up about twice a second
-      const k = 0.5 + 0.5 * Math.cos(t * 7.5);
+      // synced to the spoken "huss" beats when there are any nearby: down before the beat, push up on it
+      let k = 0.5 + 0.5 * Math.cos(abs * 11);
+      const beats = (TL && TL.beats && TL.beats[who]) || [];
+      let last = -99, next = 99;
+      for (const b of beats) { if (b <= abs) last = b; else { next = b; break; } }
+      if (next - abs < 1.0 || abs - last < 1.0) {
+        const D = 0.22;
+        if (next - abs < D) k = (next - abs) / D;
+        else if (abs - last < D) k = (abs - last) / D;
+        else k = 1;
+        k = ease(k);
+      }
       p.tilt = 1.25 + 0.1 * (1 - k); p.y = 0.05 + 0.22 * k; p.shX = [-1.3 + 0.5 * (1 - k), -1.3 + 0.5 * (1 - k)];
       p.elX = [-0.9 * (1 - k), -0.9 * (1 - k)]; p.headX = -0.6;
       break;
@@ -483,7 +494,7 @@ function placeCharacter(who, t) {
   } else {
     const k = ease((dt - walkDur) / 0.25);
     const a = pose(walkDur ? 'idle' : prev.act, t, mouth, who);
-    const b = pose(cur.act, t - cur.t0, mouth, who);
+    const b = pose(cur.act, t - cur.t0, mouth, who, t);
     p = blendPose(a, b, k);
     if (cur.act === 'plank' || cur.act === 'pushup') rotY = Math.PI / 2;
     if (cur.act === 'flop') rotY = 0.0;

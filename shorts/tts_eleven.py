@@ -21,7 +21,16 @@ SETTINGS = {
 
 
 def available() -> bool:
-    return bool(os.environ.get("ELEVENLABS_API_KEY")) and (ROOT / "assets" / "voices.json").exists()
+    """A key in ELEVENLABS_API_KEY, or ELEVENLABS_VIA_PROXY=1 when a network secret adds the key header."""
+    has_key = bool(os.environ.get("ELEVENLABS_API_KEY")) or os.environ.get("ELEVENLABS_VIA_PROXY") == "1"
+    return has_key and (ROOT / "assets" / "voices.json").exists()
+
+
+def _headers() -> dict:
+    h = {"Content-Type": "application/json"}
+    if os.environ.get("ELEVENLABS_API_KEY"):
+        h["xi-api-key"] = os.environ["ELEVENLABS_API_KEY"]
+    return h
 
 
 def _words_from_alignment(al: dict) -> list[dict]:
@@ -54,8 +63,7 @@ def speak(text: str, lang: str, who: str, out_dir: Path, idx: int) -> dict:
                        **({"language_code": lang} if MODEL.startswith("eleven_flash") or "turbo" in MODEL else {})})
     req = urllib.request.Request(f"{API}/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128",
                                  data=body.encode(), method="POST",
-                                 headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"],
-                                          "Content-Type": "application/json"})
+                                 headers=_headers())
     with urllib.request.urlopen(req, timeout=120) as r:
         res = json.loads(r.read())
     mp3.write_bytes(base64.b64decode(res["audio_base64"]))

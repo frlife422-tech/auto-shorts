@@ -40,8 +40,8 @@
    "emo": "neutral",
    "react": "shocked",
    "act": "pushup",
-   "en": "Huss. Huss. Huss.",
-   "pt": "Huss. Huss. Huss.",
+   "en": "Huss huss huss!",
+   "pt": "Huss huss huss!",
    "shot": "two"
   },
   {
@@ -66,8 +66,8 @@
    "emo": "angry",
    "react": "shocked",
    "act": "pushup",
-   "en": "Huss. Huss. Huss.",
-   "pt": "Huss. Huss. Huss.",
+   "en": "Huss huss huss!",
+   "pt": "Huss huss huss!",
    "shot": "close"
   },
   {
@@ -128,8 +128,8 @@
    "emo": "angry",
    "react": "neutral",
    "act": "point",
-   "en": "Again! Huss! Huss! Huss!",
-   "pt": "De novo! Huss! Huss! Huss!"
+   "en": "Again! Huss huss huss!",
+   "pt": "De novo! Huss huss huss!"
   },
   {
    "who": "bix",

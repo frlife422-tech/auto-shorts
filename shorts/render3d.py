@@ -96,6 +96,9 @@ def render_episode_3d(ep_path: Path, lang: str, out: Path, preview_seconds: floa
         "start": ep.get("start", {}),
         "lines": [{k: v for k, v in ln.items() if k not in ("words", "wav", "en", "pt")} for ln in r.lines],
         "mouth": mouth_tracks(r.lines, r.audio, r.total),
+        # times of every spoken "huss" (push-up reps sync to them)
+        "beats": {who: [round(w["start"], 3) for ln in r.lines if ln["who"] == who for w in ln["words"]
+                        if w["text"].lower().strip(".,!?") in ("huss", "huz")] for who in ("bix", "brutus")},
     }
     tl_path = work / f"timeline_{lang}.json"
     tl_path.write_text(json.dumps(tl))
