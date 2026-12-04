@@ -12,10 +12,10 @@ from PIL import Image, ImageDraw, ImageFont
 from . import tts, tts_eleven
 
 
-def speak(text, lang, who, out_dir, idx):
+def speak(text, lang, who, out_dir, idx, emo="neutral", tag=None):
     """ElevenLabs when a key and voice ids are configured, otherwise the free edge-tts voices."""
     if tts_eleven.available():
-        return tts_eleven.speak(text, lang, who, out_dir.parent / f"eleven_{lang}", idx)
+        return tts_eleven.speak(text, lang, who, out_dir.parent / f"eleven_{lang}", idx, emo, tag)
     return tts.speak(text, lang, who, out_dir, idx)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,7 +53,7 @@ def build_timeline(ep: dict, lang: str, work: Path):
     """TTS every line, lay them out in time and mix one mono track."""
     lines, t = [], 0.4
     for i, ln in enumerate(ep["lines"]):
-        res = speak(ln[lang], lang, ln["who"], work / "tts" / lang, i)
+        res = speak(ln[lang], lang, ln["who"], work / "tts" / lang, i, ln.get("emo", "neutral"), ln.get("tag"))
         # edge-tts leaves ~0.5s of silence at the end; cut it so the dialogue feels snappy
         spoken = min(res["duration"], res["words"][-1]["end"] + 0.15) if res["words"] else res["duration"]
         lines.append({**ln, "start": t, "end": t + spoken, "wav": res["wav"],
