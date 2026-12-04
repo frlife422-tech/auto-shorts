@@ -1,63 +1,161 @@
 {
-  "id": "0001",
-  "bg": "gym_home",
-  "hook": {
-    "en": "He hasn't done a push-up since 2019",
-    "pt": "Ele não faz uma flexão desde 2019"
+ "id": "0001",
+ "bg": "gym_home",
+ "hook": {
+  "en": "He hasn't done a push-up since 2019",
+  "pt": "Ele não faz uma flexão desde 2019"
+ },
+ "title": {
+  "en": "Brutus vs Bix's excuses #shorts",
+  "pt": "Brutus vs as desculpas do Bix #shorts"
+ },
+ "description": {
+  "en": "Bix has an excuse for everything. Brutus has a plan. Who wins? Follow for part 2.\n#gym #funny #animation #gymhumor #fitness",
+  "pt": "O Bix tem desculpa pra tudo. O Brutus tem um plano. Quem ganha? Segue pra parte 2.\n#academia #humor #animação #treino #engraçado"
+ },
+ "lines": [
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "react": "shocked",
+   "en": "Bix! Good morning, champion! Today is leg day!",
+   "pt": "Bix! Bom dia, campeão! Hoje é dia de perna!",
+   "act": "flex",
+   "mark": "right",
+   "react_act": "sit"
   },
-  "title": {
-    "en": "Brutus vs Bix's excuses #shorts",
-    "pt": "Brutus vs as desculpas do Bix #shorts"
+  {
+   "who": "bix",
+   "emo": "neutral",
+   "react": "happy",
+   "en": "Brutus, it's Sunday. Sunday is a holy day of rest.",
+   "pt": "Brutus, é domingo. Domingo é dia sagrado de descanso.",
+   "act": "sit_eat"
   },
-  "description": {
-    "en": "Bix has an excuse for everything. Brutus has a plan. Who wins? Follow for part 2.\n#gym #funny #animation #gymhumor #fitness",
-    "pt": "O Bix tem desculpa pra tudo. O Brutus tem um plano. Quem ganha? Segue pra parte 2.\n#academia #humor #animação #treino #engraçado"
+  {
+   "who": "brutus",
+   "emo": "shocked",
+   "react": "neutral",
+   "en": "You said that yesterday. Yesterday was Tuesday.",
+   "pt": "Você falou isso ontem. Ontem foi terça.",
+   "act": "point"
   },
-  "lines": [
-    {"who": "brutus", "emo": "happy", "react": "shocked",
-     "en": "Bix! Good morning, champion! Today is leg day!",
-     "pt": "Bix! Bom dia, campeão! Hoje é dia de perna!"},
-    {"who": "bix", "emo": "neutral", "react": "happy",
-     "en": "Brutus, it's Sunday. Sunday is a holy day of rest.",
-     "pt": "Brutus, é domingo. Domingo é dia sagrado de descanso."},
-    {"who": "brutus", "emo": "shocked", "react": "neutral",
-     "en": "You said that yesterday. Yesterday was Tuesday.",
-     "pt": "Você falou isso ontem. Ontem foi terça."},
-    {"who": "bix", "emo": "angry", "react": "angry",
-     "en": "Every day is Sunday if you believe hard enough.",
-     "pt": "Todo dia é domingo se você acreditar com força."},
-    {"who": "brutus", "emo": "angry", "react": "shocked",
-     "en": "Okay. Show me one push-up. Just one. Right now.",
-     "pt": "Tá bom. Me mostra uma flexão. Só uma. Agora."},
-    {"who": "bix", "emo": "shocked", "react": "happy",
-     "en": "I can't. My phone is at twelve percent. I need to save energy.",
-     "pt": "Não dá. Meu celular tá com doze por cento. Preciso economizar energia."},
-    {"who": "brutus", "emo": "shocked", "react": "neutral",
-     "en": "Your phone does not do the push-up, Bix!",
-     "pt": "Não é o celular que faz a flexão, Bix!"},
-    {"who": "bix", "emo": "neutral", "react": "angry",
-     "en": "We are a team. If he rests, I rest.",
-     "pt": "A gente é um time. Se ele descansa, eu descanso."},
-    {"who": "brutus", "emo": "happy", "react": "shocked",
-     "en": "Fine. New deal. One push-up, and I buy you a pizza.",
-     "pt": "Beleza. Novo acordo. Uma flexão, e eu te pago uma pizza."},
-    {"who": "bix", "emo": "happy", "react": "happy",
-     "en": "A whole pizza? For one push-up? You drive a hard bargain.",
-     "pt": "Uma pizza inteira? Por uma flexão? Você negocia pesado."},
-    {"who": "bix", "emo": "shocked", "react": "shocked", "pause": 0.4,
-     "en": "Okay. Going down. Going down. I am down.",
-     "pt": "Tá. Descendo. Descendo. Desci."},
-    {"who": "brutus", "emo": "happy", "react": "neutral",
-     "en": "Yes! Now push! Push! You got this!",
-     "pt": "Isso! Agora empurra! Empurra! Você consegue!"},
-    {"who": "bix", "emo": "neutral", "react": "shocked", "pause": 0.5,
-     "en": "Actually, the floor is really comfortable. I live here now.",
-     "pt": "Na real, o chão é muito confortável. Agora eu moro aqui."},
-    {"who": "brutus", "emo": "angry", "react": "happy",
-     "en": "Bix! Get up! The pizza is waiting!",
-     "pt": "Bix! Levanta! A pizza tá esperando!"},
-    {"who": "bix", "emo": "happy", "react": "shocked",
-     "en": "Can you bring the pizza down here? Thanks, coach.",
-     "pt": "Dá pra trazer a pizza aqui embaixo? Valeu, treinador."}
-  ]
+  {
+   "who": "bix",
+   "emo": "angry",
+   "react": "angry",
+   "en": "Every day is Sunday if you believe hard enough.",
+   "pt": "Todo dia é domingo se você acreditar com força.",
+   "act": "shrug",
+   "mark": "left"
+  },
+  {
+   "who": "brutus",
+   "emo": "angry",
+   "react": "shocked",
+   "en": "Okay. Show me one push-up. Just one. Right now.",
+   "pt": "Tá bom. Me mostra uma flexão. Só uma. Agora.",
+   "act": "point",
+   "shot": "low"
+  },
+  {
+   "who": "bix",
+   "emo": "shocked",
+   "react": "happy",
+   "en": "I can't. My phone is at twelve percent. I need to save energy.",
+   "pt": "Não dá. Meu celular tá com doze por cento. Preciso economizar energia.",
+   "act": "phone"
+  },
+  {
+   "who": "brutus",
+   "emo": "shocked",
+   "react": "neutral",
+   "en": "Your phone does not do the push-up, Bix!",
+   "pt": "Não é o celular que faz a flexão, Bix!",
+   "act": "angry"
+  },
+  {
+   "who": "bix",
+   "emo": "neutral",
+   "react": "angry",
+   "en": "We are a team. If he rests, I rest.",
+   "pt": "A gente é um time. Se ele descansa, eu descanso.",
+   "act": "phone"
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "react": "shocked",
+   "en": "Fine. New deal. One push-up, and I buy you a pizza.",
+   "pt": "Beleza. Novo acordo. Uma flexão, e eu te pago uma pizza.",
+   "act": "talk"
+  },
+  {
+   "who": "bix",
+   "emo": "happy",
+   "react": "happy",
+   "en": "A whole pizza? For one push-up? You drive a hard bargain.",
+   "pt": "Uma pizza inteira? Por uma flexão? Você negocia pesado.",
+   "act": "jump"
+  },
+  {
+   "who": "bix",
+   "emo": "shocked",
+   "react": "shocked",
+   "pause": 0.4,
+   "en": "Okay. Going down. Going down. I am down.",
+   "pt": "Tá. Descendo. Descendo. Desci.",
+   "act": "plank",
+   "mark": "floor",
+   "shot": "two"
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "react": "neutral",
+   "en": "Yes! Now push! Push! You got this!",
+   "pt": "Isso! Agora empurra! Empurra! Você consegue!",
+   "act": "flex",
+   "react_act": "plank"
+  },
+  {
+   "who": "bix",
+   "emo": "neutral",
+   "react": "shocked",
+   "pause": 0.5,
+   "en": "Actually, the floor is really comfortable. I live here now.",
+   "pt": "Na real, o chão é muito confortável. Agora eu moro aqui.",
+   "act": "flop"
+  },
+  {
+   "who": "brutus",
+   "emo": "angry",
+   "react": "happy",
+   "en": "Bix! Get up! The pizza is waiting!",
+   "pt": "Bix! Levanta! A pizza tá esperando!",
+   "act": "angry",
+   "react_act": "flop"
+  },
+  {
+   "who": "bix",
+   "emo": "happy",
+   "react": "shocked",
+   "en": "Can you bring the pizza down here? Thanks, coach.",
+   "pt": "Dá pra trazer a pizza aqui embaixo? Valeu, treinador.",
+   "act": "flop",
+   "react_act": "facepalm"
+  }
+ ],
+ "start": {
+  "bix": {
+   "act": "sit",
+   "mark": "couch"
+  },
+  "brutus": {
+   "act": "curl",
+   "mark": "gym"
+  }
+ },
+ "music": "gym.mp3",
+ "music_volume": 0.1
 }

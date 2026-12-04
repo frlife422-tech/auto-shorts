@@ -1,0 +1,12 @@
+{
+  "name": "bix-brutus-engine3d",
+  "version": "1.0.0",
+  "description": "Blocky 3D renderer for Bix & Brutus (Three.js in headless Chromium)",
+  "license": "ISC",
+  "dependencies": {
+    "playwright-core": "^1.65.2",
+    "three": "^0.170.0"
+  },
+  "private": true,
+  "type": "module"
+}

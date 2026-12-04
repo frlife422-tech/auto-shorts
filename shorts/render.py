@@ -9,7 +9,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from .tts import speak
+from . import tts, tts_eleven
+
+
+def speak(text, lang, who, out_dir, idx):
+    """ElevenLabs when a key and voice ids are configured, otherwise the free edge-tts voices."""
+    if tts_eleven.available():
+        return tts_eleven.speak(text, lang, who, out_dir.parent / f"eleven_{lang}", idx)
+    return tts.speak(text, lang, who, out_dir, idx)
 
 ROOT = Path(__file__).resolve().parent.parent
 W, H, FPS, SR = 1080, 1920, 30, 48000
@@ -47,9 +54,11 @@ def build_timeline(ep: dict, lang: str, work: Path):
     lines, t = [], 0.4
     for i, ln in enumerate(ep["lines"]):
         res = speak(ln[lang], lang, ln["who"], work / "tts" / lang, i)
-        lines.append({**ln, "start": t, "end": t + res["duration"], "wav": res["wav"],
+        # edge-tts leaves ~0.5s of silence at the end; cut it so the dialogue feels snappy
+        spoken = min(res["duration"], res["words"][-1]["end"] + 0.15) if res["words"] else res["duration"]
+        lines.append({**ln, "start": t, "end": t + spoken, "wav": res["wav"],
                       "words": [{**w, "start": w["start"] + t, "end": w["end"] + t} for w in res["words"]]})
-        t += res["duration"] + LINE_GAP + ln.get("pause", 0)
+        t += spoken + LINE_GAP + ln.get("pause", 0)
     total = max(t + 1.2, MIN_DURATION)
     audio = np.zeros(int(total * SR) + SR, dtype=np.float32)
     for ln in lines:
@@ -182,7 +191,11 @@ class Renderer:
         x0 = min(max(cx - cw / 2, 0), bw - cw)
         y0 = min(max(cy - ch / 2, 0), bh - ch)
         img = world.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch))
+        return self.overlay(img, t)
 
+    def overlay(self, img: Image.Image, t: float) -> Image.Image:
+        """Hook banner, word-by-word captions and the end call to action."""
+        img = img.convert("RGBA")
         # hook banner during the first seconds
         if t < 3.2 and self.ep.get("hook"):
             b = render_banner(self.ep["hook"][self.lang])
