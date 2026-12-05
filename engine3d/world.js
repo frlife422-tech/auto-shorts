@@ -1529,6 +1529,25 @@ composer.setPixelRatio(1);
 composer.setSize(W, H);
 composer.addPass(new RenderPass(scene, camera));
 const bokeh = new BokehPass(scene, camera, { focus: 3, aperture: 0.001, maxblur: 0.007 });
+// the stock bokeh shader takes 41 texture taps per pixel (60 % of a frame in software GL); our blur radius is only a
+// few pixels, so 13 taps (centre + two rings) look the same at a third of the cost
+bokeh.materialBokeh.fragmentShader = `#include <common>
+varying vec2 vUv; uniform sampler2D tColor; uniform sampler2D tDepth;
+uniform float maxblur; uniform float aperture; uniform float nearClip; uniform float farClip; uniform float focus; uniform float aspect;
+#include <packing>
+void main() {
+  float viewZ = perspectiveDepthToViewZ(unpackRGBAToDepth(texture2D(tDepth, vUv)), nearClip, farClip);
+  vec2 b = vec2(clamp((focus + viewZ) * aperture, -maxblur, maxblur)) * vec2(1.0, aspect);
+  vec4 col = texture2D(tColor, vUv) * 1.0;
+  col += texture2D(tColor, vUv + vec2( 0.40,  0.00) * b) + texture2D(tColor, vUv + vec2(-0.40,  0.00) * b);
+  col += texture2D(tColor, vUv + vec2( 0.20,  0.35) * b) + texture2D(tColor, vUv + vec2(-0.20, -0.35) * b);
+  col += texture2D(tColor, vUv + vec2(-0.20,  0.35) * b) + texture2D(tColor, vUv + vec2( 0.20, -0.35) * b);
+  col += texture2D(tColor, vUv + vec2( 0.00,  0.20) * b) + texture2D(tColor, vUv + vec2( 0.00, -0.20) * b);
+  col += texture2D(tColor, vUv + vec2( 0.17,  0.10) * b) + texture2D(tColor, vUv + vec2(-0.17, -0.10) * b);
+  col += texture2D(tColor, vUv + vec2(-0.17,  0.10) * b) + texture2D(tColor, vUv + vec2( 0.17, -0.10) * b);
+  gl_FragColor = vec4(col.rgb / 13.0, 1.0);
+}`;
+bokeh.materialBokeh.needsUpdate = true;
 composer.addPass(bokeh);
 composer.addPass(new OutputPass());
 // colour grade: a touch more saturation and contrast + soft vignette (the punchy "cartoon" look)
