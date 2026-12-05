@@ -57,7 +57,11 @@ jobs:
           if [ -z "$EP" ]; then
             for f in episodes/*.json; do
               id=$(basename "$f" .json)
-              grep -qx "${id}_${{ matrix.lang }}" state/rendered.txt 2>/dev/null || { EP=$id; break; }
+              grep -qx "${id}_${{ matrix.lang }}" state/rendered.txt 2>/dev/null && continue
+              # seasonal episodes wait for their date ("not_before": "YYYY-MM-DD")
+              NB=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('not_before',''))" "$f")
+              [ -n "$NB" ] && [ "$(date -u +%F)" \< "$NB" ] && continue
+              EP=$id; break
             done
           fi
           [ -z "$EP" ] && echo "Nothing new to render for ${{ matrix.lang }}"

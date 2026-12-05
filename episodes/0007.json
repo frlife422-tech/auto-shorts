@@ -1,0 +1,231 @@
+{
+  "id": "0007",
+  "not_before": "2026-12-26",
+  "tags": [
+    "theme:life",
+    "season:new-year",
+    "format:list",
+    "meme:new-year-new-me",
+    "hook:countdown"
+  ],
+  "bg": "gym_home",
+  "music": "chill.mp3",
+  "music_volume": 0.1,
+  "hook": {
+    "en": "Bix wrote 40 New Year's resolutions",
+    "pt": "O Bix escreveu 40 metas de Ano Novo"
+  },
+  "title": {
+    "en": "40 New Year's resolutions 📝 #shorts #newyear",
+    "pt": "40 metas de Ano Novo 📝 #shorts #anonovo"
+  },
+  "description": {
+    "en": "Number one: gym every day. Number two: never wake up before noon.\n#newyear #resolutions #gym #funny #animation #roblox",
+    "pt": "Meta um: academia todo dia. Meta dois: nunca acordar antes do meio-dia.\n#anonovo #metas #academia #humor #animação #roblox"
+  },
+  "start": {
+    "bix": {
+      "act": "phone",
+      "mark": "left"
+    },
+    "brutus": {
+      "act": "curl",
+      "mark": "right"
+    }
+  },
+  "cover": {
+    "en": "40 New Year's resolutions...",
+    "pt": "40 metas de Ano Novo..."
+  },
+  "lines": [
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "jump",
+      "en": "Brutus! I wrote my New Year's resolutions! Forty of them!",
+      "pt": "Brutus! Escrevi minhas metas de Ano Novo! Quarenta!",
+      "react_act": "curl"
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "happy",
+      "act": "curl",
+      "en": "Forty? Read me number one.",
+      "pt": "Quarenta? Lê a primeira."
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "happy",
+      "act": "phone",
+      "en": "Number one. Go to the gym every day.",
+      "pt": "Número um. Ir pra academia todo dia."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "flex",
+      "en": "Yes! I'll pick you up at five a.m.!",
+      "pt": "Isso! Te busco às cinco da manhã!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "angry",
+      "act": "phone",
+      "en": "Number two. Never wake up before noon.",
+      "pt": "Número dois. Nunca acordar antes do meio-dia.",
+      "sfx": "scratch"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "angry",
+      "en": "Those two can't both happen!",
+      "pt": "Essas duas não dá pra fazer juntas!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "angry",
+      "act": "shrug",
+      "en": "That's why I have forty. Some will work.",
+      "pt": "Por isso eu tenho quarenta. Alguma vai dar certo.",
+      "react_act": "facepalm"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "happy",
+      "act": "phone",
+      "en": "Number three. Save money.",
+      "pt": "Número três. Economizar dinheiro."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "point",
+      "en": "Good! How?",
+      "pt": "Boa! Como?"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "phone",
+      "en": "Number four. Buy a fifty-dollar planner to track my savings.",
+      "pt": "Número quatro. Comprar uma agenda de cinquenta reais pra anotar a economia."
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "shocked",
+      "en": "That's the opposite of saving!",
+      "pt": "Isso é o contrário de economizar!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "shrug",
+      "en": "It's a very nice planner. It has stickers.",
+      "pt": "É uma agenda muito bonita. Tem adesivo."
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "happy",
+      "act": "phone",
+      "en": "Number five. Eat healthy.",
+      "pt": "Número cinco. Comer saudável."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "curl",
+      "en": "Finally! Chicken and rice!",
+      "pt": "Finalmente! Frango com arroz!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "sit_eat",
+      "en": "Pineapple pizza. It has fruit.",
+      "pt": "Pizza de abacaxi. Tem fruta.",
+      "mark": "couch"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "angry",
+      "en": "That's not how fruit works!",
+      "pt": "Não é assim que fruta funciona!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "shocked",
+      "act": "sit",
+      "en": "Number six. Stop arguing with Brutus.",
+      "pt": "Número seis. Parar de discutir com o Brutus."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "talk",
+      "en": "Okay, that one I like.",
+      "pt": "Tá, dessa eu gostei.",
+      "mark": "center"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "sit",
+      "en": "Great. You're wrong about everything. Argument over.",
+      "pt": "Ótimo. Você tá errado em tudo. Fim da discussão."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "shocked",
+      "act": "point",
+      "en": "Give me that list!",
+      "pt": "Me dá essa lista!",
+      "mark": "tv"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "jump",
+      "en": "Too late! Number forty: run from Brutus!",
+      "pt": "Tarde demais! Número quarenta: fugir do Brutus!",
+      "mark": "right"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "sad",
+      "act": "flex",
+      "en": "He's running! Resolution number one is working!",
+      "pt": "Ele tá correndo! A meta número um tá funcionando!",
+      "sfx": [
+        {
+          "name": "ding",
+          "at": 0.3
+        }
+      ]
+    }
+  ]
+}

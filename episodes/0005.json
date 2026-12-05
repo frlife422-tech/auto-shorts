@@ -1,0 +1,232 @@
+{
+  "id": "0005",
+  "tags": [
+    "theme:money",
+    "format:countdown",
+    "meme:payday",
+    "gag:phone",
+    "hook:pov"
+  ],
+  "bg": "gym_home",
+  "music": "money.mp3",
+  "music_volume": 0.1,
+  "hook": {
+    "en": "Payday: the money arrives... and leaves in 30 seconds",
+    "pt": "Dia do pagamento: o dinheiro chega... e some em 30 segundos"
+  },
+  "title": {
+    "en": "Payday lasted 30 seconds 💸 #shorts #payday",
+    "pt": "O salário durou 30 segundos 💸 #shorts #salario"
+  },
+  "description": {
+    "en": "Rent. Internet. Seven streaming services. And one gym membership.\n#payday #broke #adulting #funny #animation #roblox",
+    "pt": "Aluguel. Internet. Sete streamings. E uma academia.\n#salario #semdinheiro #vidaadulta #humor #animação #roblox"
+  },
+  "start": {
+    "bix": {
+      "act": "phone",
+      "mark": "couch"
+    },
+    "brutus": {
+      "act": "pushup",
+      "mark": "gym"
+    }
+  },
+  "cover": {
+    "en": "Payday lasted 30 seconds",
+    "pt": "O salário durou 30 segundos"
+  },
+  "lines": [
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "jump",
+      "en": "Brutus! It's payday! I'm rich!",
+      "pt": "Brutus! Caiu o salário! Tô rico!",
+      "mark": "center",
+      "react_act": "pushup"
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "happy",
+      "act": "pushup",
+      "en": "Huss. How rich?",
+      "pt": "Huss. Rico quanto?"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "phone",
+      "en": "Rich enough to buy you a protein shake. A small one.",
+      "pt": "Rico o bastante pra te pagar um whey. Um pequeno."
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "shocked",
+      "en": "Wait. Rent just came out.",
+      "pt": "Pera. Saiu o aluguel.",
+      "sfx": "scratch"
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "sad",
+      "act": "talk",
+      "en": "Rent is normal. You still have money.",
+      "pt": "Aluguel é normal. Ainda sobra dinheiro.",
+      "mark": "right"
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "phone",
+      "en": "Electricity. Internet. Phone bill.",
+      "pt": "Luz. Internet. Conta do celular."
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "shocked",
+      "act": "phone",
+      "en": "And a gym membership I forgot to cancel.",
+      "pt": "E uma academia que eu esqueci de cancelar."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "sad",
+      "act": "angry",
+      "en": "You have a gym membership?! Since when?!",
+      "pt": "Você tem academia?! Desde quando?!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "angry",
+      "act": "shrug",
+      "en": "Since January. I went once. To use the bathroom.",
+      "pt": "Desde janeiro. Fui uma vez. Pra usar o banheiro.",
+      "react_act": "facepalm"
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "shocked",
+      "en": "Wait. Seven streaming services?!",
+      "pt": "Pera. Sete streamings?!"
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "sad",
+      "act": "curl",
+      "en": "How many do you actually watch?",
+      "pt": "Quantos você assiste de verdade?"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "shocked",
+      "act": "flop",
+      "en": "One. The other six are for emergencies.",
+      "pt": "Um. Os outros seis são pra emergência.",
+      "mark": "floor",
+      "react_act": "facepalm"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "sad",
+      "act": "point",
+      "en": "Cancel six. Right now. That's three protein shakes a month!",
+      "pt": "Cancela seis. Agora. Isso dá três potes de whey por mês!"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "angry",
+      "act": "flop",
+      "en": "But then what do I watch while I don't go to the gym?",
+      "pt": "Mas aí eu vou assistir o quê enquanto não vou pra academia?"
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "sad",
+      "act": "talk",
+      "en": "Bix. How much is left?",
+      "pt": "Bix. Quanto sobrou?"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "shocked",
+      "act": "flop",
+      "en": "Three dollars and a coupon for free fries.",
+      "pt": "Três reais e um cupom de batata frita grátis."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "flex",
+      "en": "That's a great start! Discipline!",
+      "pt": "Ótimo começo! Disciplina!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "jump",
+      "en": "Wait! Money just came in!",
+      "pt": "Pera! Caiu dinheiro!",
+      "mark": "center"
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "shocked",
+      "en": "From where?!",
+      "pt": "De onde?!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "phone",
+      "en": "The gym refunded me. They said I'm a ghost member.",
+      "pt": "A academia me devolveu. Disseram que eu sou sócio fantasma."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "point",
+      "en": "Give me that phone. You're coming to my gym. Right now.",
+      "pt": "Me dá esse celular. Você vai pra minha academia. Agora.",
+      "mark": "left"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "happy",
+      "act": "flop",
+      "en": "And there goes payday.",
+      "pt": "E lá se foi o salário.",
+      "sfx": [
+        {
+          "name": "trombone",
+          "at": 0.9
+        }
+      ]
+    }
+  ]
+}

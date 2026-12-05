@@ -1,165 +1,171 @@
 {
- "id": "0002",
- "bg": "gym_home",
- "music": "money.mp3",
- "music_volume": 0.1,
- "hook": {
-  "en": "He saved $5 and spent $7 celebrating",
-  "pt": "Ele economizou 5 e gastou 7 comemorando"
- },
- "title": {
-  "en": "Bix becomes a millionaire (sort of) #shorts",
-  "pt": "Bix ficou milionário (mais ou menos) #shorts"
- },
- "description": {
-  "en": "Bix has a new money plan. Brutus is not okay. Follow for part 2.\n#funny #animation #money #relatable #comedy",
-  "pt": "O Bix tem um novo plano financeiro. O Brutus não está bem. Segue pra parte 2.\n#humor #animação #dinheiro #engraçado #comédia"
- },
- "start": {
-  "bix": {
-   "act": "phone",
-   "mark": "couch"
+  "id": "0002",
+  "tags": [
+    "theme:money",
+    "format:master-plan",
+    "gag:phone",
+    "hook:shout-name"
+  ],
+  "bg": "gym_home",
+  "music": "money.mp3",
+  "music_volume": 0.1,
+  "hook": {
+    "en": "He saved $5 and spent $7 celebrating",
+    "pt": "Ele economizou 5 e gastou 7 comemorando"
   },
-  "brutus": {
-   "act": "curl",
-   "mark": "gym"
-  }
- },
- "lines": [
-  {
-   "who": "bix",
-   "emo": "happy",
-   "react": "shocked",
-   "act": "jump",
-   "en": "Brutus! Big news! I am officially a millionaire!",
-   "pt": "Brutus! Notícia boa! Eu sou oficialmente milionário!",
-   "mark": "left",
-   "react_mark": "right",
-   "react_act": "idle"
+  "title": {
+    "en": "Bix becomes a millionaire (sort of) #shorts",
+    "pt": "Bix ficou milionário (mais ou menos) #shorts"
   },
-  {
-   "who": "brutus",
-   "emo": "shocked",
-   "react": "happy",
-   "act": "shocked",
-   "en": "What?! How?!",
-   "pt": "O quê?! Como?!"
+  "description": {
+    "en": "Bix has a new money plan. Brutus is not okay. Follow for part 2.\n#funny #animation #money #relatable #comedy",
+    "pt": "O Bix tem um novo plano financeiro. O Brutus não está bem. Segue pra parte 2.\n#humor #animação #dinheiro #engraçado #comédia"
   },
-  {
-   "who": "bix",
-   "emo": "happy",
-   "react": "shocked",
-   "act": "phone",
-   "en": "I opened a banking app. It says I'm a millionaire... in the future.",
-   "pt": "Eu abri um app de banco. Diz que eu sou milionário... no futuro."
+  "start": {
+    "bix": {
+      "act": "phone",
+      "mark": "couch"
+    },
+    "brutus": {
+      "act": "curl",
+      "mark": "gym"
+    }
   },
-  {
-   "who": "brutus",
-   "emo": "angry",
-   "react": "neutral",
-   "act": "facepalm",
-   "en": "Bix, that's a savings goal. Your balance is four dollars.",
-   "pt": "Bix, isso é uma meta. Teu saldo é quatro reais."
-  },
-  {
-   "who": "bix",
-   "emo": "angry",
-   "react": "shocked",
-   "act": "point",
-   "en": "Four dollars and twelve cents. Respect the twelve cents.",
-   "pt": "Quatro reais e doze centavos. Respeita os doze centavos."
-  },
-  {
-   "who": "brutus",
-   "emo": "happy",
-   "react": "neutral",
-   "act": "talk",
-   "en": "Okay. Lesson one. Every day, you save five dollars.",
-   "pt": "Beleza. Lição um. Todo dia, você guarda cinco reais.",
-   "mark": "center"
-  },
-  {
-   "who": "bix",
-   "emo": "shocked",
-   "react": "happy",
-   "act": "shocked",
-   "en": "Every day? Like a workout? But for money?",
-   "pt": "Todo dia? Tipo treino? Só que de dinheiro?"
-  },
-  {
-   "who": "brutus",
-   "emo": "happy",
-   "react": "shocked",
-   "act": "flex",
-   "en": "Exactly! Money reps! Feel the burn!",
-   "pt": "Isso! Repetição de grana! Sente queimar!",
-   "shot": "low"
-  },
-  {
-   "who": "bix",
-   "emo": "happy",
-   "react": "happy",
-   "act": "phone",
-   "en": "Okay. Day one. I saved five dollars.",
-   "pt": "Tá. Dia um. Guardei cinco reais."
-  },
-  {
-   "who": "brutus",
-   "emo": "happy",
-   "react": "happy",
-   "act": "jump",
-   "en": "Yes! I'm so proud of you, champ!",
-   "pt": "Isso! Tô muito orgulhoso de você, campeão!"
-  },
-  {
-   "who": "bix",
-   "emo": "happy",
-   "react": "shocked",
-   "act": "shrug",
-   "en": "So I bought a seven dollar coffee to celebrate.",
-   "pt": "Aí comprei um café de sete reais pra comemorar.",
-   "pause": 0.3
-  },
-  {
-   "who": "brutus",
-   "emo": "shocked",
-   "react": "neutral",
-   "act": "angry",
-   "en": "You saved five and spent seven?!",
-   "pt": "Você guardou cinco e gastou sete?!"
-  },
-  {
-   "who": "bix",
-   "emo": "neutral",
-   "react": "angry",
-   "act": "sit",
-   "en": "Relax. I'm only down two dollars. That's basically a discount.",
-   "pt": "Calma. Só fiquei devendo dois. Isso é praticamente desconto.",
-   "mark": "couch"
-  },
-  {
-   "who": "brutus",
-   "emo": "angry",
-   "react": "happy",
-   "act": "angry",
-   "en": "Bix! That is negative money!",
-   "pt": "Bix! Isso é dinheiro negativo!"
-  },
-  {
-   "who": "bix",
-   "emo": "happy",
-   "react": "shocked",
-   "act": "sit_eat",
-   "en": "Negative money is still money, Brutus.",
-   "pt": "Dinheiro negativo ainda é dinheiro, Brutus."
-  },
-  {
-   "who": "brutus",
-   "emo": "shocked",
-   "react": "happy",
-   "act": "facepalm",
-   "en": "I need a protein shake. A big one.",
-   "pt": "Eu preciso de um shake de proteína. Dos grandes."
-  }
- ]
+  "lines": [
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "jump",
+      "en": "Brutus! Big news! I am officially a millionaire!",
+      "pt": "Brutus! Notícia boa! Eu sou oficialmente milionário!",
+      "mark": "left",
+      "react_mark": "right",
+      "react_act": "idle"
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "shocked",
+      "en": "What?! How?!",
+      "pt": "O quê?! Como?!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "phone",
+      "en": "I opened a banking app. It says I'm a millionaire... in the future.",
+      "pt": "Eu abri um app de banco. Diz que eu sou milionário... no futuro."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "facepalm",
+      "en": "Bix, that's a savings goal. Your balance is four dollars.",
+      "pt": "Bix, isso é uma meta. Teu saldo é quatro reais."
+    },
+    {
+      "who": "bix",
+      "emo": "angry",
+      "react": "shocked",
+      "act": "point",
+      "en": "Four dollars and twelve cents. Respect the twelve cents.",
+      "pt": "Quatro reais e doze centavos. Respeita os doze centavos."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "talk",
+      "en": "Okay. Lesson one. Every day, you save five dollars.",
+      "pt": "Beleza. Lição um. Todo dia, você guarda cinco reais.",
+      "mark": "center"
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "shocked",
+      "en": "Every day? Like a workout? But for money?",
+      "pt": "Todo dia? Tipo treino? Só que de dinheiro?"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "flex",
+      "en": "Exactly! Money reps! Feel the burn!",
+      "pt": "Isso! Repetição de grana! Sente queimar!",
+      "shot": "low"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "happy",
+      "act": "phone",
+      "en": "Okay. Day one. I saved five dollars.",
+      "pt": "Tá. Dia um. Guardei cinco reais."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "happy",
+      "act": "jump",
+      "en": "Yes! I'm so proud of you, champ!",
+      "pt": "Isso! Tô muito orgulhoso de você, campeão!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "shrug",
+      "en": "So I bought a seven dollar coffee to celebrate.",
+      "pt": "Aí comprei um café de sete reais pra comemorar.",
+      "pause": 0.3
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "angry",
+      "en": "You saved five and spent seven?!",
+      "pt": "Você guardou cinco e gastou sete?!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "angry",
+      "act": "sit",
+      "en": "Relax. I'm only down two dollars. That's basically a discount.",
+      "pt": "Calma. Só fiquei devendo dois. Isso é praticamente desconto.",
+      "mark": "couch"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "happy",
+      "act": "angry",
+      "en": "Bix! That is negative money!",
+      "pt": "Bix! Isso é dinheiro negativo!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "sit_eat",
+      "en": "Negative money is still money, Brutus.",
+      "pt": "Dinheiro negativo ainda é dinheiro, Brutus."
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "facepalm",
+      "en": "I need a protein shake. A big one.",
+      "pt": "Eu preciso de um shake de proteína. Dos grandes."
+    }
+  ]
 }

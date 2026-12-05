@@ -1,0 +1,250 @@
+{
+  "id": "0008",
+  "not_before": "2026-12-31",
+  "tags": [
+    "theme:gym",
+    "season:new-year",
+    "format:time-skip",
+    "meme:january-gym-rush",
+    "gag:pushup",
+    "hook:shout-name"
+  ],
+  "bg": "gym_home",
+  "music": "gym.mp3",
+  "music_volume": 0.1,
+  "hook": {
+    "en": "January 1st: Bix joins the gym",
+    "pt": "1º de janeiro: o Bix entra na academia"
+  },
+  "title": {
+    "en": "New year, new me (for 2 days) 💪 #shorts #newyear",
+    "pt": "Ano novo, vida nova (por 2 dias) 💪 #shorts #anonovo"
+  },
+  "description": {
+    "en": "January 1st: new me. January 3rd: same me.\n#newyear #newyearnewme #gym #gymhumor #funny #animation #roblox",
+    "pt": "1º de janeiro: vida nova. 3 de janeiro: o mesmo de sempre.\n#anonovo #academia #humor #animação #roblox"
+  },
+  "start": {
+    "bix": {
+      "act": "idle",
+      "mark": "door"
+    },
+    "brutus": {
+      "act": "curl",
+      "mark": "gym"
+    }
+  },
+  "cover": {
+    "en": "New year, new me... for 2 days",
+    "pt": "Ano novo, vida nova... por 2 dias"
+  },
+  "lines": [
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "jump",
+      "en": "Brutus! New year, new me! I joined the gym!",
+      "pt": "Brutus! Ano novo, vida nova! Entrei na academia!",
+      "mark": "right",
+      "react_act": "curl"
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "shocked",
+      "en": "You? In a gym? On purpose?",
+      "pt": "Você? Numa academia? De propósito?"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "flex",
+      "en": "Look at these. Day one gains.",
+      "pt": "Olha isso. Resultado do primeiro dia."
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "neutral",
+      "act": "point",
+      "en": "You haven't lifted anything yet.",
+      "pt": "Você ainda não levantou nada."
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "flex",
+      "en": "I lifted the membership bill. Very heavy.",
+      "pt": "Levantei o boleto da academia. Pesadíssimo.",
+      "react_act": "facepalm"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "shocked",
+      "act": "angry",
+      "en": "Okay, rookie. Ten push-ups. Now.",
+      "pt": "Beleza, novato. Dez flexões. Agora."
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "angry",
+      "act": "plank",
+      "en": "Ten? I thought the year started slow.",
+      "pt": "Dez? Achei que o ano começava devagar.",
+      "mark": "floor"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "pushup",
+      "en": "Huss huss huss! Like this!",
+      "pt": "Huss huss huss! Assim!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "neutral",
+      "act": "pushup",
+      "en": "Huss...",
+      "pt": "Huss...",
+      "pause": 0.3
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "flop",
+      "en": "New year, new record. One push-up!",
+      "pt": "Ano novo, recorde novo. Uma flexão!"
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "shocked",
+      "en": "That was half of one!",
+      "pt": "Isso foi meia flexão!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "flop",
+      "en": "I'm saving the other half for February.",
+      "pt": "Tô guardando a outra metade pra fevereiro."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "happy",
+      "act": "angry",
+      "en": "February?! The gym is open every day!",
+      "pt": "Fevereiro?! A academia abre todo dia!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "flop",
+      "en": "Half is a lot for January first.",
+      "pt": "Meia é muito pra primeiro de janeiro.",
+      "react_act": "facepalm"
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "sad",
+      "act": "talk",
+      "en": "January second. You coming?",
+      "pt": "Dois de janeiro. Você vem?",
+      "sfx": "whoosh",
+      "fx": [
+        {
+          "kind": "zzz",
+          "who": "bix",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "angry",
+      "act": "flop",
+      "en": "My muscles are on vacation. Like everybody.",
+      "pt": "Meus músculos tão de férias. Igual todo mundo."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "angry",
+      "en": "January third!",
+      "pt": "Três de janeiro!",
+      "sfx": "whoosh"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "angry",
+      "act": "flop",
+      "en": "I can't. I'm sore from the push-up. The half one.",
+      "pt": "Não dá. Tô dolorido da flexão. Aquela meia."
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "neutral",
+      "act": "sit",
+      "en": "Brutus, I've grown so much as a person.",
+      "pt": "Brutus, eu evoluí muito como pessoa.",
+      "mark": "couch"
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "point",
+      "en": "You went once!",
+      "pt": "Você foi uma vez!",
+      "mark": "center"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "sit_eat",
+      "en": "And it was enough for the whole year. See you next January.",
+      "pt": "E foi o suficiente pro ano todo. Até janeiro que vem."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "happy",
+      "act": "facepalm",
+      "en": "Every single year!",
+      "pt": "Todo santo ano!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "sad",
+      "act": "sit_eat",
+      "en": "New year. Same me.",
+      "pt": "Ano novo. Eu de sempre.",
+      "sfx": [
+        {
+          "name": "trombone",
+          "at": 0.8
+        }
+      ]
+    }
+  ]
+}

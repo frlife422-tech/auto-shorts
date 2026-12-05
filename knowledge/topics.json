@@ -1,0 +1,217 @@
+{
+  "_doc": "Topic bank. status: done (has an episode), next (write soon), idea. season = only good between these dates. Higher priority first.",
+  "topics": [
+    {
+      "id": "huss-friday",
+      "theme": "gym",
+      "premise": "Everyone parties on Friday, Brutus does push-ups yelling huss huss huss",
+      "meme": "huss huss huss",
+      "status": "done",
+      "episode": "0003",
+      "priority": 10
+    },
+    {
+      "id": "pushup-excuses",
+      "theme": "gym",
+      "premise": "Bix invents excuses to skip one single push-up",
+      "status": "done",
+      "episode": "0001",
+      "priority": 6
+    },
+    {
+      "id": "millionaire-plan",
+      "theme": "money",
+      "premise": "Bix's master plan to be a millionaire by Monday",
+      "status": "done",
+      "episode": "0002",
+      "priority": 6
+    },
+    {
+      "id": "jan1-gym-rush",
+      "theme": "gym",
+      "premise": "January 1st: Bix joins the gym with 40 resolutions, quits by January 3rd; Brutus has seen it every year",
+      "meme": "new year new me / packed gym on Jan 1",
+      "season": [
+        "12-20",
+        "01-20"
+      ],
+      "status": "done",
+      "priority": 9,
+      "episode": "0008"
+    },
+    {
+      "id": "resolution-list",
+      "theme": "life",
+      "premise": "Bix reads his New Year's resolutions; each one gets demolished by Brutus in one line",
+      "season": [
+        "12-15",
+        "01-10"
+      ],
+      "status": "done",
+      "priority": 9,
+      "episode": "0007"
+    },
+    {
+      "id": "christmas-gift-broke",
+      "theme": "money",
+      "premise": "Bix has 3 dollars to buy Christmas gifts for everyone",
+      "season": [
+        "12-01",
+        "12-25"
+      ],
+      "status": "done",
+      "priority": 9,
+      "episode": "0004"
+    },
+    {
+      "id": "holiday-food-bulking",
+      "theme": "gym",
+      "premise": "Bix calls Christmas dinner 'bulking season'; Brutus counts his macros live",
+      "season": [
+        "12-10",
+        "12-31"
+      ],
+      "status": "next",
+      "priority": 8
+    },
+    {
+      "id": "leg-day-skip",
+      "theme": "gym",
+      "premise": "Brutus has never skipped leg day; Bix has never done one. Today they swap",
+      "meme": "skipping leg day",
+      "status": "done",
+      "priority": 8,
+      "episode": "0006"
+    },
+    {
+      "id": "payday-gone",
+      "theme": "money",
+      "premise": "Payday: the money arrives and leaves in 30 seconds (rent, autopay, delivery)",
+      "meme": "payday / autopay",
+      "status": "done",
+      "priority": 9,
+      "episode": "0005"
+    },
+    {
+      "id": "post-pump-confidence",
+      "theme": "gym",
+      "premise": "After one set of curls Bix thinks he is the strongest man alive",
+      "meme": "post-pump confidence",
+      "status": "next",
+      "priority": 8
+    },
+    {
+      "id": "welcome-to-the-gym",
+      "theme": "gym",
+      "premise": "Brutus gives Bix the 'welcome to the gym' tour; every machine is a trap",
+      "status": "next",
+      "priority": 7
+    },
+    {
+      "id": "five-am-routine",
+      "theme": "life",
+      "premise": "Brutus's 5 a.m. routine vs Bix's 5 p.m. wake-up",
+      "status": "idea",
+      "priority": 7
+    },
+    {
+      "id": "rent-day",
+      "theme": "money",
+      "premise": "Rent day: Bix hides from the landlord behind Brutus",
+      "status": "next",
+      "priority": 7
+    },
+    {
+      "id": "protein-everything",
+      "theme": "gym",
+      "premise": "Brutus puts protein powder in everything, even the coffee and the pizza",
+      "status": "idea",
+      "priority": 6
+    },
+    {
+      "id": "budget-app",
+      "theme": "money",
+      "premise": "Bix downloads a budget app; the app tells him to give up",
+      "status": "idea",
+      "priority": 6
+    },
+    {
+      "id": "adulting-laundry",
+      "theme": "life",
+      "premise": "Bix has not done laundry in 3 weeks; the hoodie can stand on its own",
+      "status": "idea",
+      "priority": 6
+    },
+    {
+      "id": "gym-mirror-selfie",
+      "theme": "gym",
+      "premise": "Brutus needs 40 mirror selfies before one set",
+      "status": "idea",
+      "priority": 6
+    },
+    {
+      "id": "free-trial",
+      "theme": "money",
+      "premise": "Bix lives entirely on free trials; one of them finally charges him",
+      "status": "idea",
+      "priority": 6
+    },
+    {
+      "id": "cardio-vs-couch",
+      "theme": "gym",
+      "premise": "Bix claims scrolling is cardio because his thumb is tired",
+      "status": "idea",
+      "priority": 6
+    },
+    {
+      "id": "job-interview",
+      "theme": "life",
+      "premise": "Brutus coaches Bix for a job interview like it is a powerlifting meet",
+      "status": "idea",
+      "priority": 6
+    },
+    {
+      "id": "grocery-budget",
+      "theme": "money",
+      "premise": "10 dollars at the supermarket: Brutus buys 40 eggs, Bix buys one energy drink",
+      "status": "idea",
+      "priority": 6
+    },
+    {
+      "id": "sleep-schedule",
+      "theme": "life",
+      "premise": "Bix tries to fix his sleep schedule in one night",
+      "status": "idea",
+      "priority": 5
+    },
+    {
+      "id": "group-chat",
+      "theme": "life",
+      "premise": "Brutus sends a voice note of a 1-hour workout to the group chat",
+      "status": "idea",
+      "priority": 5
+    },
+    {
+      "id": "black-friday-regret",
+      "theme": "money",
+      "premise": "Bix bought 6 treadmills on sale and uses them to dry clothes",
+      "season": [
+        "11-20",
+        "12-10"
+      ],
+      "status": "idea",
+      "priority": 5
+    },
+    {
+      "id": "valentines-gym-date",
+      "theme": "gym",
+      "premise": "Brutus plans a romantic date: leg day for two",
+      "season": [
+        "02-01",
+        "02-14"
+      ],
+      "status": "idea",
+      "priority": 7
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "id": "0004",
+  "tags": [
+    "theme:money",
+    "season:christmas",
+    "format:escalating-plans",
+    "gag:pizza",
+    "hook:how-much"
+  ],
+  "bg": "gym_home",
+  "music": "money.mp3",
+  "music_volume": 0.1,
+  "hook": {
+    "en": "Bix has $3 to buy Christmas gifts for everyone",
+    "pt": "Bix tem 3 reais pra dar presente de Natal pra todo mundo"
+  },
+  "title": {
+    "en": "Christmas gifts with $3 🎁 #shorts #broke",
+    "pt": "Presente de Natal com 3 reais 🎁 #shorts #natal"
+  },
+  "description": {
+    "en": "Bix has a plan. Brutus has a workout plan. Neither is a gift.\n#christmas #broke #gym #funny #animation #roblox",
+    "pt": "O Bix tem um plano. O Brutus tem um plano de treino. Nenhum dos dois é presente.\n#natal #semdinheiro #academia #humor #animação #roblox"
+  },
+  "start": {
+    "bix": {
+      "act": "sit",
+      "mark": "couch"
+    },
+    "brutus": {
+      "act": "curl",
+      "mark": "gym"
+    }
+  },
+  "cover": {
+    "en": "Christmas gifts with $3...",
+    "pt": "Presente de Natal com 3 reais..."
+  },
+  "lines": [
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "jump",
+      "en": "Brutus! Christmas is in three weeks and I have three dollars!",
+      "pt": "Brutus! O Natal é daqui a três semanas e eu tenho três reais!",
+      "mark": "center",
+      "react_act": "curl"
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "shocked",
+      "act": "curl",
+      "en": "Three dollars? That's not a budget. That's a tip.",
+      "pt": "Três reais? Isso não é orçamento. É gorjeta."
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "shocked",
+      "act": "shrug",
+      "en": "And I have to buy gifts for twelve people.",
+      "pt": "E eu tenho que dar presente pra doze pessoas."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "angry",
+      "act": "flex",
+      "en": "Easy. Give everyone a workout plan. Free and life-changing!",
+      "pt": "Fácil. Dá um treino pra cada um. De graça e muda a vida!",
+      "mark": "right"
+    },
+    {
+      "who": "bix",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "angry",
+      "en": "My grandma does not want a leg day, Brutus!",
+      "pt": "Minha avó não quer treino de perna, Brutus!"
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "sad",
+      "act": "shocked",
+      "en": "Everybody wants a leg day!",
+      "pt": "Todo mundo quer treino de perna!",
+      "react_act": "facepalm"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "neutral",
+      "act": "phone",
+      "en": "Okay. Plan B. I re-gift stuff I already got.",
+      "pt": "Tá. Plano B. Eu dou de presente coisas que eu já ganhei."
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "shocked",
+      "act": "point",
+      "en": "The only thing you got last year was my protein shaker.",
+      "pt": "A única coisa que você ganhou ano passado foi minha coqueteleira."
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "jump",
+      "en": "Perfect! Grandma gets a shaker!",
+      "pt": "Perfeito! A vó ganha a coqueteleira!"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "angry",
+      "en": "That was a gift from the heart!",
+      "pt": "Aquilo foi presente de coração!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "neutral",
+      "act": "talk",
+      "en": "Plan C. I make the gifts myself. Handmade. Very emotional.",
+      "pt": "Plano C. Eu mesmo faço os presentes. Artesanal. Muito emocionante.",
+      "mark": "couch"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "sit_eat",
+      "en": "Everyone gets a slice of this pizza.",
+      "pt": "Cada um ganha um pedaço dessa pizza.",
+      "fx": [
+        {
+          "kind": "heart",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "shocked",
+      "en": "That pizza is from Tuesday!",
+      "pt": "Essa pizza é de terça-feira!",
+      "mark": "center"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "sit_eat",
+      "en": "Aged. Like a fine wine.",
+      "pt": "Envelhecida. Igual vinho."
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "sad",
+      "act": "facepalm",
+      "en": "Bix, just tell people the truth. You're broke.",
+      "pt": "Bix, fala a verdade pro pessoal. Você tá falido."
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "shocked",
+      "act": "shrug",
+      "en": "I'm not broke. I'm on a gift-free diet.",
+      "pt": "Eu não tô falido. Eu tô numa dieta sem presentes.",
+      "mark": "floor"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "happy",
+      "act": "flex",
+      "en": "A diet? Now you're speaking my language!",
+      "pt": "Dieta? Agora você tá falando a minha língua!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "happy",
+      "act": "point",
+      "en": "So you'll give me a gift this year?",
+      "pt": "Então esse ano você me dá um presente?"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "sad",
+      "act": "curl",
+      "en": "Of course. A brand new workout plan.",
+      "pt": "Claro. Um plano de treino novinho."
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "happy",
+      "act": "flop",
+      "en": "Cool. Grandma's gonna love it.",
+      "pt": "Beleza. A vó vai amar.",
+      "sfx": [
+        {
+          "name": "trombone",
+          "at": 1.0
+        }
+      ]
+    }
+  ]
+}

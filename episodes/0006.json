@@ -1,0 +1,236 @@
+{
+  "id": "0006",
+  "tags": [
+    "theme:gym",
+    "format:swap",
+    "meme:leg-day",
+    "gag:squat",
+    "gag:flop",
+    "hook:never-ever"
+  ],
+  "bg": "gym_home",
+  "music": "gym.mp3",
+  "music_volume": 0.1,
+  "hook": {
+    "en": "Brutus never skips leg day. Bix never did one.",
+    "pt": "O Brutus nunca pula o dia de perna. O Bix nunca fez um."
+  },
+  "title": {
+    "en": "His first leg day 🦵 #shorts #legday",
+    "pt": "O primeiro dia de perna dele 🦵 #shorts #academia"
+  },
+  "description": {
+    "en": "Ten squats. He did one. Two centimeters deep.\n#legday #gym #gymhumor #funny #animation #roblox",
+    "pt": "Dez agachamentos. Ele fez um. Dois centímetros.\n#diadeperna #academia #humor #animação #roblox"
+  },
+  "start": {
+    "bix": {
+      "act": "sit_eat",
+      "mark": "couch"
+    },
+    "brutus": {
+      "act": "flex",
+      "mark": "gym"
+    }
+  },
+  "cover": {
+    "en": "His first leg day...",
+    "pt": "O primeiro dia de perna dele..."
+  },
+  "lines": [
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "flex",
+      "en": "Bix! Today is the most important day of the week!",
+      "pt": "Bix! Hoje é o dia mais importante da semana!",
+      "react_act": "sit_eat"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "sit_eat",
+      "en": "Pizza day?",
+      "pt": "Dia de pizza?"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "shocked",
+      "act": "angry",
+      "en": "Leg day!",
+      "pt": "Dia de perna!",
+      "mark": "right"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "angry",
+      "act": "sit",
+      "en": "I use my legs every day. To walk to the fridge.",
+      "pt": "Eu uso minhas pernas todo dia. Pra ir até a geladeira.",
+      "react_act": "facepalm"
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "sad",
+      "act": "point",
+      "en": "Look at you. Your legs are two sticks.",
+      "pt": "Olha pra você. Suas pernas são dois palitos."
+    },
+    {
+      "who": "bix",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "angry",
+      "en": "My legs are lightweight! Built for speed!",
+      "pt": "Minhas pernas são leves! Feitas pra velocidade!",
+      "mark": "center"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "talk",
+      "en": "Okay, speedy. Ten squats. Go.",
+      "pt": "Beleza, velocista. Dez agachamentos. Vai."
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "neutral",
+      "act": "squat",
+      "en": "One...",
+      "pt": "Um...",
+      "pause": 0.4,
+      "sfx": [
+        {
+          "name": "grunt",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "flop",
+      "en": "Best squat in history. I'm retiring.",
+      "pt": "Melhor agachamento da história. Vou me aposentar."
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "shocked",
+      "en": "You went down two centimeters!",
+      "pt": "Você desceu dois centímetros!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "flop",
+      "en": "Two centimeters of pure pain.",
+      "pt": "Dois centímetros de pura dor."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "sad",
+      "act": "angry",
+      "en": "Pain is weakness leaving the body!",
+      "pt": "Dor é a fraqueza saindo do corpo!"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "angry",
+      "act": "flop",
+      "en": "Then I'm very weak. And it's not leaving. It lives here now.",
+      "pt": "Então eu sou muito fraco. E ela não tá saindo. Ela mora aqui agora."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "squat",
+      "en": "Watch me! This is a squat! Huss! Huss!",
+      "pt": "Olha! Isso é agachamento! Huss! Huss!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "angry",
+      "act": "flop",
+      "en": "Nice. Do eight hundred more. I'll watch from here.",
+      "pt": "Legal. Faz mais oitocentos. Eu assisto daqui."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "shocked",
+      "act": "point",
+      "en": "Get up! Or I'm carrying you to the gym!",
+      "pt": "Levanta! Senão eu te carrego até a academia!"
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "jump",
+      "en": "Okay, okay! Leg day! Leg day!",
+      "pt": "Tá bom, tá bom! Dia de perna!"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "neutral",
+      "act": "squat",
+      "en": "Brutus... I can't feel my legs.",
+      "pt": "Brutus... eu não tô sentindo as pernas.",
+      "mark": "floor"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "sad",
+      "act": "flex",
+      "en": "That means it's working!",
+      "pt": "Isso quer dizer que tá funcionando!"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "neutral",
+      "act": "flop",
+      "en": "Tomorrow I'm walking to the fridge on my hands.",
+      "pt": "Amanhã eu vou até a geladeira plantando bananeira."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "curl",
+      "en": "Perfect. Tomorrow is arm day.",
+      "pt": "Perfeito. Amanhã é dia de braço."
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "flop",
+      "en": "Then I'm moving into the fridge.",
+      "pt": "Então eu vou morar na geladeira.",
+      "sfx": [
+        {
+          "name": "trombone",
+          "at": 0.9
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "_doc": "Public profile URLs used by tools/fetch_stats.py. Empty = skipped. Instagram has no reliable public stats: add those by hand to performance.csv.",
+  "youtube_en": "",
+  "youtube_pt": "",
+  "tiktok": ""
+}

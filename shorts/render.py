@@ -59,6 +59,8 @@ def build_timeline(ep: dict, lang: str, work: Path):
         lines.append({**ln, "start": t, "end": t + spoken, "wav": res["wav"],
                       "words": [{**w, "start": w["start"] + t, "end": w["end"] + t} for w in res["words"]]})
         t += spoken + LINE_GAP + ln.get("pause", 0)
+    if t + 1.2 < MIN_DURATION - 1.0:
+        print(f"WARNING: script is short: {MIN_DURATION - t - 1.2:.1f}s of silence pads it to {MIN_DURATION}s. Add lines.")
     total = max(t + 1.2, MIN_DURATION)
     audio = np.zeros(int(total * SR) + SR, dtype=np.float32)
     for ln in lines:

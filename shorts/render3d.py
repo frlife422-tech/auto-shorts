@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from . import fx as fxplan
 from .render import FPS, H, ROOT, SR, W, Renderer
 
 ENGINE = ROOT / "engine3d"
@@ -91,6 +92,7 @@ def render_episode_3d(ep_path: Path, lang: str, out: Path, preview_seconds: floa
     r = Renderer(ep, lang, work)
     total = min(r.total, start_seconds + preview_seconds) if preview_seconds else r.total
 
+    beats = fxplan.plan(r.lines, ep)
     tl = {
         "fps": FPS, "total": r.total, "variant": 0 if lang == "en" else 1,
         "start": ep.get("start", {}),
@@ -99,6 +101,8 @@ def render_episode_3d(ep_path: Path, lang: str, out: Path, preview_seconds: floa
         # times of every spoken "huss" (push-up reps sync to them)
         "beats": {who: [round(w["start"], 3) for ln in r.lines if ln["who"] == who for w in ln["words"]
                         if w["text"].lower().strip(".,!?") in ("huss", "huz")] for who in ("bix", "brutus")},
+        "fx": beats["fx"],
+        "punches": beats["punches"],
     }
     tl_path = work / f"timeline_{lang}.json"
     tl_path.write_text(json.dumps(tl))
@@ -109,17 +113,21 @@ def render_episode_3d(ep_path: Path, lang: str, out: Path, preview_seconds: floa
         wf.setnchannels(1)
         wf.setsampwidth(2)
         wf.setframerate(SR)
-        wf.writeframes((np.clip(r.audio[a0:a1], -1, 1) * 32767).astype(np.int16).tobytes())
+        voice_sfx = fxplan.mix(r.audio, beats["sfx"])
+        wf.writeframes((np.clip(voice_sfx[a0:a1], -1, 1) * 32767).astype(np.int16).tobytes())
 
     out.parent.mkdir(parents=True, exist_ok=True)
     music = ROOT / "assets" / "music" / ep.get("music", "default.mp3")
     cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(FPS), "-i", "-", "-i", str(wav_path)]
     if music.exists():
-        vol = ep.get("music_volume", 0.12)
+        # the music sits higher now, but ducks under every word and sound effect (sidechain compression)
+        vol = 1.8 * ep.get("music_volume", 0.11)
         cmd += ["-stream_loop", "-1", "-i", str(music), "-filter_complex",
-                f"[2:a]volume={vol},afade=t=out:st={max(total - start_seconds - 1.5, 0)}:d=1.5[m];"
-                "[1:a][m]amix=inputs=2:duration=first:normalize=0[a]", "-map", "0:v", "-map", "[a]"]
+                "[1:a]asplit=2[v][sc];"
+                f"[2:a]volume={vol}[m0];[m0][sc]sidechaincompress=threshold=0.015:ratio=6:attack=20:release=400[md];"
+                f"[md]afade=t=out:st={max(total - start_seconds - 1.5, 0)}:d=1.5[m];"
+                "[v][m]amix=inputs=2:duration=first:normalize=0[a]", "-map", "0:v", "-map", "[a]"]
     else:
         cmd += ["-map", "0:v", "-map", "1:a"]
     cmd += ["-c:v", "libx264", "-preset", os.environ.get("X264_PRESET", "medium"), "-crf", "19",

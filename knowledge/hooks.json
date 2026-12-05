@@ -1,0 +1,13 @@
+{
+  "_doc": "Hook formulas for the first line + banner. Fill the blanks; keep the banner under 9 words. Track which formula each episode used in its tags (hook:<id>).",
+  "formulas": [
+    {"id": "shout-name", "pattern": "<NAME>! <absurd news>!", "example": "Brutus! It's Friday night! Everybody is going to the party!"},
+    {"id": "except-x", "pattern": "Everybody <does fun thing>... except <character>", "example": "In this town, everybody goes out partying... except Brutus"},
+    {"id": "pov", "pattern": "POV: <relatable situation>", "example": "POV: payday lasted 30 seconds"},
+    {"id": "never-ever", "pattern": "<character> has never <done X>. Today he does.", "example": "Bix has never done leg day. Today he does."},
+    {"id": "bet", "pattern": "I bet you can't <tiny challenge>", "example": "I bet you can't do ONE push-up"},
+    {"id": "how-much", "pattern": "How much is <thing>? / <character> has <tiny amount>", "example": "Bix has 3 dollars for Christmas gifts"},
+    {"id": "wrong-answer", "pattern": "Ask a lazy guy and a gym bro the same question", "example": "What do you do at 5 a.m.?"},
+    {"id": "countdown", "pattern": "Day <N> of <goal>", "example": "Day 1 of New Year's resolutions (it's also the last)"}
+  ]
+}
