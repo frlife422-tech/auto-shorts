@@ -30,6 +30,8 @@ SFX = {
     "riser": ("short cartoon suspense riser build-up whoosh", 1.2),
     "sparkle": ("magical sparkle chime twinkle, short", 0.8),
     "grunt": ("strong man effort grunt lifting a weight, cartoon", 0.7),
+    "clap": ("two hands meeting in a loud crisp high five slap, single hit, no voices", 0.5),
+    "pat": ("soft friendly pat on the shoulder, hand on a cotton t-shirt, single muffled tap", 0.5),
 }
 
 

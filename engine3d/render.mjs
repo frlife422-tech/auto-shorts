@@ -23,6 +23,11 @@ page.on('console', (m) => { if (m.type() === 'error') process.stderr.write(`cons
 await page.goto('file://' + path.join(here, 'scene.html'));
 await page.waitForFunction(() => window.ready === true);
 await page.evaluate((t) => window.loadTimeline(t), tl);
+if (a === 'plan') {   // print the movement plan's sound cues (contacts) and stop
+  process.stdout.write(JSON.stringify(await page.evaluate(() => window.planSummary())));
+  await browser.close();
+  process.exit(0);
+}
 
 const out = process.stdout;
 const write = (buf) => new Promise((res) => (out.write(buf) ? res() : out.once('drain', res)));

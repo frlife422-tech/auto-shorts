@@ -23,6 +23,9 @@ The rules every new episode is written and rendered against. Each rule says wher
 
 ## 2. Acting (engine `act` values)
 talk, point, flex, curl, squat, lift (barbell), run (treadmill / jogging), shrug, angry, shocked, jump, facepalm, sit, sit_eat, phone, plank, pushup, flop, walk(auto), idle.
+- **Contacts** (the speaker walks up and touches the other; the other reacts automatically): `highfive`, `pat`
+  (hand on shoulder), `shove` (knock-back; add `"react_act": "flop"` to make them fall). 1–2 per episode, on the
+  line that *is* the beat. See `animation_techniques.md`.
 - Locations (`"set"`): `apartment` (marks: couch, gym, tv, floor, door…), `gym` (treadmill, treadmill2, rack, bench,
   mirror, dumbbells), `street` (atm, shop, bank, bench, lamp). left/right/center/floor/door exist everywhere; old names
   map to the closest spot. See `style_research.md` for why.

@@ -203,8 +203,8 @@ SETS.gym = (set) => {   // a real gym: "IRON TEMPLE" — rubber floor, mirror wa
   box(14, 0.35, 0.05, 0xd8322f, set, 0, 1.05, -2.98);         // red stripe
   box(0.05, 0.35, 12, 0xd8322f, set, -4.98, 1.05, 2.5);
   box(0.05, 0.35, 12, 0xd8322f, set, 4.98, 1.05, 2.5);
-  texBox(4.2, 1.05, 0.06, signTexture('IRON TEMPLE', '#111214', '#ffd400', 1024, 256, 170), set, -2.3, 3.4, -2.96, 0x111214);
-  texBox(2.2, 0.55, 0.05, signTexture('NO PAIN NO GAIN', '#d8322f', '#ffffff', 1024, 256, 120), set, 3.0, 3.3, -2.96, 0xd8322f);
+  texBox(2.4, 0.62, 0.06, signTexture('IRON TEMPLE', '#111214', '#ffd400', 1024, 256, 165), set, -2.65, 2.95, -2.96, 0x111214);
+  texBox(1.6, 0.42, 0.05, signTexture('NO PAIN NO GAIN', '#d8322f', '#ffffff', 1024, 256, 120), set, 3.35, 2.95, -2.96, 0xd8322f);
   box(3.6, 2.3, 0.05, 0xcfe3f5, set, 0.4, 2.0, -2.97, { metalness: 0.5, roughness: 0.08 }); // mirror wall
   box(3.75, 2.45, 0.04, 0x9aa3b0, set, 0.4, 2.0, -3.0);
   for (const x of [-3.6, -1.2, 1.2, 3.6]) box(1.4, 0.08, 0.3, 0xfff6dd, set, x, 4.2, 0.2, { emissive: 0xfff1cc, emissiveIntensity: 1.2 }); // lamps
@@ -259,7 +259,7 @@ SETS.street = (set) => {   // the street outside: pizza place, bank with an ATM,
   box(30, 0.18, 0.3, 0xd8d4c8, set, 0, 0.09, 2.95);           // curb
   const shop = (x, w, wall, awning, sign, signBg, signFg) => {
     box(w, 7, 0.4, wall, set, x, 3.5, -3.2);
-    texBox(w * 0.8, 0.7, 0.08, signTexture(sign, signBg, signFg, 1024, 256, 150), set, x, 3.15, -2.96, 0x222222);
+    texBox(Math.min(w * 0.62, 2.1), 0.6, 0.08, signTexture(sign, signBg, signFg, 1024, 256, 150), set, x, 3.05, -2.96, 0x222222);
     for (let i = 0; i < 6; i++) box(w / 6 - 0.02, 0.12, 0.9, i % 2 ? 0xffffff : awning, set, x - w / 2 + (i + 0.5) * w / 6, 2.55, -2.6);
     box(w * 0.55, 1.6, 0.06, 0xbfe6ff, set, x - w * 0.12, 1.25, -2.98, { emissive: 0x9fd8ff, emissiveIntensity: 0.35 });
     box(0.9, 2.0, 0.06, 0x5b3a22, set, x + w * 0.3, 1.0, -2.98);   // door
@@ -327,8 +327,12 @@ function phone() {
 }
 function barbell() {
   const g = new THREE.Group();
-  box(1.9, 0.05, 0.05, 0xb8b8c0, g, 0, 0, 0);
-  for (const sx of [-0.82, 0.82]) { box(0.07, 0.4, 0.4, 0xd8322f, g, sx, 0, 0); box(0.05, 0.28, 0.28, 0x222226, g, sx * 1.07, 0, 0); }
+  box(2.6, 0.055, 0.055, 0xb8b8c0, g, 0, 0, 0);                     // bar: wider than Brutus' grip
+  for (const sx of [-1, 1]) {
+    box(0.09, 0.46, 0.46, 0xd8322f, g, sx * 1.02, 0, 0);               // big plates, outside the hands
+    box(0.07, 0.34, 0.34, 0x222226, g, sx * 1.1, 0, 0);
+    box(0.05, 0.1, 0.1, 0x8a8a92, g, sx * 1.16, 0, 0);                 // collars
+  }
   return g;
 }
 const PROPS = { dumbbell, pizza: pizzaSlice, phone, barbell };
@@ -483,7 +487,7 @@ function holdProp(c, kind) {
 
 // ------------------------------------------------------------------ poses
 // A pose is a plain object of joint angles plus hips height (hy) and squash (sq); every value blends smoothly.
-const ZERO = { y: 0, hy: 0, tilt: 0, roll: 0, sq: 0, torsoX: 0, torsoZ: 0, headX: 0, headY: 0, headZ: 0,
+const ZERO = { y: 0, hy: 0, tilt: 0, roll: 0, sq: 0, torsoX: 0, torsoY: 0, torsoZ: 0, headX: 0, headY: 0, headZ: 0,
   shX: [0, 0], shZ: [0.08, -0.08], elX: [0, 0], elZ: [0, 0], legX: [0, 0] };
 const clonePose = (p) => JSON.parse(JSON.stringify(p));
 const LOW = new Set(['sit', 'sit_eat', 'plank', 'pushup', 'flop', 'squat']);
@@ -638,8 +642,42 @@ function pose(act, t, mouth, who, abs = t, v = 0, walk = null) {
     case 'walk': {
       const w = walk ? Math.sin(walk.phase) : 0, a = walk ? walk.amp : 0;
       p.legX = [0.6 * w * a, -0.6 * w * a]; p.shX = [-0.5 * w * a, 0.5 * w * a];
+      p.elX = [-0.35 * a - 0.25 * Math.max(0, w) * a, -0.35 * a - 0.25 * Math.max(0, -w) * a];   // arms bend on the forward swing
       p.y = Math.abs(Math.cos(walk ? walk.phase : 0)) * 0.05 * a; p.torsoX = 0.06 * a; p.roll = 0.03 * w * a;
-      p.torsoZ = 0;
+      p.torsoZ = 0; p.torsoY = 0.12 * w * a; p.headY = -0.08 * w * a;   // shoulders counter the hips, head stays on target
+      p.headX = -0.03 * a + 0.02 * Math.cos(2 * (walk ? walk.phase : 0)) * a;
+      break;
+    }
+    case 'highfive': {   // u: time from the slap (arm itself is driven by IK in applyContacts)
+      const u = contactU(who, abs);
+      const hop = u > 0.02 && u < 0.4 ? bump((u - 0.02) / 0.38) : 0;
+      p.y = 0.12 * hop; p.sq = -0.07 * bump((u + 0.02) / 0.1) + 0.04 * hop;
+      p.torsoZ += 0.06; p.headX = -0.12 - talkBob; p.shZ = [0.25, -0.25];
+      break;
+    }
+    case 'pat':
+      p.headX = -talkBob; p.torsoX = 0.05;
+      break;
+    case 'patted': {     // dips a little under each pat
+      const u = contactU(who, abs);
+      const d = u > -0.05 && u < 0.75 ? Math.max(0, Math.sin((u + 0.05) * Math.PI / 0.4)) : 0;
+      p.y = -0.025 * d; p.sq = -0.03 * d; p.headX = 0.06 * d - talkBob;
+      break;
+    }
+    case 'shove': {      // lean in and drive both arms forward (hands by IK)
+      const u = contactU(who, abs);
+      const k = ease((u + 0.35) / 0.35) * (1 - ease((u - 0.25) / 0.5));
+      p.torsoX = 0.32 * k - 0.1 * ease((u + 0.6) / 0.25) * (1 - ease((u + 0.35) / 0.2));   // tiny wind-up back, then drive
+      p.legX = [-0.35 * k, 0.25 * k]; p.headX = 0.08 * k - talkBob; p.shZ = [0.15, -0.15];
+      break;
+    }
+    case 'stumble': {    // knocked back: arms windmill, torso thrown back, quick scissor steps, then recover
+      const u = Math.max(0, contactU(who, abs)), k = Math.exp(-u * 2.2);
+      const wm = Math.sin(abs * 14);
+      p.torsoX = -0.38 * k; p.headX = -0.25 * k - talkBob; p.headZ += 0.1 * k * Math.sin(abs * 9);
+      p.shX = [-1.2 * k + 1.0 * wm * k, -1.2 * k - 1.0 * wm * k]; p.shZ = [0.9 * k + 0.08, -0.9 * k - 0.08];
+      p.elX = [-0.6 * k, -0.6 * k]; p.legX = [0.45 * k * Math.sin(abs * 16), -0.45 * k * Math.sin(abs * 16)];
+      p.y = 0.04 * k * Math.abs(Math.sin(abs * 16));
       break;
     }
     default: // idle
@@ -664,7 +702,7 @@ function applyPose(c, p, x, z, rotY, y = 0) {
   c.root.scale.set(1 - p.sq * 0.5, 1 + p.sq, 1 - p.sq * 0.5);
   c.hips.position.y = p.hy + p.y;
   c.hips.rotation.set(p.tilt, 0, p.roll);
-  c.torso.rotation.set(p.torsoX, 0, p.torsoZ);
+  c.torso.rotation.set(p.torsoX, p.torsoY, p.torsoZ);
   c.neck.rotation.set(p.headX, p.headY, p.headZ);
   // positive shZ pairs [a, -a] lift both arms outward
   c.arms.forEach((a, i) => { a.sh.rotation.set(p.shX[i], 0, -p.shZ[i]); a.elbow.rotation.set(p.elX[i], 0, -p.elZ[i]); });
@@ -748,7 +786,10 @@ function along(mv, d) {   // point at distance d along a move's path
   }
   return pts[pts.length - 1];
 }
-function moveDist(mv, t) { return mv.len * ease((t - mv.t0) / (mv.t1 - mv.t0)); }
+function moveDist(mv, t) {
+  const k = clamp((t - mv.t0) / (mv.t1 - mv.t0));
+  return mv.len * (mv.knock ? 1 - Math.pow(1 - k, 3) : ease(k));   // a shove starts at full speed
+}
 function activeMove(who, t) {
   let m = null;
   for (const mv of PLAN[who].moves) { if (mv.t0 <= t) m = mv; else break; }
@@ -761,8 +802,34 @@ function posAt(who, t) {
   return along(mv, moveDist(mv, t));
 }
 
+// Physical interactions: the speaker walks up to the other one and touches them; the other reacts.
+const CONTACT = { highfive: 'highfive', pat: 'patted', shove: 'stumble' };
+const CONTACT_ACTS = new Set(['highfive', 'pat', 'patted', 'shove', 'stumble']);
+const CONTACT_GAP = { highfive: 0.62, pat: 0.3, shove: 0.2 };   // extra room between the two bodies
+function contactU(who, t) {      // time from the nearest contact this character takes part in
+  let best = 99;
+  for (const c of (PLAN && PLAN.contacts) || []) {
+    if (c.init !== who && c.recv !== who) continue;
+    if (Math.abs(t - c.t) < Math.abs(best)) best = t - c.t;
+  }
+  return best;
+}
+function addContact(kind, init, t, li) {
+  const recv = OTHER[init];
+  PLAN.contacts.push({ kind, init, recv, t, li });
+  // the other one's reaction starts at the touch, not at the start of the line
+  for (const e of PLAN[recv].events) if (e.li === li) e.t0 = Math.max(e.t0, t - (kind === 'highfive' ? 0.6 : 0.05));
+  if (kind !== 'shove') return;
+  // shove: knocked back ~0.9 m, fast at first then sliding to a stop
+  const a = posAt(recv, t), side = Math.sign(a[0] - posAt(init, t)[0]) || 1;
+  let d = 0.9;
+  while (d > 0.2 && (a[0] + side * d < BOUNDS[0] + 0.2 || a[0] + side * d > BOUNDS[1] - 0.2 ||
+    SET.obst.some((r) => segHitsRect(a[0], a[1], a[0] + side * d, a[1], [r[0] - RAD[recv], r[1] + RAD[recv], r[2] - RAD[recv], r[3] + RAD[recv]])))) d -= 0.1;
+  const path = [a, [a[0] + side * d, a[1]]];
+  PLAN[recv].moves.push({ trigger: t, t0: t, t1: t + 0.5, path, cum: [0, d], len: d, act: 'stumble', knock: true });
+}
 function buildPlan() {
-  PLAN = {};
+  PLAN = { contacts: [] };
   for (const who of ['bix', 'brutus']) {
     const st = (TL.start && TL.start[who]) || {};
     // a mark given in the very first line is where the character already stands when the video opens
@@ -773,8 +840,9 @@ function buildPlan() {
     TL.lines.forEach((ln, li) => {
       const speaking = ln.who === who;
       const next = { ...cur };
-      next.act = speaking ? (ln.act || 'talk') : (ln.react_act || (cur.act === 'talk' ? 'idle' : cur.act));
+      next.act = speaking ? (ln.act || 'talk') : (ln.react_act || (CONTACT[ln.act] || (cur.act === 'talk' ? 'idle' : cur.act)));
       if (speaking && ln.mark) next.mark = ln.mark;
+      if (speaking && CONTACT[ln.act] && !ln.mark) next.mark = '@c' + li;   // walk up to the other one
       if (!speaking && ln.react_mark) next.mark = ln.react_mark;
       next.emo = speaking ? (ln.emo || 'neutral') : (ln.react || 'neutral');
       if (speaking && 'prop' in ln) next.prop = ln.prop;
@@ -797,9 +865,18 @@ function buildPlan() {
     const t0 = ch.t + pre;
     const a = posAt(who, t0), o = posAt(OTHER[who], t0), r = RAD[OTHER[who]] * 0.8;
     let b = markPos(ev[ch.i].mark);
+    const kind = ev[ch.i].mark.startsWith('@c') ? TL.lines[ev[ch.i].li].act : null;
+    if (kind) {      // contact: stand right beside the other one, same depth, so the camera sees both faces
+      const dist = RAD[who] + RAD[OTHER[who]] + CONTACT_GAP[kind];
+      const ok = (x) => x > BOUNDS[0] + 0.3 && x < BOUNDS[1] - 0.3 &&
+        !SET.obst.some((r) => inRect(x, o[1], [r[0] - RAD[who], r[1] + RAD[who], r[2] - RAD[who], r[3] + RAD[who]]));
+      let side = Math.sign(a[0] - o[0]) || 1;
+      if (!ok(o[0] + side * dist)) side = -side;
+      b = [clamp(o[0] + side * dist, BOUNDS[0] + 0.3, BOUNDS[1] - 0.3), o[1]];
+    }
     // never stop on top of the other one: keep a body's width between them
     const gap = (RAD[who] + RAD[OTHER[who]]) * 1.5, dx = b[0] - o[0], dz = b[1] - o[1];
-    if (Math.hypot(dx, dz) < gap) {
+    if (!kind && Math.hypot(dx, dz) < gap) {
       const dir = Math.abs(dx) > 0.05 ? Math.sign(dx) : (b[0] < 0 ? -1 : 1);
       b = [clamp(o[0] + dir * gap, BOUNDS[0] + 0.3, BOUNDS[1] - 0.3), b[1]];
     }
@@ -807,16 +884,17 @@ function buildPlan() {
     const cum = [0];
     for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
     const len = cum[cum.length - 1];
-    if (len < 0.05) continue;
     const dur = clamp(len / SPEED[who], 0.45, 2.4) * 1.25;   // the ease-in/out is slower at both ends
-    PLAN[who].moves.push({ trigger: ch.t, t0, t1: t0 + dur, path, cum, len });
+    if (len >= 0.05) PLAN[who].moves.push({ trigger: ch.t, t0, t1: t0 + dur, path, cum, len });
+    if (kind) addContact(kind, who, (len >= 0.05 ? t0 + dur : ch.t) + 0.45, ev[ch.i].li);
   }
+  for (const who of ['bix', 'brutus']) PLAN[who].moves.sort((p, q) => p.t0 - q.t0);
   // act segments: the walk takes over during each move; acts that start mid-walk wait for the arrival
   for (const who of ['bix', 'brutus']) {
     const segs = PLAN[who].events.map((e) => ({ t0: e.t0, act: e.act, li: e.li }));
     for (const mv of PLAN[who].moves) {
-      for (const sg of segs) if (sg.act !== 'walk' && sg.t0 >= mv.trigger && sg.t0 < mv.t1) sg.t0 = mv.t1;
-      segs.push({ t0: mv.trigger, act: 'walk', li: -2, mv });
+      for (const sg of segs) if (sg.act !== 'walk' && sg.t0 >= mv.trigger && sg.t0 < mv.t1 && !(mv.knock && sg.act === 'stumble')) sg.t0 = mv.t1;
+      segs.push({ t0: mv.trigger, act: mv.act || 'walk', li: -2, mv });
     }
     segs.sort((p, q) => p.t0 - q.t0 || (p.act === 'walk') - (q.act === 'walk') || p.li - q.li);
     const out = [];
@@ -846,6 +924,11 @@ function buildPlan() {
       if (sg.act === 'jump') for (let k = 0; sg.t0 + 0.62 * k + 0.51 < end; k++) add(sg.t0 + 0.62 * k + 0.51, 0.7);
     });
   }
+  for (const ct of PLAN.contacts) {        // a little burst where hands meet / the pushed one skids
+    const a = posAt(ct.init, ct.t), r = posAt(ct.recv, ct.t);
+    if (ct.kind === 'highfive') PLAN.dust.push({ t: ct.t, x: (a[0] + r[0]) / 2, z: (a[1] + r[1]) / 2 + 0.12, y: 1.3, size: 0.45 });
+    if (ct.kind === 'shove') { const e = posAt(ct.recv, ct.t + 0.5); PLAN.dust.push({ t: ct.t + 0.35, x: e[0], z: e[1], size: 0.7 }); }
+  }
 }
 
 function segIndex(who, t) {
@@ -861,7 +944,7 @@ function eventAt(who, t) {
 }
 
 function rawPose(who, sg, t, mouth) {
-  if (sg.act === 'walk') {
+  if (sg.act === 'walk' && sg.mv) {
     const mv = sg.mv;
     const d = t < mv.t0 ? 0 : t >= mv.t1 ? mv.len : moveDist(mv, t);
     const v = (moveDist(mv, Math.min(t + 0.03, mv.t1)) - moveDist(mv, Math.max(t - 0.03, mv.t0))) / 0.06;
@@ -869,6 +952,50 @@ function rawPose(who, sg, t, mouth) {
     return pose('walk', t - sg.t0, 0, who, t, 0, { phase: (d / STRIDE[who]) * Math.PI, amp });
   }
   return pose(sg.act, t - sg.t0, mouth, who, t, Math.max(sg.li, 0));
+}
+// Distal parts (head, forearms) react later and overshoot when the body changes pose, like real flesh and
+// clothes: each joint value is the pose history convolved with a damped-spring impulse response.
+// The pose is a pure function of t, so this stays deterministic across render workers.
+function springKernel(w, z, n = 20, dt = 1 / 30) {
+  const wd = w * Math.sqrt(1 - z * z), k = [];
+  for (let i = 0; i < n; i++) { const tt = (i + 1) * dt; k.push(Math.exp(-z * w * tt) * Math.sin(wd * tt)); }
+  const sum = k.reduce((a, b) => a + b, 0);
+  return k.map((v) => v / sum);
+}
+const K_LOOSE = springKernel(13, 0.38), K_MID = springKernel(16, 0.5), K_BODY = springKernel(19, 0.68);
+const CYCLIC = new Set(['walk', 'run', 'pushup', 'jump', 'squat', 'curl', 'lift', 'flex', 'angry', 'stumble', 'shocked']);
+const POSE_CACHE = new Map();
+function filteredPose(who, t, mouth) {
+  const now = poseAt(who, segIndex(who, t), t, mouth);
+  const act = PLAN[who].segs[segIndex(who, t)].act;
+  const hist = [];
+  const f0 = Math.round(t * 30);
+  for (let i = 0; i < K_LOOSE.length; i++) {
+    // history on the 30 fps grid, cached: consecutive frames reuse 19 of the 20 poses
+    const fi = Math.max(0, f0 - i - 1), key = who + fi;
+    let h = POSE_CACHE.get(key);
+    if (!h) {
+      const tt = fi / 30;
+      h = poseAt(who, segIndex(who, tt), tt, mouthAt(who, tt));
+      if (POSE_CACHE.size > 400) POSE_CACHE.clear();
+      POSE_CACHE.set(key, h);
+    }
+    hist.push(h);
+  }
+  const filt = (key, K, j) => hist.reduce((a, h, i) => a + K[i] * (j === undefined ? h[key] : h[key][j]), 0);
+  const out = now;
+  // the head always follows through; arms and torso only when they are not in a rhythmic cycle
+  out.headX = filt('headX', K_LOOSE); out.headZ = filt('headZ', K_LOOSE);
+  if (!CYCLIC.has(act)) {
+    for (const j of [0, 1]) {
+      out.shX[j] = filt('shX', K_MID, j); out.shZ[j] = filt('shZ', K_MID, j);
+      out.elX[j] = filt('elX', K_LOOSE, j); out.elZ[j] = filt('elZ', K_LOOSE, j);
+    }
+    out.torsoX = filt('torsoX', K_BODY); out.torsoZ = filt('torsoZ', K_BODY); out.torsoY = filt('torsoY', K_BODY);
+  }
+  // talking: the head nods into stressed words
+  if (mouth > 0.05) out.headX += 0.1 * punchAt(t);
+  return out;
 }
 function poseAt(who, i, t, mouth, depth = 0) {
   const sg = PLAN[who].segs[i];
@@ -893,6 +1020,10 @@ function desiredHeading(who, t) {
   if (sg.act === 'plank' || sg.act === 'pushup') return Math.PI / 2;
   if (sg.act === 'flop' || sg.act === 'sit' || sg.act === 'sit_eat') return 0;
   const o = posAt(OTHER[who], t);
+  if (CONTACT_ACTS.has(sg.act) && Math.abs(contactU(who, t)) < 1.4) {   // turn into the touch (3/4 view)
+    const k = 1 - ease((Math.abs(contactU(who, t)) - 0.8) / 0.6);
+    return Math.atan2(o[0] - x, 4.0) * 0.6 * (1 - k) + Math.sign(o[0] - x) * (sg.act === 'patted' ? 0.35 : 0.85) * k;
+  }
   return Math.atan2(o[0] - x, 4.0) * 0.6;   // face the camera, slightly toward the other one
 }
 function headingAt(who, t) {   // smoothed over the last ~0.3 s (pure function of t)
@@ -933,6 +1064,7 @@ function reach(who, act) {
   if (act === 'flop' || act === 'plank' || act === 'pushup') return r + 0.75;
   if (act === 'squat' || act === 'lift') return r + 0.35;
   if (act === 'jump' || act === 'shocked' || act === 'flex' || act === 'angry' || act === 'run') return r + 0.2;
+  if (CONTACT_ACTS.has(act)) return r - 0.05;
   return r + 0.1;
 }
 function rawPush(who, t) {
@@ -966,13 +1098,13 @@ function elevAt(x, z) {      // standing on something raised (treadmill deck)
   return e;
 }
 
-function placeCharacter(who, t) {
+function placeCharacter(who, t, quick = false) {
   const c = CHARS[who];
   const ev = eventAt(who, t);
   const i = segIndex(who, t);
   const sg = PLAN[who].segs[i];
   const mouth = mouthAt(who, t);
-  const p = poseAt(who, i, t, mouth);
+  const p = quick ? poseAt(who, i, t, mouth) : filteredPose(who, t, mouth);
   const [x, z] = placeAt(who, t);
   const rotY = headingAt(who, t);
   // head + eyes toward the other character
@@ -981,9 +1113,12 @@ function placeCharacter(who, t) {
   const w = lookWeight(who, t) * (1 - clamp(Math.abs(p.tilt) / 0.5)) * (sg.act === 'walk' ? 0 : 1);
   p.headY += w * clamp(rel, -0.75, 0.75);
   applyPose(c, p, x, z, rotY, elevAt(x, z));
-  setFace(c, ev.emo, mouth, t, w * clamp(rel / 0.6, -1, 1));
+  // listening eyes are never frozen: quick darts every second or so (snap, no in-betweens)
+  const slot = Math.floor((t + c.blinkSeed) / 1.15), hsh = Math.abs(Math.sin(slot * 91.7 + c.blinkSeed * 13)) % 1;
+  const dart = mouth < 0.05 && hsh > 0.45 ? (Math.abs(Math.sin(slot * 37.3)) % 1 - 0.5) * 0.7 : 0;
+  setFace(c, ev.emo, mouth, t, clamp(w * clamp(rel / 0.6, -1, 1) + dart, -1, 1));
   const act = sg.act;
-  const prop = act === 'curl' ? 'dumbbell' : act === 'sit_eat' ? 'pizza' : act === 'phone' ? 'phone' : act === 'lift' ? 'barbell' : ev.prop;
+  const prop = act === 'curl' ? 'dumbbell' : act === 'sit_eat' ? 'pizza' : act === 'phone' ? 'phone' : ev.prop;
   holdProp(c, prop);
   return { c, act };
 }
@@ -1087,6 +1222,98 @@ const dustTex = canvasTex(128, 128, (g) => {
   g.fillStyle = gr; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill();
 });
 const DUST = [];
+// ------------------------------------------------------------------ contacts: two-bone arm IK
+// Puts the hand on a world-space target: law of cosines for the elbow, the elbow pointing down/back/out.
+const _v = () => new THREE.Vector3();
+function solveArm(c, i, target, w) {
+  if (w <= 0.001) return;
+  const a = c.arms[i], parent = a.sh.parent, L1 = c.s.armLen * 0.5, L2 = c.s.armLen * 0.5 + 0.07;
+  const S = a.sh.position.clone(), T = parent.worldToLocal(target.clone());
+  const D = T.clone().sub(S), dist = clamp(D.length(), Math.abs(L1 - L2) + 0.02, L1 + L2 - 0.005);
+  const dn = D.normalize();
+  const pole = new THREE.Vector3(a.side * 0.45, -1, -0.55).normalize();
+  let perp = pole.clone().addScaledVector(dn, -pole.dot(dn));
+  if (perp.lengthSq() < 1e-6) perp = new THREE.Vector3(0, 0, -1);
+  perp.normalize();
+  const A = Math.acos(clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1));
+  const u = dn.clone().multiplyScalar(Math.cos(A)).addScaledVector(perp, Math.sin(A)).normalize();   // upper arm
+  const E = S.clone().addScaledVector(u, L1);
+  const f = S.clone().addScaledVector(dn, dist).sub(E).normalize();                                  // forearm
+  const Y = u.clone().negate();
+  let Z = f.clone().addScaledVector(u, -f.dot(u));
+  if (Z.lengthSq() < 1e-6) Z = perp.clone().negate().addScaledVector(u, perp.dot(u));
+  Z.normalize();
+  const X = _v().crossVectors(Y, Z).normalize();
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
+  a.sh.quaternion.slerp(q, w);
+  const bend = Math.acos(clamp(f.dot(u), -1, 1));
+  a.elbow.rotation.set(lerp(a.elbow.rotation.x, -bend, w), 0, lerp(a.elbow.rotation.z, 0, w));
+}
+const nearArm = (c, pt) => {   // the arm on the side of a world point
+  const d = c.arms.map((a) => a.sh.getWorldPosition(_v()).distanceTo(pt));
+  return d[0] < d[1] ? 0 : 1;
+};
+const ramp = (u, a, b, c2, d) => ease((u - a) / (b - a)) * (1 - ease((u - c2) / (d - c2)));
+const BAR = barbell(); scene.add(BAR); BAR.visible = false;
+function applyContacts(t) {
+  for (const ct of PLAN.contacts) {
+    const u = t - ct.t;
+    if (u < -0.9 || u > 1.3) continue;
+    const I = CHARS[ct.init], R = CHARS[ct.recv];
+    if (ct.kind === 'highfive') {
+      const pi = I.root.position, pr = R.root.position;
+      const M = new THREE.Vector3((pi.x + pr.x) / 2, 1.38, (pi.z + pr.z) / 2 + 0.12);
+      const w = ramp(u, -0.75, -0.45, 0.45, 0.8);
+      for (const c of [I, R]) {
+        const away = Math.sign(c.root.position.x - M.x) || 1;
+        // wind-up (pulled back and up) -> slap at the meeting point -> rebound
+        const back = u < 0 ? 0.38 * (1 - ease((u + 0.42) / 0.42)) : 0.16 * bump(clamp(u / 0.35, 0, 0.999));
+        const up = u < 0 ? 0.22 * (1 - ease((u + 0.42) / 0.42)) : -0.12 * ease(u / 0.4);
+        const tgt = M.clone().add(new THREE.Vector3(away * (0.07 + back), up, 0));
+        solveArm(c, nearArm(c, M), tgt, w);
+      }
+    } else if (ct.kind === 'pat') {
+      R.root.updateMatrixWorld(true);
+      const bounce = 0.07 * Math.max(0, Math.sin((u + 0.05) * Math.PI / 0.2)) * (u > -0.05 && u < 0.75 ? 1 : 0);
+      let tgt;
+      if (R.height < I.height - 0.15) {
+        // the tall one pats the short one on top of the head: reads from the front, and the size gap is the joke
+        tgt = R.head.getWorldPosition(_v()).add(new THREE.Vector3(0, R.s.head / 2 + (ct.recv === 'bix' ? 0.26 : 0.08) + bounce, 0.09));
+      } else {
+        const k = nearArm(R, I.root.position.clone().setY(1.2));
+        tgt = R.arms[k].sh.getWorldPosition(_v()).add(new THREE.Vector3(0, 0.16 + bounce, 0.06));
+      }
+      solveArm(I, nearArm(I, tgt), tgt, ramp(u, -0.7, -0.35, 0.85, 1.2));
+    } else if (ct.kind === 'shove') {
+      const chest = R.torso.getWorldPosition(_v()).add(new THREE.Vector3(0, R.s.torsoH * 0.55, 0));
+      const toR = chest.clone().sub(I.root.position).setY(0).normalize();
+      const pull = u < 0 ? 0.35 * (1 - ease((u + 0.35) / 0.35)) : 0;     // hands start back, then drive through
+      const w = ramp(u, -0.55, -0.3, 0.2, 0.5);
+      for (const i of [0, 1]) {
+        const side = new THREE.Vector3(-toR.z, 0, toR.x).multiplyScalar((i ? 1 : -1) * 0.2);
+        solveArm(I, i, chest.clone().addScaledVector(toR, -pull - 0.05).add(side), w);
+      }
+    }
+  }
+  // overhead press: the bar follows a real bar path (in front of the face, then over the head to lockout)
+  // and both hands are put on it by IK, so the grip is always on the bar
+  BAR.visible = false;
+  for (const who of ['bix', 'brutus']) {
+    const c = CHARS[who], sg = PLAN[who].segs[segIndex(who, t)];
+    if (sg.act !== 'lift') continue;
+    const tt = t - sg.t0, k = ease(0.5 - 0.5 * Math.cos(tt * 3.2)), w = ease(tt / 0.3);
+    const shY = c.s.legLen + c.s.torsoH - c.s.armW / 2, reach = c.s.armLen + 0.07;
+    const y = shY + 0.12 + k * (reach - 0.2), z = 0.36 - 0.26 * ease((k - 0.55) / 0.45);
+    c.root.updateMatrixWorld(true);
+    const grip = c.s.torsoW / 2 + c.s.armW * 0.9;
+    const hands = [-1, 1].map((sd) => c.root.localToWorld(new THREE.Vector3(sd * grip, y, z)));
+    c.arms.forEach((a, i) => solveArm(c, i, hands[a.side < 0 ? 0 : 1], w));
+    BAR.position.copy(hands[0]).add(hands[1]).multiplyScalar(0.5);
+    BAR.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), hands[1].clone().sub(hands[0]).normalize());
+    BAR.visible = true;
+  }
+}
+
 function placeDust(t) {
   let n = 0;
   for (const d of PLAN.dust) {
@@ -1101,7 +1328,7 @@ function placeDust(t) {
       sp.visible = true;
       sp.material.color.set(SET.dust);
       sp.material.opacity = 0.75 * (1 - a / 0.75);
-      sp.position.set(d.x + Math.cos(ang) * r, 0.08 + 0.25 * a + 0.05 * (k % 2), d.z + Math.sin(ang) * r * 0.6);
+      sp.position.set(d.x + Math.cos(ang) * r, (d.y || 0.08) + 0.25 * a + 0.05 * (k % 2), d.z + Math.sin(ang) * r * 0.6);
       const sc = d.size * (0.25 + 0.45 * a / 0.75); sp.scale.set(sc, sc, 1);
     }
   }
@@ -1157,7 +1384,7 @@ function blocked(cam, aim, fov, face, pts) {
   return false;
 }
 function partsAt(who, tt) {   // world positions of the parts that can hide someone, posed at time tt
-  placeCharacter(who, tt);
+  placeCharacter(who, tt, true);
   const c = CHARS[who]; c.root.updateMatrixWorld(true);
   const w = (o) => o.getWorldPosition(new THREE.Vector3());
   return [[w(c.torso).add(new THREE.Vector3(0, 0.3, 0)), who === 'brutus' ? 0.5 : 0.36], [w(c.head), 0.3],
@@ -1168,7 +1395,7 @@ function clearYaw(subject, onHead, s0, s1, width, yaw, py, hf, fov, aimMid = fal
   const ty = onHead ? headWorld(subject).y : bodyCenter(subject).y, fy = headWorld(subject).y;   // same aim as the real shot
   const times = [0.05, 0.3, 0.55, 0.8, 0.97].map((k) => s0 + k * Math.max(s1 - s0, 0.2));
   const parts = times.map((tt) => partsAt(oth, tt));
-  partsAt(oth, tNow);                                         // put them back where they are now
+  placeCharacter(oth, tNow); CHARS[oth].root.updateMatrixWorld(true);   // put them back as they are now (full pose)
   let best = 0, bestHits = 99;
   for (const off of [0, 0.45, -0.45, 0.8, -0.8, 1.15, -1.15]) {
     let hits = 0;
@@ -1201,8 +1428,11 @@ function cameraAt(t) {
   if (li >= 0 && ln.emo === 'shocked' && !ln.shot) shot = 'close';
   // big reactions: wide-angle lens, low and close (exaggerated perspective), for the first ~1.3 s
   if (li >= 0 && !ln.shot && (ln.emo === 'shocked' || ln.emo === 'angry') && (li + variant) % 2 === 0 && t - start < 1.3) shot = 'hero';
+  // a touch between the two is the joke: both in frame from the wind-up to the reaction
+  const touch = li >= 0 && PLAN.contacts.find((c) => t - c.t > -0.85 && t - c.t < 1.1);
+  if (touch) { shot = 'contact'; s0 = touch.t - 0.85; s1 = touch.t + 1.1; }
   // long lines get sub-cuts every ~2.2 s: speaker -> listener's reaction -> speaker from another angle
-  if (li >= 0 && !ln.shot && end - start > 3.0) {
+  if (li >= 0 && !ln.shot && !touch && end - start > 3.0) {
     const n = Math.max(2, Math.round((end - start) / 2.2)), part = Math.min(n - 1, Math.floor((t - start) / ((end - start) / n)));
     s0 = start + part * (end - start) / n; s1 = s0 + (end - start) / n;
     if (part % 2 === 1) { shot = 'close'; subject = listener; }
@@ -1258,6 +1488,11 @@ function cameraAt(t) {
       const mid = bodyCenter(subject).add(h).multiplyScalar(0.5);
       f = frameShot(mid.add(new THREE.Vector3(0, 0.1, 0)), 3.3 - 0.3 * p, yaw * 0.4, 0.25, 0.06, 34); break;
     }
+    case 'contact': {   // tight two-shot at hand height, slightly from the front of the pair
+      const a = CHARS.bix.root.position, b = CHARS.brutus.root.position;
+      const mid = a.clone().add(b).multiplyScalar(0.5); mid.y = 1.05;
+      f = frameShot(mid, Math.abs(a.x - b.x) + 1.7 - 0.15 * p, yaw * 0.5, 0.25, 0.1, 36); break;
+    }
     case 'wide':
       f = frameShot(new THREE.Vector3(-0.3, 0.9, -0.6), 6.5 - 0.5 * p, yaw, 0.6, 0.1, 40); break;
     default: { // two-shot: both bodies in frame
@@ -1281,7 +1516,7 @@ function cameraAt(t) {
   camera.fov = f.fov * (1 - 0.13 * punchAt(t)); camera.updateProjectionMatrix();
   // depth of field: sharp on the subject, background softly blurred (stronger the tighter the shot)
   FOCUS.dist = f.pos.distanceTo(h);
-  FOCUS.aperture = { close: 0.0026, hero: 0.0022, medium: 0.0016, low: 0.0016, side: 0.0012, top: 0.001, two: 0.0009, wide: 0.0004 }[shot] ?? 0.001;
+  FOCUS.aperture = { contact: 0.0009, close: 0.0034, hero: 0.0026, medium: 0.0016, low: 0.0016, side: 0.0012, top: 0.001, two: 0.0009, wide: 0.0004 }[shot] ?? 0.001;
   DEBUG_SHOT = shot + ":" + subject.name;
   camera.position.copy(f.pos);
   camera.lookAt(f.look);
@@ -1314,6 +1549,9 @@ window.renderFrame = (t) => {
   placeCharacter('brutus', t); if (window.debugHide) CHARS[window.debugHide].root.visible = false;
   scene.updateMatrixWorld(true);
   cameraAt(t);
+  scene.updateMatrixWorld(true);
+  applyContacts(t);                 // hands on targets (after the camera's look-ahead re-posed bodies)
+  scene.updateMatrixWorld(true);
   camera.updateMatrixWorld(true);
   placeEmotes(t);
   placeDust(t);
@@ -1324,5 +1562,6 @@ window.renderFrame = (t) => {
 };
 await document.fonts.load('900 100px "Inter Display"').catch(() => {});
 window.debugPlan = () => PLAN;
+window.planSummary = () => ({ contacts: PLAN.contacts.map((c) => ({ kind: c.kind, init: c.init, t: +c.t.toFixed(3) })) });
 window.debugState = () => ({ camPos: camera.position.toArray().map((v) => +v.toFixed(2)), hands: CHARS.brutus.arms.map((a) => a.hand.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2))), bhead: CHARS.brutus.head.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), cam: DEBUG_SHOT, x: DEBUG_EXTRA && DEBUG_EXTRA.map((v) => +(+v).toFixed(2)), bix: [CHARS.bix.root.position.x, CHARS.bix.root.position.z, CHARS.bix.root.rotation.y].map((v) => +v.toFixed(2)), brutus: [CHARS.brutus.root.position.x, CHARS.brutus.root.position.z, CHARS.brutus.root.rotation.y].map((v) => +v.toFixed(2)) });
 window.ready = true;

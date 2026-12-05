@@ -94,7 +94,7 @@
       "react": "shocked",
       "en": "Fine. New deal. One push-up, and I buy you a pizza.",
       "pt": "Beleza. Novo acordo. Uma flexão, e eu te pago uma pizza.",
-      "act": "talk"
+      "act": "pat"
     },
     {
       "who": "bix",
@@ -102,7 +102,7 @@
       "react": "happy",
       "en": "A whole pizza? For one push-up? You drive a hard bargain.",
       "pt": "Uma pizza inteira? Por uma flexão? Você negocia pesado.",
-      "act": "jump"
+      "act": "highfive"
     },
     {
       "who": "bix",

@@ -107,6 +107,10 @@ def render_episode_3d(ep_path: Path, lang: str, out: Path, preview_seconds: floa
     }
     tl_path = work / f"timeline_{lang}.json"
     tl_path.write_text(json.dumps(tl))
+    # sounds for physical contacts, timed by the engine's own movement plan (it knows when hands meet)
+    plan = json.loads(subprocess.run(["node", str(ENGINE / "render.mjs"), str(tl_path), "plan"],
+                                     capture_output=True, text=True, check=True).stdout or "{}")
+    beats["sfx"] += fxplan.contact_sfx(plan.get("contacts", []))
 
     a0, a1 = int(start_seconds * SR), int(total * SR)
     wav_path = work / f"mix_{lang}.wav"

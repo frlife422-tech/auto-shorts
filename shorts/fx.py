@@ -15,7 +15,7 @@ SFX_DIR = ROOT / "assets" / "sfx"
 SR = 48000
 GAIN = {"hit": 0.5, "whoosh": 0.3, "pop": 0.35, "boing": 0.4, "thud": 0.5, "cash": 0.38,
         "sparkle": 0.3, "gulp": 0.4, "trombone": 0.42, "scratch": 0.45, "riser": 0.3, "ding": 0.35,
-        "snore": 0.35, "grunt": 0.35}
+        "snore": 0.35, "grunt": 0.35, "clap": 0.55, "pat": 0.45}
 MONEY = {"money", "dollars", "dollar", "broke", "rich", "paycheck", "salary", "rent", "bills", "cash", "millionaire",
          "dinheiro", "grana", "rico", "salário", "salario", "pobre", "falido", "aluguel", "contas", "milionário", "milionario"}
 OTHER = {"bix": "brutus", "brutus": "bix"}
@@ -120,6 +120,21 @@ def load(name: str) -> np.ndarray:
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(SFX_DIR / f"{name}.mp3"), "-f", "f32le",
                           "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).copy()
+
+
+def contact_sfx(contacts: list) -> list:
+    """Sound cues for touches between the characters (times come from the 3D engine's plan)."""
+    out = []
+    for c in contacts:
+        t, kind = c["t"], c["kind"]
+        if kind == "highfive":
+            out += [{"name": "whoosh", "t": round(t - 0.18, 3)}, {"name": "clap", "t": round(t - 0.01, 3)}]
+        elif kind == "pat":
+            out += [{"name": "pat", "t": round(t + d, 3)} for d in (0.0, 0.4)]
+        elif kind == "shove":
+            out += [{"name": "whoosh", "t": round(t - 0.15, 3)}, {"name": "hit", "t": round(t, 3)},
+                    {"name": "thud", "t": round(t + 0.4, 3)}]
+    return [e for e in out if (SFX_DIR / f"{e['name']}.mp3").exists()]
 
 
 def mix(audio: np.ndarray, events: list) -> np.ndarray:
