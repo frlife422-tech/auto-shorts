@@ -923,7 +923,9 @@ function cameraAt(t) {
       f = frameShot(bodyCenter(subject), 2.0 - 0.2 * p, yaw, -0.75, 0.08, 40); break;
     case 'top': {
       const look = bodyCenter(subject);
-      const pos = look.clone().add(new THREE.Vector3(0.0, 3.2 - 0.4 * p, 1.6));
+      const away = Math.sign(subject.root.position.x - (subject === speaker ? listener : speaker).root.position.x) || 1;
+      // from above, leaning away from the other character so they never stand between us and the face
+      const pos = look.clone().add(new THREE.Vector3(1.0 * away, 3.1 - 0.4 * p, 1.3));
       f = { pos, look: look.add(new THREE.Vector3(0, 0, -0.2)), fov: 40 }; break;
     }
     case 'side': {   // lying / push-up: frame the whole body, from the hips to the head
