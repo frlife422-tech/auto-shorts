@@ -1,6 +1,6 @@
 # Bios
 
-Profile picture: `branding/avatar.png` (all platforms). YouTube banner: `branding/youtube_banner.png`.
+Profile picture: `branding/avatar.png` (all platforms). YouTube banner: `branding/youtube_banner.png` (EN) and `branding/youtube_banner_pt.png` (PT).
 
 ## English
 
