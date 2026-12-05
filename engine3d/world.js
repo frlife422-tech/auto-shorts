@@ -538,12 +538,14 @@ function cameraAt(t) {
   const end = li < 0 ? TL.lines[0].start : ln.end;
   const speaker = CHARS[ln.who], listener = CHARS[ln.who === 'bix' ? 'brutus' : 'bix'];
   const autoShots = ['two', 'close', 'medium', 'close', 'two', 'low', 'close'];
-  let shot = li < 0 ? 'wide' : (ln.shot || autoShots[li % autoShots.length]);
+  // each language gets its own camera cut (different angles, so the two versions are not identical videos)
+  const variant = TL.variant || 0;
+  let shot = li < 0 ? 'wide' : (ln.shot || autoShots[(li + 3 * variant) % autoShots.length]);
   let subject = speaker;
   if (li >= 0 && end - start > 2.8 && t > end - 0.8 && !ln.shot) { shot = 'close'; subject = listener; }
   if (li >= 0 && ln.emo === 'shocked' && !ln.shot) shot = 'close';
   const p = ease((t - start) / Math.max(end - start, 0.5));
-  const yaw = [0, 0.28, -0.22, 0.15, -0.3][Math.max(li, 0) % 5] + 0.05 * Math.sin(t * 0.35);
+  const yaw = (variant ? -1 : 1) * [0, 0.28, -0.22, 0.15, -0.3][(Math.max(li, 0) + 2 * variant) % 5] + 0.05 * Math.sin(t * 0.35);
   const h = headWorld(subject);
   const tilt = subject.hips.rotation.x;
   if (tilt > 0.6 && shot !== 'wide') shot = 'side';          // push-up / plank: profile at floor level
