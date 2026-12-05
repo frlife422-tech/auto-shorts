@@ -76,6 +76,7 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           python make_video.py "episodes/${{ steps.pick.outputs.ep }}.json" --lang "${{ matrix.lang }}"
+          python tools/make_cover.py "episodes/${{ steps.pick.outputs.ep }}.json" "${{ matrix.lang }}"
           python tools/caption.py "episodes/${{ steps.pick.outputs.ep }}.json" "${{ matrix.lang }}" > out/caption.md
       - name: Publish release (video + caption)
         if: steps.pick.outputs.ep
@@ -85,6 +86,7 @@ jobs:
           TAG="ep-${{ steps.pick.outputs.ep }}-${{ matrix.lang }}"
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$TAG" "out/${{ steps.pick.outputs.ep }}_${{ matrix.lang }}.mp4" \
+            "out/${{ steps.pick.outputs.ep }}_${{ matrix.lang }}_cover.jpg" \
             --title "$(head -n1 out/caption.md | sed 's/^# //')" --notes-file out/caption.md
       - name: Mark rendered
         if: steps.pick.outputs.ep

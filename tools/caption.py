@@ -16,7 +16,7 @@ pt = lang == "pt"
 print(f"# {ep['id']} · {title}\n")
 print("**Legenda (copie e cole):**" if pt else "**Caption (copy and paste):**")
 print(f"\n```\n{title}\n\n{desc}\n```\n")
-print("**Gancho na capa:** " + hook if pt else "**Hook / cover text:** " + hook)
+print("**Capa:** arquivo `_cover.jpg` desta Release (Instagram: Editar capa → Adicionar da galeria)." if pt else "**Cover:** the `_cover.jpg` file in this Release (Instagram: Edit cover → Add from camera roll).")
 print("""
 - **YouTube Shorts:** título = primeira linha; descrição = resto.
 - **TikTok:** conta Pessoal; marque "conteúdo gerado por IA"; escolha um som em alta com volume baixinho (5–10%).
