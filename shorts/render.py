@@ -228,7 +228,7 @@ class Renderer:
 
         # call to action at the end
         if cta_on:
-            b = render_banner(CTA[self.lang], 92)
+            b = render_banner((self.ep.get("cta") or CTA)[self.lang], 92)   # an episode can set its own end card
             img.alpha_composite(b, ((W - b.width) // 2, 820 - b.height // 2))
         return img.convert("RGB")
 

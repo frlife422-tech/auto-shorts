@@ -1,0 +1,224 @@
+{
+  "id": "0011",
+  "tags": [
+    "theme:gym",
+    "format:excuses",
+    "gag:pushup",
+    "gag:food",
+    "series:pizza-deal",
+    "hook:bet"
+  ],
+  "set": "apartment",
+  "hook": {
+    "en": "He did ONE push-up for a pizza",
+    "pt": "Ele fez UMA flexão por uma pizza"
+  },
+  "title": {
+    "en": "Bix vs the pizza deal (part 2) #shorts",
+    "pt": "Bix vs o acordo da pizza (parte 2) #shorts"
+  },
+  "description": {
+    "en": "Part 2: the pizza is here. One push-up per slice. Bix has a plan. Brutus has an appetite.\n#gym #funny #animation #gymhumor #pizza",
+    "pt": "Parte 2: a pizza chegou. Uma flexão por fatia. O Bix tem um plano. O Brutus tem fome.\n#academia #humor #animação #pizza #engraçado"
+  },
+  "lines": [
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "shocked",
+      "en": "Bix! The pizza is here! It costs one push-up per slice!",
+      "pt": "Bix! A pizza chegou! Custa uma flexão por fatia!",
+      "act": "point"
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "happy",
+      "en": "Per slice? The deal was one push-up, one whole pizza!",
+      "pt": "Por fatia? O acordo era uma flexão, uma pizza inteira!",
+      "act": "flop"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "angry",
+      "en": "Inflation, Bix. Prices went up while you were lying on the floor.",
+      "pt": "Inflação, Bix. Os preços subiram enquanto você tava deitado no chão.",
+      "act": "shrug"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "neutral",
+      "en": "Fine. Eight push-ups. In my mind. Done. Give me the pizza.",
+      "pt": "Beleza. Oito flexões. Na minha cabeça. Pronto. Me dá a pizza.",
+      "act": "shrug",
+      "mark": "left"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "shocked",
+      "en": "Mental push-ups do not count!",
+      "pt": "Flexão mental não conta!",
+      "act": "angry"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "en": "Then it's a mental pizza. Zero calories. You're welcome.",
+      "pt": "Então é pizza mental. Zero caloria. De nada.",
+      "act": "point"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "pause": 0.3,
+      "en": "Watch me. This is a push-up. Huss! Huss! Huss!",
+      "pt": "Olha pra mim. Isso é uma flexão. Huss! Huss! Huss!",
+      "act": "pushup",
+      "mark": "floor",
+      "shot": "two"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "neutral",
+      "en": "Wow. You make it look so easy. Do my eight too.",
+      "pt": "Nossa. Você faz parecer tão fácil. Faz as minhas oito também.",
+      "act": "talk",
+      "react_act": "pushup"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "sad",
+      "en": "That is not how it works! Get down here!",
+      "pt": "Não é assim que funciona! Desce aqui!",
+      "act": "angry"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "happy",
+      "pause": 0.3,
+      "en": "Okay. One push-up. For the pizza. For my family.",
+      "pt": "Tá. Uma flexão. Pela pizza. Pela minha família.",
+      "act": "plank",
+      "mark": "center",
+      "shot": "two"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "en": "Yes! Lower! Lower! Now push!",
+      "pt": "Isso! Desce! Desce! Agora sobe!",
+      "act": "flex",
+      "react_act": "plank"
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "shocked",
+      "pause": 0.4,
+      "en": "Huss! I did it! I did one push-up!",
+      "pt": "Huss! Consegui! Eu fiz uma flexão!",
+      "act": "pushup",
+      "shot": "two"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "happy",
+      "en": "One! I did one! I am basically you now!",
+      "pt": "Uma! Eu fiz uma! Agora eu sou basicamente você!",
+      "act": "jump"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "happy",
+      "en": "I'm so proud of you, champion! Give me five!",
+      "pt": "Tô muito orgulhoso de você, campeão! Toca aqui!",
+      "act": "highfive"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "sad",
+      "en": "Thanks, coach. So... where is my pizza?",
+      "pt": "Valeu, treinador. Então... cadê minha pizza?",
+      "act": "talk"
+    },
+    {
+      "who": "brutus",
+      "emo": "sad",
+      "react": "shocked",
+      "pause": 0.4,
+      "en": "About that. You took twenty minutes. I got hungry.",
+      "pt": "Então... Você demorou vinte minutos. Eu fiquei com fome.",
+      "act": "shrug"
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "sad",
+      "en": "You ate my pizza? My whole push-up was for nothing?",
+      "pt": "Você comeu minha pizza? Minha flexão inteira foi à toa?",
+      "act": "angry"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "angry",
+      "en": "Not for nothing! You burned almost one calorie!",
+      "pt": "À toa não! Você queimou quase uma caloria!",
+      "act": "pat"
+    },
+    {
+      "who": "bix",
+      "emo": "angry",
+      "react": "shocked",
+      "en": "Then I want my push-up back. Right now.",
+      "pt": "Então eu quero minha flexão de volta. Agora.",
+      "act": "point"
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "neutral",
+      "en": "How do I give a push-up back?",
+      "pt": "Como é que eu devolvo uma flexão?",
+      "act": "shrug"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "pause": 0.3,
+      "en": "Easy. I lie down. Done. Thanks, coach.",
+      "pt": "Fácil. Eu deito. Pronto. Valeu, treinador.",
+      "act": "flop",
+      "react_act": "facepalm"
+    }
+  ],
+  "start": {
+    "bix": {
+      "act": "flop",
+      "mark": "floor"
+    },
+    "brutus": {
+      "act": "idle",
+      "mark": "center"
+    }
+  },
+  "music": "gym.mp3",
+  "music_volume": 0.1,
+  "cta": {
+    "en": "PART 3? FOLLOW!",
+    "pt": "PARTE 3? SEGUE!"
+  }
+}

@@ -48,16 +48,15 @@ def plan(lines: list, ep: dict) -> dict:
         emo, react = ln.get("emo", "neutral"), ln.get("react", "neutral")
         # speaker
         if emo == "shocked":
-            add_fx(who, "shock", s + 0.02, force=True)
-            add_sfx("hit", s)
+            add_fx(who, "shock", s + 0.02, force=True)       # silent: the owner disliked the "!" sound too
             punches.append(s + 0.02)
         elif emo == "angry":
             add_fx(who, "anger", s + 0.12)          # silent: the old steam whistle was grating
         elif emo == "sad" and add_fx(who, "sweat", s + 0.15):
             add_sfx("gulp", s + 0.15)
         # listener reaction
-        if react == "shocked" and add_fx(other, "shock", s + 0.35):
-            add_sfx("pop", s + 0.35)
+        if react == "shocked":
+            add_fx(other, "shock", s + 0.35)
         elif react == "angry":
             add_fx(other, "anger", s + 0.4)
         elif react == "sad":

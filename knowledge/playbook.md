@@ -33,7 +33,7 @@ talk, point, flex, curl, squat, lift (barbell), run (treadmill / jogging), shrug
 - Change `mark` (left, right, center, couch, gym, floor, door, tv) to make characters cross the room; the engine
   plans a path around the furniture and makes them stand up first when they were sitting or lying.
 - Repeating the same `act` on the next line keeps the animation going (no restart).
-- `shocked` lines get: hop with squash/stretch, "!" pop-up, bass hit, zoom punch, close-up. Use 2–4 per episode, not more.
+- `shocked` lines get: hop with squash/stretch, "!" pop-up (**silent** [ours: the owner disliked its sound, removed 2026-12-05]), zoom punch, close-up. Use 2–4 per episode, not more.
 - `angry` → anger vein, **no sound** [ours: the owner found the steam whistle grating, removed 2026-12-05]; `sad` → sweat drop + gulp; `flex` → sparkle; `shrug` → "?"; money words → "$" + cash register.
 - Extra pop-ups and sounds per line: `"fx": [{"kind": "money|heart|zzz|sparkle|question|sweat|anger|shock", "who": "bix", "at": 0.4}]`,
   `"sfx": "scratch"` or `[{"name": "trombone", "at": 1.2}]`. Library: see `assets/sfx/` (`tools/make_sfx.py`).
