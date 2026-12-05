@@ -95,6 +95,7 @@ def render_episode_3d(ep_path: Path, lang: str, out: Path, preview_seconds: floa
     beats = fxplan.plan(r.lines, ep)
     tl = {
         "fps": FPS, "total": r.total, "variant": 0 if lang == "en" else 1,
+        "set": ep.get("set", "apartment"),
         "start": ep.get("start", {}),
         "lines": [{k: v for k, v in ln.items() if k not in ("words", "wav", "en", "pt")} for ln in r.lines],
         "mouth": mouth_tracks(r.lines, r.audio, r.total),

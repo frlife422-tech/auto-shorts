@@ -1,0 +1,241 @@
+{
+  "id": "0009",
+  "set": "gym",
+  "tags": [
+    "theme:gym",
+    "set:gym",
+    "format:tour",
+    "meme:welcome-to-the-gym",
+    "gag:treadmill",
+    "gag:lift",
+    "hook:shout-name"
+  ],
+  "bg": "gym_home",
+  "music": "gym.mp3",
+  "music_volume": 0.1,
+  "hook": {
+    "en": "Brutus gives Bix a tour of the gym",
+    "pt": "O Brutus apresenta a academia pro Bix"
+  },
+  "title": {
+    "en": "His first day at a real gym 🏋️ #shorts #gym",
+    "pt": "O primeiro dia dele numa academia de verdade 🏋️ #shorts"
+  },
+  "description": {
+    "en": "Station one: treadmill. Station two: barbell. Station three: the mirror. Guess which one he liked.\n#gym #gymhumor #funny #animation #roblox",
+    "pt": "Estação um: esteira. Dois: barra. Três: o espelho. Adivinha qual ele curtiu.\n#academia #humor #animação #roblox"
+  },
+  "start": {
+    "bix": {
+      "act": "idle",
+      "mark": "door"
+    },
+    "brutus": {
+      "act": "lift",
+      "mark": "rack"
+    }
+  },
+  "cover": {
+    "en": "His first day at a real gym...",
+    "pt": "Primeiro dia numa academia de verdade..."
+  },
+  "lines": [
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "lift",
+      "en": "Bix! Welcome to the Iron Temple! Your new home!",
+      "pt": "Bix! Bem-vindo ao Templo de Ferro! Sua nova casa!"
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "shocked",
+      "en": "Bro, it smells like socks and broken dreams.",
+      "pt": "Mano, aqui tem cheiro de meia e de sonho quebrado.",
+      "mark": "left"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "flex",
+      "en": "That's the smell of gains! First stop: cardio!",
+      "pt": "Isso é cheiro de resultado! Primeira parada: cardio!",
+      "mark": "right"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "neutral",
+      "act": "run",
+      "en": "The treadmill. Easy. It's just walking, but sweaty.",
+      "pt": "A esteira. Fácil. É só andar, só que suado.",
+      "mark": "treadmill"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "point",
+      "en": "Speed ten! Go go go!",
+      "pt": "Velocidade dez! Vai, vai, vai!",
+      "react_act": "run"
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "run",
+      "en": "Brutus, the floor is running away from me!",
+      "pt": "Brutus, o chão tá fugindo de mim!",
+      "sfx": "whoosh"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "neutral",
+      "act": "flop",
+      "en": "I've been running for nine seconds. I need a nap.",
+      "pt": "Já corri nove segundos. Preciso de um cochilo.",
+      "mark": "floor",
+      "fx": [
+        {
+          "kind": "zzz",
+          "at": 1.0
+        }
+      ]
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "sad",
+      "act": "angry",
+      "en": "Nine seconds?! Get up! Station two!",
+      "pt": "Nove segundos?! Levanta! Estação dois!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "angry",
+      "act": "talk",
+      "en": "Is station two the snack machine?",
+      "pt": "A estação dois é a máquina de salgadinho?",
+      "mark": "bench"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "shocked",
+      "act": "point",
+      "en": "Station two is the barbell!",
+      "pt": "A estação dois é a barra!",
+      "mark": "rack"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "lift",
+      "en": "Watch. Breathe in, and press! Huss!",
+      "pt": "Olha. Puxa o ar e empurra! Huss!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "sit",
+      "en": "Beautiful. I'll do the breathing part.",
+      "pt": "Lindo. Eu faço a parte de respirar."
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "neutral",
+      "act": "talk",
+      "en": "Fine. Station three. The mirror.",
+      "pt": "Tá bom. Estação três. O espelho."
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "flex",
+      "en": "Oh, now this is my station. Look at this beauty.",
+      "pt": "Ah, essa é a minha estação. Olha essa beleza.",
+      "mark": "mirror",
+      "fx": [
+        {
+          "kind": "sparkle",
+          "at": 0.8
+        }
+      ]
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "sad",
+      "act": "shocked",
+      "en": "That's not a flex. That's a shrug with confidence.",
+      "pt": "Isso não é muque. É um dar de ombros com confiança."
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "flex",
+      "en": "Confidence is ninety percent of the gym.",
+      "pt": "Confiança é noventa por cento da academia.",
+      "react_act": "facepalm"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "angry",
+      "en": "The other ten percent is lifting!",
+      "pt": "Os outros dez por cento é levantar peso!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "shocked",
+      "act": "shrug",
+      "en": "Then I'm ninety percent done. See you tomorrow.",
+      "pt": "Então já fiz noventa por cento. Até amanhã.",
+      "mark": "door"
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "shocked",
+      "en": "We've been here four minutes!",
+      "pt": "A gente tá aqui faz quatro minutos!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "jump",
+      "en": "Best workout of my life! Same time next year!",
+      "pt": "Melhor treino da minha vida! Mesmo horário ano que vem!"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "happy",
+      "act": "facepalm",
+      "en": "Every. Single. Time.",
+      "pt": "Toda. Santa. Vez.",
+      "sfx": [
+        {
+          "name": "trombone",
+          "at": 0.6
+        }
+      ]
+    }
+  ]
+}

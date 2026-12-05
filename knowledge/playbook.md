@@ -22,13 +22,16 @@ The rules every new episode is written and rendered against. Each rule says wher
 - Memes: use the *format* (a catchphrase, a rhythm like "huss huss huss"), never copyrighted audio or characters.
 
 ## 2. Acting (engine `act` values)
-talk, point, flex, curl, squat, shrug, angry, shocked, jump, facepalm, sit, sit_eat, phone, plank, pushup, flop, walk(auto), idle.
+talk, point, flex, curl, squat, lift (barbell), run (treadmill / jogging), shrug, angry, shocked, jump, facepalm, sit, sit_eat, phone, plank, pushup, flop, walk(auto), idle.
+- Locations (`"set"`): `apartment` (marks: couch, gym, tv, floor, door…), `gym` (treadmill, treadmill2, rack, bench,
+  mirror, dumbbells), `street` (atm, shop, bank, bench, lamp). left/right/center/floor/door exist everywhere; old names
+  map to the closest spot. See `style_research.md` for why.
 - Seasonal episodes: `"not_before": "YYYY-MM-DD"` keeps them out of the daily queue until that date.
 - Change `mark` (left, right, center, couch, gym, floor, door, tv) to make characters cross the room; the engine
   plans a path around the furniture and makes them stand up first when they were sitting or lying.
 - Repeating the same `act` on the next line keeps the animation going (no restart).
 - `shocked` lines get: hop with squash/stretch, "!" pop-up, bass hit, zoom punch, close-up. Use 2–4 per episode, not more.
-- `angry` → anger vein + steam; `sad` → sweat drop + gulp; `flex` → sparkle; `shrug` → "?"; money words → "$" + cash register.
+- `angry` → anger vein, **no sound** [ours: the owner found the steam whistle grating, removed 2026-12-05]; `sad` → sweat drop + gulp; `flex` → sparkle; `shrug` → "?"; money words → "$" + cash register.
 - Extra pop-ups and sounds per line: `"fx": [{"kind": "money|heart|zzz|sparkle|question|sweat|anger|shock", "who": "bix", "at": 0.4}]`,
   `"sfx": "scratch"` or `[{"name": "trombone", "at": 1.2}]`. Library: see `assets/sfx/` (`tools/make_sfx.py`).
 

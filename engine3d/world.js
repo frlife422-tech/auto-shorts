@@ -1,5 +1,10 @@
 // Bix & Brutus blocky 3D world. Everything is a function of time t, so any frame can be rendered alone.
 import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const W = 1080, H = 1920;
 const canvas = document.getElementById('c');
@@ -49,8 +54,9 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const lerp = (a, b, k) => a + (b - a) * k;
 
-// ------------------------------------------------------------------ lights
-scene.add(new THREE.HemisphereLight(0xfff4e0, 0x6b4a33, 1.4));
+// ------------------------------------------------------------------ lights (colours set per location)
+const hemi = new THREE.HemisphereLight(0xfff4e0, 0x6b4a33, 1.4);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1d6, 2.4);
 sun.position.set(3.5, 7, 5);
 sun.castShadow = true;
@@ -61,37 +67,77 @@ scene.add(sun);
 const fill = new THREE.PointLight(0xffc98a, 6, 9);
 fill.position.set(-2.6, 2.4, 1.5);
 scene.add(fill);
+// rim (back) light: separates the characters from the background, like the cinematic Roblox/Blender shorts
+const rim = new THREE.DirectionalLight(0xcfe6ff, 1.6);
+rim.position.set(-2.5, 4.5, -7);
+scene.add(rim);
 
-// ------------------------------------------------------------------ set: Bix's apartment + Brutus's home gym
-function plankTexture() {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-  const g = c.getContext('2d');
-  const cols = ['#c98b55', '#bf8150', '#d39662', '#c4874f'];
-  for (let i = 0; i < 8; i++) {
-    g.fillStyle = cols[i % 4]; g.fillRect(0, i * 64, 512, 64);
-    g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, i * 64, 512, 3);
-    g.fillRect(((i * 197) % 512), i * 64, 3, 64);
-  }
+// ------------------------------------------------------------------ textures
+function canvasTex(w, h, draw, repeat) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3);
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); }
   return t;
 }
-const set = group(scene);
-OUTLINE = 0.018;
-{
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: plankTexture(), roughness: 0.8 }));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; set.add(floor);
+const FONT = '"Inter Display", "DejaVu Sans", sans-serif';
+function plankTexture() {
+  return canvasTex(512, 512, (g) => {
+    const cols = ['#c98b55', '#bf8150', '#d39662', '#c4874f'];
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle = cols[i % 4]; g.fillRect(0, i * 64, 512, 64);
+      g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, i * 64, 512, 3);
+      g.fillRect(((i * 197) % 512), i * 64, 3, 64);
+    }
+  }, 3);
+}
+function tileTexture(base, line, n = 4, noise = 0.06) {
+  return canvasTex(512, 512, (g, w) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, w);
+    const s = w / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      g.fillStyle = `rgba(${(i * 7 + j * 13) % 2 ? '255,255,255' : '0,0,0'},${noise * (((i * 31 + j * 17) % 5) / 4)})`;
+      g.fillRect(i * s, j * s, s, s);
+    }
+    g.strokeStyle = line; g.lineWidth = 6;
+    for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, w); g.stroke(); g.beginPath(); g.moveTo(0, i * s); g.lineTo(w, i * s); g.stroke(); }
+  }, 6);
+}
+function signTexture(text, bg, fg, w = 1024, h = 256, size = 150, stroke = null) {
+  return canvasTex(w, h, (g) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.font = `900 ${size}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (stroke) { g.lineWidth = size * 0.12; g.strokeStyle = stroke; g.strokeText(text, w / 2, h / 2 + 6); }
+    g.fillStyle = fg; g.fillText(text, w / 2, h / 2 + 6);
+  });
+}
+function texBox(w, h, d, tex, parent, x, y, z, color = 0xffffff) {
+  const face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 });
+  const side = mat(color);
+  return box(w, h, d, [side, side, side, side, face, side], parent, x, y, z);
+}
+function floorPlane(tex, parent) {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; parent.add(floor);
+}
+
+// ------------------------------------------------------------------ locations
+// Each one builds its geometry and returns where people can stand (marks), the furniture footprints the
+// path planner walks around ([x0, x1, z0, z1]), raised marks (elev) and the colour of the dust puffs.
+const SETS = {};
+
+SETS.apartment = (set) => {   // Bix's apartment + Brutus's home-gym corner
+  scene.background = new THREE.Color(0x9fd3ff);
+  floorPlane(plankTexture(), set);
   box(14, 10, 0.2, 0x9cc46b, set, 0, 5, -3.1);              // back wall (lime green)
   box(0.2, 10, 12, 0x8db45f, set, -5.1, 5, 2.5);             // left wall
   box(0.2, 10, 12, 0x8db45f, set, 5.1, 5, 2.5);              // right wall
   box(12, 0.25, 0.25, 0xf3e6cf, set, 0, 0.12, -2.95);        // baseboard
-  // window with sky
-  box(2.2, 1.5, 0.08, 0xffffff, set, -0.2, 2.6, -2.98);
+  box(2.2, 1.5, 0.08, 0xffffff, set, -0.2, 2.6, -2.98);      // window with sky
   box(2.0, 1.3, 0.05, 0xbfe6ff, set, -0.2, 2.6, -2.93, { emissive: 0x8fd0ff, emissiveIntensity: 0.6 });
   box(0.06, 1.3, 0.07, 0xffffff, set, -0.2, 2.6, -2.9);
   box(2.0, 0.06, 0.07, 0xffffff, set, -0.2, 2.6, -2.9);
-  // couch (left)
   const couch = group(set, -3.0, 0, -1.9);
   box(2.4, 0.45, 1.0, 0x4f78c9, couch, 0, 0.35, 0);
   box(2.4, 0.9, 0.3, 0x4369b8, couch, 0, 0.8, -0.38);
@@ -99,18 +145,15 @@ OUTLINE = 0.018;
   box(0.3, 0.7, 1.0, 0x4369b8, couch, 1.2, 0.55, 0);
   box(0.5, 0.35, 0.15, 0xf2a6b8, couch, -0.7, 0.75, -0.15);  // pillows
   box(0.5, 0.35, 0.15, 0xffe08a, couch, 0.6, 0.75, -0.15);
-  // coffee table with pizza box + game controller
-  const table = group(set, -3.0, 0, -0.45);
+  const table = group(set, -3.0, 0, -0.45);                  // coffee table, pizza box, controller
   box(1.3, 0.08, 0.6, 0x9a6b43, table, 0, 0.42, 0);
   for (const sx of [-0.55, 0.55]) for (const sz of [-0.22, 0.22]) box(0.08, 0.42, 0.08, 0x7b5434, table, sx, 0.21, sz);
   box(0.55, 0.08, 0.55, 0xe9d7b5, table, -0.25, 0.5, 0);
   box(0.25, 0.06, 0.12, 0x333333, table, 0.35, 0.49, 0.05);
-  // TV on back wall
-  box(1.6, 0.9, 0.08, 0x1d1d22, set, -3.0, 2.2, -2.95);
+  box(1.6, 0.9, 0.08, 0x1d1d22, set, -3.0, 2.2, -2.95);      // TV
   box(1.5, 0.8, 0.02, 0x2a3a66, set, -3.0, 2.2, -2.9, { emissive: 0x1d3f8a, emissiveIntensity: 0.7 });
-  // gym corner (right)
-  const gym = group(set, 3.0, 0, -2.2);
-  box(1.8, 0.12, 0.6, 0x6a4a32, gym, 0, 0.5, 0);               // rack
+  const gym = group(set, 3.0, 0, -2.2);                      // dumbbell rack
+  box(1.8, 0.12, 0.6, 0x6a4a32, gym, 0, 0.5, 0);
   box(1.8, 0.12, 0.6, 0x6a4a32, gym, 0, 0.1, 0);
   for (const sx of [-0.85, 0.85]) box(0.1, 0.55, 0.55, 0x5a3e2a, gym, sx, 0.3, 0);
   const dbCols = [0xe94e4e, 0x3a7be0, 0xf2c230, 0x4cbf6a];
@@ -126,9 +169,8 @@ OUTLINE = 0.018;
   box(1.4, 0.15, 0.4, 0x2f2f35, bench, 0, 0.5, 0);
   box(0.1, 0.45, 0.3, 0x777777, bench, -0.5, 0.22, 0);
   box(0.1, 0.45, 0.3, 0x777777, bench, 0.5, 0.22, 0);
-  box(1.4, 0.04, 1.0, 0x2e8b7a, set, 2.6, 0.02, -0.6);           // gym mat
-  // posters, plant, lamp, rug
-  box(0.6, 0.8, 0.03, 0xffffff, set, 1.3, 2.6, -2.98);
+  box(1.4, 0.04, 1.0, 0x2e8b7a, set, 2.6, 0.02, -0.6);       // gym mat
+  box(0.6, 0.8, 0.03, 0xffffff, set, 1.3, 2.6, -2.98);       // posters, plant, lamp, rug
   box(0.5, 0.7, 0.03, 0xe94e4e, set, 1.3, 2.6, -2.96);
   box(0.6, 0.8, 0.03, 0xffffff, set, -1.8, 3.4, -2.98);
   box(0.5, 0.7, 0.03, 0xf2c230, set, -1.8, 3.4, -2.96);
@@ -139,6 +181,126 @@ OUTLINE = 0.018;
   box(0.45, 0.35, 0.45, 0xffe7a8, set, -4.4, 1.7, -0.8, { emissive: 0xffd27a, emissiveIntensity: 0.9 });
   box(3.2, 0.03, 2.0, 0xd96b6b, set, -0.2, 0.015, 0.2);
   box(2.9, 0.035, 1.7, 0xf0b35a, set, -0.2, 0.02, 0.2);
+  return {
+    marks: { left: [-0.75, 0.3], right: [0.85, 0.2], center: [0, 0.95], couch: [-3.0, -1.55], gym: [2.4, 0.05],
+      floor: [-1.3, 0.7], door: [4.2, 0.6], tv: [-2.6, 0.3], bench: [2.4, 0.05] },
+    obst: [[-4.35, -1.65, -2.4, -1.4], [-3.65, -2.35, -0.75, -0.15], [2.05, 3.95, -2.5, -1.9], [1.7, 3.1, -1.1, -0.7],
+      [-4.8, -4.2, -2.8, -2.2], [-4.65, -4.15, -1.05, -0.55]],
+    dust: 0xd9b38a,
+  };
+};
+
+SETS.gym = (set) => {   // a real gym: "IRON TEMPLE" — rubber floor, mirror wall, power rack, treadmills
+  scene.background = new THREE.Color(0x1d1f26);
+  hemi.color.set(0xe8eeff); hemi.groundColor.set(0x2a2a30); hemi.intensity = 1.25;
+  sun.color.set(0xfff6e8); sun.intensity = 2.0;
+  fill.color.set(0xff6a3d); fill.intensity = 5; fill.position.set(3.5, 2.6, 1.2);
+  rim.color.set(0x9cc2ff); rim.intensity = 1.8;
+  floorPlane(tileTexture('#3b3c40', '#232326', 6, 0.08), set);
+  box(14, 10, 0.2, 0x5a606b, set, 0, 5, -3.1);                // concrete walls
+  box(0.2, 10, 12, 0x4f545e, set, -5.1, 5, 2.5);
+  box(0.2, 10, 12, 0x4f545e, set, 5.1, 5, 2.5);
+  box(14, 0.35, 0.05, 0xd8322f, set, 0, 1.05, -2.98);         // red stripe
+  box(0.05, 0.35, 12, 0xd8322f, set, -4.98, 1.05, 2.5);
+  box(0.05, 0.35, 12, 0xd8322f, set, 4.98, 1.05, 2.5);
+  texBox(4.2, 1.05, 0.06, signTexture('IRON TEMPLE', '#111214', '#ffd400', 1024, 256, 170), set, -2.3, 3.4, -2.96, 0x111214);
+  texBox(2.2, 0.55, 0.05, signTexture('NO PAIN NO GAIN', '#d8322f', '#ffffff', 1024, 256, 120), set, 3.0, 3.3, -2.96, 0xd8322f);
+  box(3.6, 2.3, 0.05, 0xcfe3f5, set, 0.4, 2.0, -2.97, { metalness: 0.5, roughness: 0.08 }); // mirror wall
+  box(3.75, 2.45, 0.04, 0x9aa3b0, set, 0.4, 2.0, -3.0);
+  for (const x of [-3.6, -1.2, 1.2, 3.6]) box(1.4, 0.08, 0.3, 0xfff6dd, set, x, 4.2, 0.2, { emissive: 0xfff1cc, emissiveIntensity: 1.2 }); // lamps
+  // treadmills (left), facing the camera
+  for (const tx of [-3.9, -2.6]) {
+    const t = group(set, tx, 0, -2.0);
+    box(0.85, 0.14, 1.7, 0x2a2a2e, t, 0, 0.07, 0);
+    box(0.62, 0.02, 1.5, 0x111111, t, 0, 0.15, 0);
+    for (const sx of [-0.38, 0.38]) box(0.07, 1.0, 0.07, 0x9a9aa2, t, sx, 0.6, 0.78);
+    box(0.85, 0.08, 0.12, 0x9a9aa2, t, 0, 1.1, 0.78);
+    box(0.4, 0.22, 0.08, 0x1d1d22, t, 0, 1.2, 0.8);
+    box(0.34, 0.15, 0.02, 0x46e07a, t, 0, 1.2, 0.85, { emissive: 0x2fd067, emissiveIntensity: 0.9 });
+  }
+  // power rack with a loaded barbell (right)
+  const rack = group(set, 3.0, 0, -2.25);
+  for (const sx of [-0.75, 0.75]) for (const sz of [-0.4, 0.4]) box(0.09, 2.3, 0.09, 0x222226, rack, sx, 1.15, sz);
+  for (const sz of [-0.4, 0.4]) box(1.6, 0.08, 0.08, 0x222226, rack, 0, 2.3, sz);
+  box(2.0, 0.05, 0.05, 0xb8b8c0, rack, 0, 1.4, 0.25);
+  for (const sx of [-0.92, 0.92]) { box(0.08, 0.45, 0.45, 0xd8322f, rack, sx, 1.4, 0.25); box(0.06, 0.32, 0.32, 0x222226, rack, sx * 0.97, 1.4, 0.25); }
+  // dumbbell rack along the right wall
+  const dr = group(set, 4.55, 0, 0.2);
+  box(0.6, 0.1, 1.8, 0x2a2a2e, dr, 0, 0.55, 0); box(0.6, 0.1, 1.8, 0x2a2a2e, dr, 0, 0.2, 0);
+  for (let i = 0; i < 5; i++) {
+    const z = -0.7 + i * 0.35, col = [0xe94e4e, 0x3a7be0, 0xf2c230, 0x4cbf6a, 0xff8a3d][i];
+    box(0.36, 0.06, 0.06, 0x555555, dr, 0, 0.67, z); box(0.08, 0.17, 0.17, col, dr, -0.17, 0.67, z); box(0.08, 0.17, 0.17, col, dr, 0.17, 0.67, z);
+  }
+  // flat bench + kettlebells
+  const bench = group(set, 1.5, 0, -0.95);
+  box(1.4, 0.15, 0.4, 0x1d1d22, bench, 0, 0.5, 0);
+  box(0.1, 0.45, 0.3, 0x777777, bench, -0.5, 0.22, 0); box(0.1, 0.45, 0.3, 0x777777, bench, 0.5, 0.22, 0);
+  for (const [kx, kc] of [[-0.6, 0xf2c230], [-0.95, 0x3a7be0]]) { box(0.24, 0.22, 0.24, kc, set, kx, 0.11, -2.6); box(0.16, 0.06, 0.06, kc, set, kx, 0.27, -2.6); }
+  box(2.0, 0.03, 1.4, 0x3a8f74, set, -0.9, 0.015, 0.4);       // stretching mat
+  return {
+    marks: { left: [-0.75, 0.3], right: [0.85, 0.2], center: [0, 0.95], floor: [-1.0, 0.45], door: [4.0, 1.8],
+      treadmill: [-2.6, -2.1], treadmill2: [-3.9, -2.1], rack: [3.0, -1.35], bench: [1.5, -0.62], mirror: [0.4, -2.2],
+      dumbbells: [3.75, 0.2], couch: [1.5, -0.62], gym: [3.0, -1.35], tv: [0.4, -2.2] },
+    elev: { treadmill: 0.15, treadmill2: 0.15 },
+    obst: [[-4.35, -3.45, -2.85, -1.15], [-3.05, -2.15, -2.85, -1.15], [2.15, 3.85, -2.7, -1.8], [4.2, 4.9, -0.75, 1.15],
+      [0.8, 2.2, -1.15, -0.75], [-1.1, -0.45, -2.75, -2.45]],
+    dust: 0x9aa0aa,
+  };
+};
+
+SETS.street = (set) => {   // the street outside: pizza place, bank with an ATM, bench, lamp post
+  scene.background = new THREE.Color(0x8ccfff);
+  hemi.color.set(0xeaf6ff); hemi.groundColor.set(0x6b6b60); hemi.intensity = 1.5;
+  sun.color.set(0xfff0d0); sun.intensity = 2.8; sun.position.set(5, 8, 4);
+  fill.color.set(0xffd7a0); fill.intensity = 3;
+  rim.color.set(0xfff2cc); rim.intensity = 1.4;
+  floorPlane(tileTexture('#b9b6ad', '#8f8c84', 5, 0.07), set);
+  box(30, 0.05, 6, 0x3b3d42, set, 0, 0.01, 6.0);              // road in front (behind the camera)
+  box(30, 0.18, 0.3, 0xd8d4c8, set, 0, 0.09, 2.95);           // curb
+  const shop = (x, w, wall, awning, sign, signBg, signFg) => {
+    box(w, 7, 0.4, wall, set, x, 3.5, -3.2);
+    texBox(w * 0.8, 0.7, 0.08, signTexture(sign, signBg, signFg, 1024, 256, 150), set, x, 3.15, -2.96, 0x222222);
+    for (let i = 0; i < 6; i++) box(w / 6 - 0.02, 0.12, 0.9, i % 2 ? 0xffffff : awning, set, x - w / 2 + (i + 0.5) * w / 6, 2.55, -2.6);
+    box(w * 0.55, 1.6, 0.06, 0xbfe6ff, set, x - w * 0.12, 1.25, -2.98, { emissive: 0x9fd8ff, emissiveIntensity: 0.35 });
+    box(0.9, 2.0, 0.06, 0x5b3a22, set, x + w * 0.3, 1.0, -2.98);   // door
+    for (let r = 0; r < 2; r++) for (let k = 0; k < 3; k++) box(0.7, 0.9, 0.05, 0xffe9a8, set, x - w / 3 + k * w / 3, 4.6 + r * 1.3, -2.98, { emissive: 0xffd77a, emissiveIntensity: 0.5 });
+  };
+  shop(-3.0, 3.6, 0xe7c29a, 0xd8322f, 'PIZZA', '#d8322f', '#ffffff');
+  shop(0.6, 3.6, 0xa9c4e0, 0x2b5fb3, 'BANK', '#1f3f7a', '#ffd400');
+  shop(4.2, 3.0, 0x7c6f8f, 0x2a2a2e, 'GYM', '#111214', '#ffd400');
+  box(30, 7, 0.4, 0xc9b8a0, set, -17.8, 3.5, -3.2); box(30, 7, 0.4, 0xb8c9a0, set, 20.7, 3.5, -3.2);
+  // ATM in the bank wall
+  const atm = group(set, 1.9, 0, -2.85);
+  box(0.8, 1.7, 0.45, 0x2e3440, atm, 0, 0.85, 0);
+  box(0.55, 0.38, 0.03, 0x46e07a, atm, 0, 1.35, 0.23, { emissive: 0x2fd067, emissiveIntensity: 0.8 });
+  box(0.4, 0.06, 0.05, 0x111111, atm, 0, 1.0, 0.24);
+  texBox(0.7, 0.16, 0.04, signTexture('ATM', '#1f3f7a', '#ffffff', 512, 128, 90), atm, 0, 1.62, 0.24, 0x1f3f7a);
+  // bench, lamp post, trash can, hydrant, tree
+  const bench = group(set, -3.4, 0, -1.9);
+  box(1.8, 0.1, 0.5, 0x8a5a33, bench, 0, 0.5, 0); box(1.8, 0.5, 0.08, 0x8a5a33, bench, 0, 0.85, -0.24);
+  for (const sx of [-0.75, 0.75]) box(0.08, 0.5, 0.45, 0x2a2a2e, bench, sx, 0.25, 0);
+  box(0.12, 3.4, 0.12, 0x2a2a2e, set, -0.9, 1.7, -1.7); box(0.5, 0.25, 0.3, 0xfff3c4, set, -0.9, 3.45, -1.7, { emissive: 0xffe7a0, emissiveIntensity: 0.8 });
+  box(0.45, 0.8, 0.45, 0x3d7a4a, set, 3.4, 0.4, -2.3); box(0.5, 0.06, 0.5, 0x2c5a37, set, 3.4, 0.83, -2.3);
+  box(0.25, 0.5, 0.25, 0xd8322f, set, -4.2, 0.25, 1.2); box(0.38, 0.1, 0.1, 0xd8322f, set, -4.2, 0.35, 1.2);
+  box(0.7, 0.55, 0.7, 0x9a8f80, set, -4.6, 0.27, -2.4); box(0.18, 1.6, 0.18, 0x6b4a33, set, -4.6, 1.4, -2.4);
+  box(1.1, 1.0, 1.1, 0x4c9a52, set, -4.6, 2.6, -2.4); box(0.8, 0.6, 0.8, 0x5fb565, set, -4.6, 3.3, -2.4);
+  return {
+    marks: { left: [-0.75, 0.3], right: [0.85, 0.2], center: [0, 0.95], floor: [-1.4, 0.8], door: [4.9, 0.9],
+      atm: [1.9, -2.05], bench: [-3.4, -1.55], shop: [-1.9, -2.45], bank: [0.7, -2.3], lamp: [-0.9, -1.0],
+      couch: [-3.4, -1.55], gym: [2.9, -1.4], tv: [1.9, -2.05] },
+    obst: [[1.45, 2.35, -3.1, -2.6], [-4.4, -2.4, -2.25, -1.6], [-1.05, -0.75, -1.85, -1.55], [3.1, 3.7, -2.6, -2.0],
+      [-4.95, -4.25, -2.75, -2.05], [-4.35, -4.05, 1.05, 1.35]],
+    dust: 0xc9c3b4,
+  };
+};
+
+const set = group(scene);
+OUTLINE = 0.018;
+let SET = null;
+function buildSet(name) {
+  SET = (SETS[name] || SETS.apartment)(set);
+  SET.name = SETS[name] ? name : 'apartment';
+  SET.elev = SET.elev || {};
 }
 
 // ------------------------------------------------------------------ props
@@ -163,7 +325,13 @@ function phone() {
   box(0.08, 0.15, 0.005, 0x55aaff, g, 0, 0, 0.012, { emissive: 0x3388ff, emissiveIntensity: 0.8 });
   return g;
 }
-const PROPS = { dumbbell, pizza: pizzaSlice, phone };
+function barbell() {
+  const g = new THREE.Group();
+  box(1.9, 0.05, 0.05, 0xb8b8c0, g, 0, 0, 0);
+  for (const sx of [-0.82, 0.82]) { box(0.07, 0.4, 0.4, 0xd8322f, g, sx, 0, 0); box(0.05, 0.28, 0.28, 0x222226, g, sx * 1.07, 0, 0); }
+  return g;
+}
+const PROPS = { dumbbell, pizza: pizzaSlice, phone, barbell };
 
 // ------------------------------------------------------------------ faces
 const SPEC = {
@@ -308,6 +476,7 @@ function holdProp(c, kind) {
     p.position.set(0, -0.16, 0.02);
     if (kind === 'dumbbell') p.rotation.y = Math.PI / 2;
     if (kind === 'phone') { p.position.set(0, -0.12, 0.1); }
+    if (kind === 'barbell') p.position.set(-(c.s.torsoW / 2 + c.s.armW / 2), -0.1, 0);   // centred between the hands
     arm.hand.add(p); arm.props[kind] = p;
   }
 }
@@ -317,7 +486,7 @@ function holdProp(c, kind) {
 const ZERO = { y: 0, hy: 0, tilt: 0, roll: 0, sq: 0, torsoX: 0, torsoZ: 0, headX: 0, headY: 0, headZ: 0,
   shX: [0, 0], shZ: [0.08, -0.08], elX: [0, 0], elZ: [0, 0], legX: [0, 0] };
 const clonePose = (p) => JSON.parse(JSON.stringify(p));
-const LOW = new Set(['sit', 'sit_eat', 'plank', 'pushup', 'flop']);
+const LOW = new Set(['sit', 'sit_eat', 'plank', 'pushup', 'flop', 'squat']);
 const bump = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(x * Math.PI));
 
 // t = time since this act began, abs = episode time, v = gesture variant, walk = {phase, amp} while walking
@@ -408,6 +577,19 @@ function pose(act, t, mouth, who, abs = t, v = 0, walk = null) {
       p.shX = [-1.45 * k - 0.1, -1.45 * k - 0.1]; p.elX = [0, 0]; p.roll = 0; p.sq = -0.03 * k;
       break;
     }
+    case 'run': {     // running in place (treadmill): fast stride, pumping arms, leaning in
+      const w = Math.sin(abs * 15);
+      p.legX = [0.75 * w, -0.75 * w]; p.shX = [-0.7 * w - 0.2, 0.7 * w - 0.2]; p.elX = [-1.4, -1.4];
+      p.y = Math.abs(Math.cos(abs * 15)) * 0.07; p.torsoX = 0.14; p.headX = -0.1 - talkBob; p.roll = 0.03 * w;
+      break;
+    }
+    case 'lift': {    // barbell overhead press: dip, drive up, lock out
+      const k = ease(0.5 - 0.5 * Math.cos(t * 3.2));
+      p.shX = [-1.55 - 1.45 * k, -1.55 - 1.45 * k]; p.elX = [-1.7 * (1 - k), -1.7 * (1 - k)];
+      p.shZ = [0.25 * (1 - k), -0.25 * (1 - k)]; p.headX = 0.08 * k - talkBob; p.torsoX = -0.06 * k;
+      p.sq = -0.04 * (1 - k); p.roll = 0;
+      break;
+    }
     case 'facepalm':
       p.shX = [0, -2.0]; p.shZ = [0.08, 0.35]; p.elX = [0, -2.1]; p.headX = 0.3; p.torsoX = 0.08;
       break;
@@ -449,7 +631,7 @@ function pose(act, t, mouth, who, abs = t, v = 0, walk = null) {
     case 'flop': {    // falls on the back, bounces once, arms out
       const b = t > 0.45 ? 0.09 * Math.abs(Math.sin((t - 0.45) * 13)) * Math.exp(-(t - 0.45) * 7) : 0;
       p.hy = s.torsoD / 2; p.roll = 0; p.torsoZ = 0;
-      p.tilt = -Math.PI / 2; p.y = 0.12 + b; p.shZ = [1.4, -1.4]; p.headY = 0.4 * Math.sin(t * 0.8);
+      p.tilt = -Math.PI / 2; p.y = 0.12 + b; p.shZ = [1.15, -1.15]; p.headY = 0.4 * Math.sin(t * 0.8);
       p.sq = t > 0.45 ? -0.08 * Math.exp(-(t - 0.45) * 9) : 0;
       break;
     }
@@ -475,8 +657,8 @@ function blendPose(a, b, k) {
   return o;
 }
 
-function applyPose(c, p, x, z, rotY) {
-  c.root.position.set(x, 0, z);
+function applyPose(c, p, x, z, rotY, y = 0) {
+  c.root.position.set(x, y, z);
   c.root.rotation.set(0, rotY, 0);
   // squash & stretch around the feet, keeping the volume
   c.root.scale.set(1 - p.sq * 0.5, 1 + p.sq, 1 - p.sq * 0.5);
@@ -503,19 +685,8 @@ function setFace(c, emo, mouth, t, look = 0) {
 
 // ------------------------------------------------------------------ movement planning
 // Everything below is a pure function of the timeline, so every worker (chunk) sees the same motion.
-const MARKS = {
-  left: [-0.75, 0.3], right: [0.85, 0.2], center: [0, 0.95],
-  couch: [-3.0, -1.55], gym: [2.4, 0.05], floor: [-1.3, 0.7], door: [4.2, 0.6], tv: [-2.6, 0.3],
-};
-// furniture footprints on the floor: [x0, x1, z0, z1]
-const OBST = [
-  [-4.35, -1.65, -2.4, -1.4],   // couch
-  [-3.65, -2.35, -0.75, -0.15], // coffee table
-  [2.05, 3.95, -2.5, -1.9],     // rack
-  [1.7, 3.1, -1.1, -0.7],       // bench
-  [-4.8, -4.2, -2.8, -2.2],     // plant
-  [-4.65, -4.15, -1.05, -0.55], // lamp
-];
+// marks and furniture come from the location (SET); old mark names map to the nearest equivalent there
+const markPos = (name) => (SET.marks[name] || SET.marks.center);
 const RAD = { bix: 0.35, brutus: 0.5 };
 const SPEED = { bix: 1.5, brutus: 1.9 };
 const STRIDE = { bix: 0.75, brutus: 1.0 };
@@ -538,7 +709,7 @@ function segHitsRect(ax, az, bx, bz, r) {   // Liang-Barsky: does the segment cr
 }
 // shortest path around the furniture (visibility graph over the corners of the inflated footprints + Dijkstra)
 function planPath(a, b, rad, extra = []) {
-  const rects = OBST.concat(extra).map((r) => [r[0] - rad, r[1] + rad, r[2] - rad, r[3] + rad])
+  const rects = SET.obst.concat(extra).map((r) => [r[0] - rad, r[1] + rad, r[2] - rad, r[3] + rad])
     .filter((r) => !inRect(a[0], a[1], r) && !inRect(b[0], b[1], r));
   const nodes = [a, b];
   for (const r of rects) for (const x of [r[0] - 0.04, r[1] + 0.04]) for (const z of [r[2] - 0.04, r[3] + 0.04]) {
@@ -608,7 +779,7 @@ function buildPlan() {
       next.t0 = ln.start; next.li = li;
       events.push(next); cur = next;
     });
-    PLAN[who] = { events, moves: [], pos0: MARKS[events[0].mark] || MARKS.center };
+    PLAN[who] = { events, moves: [], pos0: markPos(events[0].mark) };
   }
   // moves, planned in time order so each one can steer around where the other character is
   const changes = [];
@@ -622,7 +793,7 @@ function buildPlan() {
     const pre = LOW.has(ev[ch.i - 1].act) ? 0.42 : 0.08;     // stand up first
     const t0 = ch.t + pre;
     const a = posAt(who, t0), o = posAt(OTHER[who], t0), r = RAD[OTHER[who]] * 0.8;
-    let b = MARKS[ev[ch.i].mark] || MARKS.center;
+    let b = markPos(ev[ch.i].mark);
     // never stop on top of the other one: keep a body's width between them
     const gap = (RAD[who] + RAD[OTHER[who]]) * 1.5, dx = b[0] - o[0], dz = b[1] - o[1];
     if (Math.hypot(dx, dz) < gap) {
@@ -659,6 +830,18 @@ function buildPlan() {
       out[i].trans = LOW.has(a) !== LOW.has(b) || (a === 'flop') !== (b === 'flop') ? 0.42 : b === 'walk' ? 0.2 : 0.26;
     }
     PLAN[who].segs = out;
+  }
+  // dust puffs where bodies hit the floor: falls, jump landings, the shocked hop
+  PLAN.dust = [];
+  for (const who of ['bix', 'brutus']) {
+    const segs = PLAN[who].segs;
+    segs.forEach((sg, i) => {
+      const end = i + 1 < segs.length ? segs[i + 1].t0 : TL.total;
+      const add = (t, size) => { if (t < end) { const [x, z] = posAt(who, t); PLAN.dust.push({ t, x, z, size }); } };
+      if (sg.act === 'flop') add(sg.t0 + 0.45, who === 'brutus' ? 1.3 : 1.0);
+      if (sg.act === 'shocked') add(sg.t0 + 0.34, 0.6);
+      if (sg.act === 'jump') for (let k = 0; sg.t0 + 0.62 * k + 0.51 < end; k++) add(sg.t0 + 0.62 * k + 0.51, 0.7);
+    });
   }
 }
 
@@ -741,6 +924,45 @@ function mouthAt(who, t) {
   return arr && i >= 0 && i < arr.length ? arr[i] : 0;
 }
 
+// personal space: how far each pose reaches out from the body's centre
+function reach(who, act) {
+  const r = RAD[who];
+  if (act === 'flop' || act === 'plank' || act === 'pushup') return r + 0.75;
+  if (act === 'squat' || act === 'lift') return r + 0.35;
+  if (act === 'jump' || act === 'shocked' || act === 'flex' || act === 'angry' || act === 'run') return r + 0.2;
+  return r + 0.1;
+}
+function rawPush(who, t) {
+  const oth = OTHER[who];
+  const A = posAt(who, t), B = posAt(oth, t);
+  const aa = PLAN[who].segs[segIndex(who, t)].act, bb = PLAN[oth].segs[segIndex(oth, t)].act;
+  const need = reach(who, aa) + reach(oth, bb);
+  let dx = A[0] - B[0], dz = (A[1] - B[1]) * 0.5;
+  const d = Math.hypot(dx, dz);
+  if (d >= need) return [0, 0];
+  if (d < 1e-3) { dx = who === 'bix' ? -1 : 1; dz = 0; }
+  const n = Math.hypot(dx, dz);
+  // who makes room: whoever is standing gives way to someone lying down; otherwise both step apart
+  const lowA = LOW.has(aa), lowB = LOW.has(bb);
+  const share = lowA && !lowB ? 0 : lowB && !lowA ? 1 : 0.5;
+  const k = (need - d) * share;
+  return [(dx / n) * k, (dz / n) * k];
+}
+function placeAt(who, t) {   // planned position + a smoothed side-step so bodies never overlap
+  let sx = 0, sz = 0, sw = 0;
+  for (let k = 0; k < 8; k++) { const [px, pz] = rawPush(who, t - k * 0.06), w = 8 - k; sx += px * w; sz += pz * w; sw += w; }
+  const [x, z] = posAt(who, t);
+  return [clamp(x + sx / sw, BOUNDS[0], BOUNDS[1]), clamp(z + sz / sw, BOUNDS[2], BOUNDS[3])];
+}
+function elevAt(x, z) {      // standing on something raised (treadmill deck)
+  let e = 0;
+  for (const [name, h] of Object.entries(SET.elev)) {
+    const m = SET.marks[name];
+    if (m) e = Math.max(e, h * clamp(1 - (Math.hypot(x - m[0], z - m[1]) - 0.25) / 0.3));
+  }
+  return e;
+}
+
 function placeCharacter(who, t) {
   const c = CHARS[who];
   const ev = eventAt(who, t);
@@ -748,17 +970,17 @@ function placeCharacter(who, t) {
   const sg = PLAN[who].segs[i];
   const mouth = mouthAt(who, t);
   const p = poseAt(who, i, t, mouth);
-  const [x, z] = posAt(who, t);
+  const [x, z] = placeAt(who, t);
   const rotY = headingAt(who, t);
   // head + eyes toward the other character
-  const o = posAt(OTHER[who], t);
+  const o = placeAt(OTHER[who], t);
   const rel = wrapA(Math.atan2(o[0] - x, o[1] - z) - rotY);
   const w = lookWeight(who, t) * (1 - clamp(Math.abs(p.tilt) / 0.5)) * (sg.act === 'walk' ? 0 : 1);
   p.headY += w * clamp(rel, -0.75, 0.75);
-  applyPose(c, p, x, z, rotY);
+  applyPose(c, p, x, z, rotY, elevAt(x, z));
   setFace(c, ev.emo, mouth, t, w * clamp(rel / 0.6, -1, 1));
   const act = sg.act;
-  const prop = act === 'curl' ? 'dumbbell' : act === 'sit_eat' ? 'pizza' : act === 'phone' ? 'phone' : ev.prop;
+  const prop = act === 'curl' ? 'dumbbell' : act === 'sit_eat' ? 'pizza' : act === 'phone' ? 'phone' : act === 'lift' ? 'barbell' : ev.prop;
   holdProp(c, prop);
   return { c, act };
 }
@@ -855,6 +1077,34 @@ function placeEmotes(t) {
   }
 }
 
+// ------------------------------------------------------------------ dust puffs
+const dustTex = canvasTex(128, 128, (g) => {
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill();
+});
+const DUST = [];
+function placeDust(t) {
+  let n = 0;
+  for (const d of PLAN.dust) {
+    const a = t - d.t;
+    if (a < 0 || a > 0.75) continue;
+    for (let k = 0; k < 8; k++) {
+      if (!DUST[n]) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, transparent: true, depthWrite: false }));
+        scene.add(sp); DUST.push(sp);
+      }
+      const sp = DUST[n++], ang = k * Math.PI / 4 + d.t * 3, r = d.size * (0.25 + 0.7 * (1 - Math.pow(1 - a / 0.75, 2)));
+      sp.visible = true;
+      sp.material.color.set(SET.dust);
+      sp.material.opacity = 0.75 * (1 - a / 0.75);
+      sp.position.set(d.x + Math.cos(ang) * r, 0.08 + 0.25 * a + 0.05 * (k % 2), d.z + Math.sin(ang) * r * 0.6);
+      const sc = d.size * (0.25 + 0.45 * a / 0.75); sp.scale.set(sc, sc, 1);
+    }
+  }
+  for (let k = n; k < DUST.length; k++) DUST[k].visible = false;
+}
+
 // ------------------------------------------------------------------ camera
 // Distances come from the width we want to see, because in a 9:16 frame the horizontal field of view limits.
 function frameShot(target, width, yaw, pitchY, headFrac, fov) {
@@ -896,12 +1146,21 @@ function cameraAt(t) {
   let subject = speaker;
   let s0 = start, s1 = end;
   if (li >= 0 && ln.emo === 'shocked' && !ln.shot) shot = 'close';
+  // big reactions: wide-angle lens, low and close (exaggerated perspective), for the first ~1.3 s
+  if (li >= 0 && !ln.shot && (ln.emo === 'shocked' || ln.emo === 'angry') && (li + variant) % 2 === 0 && t - start < 1.3) shot = 'hero';
   // long lines get sub-cuts every ~2.2 s: speaker -> listener's reaction -> speaker from another angle
   if (li >= 0 && !ln.shot && end - start > 3.0) {
     const n = Math.max(2, Math.round((end - start) / 2.2)), part = Math.min(n - 1, Math.floor((t - start) / ((end - start) / n)));
     s0 = start + part * (end - start) / n; s1 = s0 + (end - start) / n;
     if (part % 2 === 1) { shot = 'close'; subject = listener; }
     else if (part > 0) shot = shot === 'close' ? 'medium' : 'close';
+  }
+  // face shots of someone turned away from the lens show only the back of the head:
+  // cut to the other character's reaction if they face us, otherwise pull back to a medium shot
+  const facesUs = (c) => Math.cos(c.root.rotation.y) > -0.15;
+  if ((shot === 'close' || shot === 'hero' || shot === 'low') && !facesUs(subject)) {
+    const other = subject === speaker ? listener : speaker;
+    if (facesUs(other)) { subject = other; if (shot === 'hero') shot = 'close'; } else shot = 'medium';
   }
   const p = ease((t - s0) / Math.max(s1 - s0, 0.5));
   const yawBase = [0, 0.28, -0.22, 0.15, -0.3][(Math.max(li, 0) + 2 * variant + (subject === listener ? 1 : 0)) % 5];
@@ -917,6 +1176,8 @@ function cameraAt(t) {
   switch (shot) {
     case 'close':
       f = frameShot(h.clone(), 1.5 - 0.15 * p, yaw, 0.05, 0.13, 30); break;
+    case 'hero':
+      f = frameShot(h.clone(), 1.45 - 0.12 * p, yaw * 1.4, -0.22, -0.04, 56); break;   // slightly low, face below the captions
     case 'medium':
       f = frameShot(bodyCenter(subject), (ws.act === 'walk' ? 2.8 : 2.1) - 0.25 * p, yaw, 0.15, 0.12, 34); break;
     case 'low':
@@ -950,11 +1211,35 @@ function cameraAt(t) {
   f.pos.x = clamp(f.pos.x, -4.85, 4.85);              // never behind the side walls
   f.pos.z = Math.max(f.pos.z, -2.8);
   camera.fov = f.fov * (1 - 0.13 * punchAt(t)); camera.updateProjectionMatrix();
+  // depth of field: sharp on the subject, background softly blurred (stronger the tighter the shot)
+  FOCUS.dist = f.pos.distanceTo(h);
+  FOCUS.aperture = { close: 0.0026, hero: 0.0022, medium: 0.0016, low: 0.0016, side: 0.0012, top: 0.001, two: 0.0009, wide: 0.0004 }[shot] ?? 0.001;
   camera.position.copy(f.pos);
   camera.lookAt(f.look);
 }
 
-window.loadTimeline = (tl) => { TL = tl; buildPlan(); return true; };
+// ------------------------------------------------------------------ post-processing
+const FOCUS = { dist: 3, aperture: 0.001 };
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(1);
+composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, camera));
+const bokeh = new BokehPass(scene, camera, { focus: 3, aperture: 0.001, maxblur: 0.007 });
+composer.addPass(bokeh);
+composer.addPass(new OutputPass());
+// colour grade: a touch more saturation and contrast + soft vignette (the punchy "cartoon" look)
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, sat: { value: 1.12 }, con: { value: 1.05 }, vig: { value: 0.22 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, con, vig; varying vec2 vUv;
+    void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+      c.rgb = mix(vec3(l), c.rgb, sat); c.rgb = (c.rgb - 0.5) * con + 0.5;
+      vec2 d = (vUv - 0.5) * vec2(0.75, 1.0); c.rgb *= 1.0 - vig * smoothstep(0.3, 0.75, length(d));
+      gl_FragColor = vec4(clamp(c.rgb, 0.0, 1.0), 1.0); }`,
+});
+composer.addPass(grade);
+
+window.loadTimeline = (tl) => { TL = tl; buildSet(TL.set || 'apartment'); buildPlan(); return true; };
 window.renderFrame = (t) => {
   placeCharacter('bix', t);
   placeCharacter('brutus', t);
@@ -962,8 +1247,12 @@ window.renderFrame = (t) => {
   cameraAt(t);
   camera.updateMatrixWorld(true);
   placeEmotes(t);
-  renderer.render(scene, camera);
+  placeDust(t);
+  bokeh.uniforms.focus.value = FOCUS.dist;
+  bokeh.uniforms.aperture.value = FOCUS.aperture;
+  composer.render();
   return canvas.toDataURL('image/jpeg', 0.92);
 };
+await document.fonts.load('900 100px "Inter Display"').catch(() => {});
 window.debugPlan = () => PLAN;
 window.ready = true;

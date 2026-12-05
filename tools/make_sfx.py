@@ -25,7 +25,6 @@ SFX = {
     "cash": ("cash register ka-ching with coins", 1.0),
     "ding": ("bright single bell ding, idea moment", 0.8),
     "trombone": ("sad trombone wah wah wah waah, comedy fail", 2.2),
-    "steam": ("cartoon angry steam whistle puff from ears", 0.9),
     "gulp": ("cartoon nervous gulp swallow", 0.6),
     "snore": ("cartoon lazy snore, one breath", 1.6),
     "riser": ("short cartoon suspense riser build-up whoosh", 1.2),

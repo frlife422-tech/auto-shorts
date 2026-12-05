@@ -13,7 +13,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 SFX_DIR = ROOT / "assets" / "sfx"
 SR = 48000
-GAIN = {"hit": 0.5, "whoosh": 0.3, "steam": 0.28, "pop": 0.35, "boing": 0.4, "thud": 0.5, "cash": 0.38,
+GAIN = {"hit": 0.5, "whoosh": 0.3, "pop": 0.35, "boing": 0.4, "thud": 0.5, "cash": 0.38,
         "sparkle": 0.3, "gulp": 0.4, "trombone": 0.42, "scratch": 0.45, "riser": 0.3, "ding": 0.35,
         "snore": 0.35, "grunt": 0.35}
 MONEY = {"money", "dollars", "dollar", "broke", "rich", "paycheck", "salary", "rent", "bills", "cash", "millionaire",
@@ -51,15 +51,15 @@ def plan(lines: list, ep: dict) -> dict:
             add_fx(who, "shock", s + 0.02, force=True)
             add_sfx("hit", s)
             punches.append(s + 0.02)
-        elif emo == "angry" and add_fx(who, "anger", s + 0.12):
-            add_sfx("steam", s + 0.12)
+        elif emo == "angry":
+            add_fx(who, "anger", s + 0.12)          # silent: the old steam whistle was grating
         elif emo == "sad" and add_fx(who, "sweat", s + 0.15):
             add_sfx("gulp", s + 0.15)
         # listener reaction
         if react == "shocked" and add_fx(other, "shock", s + 0.35):
             add_sfx("pop", s + 0.35)
-        elif react == "angry" and add_fx(other, "anger", s + 0.4):
-            add_sfx("steam", s + 0.4)
+        elif react == "angry":
+            add_fx(other, "anger", s + 0.4)
         elif react == "sad":
             add_fx(other, "sweat", s + 0.4)
         elif react == "happy" and i % 3 == 0:

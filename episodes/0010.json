@@ -1,0 +1,233 @@
+{
+  "id": "0010",
+  "set": "street",
+  "tags": [
+    "theme:money",
+    "set:street",
+    "format:reveal",
+    "meme:payday",
+    "gag:atm",
+    "hook:shout-name"
+  ],
+  "bg": "gym_home",
+  "music": "money.mp3",
+  "music_volume": 0.1,
+  "hook": {
+    "en": "Bix checks his bank balance in public",
+    "pt": "O Bix confere o saldo no meio da rua"
+  },
+  "title": {
+    "en": "Checking my balance on payday 🏧 #shorts #broke",
+    "pt": "Conferindo o saldo no dia do pagamento 🏧 #shorts"
+  },
+  "description": {
+    "en": "Pizza. Pizza. Pizza. Gym membership. Pizza.\n#broke #payday #money #funny #animation #roblox",
+    "pt": "Pizza. Pizza. Pizza. Academia. Pizza.\n#semdinheiro #salario #humor #animação #roblox"
+  },
+  "start": {
+    "bix": {
+      "act": "idle",
+      "mark": "lamp"
+    },
+    "brutus": {
+      "act": "run",
+      "mark": "right"
+    }
+  },
+  "cover": {
+    "en": "Checking my balance on payday...",
+    "pt": "Conferindo o saldo no dia do pagamento..."
+  },
+  "lines": [
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "jump",
+      "en": "Brutus! Payday! Time to check my millions!",
+      "pt": "Brutus! Dia de pagamento! Hora de ver meus milhões!",
+      "mark": "atm",
+      "react_act": "run"
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "happy",
+      "act": "run",
+      "en": "You said that last month. And the month before.",
+      "pt": "Você falou isso mês passado. E no mês anterior."
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "phone",
+      "en": "This time I feel it. Card in. PIN: one, two, three, four.",
+      "pt": "Dessa vez eu sinto. Cartão. Senha: um, dois, três, quatro."
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "shocked",
+      "en": "Bro! Don't say your PIN out loud!",
+      "pt": "Mano! Não fala a senha em voz alta!",
+      "mark": "center"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "sad",
+      "act": "shrug",
+      "en": "Relax. Nobody wants to rob this account.",
+      "pt": "Relaxa. Ninguém quer roubar essa conta."
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "shocked",
+      "en": "Balance: four dollars and twelve cents.",
+      "pt": "Saldo: quatro reais e doze centavos.",
+      "sfx": "scratch"
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "sad",
+      "act": "point",
+      "en": "Where did your whole paycheck go?",
+      "pt": "Pra onde foi o seu salário inteiro?"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "angry",
+      "act": "phone",
+      "en": "Pizza. Pizza. Pizza. Gym membership. Pizza.",
+      "pt": "Pizza. Pizza. Pizza. Academia. Pizza."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "flex",
+      "en": "At least one smart choice! The gym!",
+      "pt": "Pelo menos uma escolha boa! A academia!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "angry",
+      "act": "shrug",
+      "en": "I never went. But the pizza place is right next to it.",
+      "pt": "Eu nunca fui. Mas a pizzaria fica bem do lado.",
+      "react_act": "facepalm"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "sad",
+      "act": "angry",
+      "en": "That's it. Today we save money. No pizza.",
+      "pt": "Chega. Hoje a gente economiza. Nada de pizza."
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "angry",
+      "act": "flop",
+      "en": "Brutus, that's not saving. That's suffering.",
+      "pt": "Brutus, isso não é economizar. Isso é sofrer.",
+      "mark": "floor"
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "neutral",
+      "act": "talk",
+      "en": "Free workout. Run with me. Zero dollars.",
+      "pt": "Treino de graça. Corre comigo. Zero reais.",
+      "mark": "left"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "happy",
+      "act": "run",
+      "en": "Fine. One lap. Where are we running?",
+      "pt": "Tá bom. Uma volta. Pra onde a gente vai correr?",
+      "mark": "right"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "sad",
+      "act": "run",
+      "en": "Around the block! Huss huss huss!",
+      "pt": "Volta no quarteirão! Huss huss huss!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "jump",
+      "en": "Brutus! I found something on the way!",
+      "pt": "Brutus! Achei uma coisa no caminho!",
+      "mark": "shop"
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "shocked",
+      "en": "Is that... the pizza place?!",
+      "pt": "Isso é... a pizzaria?!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "sit_eat",
+      "en": "Cardio and carbs. A balanced lifestyle.",
+      "pt": "Cardio e carboidrato. Vida equilibrada.",
+      "mark": "bench"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "happy",
+      "act": "facepalm",
+      "en": "How did you even pay for that?!",
+      "pt": "Como você pagou isso?!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "sit_eat",
+      "en": "Four dollars and twelve cents. Broke again.",
+      "pt": "Quatro reais e doze centavos. Falido de novo.",
+      "sfx": [
+        {
+          "name": "cash",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "point",
+      "en": "Same time next payday?",
+      "pt": "Mesmo horário no próximo pagamento?",
+      "sfx": [
+        {
+          "name": "trombone",
+          "at": 0.9
+        }
+      ]
+    }
+  ]
+}
