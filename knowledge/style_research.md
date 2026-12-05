@@ -23,14 +23,20 @@ come from durations + published research, not from frame-by-frame counts. TikTok
    (close strongest, wide almost none), focus on the subject's head.
 2. **Rim/back light + saturated grade.** Characters pop off the background → rim light per location, colour grade
    (+12 % saturation, +5 % contrast, soft vignette).
-3. **Wide-angle low "hero" shots for big reactions** (pamtri, Blue Monkey) → `hero` shot (62° lens, low, close) at the
+3. **Wide-angle low "hero" shots for big reactions** (pamtri, Blue Monkey) → `hero` shot (56° lens, slightly low, close) at the
    start of shocked/angry lines.
 4. **Impacts have debris.** Dust puffs on falls, jump landings and the shocked hop (colour per location).
 5. **Body contrast is the joke** (CryoKix, crustery): keep Bix small/soft, Brutus huge; give Brutus big lifts
    (`lift` with barbell) and Bix tiny failures.
 6. **New places keep it fresh.** Locations: `apartment`, `gym` (Iron Temple: treadmills, power rack, mirror wall),
    `street` (pizza place, bank + ATM, gym front, bench, lamp). Episode field `"set"`.
-7. **Shorter is stronger on YouTube** (the billion-view ones are 15–25 s). We keep ≥ 61 s for TikTok rewards; the
+7. **Clean staging: a face is never hidden.** Before each shot the camera checks the other character's real posed
+   body, head, hands and elbows over the whole shot; if anything would cover the subject's face it swings to a clear
+   angle, and if there is none it cuts to the reaction of the one in front. Two-shots where one stands far behind
+   the other become single shots. Characters turned away from the lens are not used for face shots.
+8. **The hook opens on faces.** A mark given in the first line is where the character already stands at frame 0
+   (no walking away from the camera in the first seconds).
+9. **Shorter is stronger on YouTube** (the billion-view ones are 15–25 s). We keep ≥ 61 s for TikTok rewards; the
    fix is density: a gag or reaction every 2–3 s and a strong loop ending. Consider 20–30 s YouTube cut-downs later
    (test it: tag `cut:short`).
 

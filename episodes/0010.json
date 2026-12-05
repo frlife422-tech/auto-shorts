@@ -25,13 +25,8 @@
     "pt": "Pizza. Pizza. Pizza. Academia. Pizza.\n#semdinheiro #salario #humor #animação #roblox"
   },
   "start": {
-    "bix": {
-      "act": "idle",
-      "mark": "lamp"
-    },
     "brutus": {
-      "act": "run",
-      "mark": "right"
+      "mark": "lamp"
     }
   },
   "cover": {

@@ -765,7 +765,10 @@ function buildPlan() {
   PLAN = {};
   for (const who of ['bix', 'brutus']) {
     const st = (TL.start && TL.start[who]) || {};
-    let cur = { act: st.act || 'idle', mark: st.mark || (who === 'bix' ? 'left' : 'right'), emo: 'neutral', prop: st.prop || null, t0: -10, li: -1 };
+    // a mark given in the very first line is where the character already stands when the video opens
+    // (the hook must show faces, not someone walking away from the camera)
+    const l0 = TL.lines[0] || {}, m0 = l0.who === who ? l0.mark : l0.react_mark;
+    let cur = { act: st.act || 'idle', mark: st.mark || m0 || (who === 'bix' ? 'left' : 'right'), emo: 'neutral', prop: st.prop || null, t0: -10, li: -1 };
     const events = [cur];
     TL.lines.forEach((ln, li) => {
       const speaking = ln.who === who;
@@ -1133,6 +1136,56 @@ function punchAt(t) {   // quick zoom-in on emphasised words: fast in, slow out
   return z;
 }
 
+// The other character must not stand between the lens and the subject. The swing is chosen once per
+// shot from where both will be over the whole shot (pure function of the shot window, so no jumps).
+function blocked(cam, aim, fov, face, pts) {
+  // screen-space test: does any part of the other one (body, head, hands, elbows: real posed
+  // positions) sit in front of the subject's face and overlap it in the frame?
+  const fwd = new THREE.Vector3().subVectors(aim, cam).normalize();
+  const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+  const up = new THREE.Vector3().crossVectors(right, fwd);
+  const tanV = Math.tan(THREE.MathUtils.degToRad(fov / 2)), tanH = tanV * (W / H);
+  const proj = (q) => { const v = q.clone().sub(cam); const d = v.dot(fwd), k = Math.max(d, 0.05); return [d, v.dot(right) / (k * tanH), v.dot(up) / (k * tanV)]; };
+  const [ds, xs, ys] = proj(face);
+  const fr = 0.42 / ds;                                       // the face plus a margin
+  for (const [q, r] of pts) {
+    const [d, x, y] = proj(q);
+    if (d < 0.1 || d > ds - 0.2) continue;                   // behind the lens or not in front of the face
+    const rr = r / d;
+    if (Math.abs(x - xs) < (rr + fr) / tanH && Math.abs(y - ys) < (rr + fr) / tanV) return true;
+  }
+  return false;
+}
+function partsAt(who, tt) {   // world positions of the parts that can hide someone, posed at time tt
+  placeCharacter(who, tt);
+  const c = CHARS[who]; c.root.updateMatrixWorld(true);
+  const w = (o) => o.getWorldPosition(new THREE.Vector3());
+  return [[w(c.torso).add(new THREE.Vector3(0, 0.3, 0)), who === 'brutus' ? 0.5 : 0.36], [w(c.head), 0.3],
+    ...c.arms.flatMap((a) => [[w(a.hand), 0.2], [w(a.elbow), 0.2]])];
+}
+function clearYaw(subject, onHead, s0, s1, width, yaw, py, hf, fov, aimMid = false, tNow = s0) {
+  const who = subject.name, oth = OTHER[who];
+  const ty = onHead ? headWorld(subject).y : bodyCenter(subject).y, fy = headWorld(subject).y;   // same aim as the real shot
+  const times = [0.05, 0.3, 0.55, 0.8, 0.97].map((k) => s0 + k * Math.max(s1 - s0, 0.2));
+  const parts = times.map((tt) => partsAt(oth, tt));
+  partsAt(oth, tNow);                                         // put them back where they are now
+  let best = 0, bestHits = 99;
+  for (const off of [0, 0.45, -0.45, 0.8, -0.8, 1.15, -1.15]) {
+    let hits = 0;
+    times.forEach((tt, k) => {
+      const [sx, sz] = placeAt(who, tt), [ox, oz] = placeAt(oth, tt);
+      const aim = aimMid ? new THREE.Vector3((sx + ox) / 2, 1.0, (sz + oz) / 2) : new THREE.Vector3(sx, ty, sz);
+      const fs = frameShot(aim, width, yaw + off, py, hf, fov), cam = fs.pos;
+      if (cam.x < -4.85 || cam.x > 4.85) hits += 0.5;            // would be pushed into a wall
+      if (blocked(cam, fs.look, fov, new THREE.Vector3(sx, fy, sz), parts[k])) hits++;
+    });
+    if (hits < bestHits) { best = off; bestHits = hits; }
+    if (hits === 0) break;
+  }
+  return [best, bestHits];
+}
+
+let DEBUG_SHOT = "", DEBUG_EXTRA = null;
 function cameraAt(t) {
   const li = (() => { let k = -1; for (let i = 0; i < TL.lines.length; i++) if (TL.lines[i].start - 0.05 <= t) k = i; return k; })();
   const ln = TL.lines[Math.max(li, 0)];
@@ -1165,23 +1218,35 @@ function cameraAt(t) {
   const p = ease((t - s0) / Math.max(s1 - s0, 0.5));
   const yawBase = [0, 0.28, -0.22, 0.15, -0.3][(Math.max(li, 0) + 2 * variant + (subject === listener ? 1 : 0)) % 5];
   const yaw = (variant ? -1 : 1) * yawBase + 0.05 * Math.sin(t * 0.35);
-  const h = headWorld(subject);
+  let h = headWorld(subject);
   const tilt = subject.hips.rotation.x;
   // someone walking: never a tight close-up (arms swing into the lens); pull back so the move reads
   const ws = PLAN[subject.name].segs[segIndex(subject.name, t)];
   if (ws.act === 'walk' && t < ws.mv.t1 && (shot === 'close' || shot === 'low')) shot = 'medium';
   if (tilt > 0.6 && shot !== 'wide') shot = 'side';          // push-up / plank: profile at floor level
   if (tilt < -0.6 && shot !== 'two' && shot !== 'wide') shot = 'top';   // lying on the back
+  if (shot === 'two') {   // far apart, or one far behind the other: a two-shot reads badly, frame the speaker
+    const A = placeAt('bix', (s0 + s1) / 2), B = placeAt('brutus', (s0 + s1) / 2);
+    if (Math.abs(A[0] - B[0]) > 3.2 || Math.abs(A[1] - B[1]) > 1.5) shot = 'medium';
+  }
   let f;
+  // single-subject shots: [aim at head?, width, yaw multiplier, camera height, head offset, lens]
+  const SINGLE = {
+    close: [true, 1.5 - 0.15 * p, 1, 0.05, 0.13, 30],
+    hero: [true, 1.45 - 0.12 * p, 1.4, -0.22, -0.04, 56],      // slightly low, face below the captions
+    medium: [false, (ws.act === 'walk' ? 2.8 : 2.1) - 0.25 * p, 1, 0.15, 0.12, 34],
+    low: [false, 2.0 - 0.2 * p, 1, -0.75, 0.08, 40],
+  };
   switch (shot) {
-    case 'close':
-      f = frameShot(h.clone(), 1.5 - 0.15 * p, yaw, 0.05, 0.13, 30); break;
-    case 'hero':
-      f = frameShot(h.clone(), 1.45 - 0.12 * p, yaw * 1.4, -0.22, -0.04, 56); break;   // slightly low, face below the captions
-    case 'medium':
-      f = frameShot(bodyCenter(subject), (ws.act === 'walk' ? 2.8 : 2.1) - 0.25 * p, yaw, 0.15, 0.12, 34); break;
-    case 'low':
-      f = frameShot(bodyCenter(subject), 2.0 - 0.2 * p, yaw, -0.75, 0.08, 40); break;
+    case 'close': case 'hero': case 'medium': case 'low': {
+      const [onHead, width, mul, py, hf, fov] = SINGLE[shot];
+      let [off, hits] = clearYaw(subject, onHead, s0, s1, width, yaw * mul, py, hf, fov, false, t);
+      if (hits >= 2) {   // no clear angle: show the one in front instead (their reaction)
+        subject = subject === speaker ? listener : speaker; h = headWorld(subject);
+        [off] = clearYaw(subject, onHead, s0, s1, width, yaw * mul, py, hf, fov, false, t);
+      }
+      f = frameShot(onHead ? h.clone() : bodyCenter(subject), width, yaw * mul + off, py, hf, fov); DEBUG_EXTRA = [yaw * mul, off, hits, s0, s1, f.pos.x, f.pos.z]; break;
+    }
     case 'top': {
       const look = bodyCenter(subject);
       const away = Math.sign(subject.root.position.x - (subject === speaker ? listener : speaker).root.position.x) || 1;
@@ -1201,7 +1266,10 @@ function cameraAt(t) {
       const spread = Math.abs(a.x - b.x);
       if (spread > 3.2) { f = frameShot(bodyCenter(subject), 2.3 - 0.25 * p, yaw, 0.2, 0.12, 34); break; }
       const width = spread + 2.0 - 0.2 * p;
-      f = frameShot(mid, width, yaw * 0.6, 0.35, 0.16, 36);
+      // the one further back must not be hidden behind the one in front
+      const back = a.z < b.z ? CHARS.bix : CHARS.brutus;
+      const off = Math.abs(a.z - b.z) > 0.6 ? clearYaw(back, false, s0, s1, width, yaw * 0.6, 0.35, 0.16, 36, true, t)[0] : 0;
+      f = frameShot(mid, width, yaw * 0.6 + off, 0.35, 0.16, 36);
     }
   }
   if (li >= 0 && (ln.emo === 'shocked' || ln.emo === 'angry') && t - start < 0.3) {
@@ -1214,6 +1282,7 @@ function cameraAt(t) {
   // depth of field: sharp on the subject, background softly blurred (stronger the tighter the shot)
   FOCUS.dist = f.pos.distanceTo(h);
   FOCUS.aperture = { close: 0.0026, hero: 0.0022, medium: 0.0016, low: 0.0016, side: 0.0012, top: 0.001, two: 0.0009, wide: 0.0004 }[shot] ?? 0.001;
+  DEBUG_SHOT = shot + ":" + subject.name;
   camera.position.copy(f.pos);
   camera.lookAt(f.look);
 }
@@ -1242,7 +1311,7 @@ composer.addPass(grade);
 window.loadTimeline = (tl) => { TL = tl; buildSet(TL.set || 'apartment'); buildPlan(); return true; };
 window.renderFrame = (t) => {
   placeCharacter('bix', t);
-  placeCharacter('brutus', t);
+  placeCharacter('brutus', t); if (window.debugHide) CHARS[window.debugHide].root.visible = false;
   scene.updateMatrixWorld(true);
   cameraAt(t);
   camera.updateMatrixWorld(true);
@@ -1255,4 +1324,5 @@ window.renderFrame = (t) => {
 };
 await document.fonts.load('900 100px "Inter Display"').catch(() => {});
 window.debugPlan = () => PLAN;
+window.debugState = () => ({ camPos: camera.position.toArray().map((v) => +v.toFixed(2)), hands: CHARS.brutus.arms.map((a) => a.hand.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2))), bhead: CHARS.brutus.head.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), cam: DEBUG_SHOT, x: DEBUG_EXTRA && DEBUG_EXTRA.map((v) => +(+v).toFixed(2)), bix: [CHARS.bix.root.position.x, CHARS.bix.root.position.z, CHARS.bix.root.rotation.y].map((v) => +v.toFixed(2)), brutus: [CHARS.brutus.root.position.x, CHARS.brutus.root.position.z, CHARS.brutus.root.rotation.y].map((v) => +v.toFixed(2)) });
 window.ready = true;
