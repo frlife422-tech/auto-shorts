@@ -38,9 +38,15 @@ def available() -> bool:
 
 def _ssl():
     """Trust the session proxy's CA when one is configured (cloud sessions); default trust store otherwise."""
-    for path in (os.environ.get("SSL_CERT_FILE"), "/root/.ccr/ca-bundle.crt"):
-        if path and Path(path).exists():
-            return ssl.create_default_context(cafile=path)
+    paths = [os.environ.get("SSL_CERT_FILE")]
+    if os.environ.get("ELEVENLABS_VIA_PROXY") == "1":
+        paths.append("/root/.ccr/ca-bundle.crt")
+    for path in paths:
+        try:
+            if path and Path(path).is_file():
+                return ssl.create_default_context(cafile=path)
+        except OSError:          # e.g. no permission to look inside /root on a CI runner
+            continue
     return ssl.create_default_context()
 
 
