@@ -66,7 +66,8 @@
       "react": "happy",
       "en": "Running! Look at me! I am a machine!",
       "pt": "Correndo! Olha pra mim! Eu sou uma máquina!",
-      "act": "run"
+      "act": "run",
+      "run_len": 4
     },
     {
       "who": "bix",
@@ -76,7 +77,12 @@
       "pt": "Pronto. Já deu de cardio por esse ano.",
       "act": "flop",
       "mark": "floor",
-      "sfx": [{"name": "thud", "at": 0.3}]
+      "sfx": [
+        {
+          "name": "thud",
+          "at": 0.3
+        }
+      ]
     },
     {
       "who": "brutus",
@@ -176,8 +182,19 @@
       "en": "Because I already ordered the two pizzas. With your card.",
       "pt": "Porque eu já pedi as duas pizzas. Com o seu cartão.",
       "act": "phone",
-      "fx": [{"kind": "money", "who": "bix", "at": 1.6}],
-      "sfx": [{"name": "cash", "at": 1.7}]
+      "fx": [
+        {
+          "kind": "money",
+          "who": "bix",
+          "at": 1.6
+        }
+      ],
+      "sfx": [
+        {
+          "name": "cash",
+          "at": 1.7
+        }
+      ]
     },
     {
       "who": "brutus",

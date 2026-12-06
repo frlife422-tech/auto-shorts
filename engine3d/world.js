@@ -727,6 +727,10 @@ function setFace(c, emo, mouth, t, look = 0) {
 // marks and furniture come from the location (SET); old mark names map to the nearest equivalent there
 const markPos = (name) => (SET.marks[name] || SET.marks.center);
 const RAD = { bix: 0.35, brutus: 0.5 };
+// half the shoulder-to-shoulder width (torso + one arm): they mostly face the camera, so side by side this is
+// what has to fit between them (RAD alone let Brutus's arm sink into Bix)
+const HALFW = { bix: 0.78 / 2 + 0.2, brutus: 1.18 / 2 + 0.34 };
+const RUNSPEED = { bix: 2.8, brutus: 3.2 };
 const SPEED = { bix: 1.5, brutus: 1.9 };
 const STRIDE = { bix: 0.75, brutus: 1.0 };
 const BOUNDS = [-4.6, 4.6, -2.6, 2.4];
@@ -787,9 +791,73 @@ function along(mv, d) {   // point at distance d along a move's path
   }
   return pts[pts.length - 1];
 }
+const onMachine = (mark) => !!(SET.elev && mark in SET.elev);   // a treadmill: running stays on the spot
+function rampDist(len, T, t) {   // constant speed with a quick start and stop (runs)
+  const r = Math.min(0.35, T / 3), v = len / (T - r);
+  if (t <= 0) return 0;
+  if (t >= T) return len;
+  if (t < r) return v * t * t / (2 * r);
+  if (t > T - r) return len - v * (T - t) * (T - t) / (2 * r);
+  return v * (t - r / 2);
+}
 function moveDist(mv, t) {
+  if (mv.follow) {   // chasing: same path as the leader, a fixed distance behind, catching up at a capped speed
+    const f = mv.follow, lead = rampDist(f.mv.len, f.mv.t1 - f.mv.t0, t - f.mv.t0);
+    const own = rampDist(f.vmax * 40, 40, t - mv.t0);
+    return clamp(Math.min(lead + f.dpre - f.gap, own), 0, mv.len);
+  }
+  if (mv.run) return rampDist(mv.len, mv.t1 - mv.t0, t - mv.t0);
   const k = clamp((t - mv.t0) / (mv.t1 - mv.t0));
   return mv.len * (mv.knock ? 1 - Math.pow(1 - k, 3) : ease(k));   // a shove starts at full speed
+}
+function pathOf(pts) {
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return { path: pts, cum, len: cum[cum.length - 1] };
+}
+function joinPaths(list) {   // concatenate point lists, dropping repeated joints
+  const out = [];
+  for (const pts of list) for (const p of pts) {
+    const q = out[out.length - 1];
+    if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-3) out.push(p);
+  }
+  return out;
+}
+// a lap around the open floor, starting and ending at `a`, about `target` metres long, steering around furniture
+// and around `avoid` (someone standing still), going the way that leads away from them first
+function lapPath(a, target, avoid, rad) {
+  const X0 = Math.max(BOUNDS[0] + 1.4, -2.9), X1 = Math.min(BOUNDS[1] - 1.4, 2.9);
+  const Z0 = Math.max(BOUNDS[2] + 1.2, -1.3), Z1 = Math.min(BOUNDS[3] - 0.6, 1.7);
+  const cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2;
+  let sc = 1, best = null;
+  for (let it = 0; it < 12; it++) {
+    const hx = Math.max(0.9, (X1 - X0) / 2 * sc), hz = Math.max(0.6, (Z1 - Z0) / 2 * sc);
+    const blockedAt = (x, z) => SET.obst.some((r) => inRect(x, z, [r[0] - rad, r[1] + rad, r[2] - rad, r[3] + rad]));
+    const corners = [[cx - hx, cz + hz], [cx - hx, cz - hz], [cx + hx, cz - hz], [cx + hx, cz + hz]].map(([x, z]) => {
+      for (let k = 0; k < 10 && blockedAt(x, z); k++) { x = lerp(x, cx, 0.2); z = lerp(z, cz, 0.2); }   // corner in the furniture: pull it in
+      return [x, z];
+    }).filter((c) => !blockedAt(c[0], c[1]));
+    if (corners.length < 3) { sc *= 0.85; continue; }
+    let i0 = 0;
+    corners.forEach((c, i) => { if (Math.hypot(c[0] - a[0], c[1] - a[1]) < Math.hypot(corners[i0][0] - a[0], corners[i0][1] - a[1])) i0 = i; });
+    const n = corners.length, nxt = corners[(i0 + 1) % n], prv = corners[(i0 + n - 1) % n];
+    const dir = avoid && Math.hypot(prv[0] - avoid[0], prv[1] - avoid[1]) > Math.hypot(nxt[0] - avoid[0], nxt[1] - avoid[1]) ? -1 : 1;
+    const way = [a];
+    for (let k = 0; k <= n; k++) way.push(corners[(i0 + dir * k + n * 2) % n]);
+    way.push(a);
+    const extra = avoid ? [[avoid[0] - 0.8, avoid[0] + 0.8, avoid[1] - 0.5, avoid[1] + 0.5]] : [];
+    const legs = [];
+    for (let k = 1; k < way.length; k++) legs.push(planPath(way[k - 1], way[k], rad, extra));
+    best = joinPaths(legs);
+    const L = pathOf(best).len;
+    if (L <= target * 1.15 || sc < 0.3) break;
+    sc *= Math.max(0.5, Math.sqrt(target / L));
+  }
+  // long runs: more than one lap
+  const one = pathOf(best).len, laps = Math.max(1, Math.round(target / one));
+  const pts = [];
+  for (let k = 0; k < laps; k++) pts.push(best);
+  return joinPaths(pts);
 }
 function activeMove(who, t) {
   let m = null;
@@ -799,14 +867,14 @@ function activeMove(who, t) {
 function posAt(who, t) {
   const mv = activeMove(who, t);
   if (!mv) return PLAN[who].pos0;
-  if (t >= mv.t1) return mv.path[mv.path.length - 1];
+  if (t >= mv.t1) return along(mv, mv.len);   // a chaser stops short of the end of the shared path
   return along(mv, moveDist(mv, t));
 }
 
 // Physical interactions: the speaker walks up to the other one and touches them; the other reacts.
 const CONTACT = { highfive: 'highfive', pat: 'patted', shove: 'stumble' };
 const CONTACT_ACTS = new Set(['highfive', 'pat', 'patted', 'shove', 'stumble']);
-const CONTACT_GAP = { highfive: 0.62, pat: 0.3, shove: 0.2 };   // extra room between the two bodies
+const CONTACT_GAP = { highfive: 0.62, pat: 0.4, shove: 0.35 };   // extra room between the two bodies (on top of RAD)
 function contactU(who, t) {      // time from the nearest contact this character takes part in
   let best = 99;
   for (const c of (PLAN && PLAN.contacts) || []) {
@@ -841,7 +909,7 @@ function buildPlan() {
     TL.lines.forEach((ln, li) => {
       const speaking = ln.who === who;
       const next = { ...cur };
-      next.act = speaking ? (ln.act || 'talk') : (ln.react_act || (CONTACT[ln.act] || (cur.act === 'talk' ? 'idle' : cur.act)));
+      next.act = speaking ? (ln.act || 'talk') : (ln.react_act || (CONTACT[ln.act] || (cur.act === 'talk' || CONTACT_ACTS.has(cur.act) ? 'idle' : cur.act)));
       if (speaking && ln.mark) next.mark = ln.mark;
       if (speaking && CONTACT[ln.act] && !ln.mark) next.mark = '@c' + li;   // walk up to the other one
       if (!speaking && ln.react_mark) next.mark = ln.react_mark;
@@ -859,9 +927,54 @@ function buildPlan() {
     const ev = PLAN[who].events;
     for (let i = 1; i < ev.length; i++) if (ev[i].mark !== ev[i - 1].mark) changes.push({ who, t: ev[i].t0, i });
   }
-  changes.sort((p, q) => p.t - q.t);
+  // running without a mark: a lap (or, with run_len, out and back); both at once: a chase, leader first
+  for (const who of ['bix', 'brutus']) {
+    const ev = PLAN[who].events;
+    for (let i = 1; i < ev.length; i++) {
+      if (ev[i].act !== 'run' || ev[i].mark !== ev[i - 1].mark || ev[i - 1].act === 'run' || onMachine(ev[i].mark)) continue;
+      let j = i;
+      while (j + 1 < ev.length && ev[j + 1].act === 'run' && ev[j + 1].mark === ev[i].mark) j++;
+      const tEnd = j + 1 < ev.length ? ev[j + 1].t0 : TL.total;
+      const ln = TL.lines[ev[i].li] || {};
+      changes.push({ who, t: ev[i].t0, i, run: true, tEnd, runLen: ln.who === who ? ln.run_len : null });
+    }
+  }
+  changes.sort((p, q) => p.t - q.t || (q.run ? 1 : 0) - (p.run ? 1 : 0));
+  const chases = new Set();
   for (const ch of changes) {
     const { who } = ch, ev = PLAN[who].events;
+    if (ch.run) {
+      if (chases.has(ch)) continue;
+      const t0 = ch.t + (LOW.has(ev[ch.i - 1].act) ? 0.42 : 0.12);
+      const a = posAt(who, t0), o = posAt(OTHER[who], t0);
+      const mate = changes.find((c) => c.run && c.who === OTHER[who] && !chases.has(c) && c.t < ch.tEnd - 0.5 && c.tEnd > ch.t + 0.5);
+      const dur = Math.max(0.8, (mate ? Math.min(ch.tEnd, mate.tEnd) : ch.tEnd) - t0 - 0.15);
+      let pts;
+      if (ch.runLen) {   // a short dash, away from the other one, and back
+        const side = Math.sign(a[0] - o[0]) || -1, half = ch.runLen / 2;
+        let tip = [clamp(a[0] + side * half, BOUNDS[0] + 0.5, BOUNDS[1] - 0.5), a[1]];
+        pts = joinPaths([planPath(a, tip, RAD[who]), planPath(tip, a, RAD[who])]);
+      } else pts = lapPath(a, RUNSPEED[who] * dur, mate ? null : o, RAD[who] + 0.1);
+      const P = pathOf(pts);
+      const T = ch.runLen ? Math.max(0.8, P.len / RUNSPEED[who] + 0.35) : dur;
+      const mv = { trigger: ch.t, t0, t1: t0 + T, ...P, act: 'run', run: true };
+      PLAN[who].moves.push(mv);
+      if (mate) {    // the other one runs after them along the same path, a body length or two behind
+        chases.add(mate);
+        const f = mate.who, gap = HALFW.bix + HALFW.brutus + 1.0, react = Math.max(mate.t, t0) + 0.25 - t0;
+        const b = posAt(f, t0 + react);
+        const pre = planPath(b, pts[0], RAD[f]);
+        const F = pathOf(joinPaths([pre, pts]));
+        const dpre = F.len - P.len, len = Math.max(0, F.len - gap);
+        const v = P.len / Math.max(T - 0.35, 0.5), vmax = v * 1.35;
+        const fm = { trigger: mate.t, t0: t0 + react, t1: 0, ...F, len, act: 'run', follow: { mv, dpre, gap, vmax } };
+        let te = fm.t0;
+        while (te < t0 + T + 20 && moveDist(fm, te) < len - 1e-3) te += 0.05;
+        fm.t1 = te;
+        PLAN[f].moves.push(fm);
+      }
+      continue;
+    }
     const pre = LOW.has(ev[ch.i - 1].act) ? 0.42 : 0.08;     // stand up first
     const t0 = ch.t + pre;
     const a = posAt(who, t0), o = posAt(OTHER[who], t0), r = RAD[OTHER[who]] * 0.8;
@@ -876,7 +989,7 @@ function buildPlan() {
       b = [clamp(o[0] + side * dist, BOUNDS[0] + 0.3, BOUNDS[1] - 0.3), o[1]];
     }
     // never stop on top of the other one: keep a body's width between them
-    const gap = (RAD[who] + RAD[OTHER[who]]) * 1.5, dx = b[0] - o[0], dz = b[1] - o[1];
+    const gap = HALFW[who] + HALFW[OTHER[who]] + 0.15, dx = b[0] - o[0], dz = b[1] - o[1];
     if (!kind && Math.hypot(dx, dz) < gap) {
       const dir = Math.abs(dx) > 0.05 ? Math.sign(dx) : (b[0] < 0 ? -1 : 1);
       b = [clamp(o[0] + dir * gap, BOUNDS[0] + 0.3, BOUNDS[1] - 0.3), b[1]];
@@ -885,8 +998,9 @@ function buildPlan() {
     const cum = [0];
     for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
     const len = cum[cum.length - 1];
-    const dur = clamp(len / SPEED[who], 0.45, 2.4) * 1.25;   // the ease-in/out is slower at both ends
-    if (len >= 0.05) PLAN[who].moves.push({ trigger: ch.t, t0, t1: t0 + dur, path, cum, len });
+    const sprint = ev[ch.i].act === 'run' && !onMachine(ev[ch.i].mark);
+    const dur = sprint ? Math.max(0.6, len / RUNSPEED[who] + 0.35) : clamp(len / SPEED[who], 0.45, 2.4) * 1.25;   // walks ease in/out
+    if (len >= 0.05) PLAN[who].moves.push({ trigger: ch.t, t0, t1: t0 + dur, path, cum, len, ...(sprint ? { act: 'run', run: true } : {}) });
     if (kind) addContact(kind, who, (len >= 0.05 ? t0 + dur : ch.t) + 0.45, ev[ch.i].li);
   }
   for (const who of ['bix', 'brutus']) PLAN[who].moves.sort((p, q) => p.t0 - q.t0);
@@ -897,6 +1011,14 @@ function buildPlan() {
       for (const sg of segs) if (sg.act !== 'walk' && sg.t0 >= mv.trigger && sg.t0 < mv.t1 && !(mv.knock && sg.act === 'stumble')) sg.t0 = mv.t1;
       segs.push({ t0: mv.trigger, act: mv.act || 'walk', li: -2, mv });
     }
+    for (const c of PLAN.contacts) {
+      if (c.init !== who && c.recv !== who) continue;
+      const tEnd = c.t + (c.kind === 'shove' ? 1.0 : 1.25);
+      const k = segs.filter((g) => g.t0 <= tEnd).sort((p, q) => p.t0 - q.t0).pop();
+      if (k && CONTACT_ACTS.has(k.act) && !segs.some((g) => g.t0 > tEnd && g.t0 < tEnd + 0.3)) segs.push({ t0: tEnd, act: 'idle', li: k.li });
+    }
+    // after a run that travelled, they stop and stand (catching their breath), not run on the spot
+    for (const sg of segs) if (sg.act === 'run' && !sg.mv && !onMachine(eventAt(who, sg.t0 + 1e-3).mark)) sg.act = 'idle';
     segs.sort((p, q) => p.t0 - q.t0 || (p.act === 'walk') - (q.act === 'walk') || p.li - q.li);
     const out = [];
     for (const sg of segs) {
@@ -1010,7 +1132,7 @@ const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 function desiredHeading(who, t) {
   const sg = PLAN[who].segs[segIndex(who, t)];
   const [x, z] = posAt(who, t);
-  if (sg.act === 'walk') {
+  if (sg.mv && !sg.mv.knock) {
     const mv = sg.mv;
     const d = t < mv.t0 ? 0 : moveDist(mv, Math.min(t, mv.t1));
     if (d < mv.len - 0.02) {
@@ -1023,7 +1145,7 @@ function desiredHeading(who, t) {
   const o = posAt(OTHER[who], t);
   if (CONTACT_ACTS.has(sg.act) && Math.abs(contactU(who, t)) < 1.4) {   // turn into the touch (3/4 view)
     const k = 1 - ease((Math.abs(contactU(who, t)) - 0.8) / 0.6);
-    return Math.atan2(o[0] - x, 4.0) * 0.6 * (1 - k) + Math.sign(o[0] - x) * (sg.act === 'patted' ? 0.35 : 0.85) * k;
+    return Math.atan2(o[0] - x, 4.0) * 0.6 * (1 - k) + Math.sign(o[0] - x) * (sg.act === 'patted' ? 0.35 : sg.act === 'pat' ? 0.5 : 0.85) * k;
   }
   return Math.atan2(o[0] - x, 4.0) * 0.6;   // face the camera, slightly toward the other one
 }
@@ -1061,12 +1183,14 @@ function mouthAt(who, t) {
 
 // personal space: how far each pose reaches out from the body's centre
 function reach(who, act) {
-  const r = RAD[who];
-  if (act === 'flop' || act === 'plank' || act === 'pushup') return r + 0.75;
-  if (act === 'squat' || act === 'lift') return r + 0.35;
-  if (act === 'jump' || act === 'shocked' || act === 'flex' || act === 'angry' || act === 'run') return r + 0.2;
+  const r = RAD[who], w = HALFW[who];
+  if (act === 'flop' || act === 'plank' || act === 'pushup') return Math.max(r + 0.75, w + 0.1);
+  if (act === 'squat' || act === 'lift') return w + 0.25;
+  if (act === 'jump') return w + 0.42;                                                           // arms flail
+  if (act === 'shrug' || act === 'point' || act === 'flex') return w + 0.3;                      // arms swing out
+  if (act === 'shocked' || act === 'angry' || act === 'run' || act === 'phone') return w + 0.16;
   if (CONTACT_ACTS.has(act)) return r - 0.05;
-  return r + 0.1;
+  return w + 0.06;
 }
 function rawPush(who, t) {
   const oth = OTHER[who];
@@ -1277,9 +1401,11 @@ function applyContacts(t) {
       R.root.updateMatrixWorld(true);
       const bounce = 0.07 * Math.max(0, Math.sin((u + 0.05) * Math.PI / 0.2)) * (u > -0.05 && u < 0.75 ? 1 : 0);
       let tgt;
-      if (R.height < I.height - 0.15) {
+      if (false) {   // head pat: Bix's big head comes up to Brutus's shoulder, so the arm went through it
         // the tall one pats the short one on top of the head: reads from the front, and the size gap is the joke
-        tgt = R.head.getWorldPosition(_v()).add(new THREE.Vector3(0, R.s.head / 2 + (ct.recv === 'bix' ? 0.26 : 0.08) + bounce, 0.09));
+        // the hand comes down onto the hair from above (never sweeping through the face on the way)
+        const above = 0.32 * clamp(-u / 0.45), toward = Math.sign(I.root.position.x - R.root.position.x) * 0.12;
+        tgt = R.head.getWorldPosition(_v()).add(new THREE.Vector3(toward, R.s.head / 2 + (ct.recv === 'bix' ? 0.31 : 0.08) + bounce + above, 0.09));
       } else {
         const k = nearArm(R, I.root.position.clone().setY(1.2));
         tgt = R.arms[k].sh.getWorldPosition(_v()).add(new THREE.Vector3(0, 0.16 + bounce, 0.06));
@@ -1454,6 +1580,9 @@ function cameraAt(t) {
   // someone walking: never a tight close-up (arms swing into the lens); pull back so the move reads
   const ws = PLAN[subject.name].segs[segIndex(subject.name, t)];
   if (ws.act === 'walk' && t < ws.mv.t1 && (shot === 'close' || shot === 'low')) shot = 'medium';
+  // someone running somewhere: the whole set, so the run (and the chase) reads; the lens follows the runner
+  const runner = ['bix', 'brutus'].map((w) => PLAN[w].segs[segIndex(w, t)]).find((g) => g.mv && g.mv.run || g.mv && g.mv.follow);
+  if (runner && !touch && t < runner.mv.t1 + 0.3) shot = 'run';
   if (tilt > 0.6 && shot !== 'wide') shot = 'side';          // push-up / plank: profile at floor level
   if (tilt < -0.6 && shot !== 'two' && shot !== 'wide') shot = 'top';   // lying on the back
   if (shot === 'two') {   // far apart, or one far behind the other: a two-shot reads badly, frame the speaker
@@ -1496,6 +1625,11 @@ function cameraAt(t) {
     }
     case 'wide':
       f = frameShot(new THREE.Vector3(-0.3, 0.9, -0.6), 6.5 - 0.5 * p, yaw, 0.6, 0.1, 40); break;
+    case 'run': {   // wide and a bit high, aimed between the set's centre and the runners
+      const a = CHARS.bix.root.position, b = CHARS.brutus.root.position;
+      const aim = new THREE.Vector3((a.x + b.x) * 0.3 - 0.1, 0.9, (a.z + b.z) * 0.3 - 0.2);
+      f = frameShot(aim, 5.6, yaw * 0.5, 0.8, 0.1, 40); break;
+    }
     default: { // two-shot: both bodies in frame
       const a = CHARS.bix.root.position, b = CHARS.brutus.root.position;
       const mid = a.clone().add(b).multiplyScalar(0.5); mid.y = 1.0;
@@ -1517,7 +1651,7 @@ function cameraAt(t) {
   camera.fov = f.fov * (1 - 0.13 * punchAt(t)); camera.updateProjectionMatrix();
   // depth of field: sharp on the subject, background softly blurred (stronger the tighter the shot)
   FOCUS.dist = f.pos.distanceTo(h);
-  FOCUS.aperture = { contact: 0.0009, close: 0.0034, hero: 0.0026, medium: 0.0016, low: 0.0016, side: 0.0012, top: 0.001, two: 0.0009, wide: 0.0004 }[shot] ?? 0.001;
+  FOCUS.aperture = { run: 0.0003, contact: 0.0009, close: 0.0034, hero: 0.0026, medium: 0.0016, low: 0.0016, side: 0.0012, top: 0.001, two: 0.0009, wide: 0.0004 }[shot] ?? 0.001;
   DEBUG_SHOT = shot + ":" + subject.name;
   camera.position.copy(f.pos);
   camera.lookAt(f.look);
@@ -1587,3 +1721,46 @@ window.debugPlan = () => PLAN;
 window.planSummary = () => ({ contacts: PLAN.contacts.map((c) => ({ kind: c.kind, init: c.init, t: +c.t.toFixed(3) })) });
 window.debugState = () => ({ camPos: camera.position.toArray().map((v) => +v.toFixed(2)), hands: CHARS.brutus.arms.map((a) => a.hand.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2))), bhead: CHARS.brutus.head.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), cam: DEBUG_SHOT, x: DEBUG_EXTRA && DEBUG_EXTRA.map((v) => +(+v).toFixed(2)), bix: [CHARS.bix.root.position.x, CHARS.bix.root.position.z, CHARS.bix.root.rotation.y].map((v) => +v.toFixed(2)), brutus: [CHARS.brutus.root.position.x, CHARS.brutus.root.position.z, CHARS.brutus.root.rotation.y].map((v) => +v.toFixed(2)) });
 window.ready = true;
+// debug: times where the two bodies' meshes interpenetrate (used by tests, not by rendering):
+// samples points on every box of one body and tests them against every box of the other (exact for boxes)
+window.debugOverlap = (step = 0.1, from = 0, to = 1e9) => {
+  const out = [];
+  const parts = (c) => { const a = []; c.root.traverse((o) => { if (o.isMesh && o.visible && o.geometry && o.geometry.type === 'BoxGeometry' && o.material && !o.material.side) a.push(o); }); return a; };
+  const B = parts(CHARS.bix), R = parts(CHARS.brutus);
+  const samples = (m) => {
+    const p = m.geometry.parameters, pts = [];
+    for (const x of [-0.5, 0, 0.5]) for (const y of [-0.5, 0, 0.5]) for (const z of [-0.5, 0, 0.5]) pts.push(new THREE.Vector3(x * p.width, y * p.height, z * p.depth));
+    return pts;
+  };
+  const inv = new THREE.Matrix4(), v = new THREE.Vector3();
+  const test = (A, Bs) => {
+    let n = 0, worst = 0, names = new Set();
+    for (const m of A) {
+      const pts = samples(m).map((q) => q.applyMatrix4(m.matrixWorld));
+      for (const o of Bs) {
+        inv.copy(o.matrixWorld).invert();
+        const p = o.geometry.parameters;
+        for (const q of pts) {
+          v.copy(q).applyMatrix4(inv);
+          const dx = p.width / 2 - Math.abs(v.x), dy = p.height / 2 - Math.abs(v.y), dz = p.depth / 2 - Math.abs(v.z);
+          const d = Math.min(dx, dy, dz);
+          if (d > 0.03) { n++; if (d > worst) { worst = d; window.__worstPair = [m.geometry.parameters, o.geometry.parameters, m.parent && m.parent.name, o.parent && o.parent.name]; } }
+        }
+      }
+    }
+    return [n, worst];
+  };
+  for (let t = from; t < Math.min(TL.total, to); t += step) {
+    placeCharacter('bix', t); placeCharacter('brutus', t);
+    scene.updateMatrixWorld(true); applyContacts(t); scene.updateMatrixWorld(true);
+    const [n1, w1] = test(B, R), [n2, w2] = test(R, B);
+    if (n1 + n2 > 0) out.push([+t.toFixed(2), n1 + n2, +Math.max(w1, w2).toFixed(2), PLAN.bix.segs[segIndex('bix', t)].act, PLAN.brutus.segs[segIndex('brutus', t)].act]);
+  }
+  return out;
+};
+window.debugPos = (t) => {
+  placeCharacter('bix', t); placeCharacter('brutus', t); scene.updateMatrixWorld(true); applyContacts(t); scene.updateMatrixWorld(true);
+  const r = (c) => [c.root.position.x, c.root.position.z, c.root.rotation.y].map((v) => +v.toFixed(2));
+  const w = (o) => o.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2));
+  return { bixHead: w(CHARS.bix.head), brSh: CHARS.brutus.arms.map((a) => w(a.sh)), bix: r(CHARS.bix), brutus: r(CHARS.brutus), bixHands: CHARS.bix.arms.map((a) => w(a.hand)), brHands: CHARS.brutus.arms.map((a) => w(a.hand)) };
+};
