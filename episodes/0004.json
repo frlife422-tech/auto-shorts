@@ -190,6 +190,22 @@
       "who": "bix",
       "emo": "happy",
       "react": "happy",
+      "en": "Exactly. No gifts, no calories, no stress.",
+      "pt": "Exatamente. Sem presente, sem caloria, sem estresse.",
+      "act": "shrug"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "happy",
+      "en": "I'm actually proud of you. That's discipline!",
+      "pt": "Na real, tô orgulhoso. Isso é disciplina!",
+      "act": "pat"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "happy",
       "act": "point",
       "en": "So you'll give me a gift this year?",
       "pt": "Então esse ano você me dá um presente?"

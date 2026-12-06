@@ -1,0 +1,230 @@
+{
+  "id": "0012",
+  "priority": true,
+  "set": "street",
+  "tags": [
+    "theme:gym",
+    "series:pizza-deal",
+    "format:trick",
+    "gag:run",
+    "gag:food",
+    "set:street",
+    "hook:shout-name"
+  ],
+  "hook": {
+    "en": "He tricked his coach with ONE lap",
+    "pt": "Ele enganou o treinador com UMA volta"
+  },
+  "title": {
+    "en": "Bix vs the pizza deal (part 3) #shorts",
+    "pt": "Bix vs o acordo da pizza (parte 3) #shorts"
+  },
+  "description": {
+    "en": "Part 3: one lap around the block for two pizzas. Bix found a shortcut. Brutus found out.\n#gym #funny #animation #gymhumor #pizza",
+    "pt": "Parte 3: uma volta no quarteirão por duas pizzas. O Bix achou um atalho. O Brutus descobriu.\n#academia #humor #animação #pizza #engraçado"
+  },
+  "cta": {
+    "en": "PART 4? FOLLOW!",
+    "pt": "PARTE 4? SEGUE!"
+  },
+  "lines": [
+    {
+      "who": "bix",
+      "emo": "angry",
+      "react": "shocked",
+      "en": "Brutus! You ate my pizza! You owe me a pizza!",
+      "pt": "Brutus! Você comeu minha pizza! Você me deve uma pizza!",
+      "act": "point"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "happy",
+      "en": "Fine. New deal. Run one lap around the block, and I buy you two pizzas.",
+      "pt": "Tá bom. Novo acordo. Corre uma volta no quarteirão e eu te pago duas pizzas.",
+      "act": "shrug"
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "neutral",
+      "en": "Two pizzas? Brutus, you just made the worst deal of your life.",
+      "pt": "Duas pizzas? Brutus, você acabou de fazer o pior acordo da sua vida.",
+      "act": "jump"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "happy",
+      "en": "We'll see. Ready? Go, go, go!",
+      "pt": "Veremos. Pronto? Vai, vai, vai!",
+      "act": "point"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "happy",
+      "en": "Running! Look at me! I am a machine!",
+      "pt": "Correndo! Olha pra mim! Eu sou uma máquina!",
+      "act": "run"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "shocked",
+      "en": "Okay. That's enough cardio for this year.",
+      "pt": "Pronto. Já deu de cardio por esse ano.",
+      "act": "flop",
+      "mark": "floor",
+      "sfx": [{"name": "thud", "at": 0.3}]
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "en": "You ran four meters!",
+      "pt": "Você correu quatro metros!",
+      "act": "angry"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "en": "Four meters is a lap if the block is small enough.",
+      "pt": "Quatro metros é uma volta se o quarteirão for pequeno.",
+      "act": "flop"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "sad",
+      "en": "Get up! No lap, no pizza! That's the rule!",
+      "pt": "Levanta! Sem volta, sem pizza! Essa é a regra!",
+      "act": "point"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "neutral",
+      "en": "Who made that rule? I don't remember voting.",
+      "pt": "Quem fez essa regra? Eu não lembro de ter votado.",
+      "act": "shrug",
+      "mark": "left"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "sad",
+      "en": "Bix. I believe in you. One lap. You can do it, champion.",
+      "pt": "Bix. Eu acredito em você. Uma volta. Você consegue, campeão.",
+      "act": "pat"
+    },
+    {
+      "who": "bix",
+      "emo": "angry",
+      "react": "happy",
+      "en": "Okay! One lap! For two pizzas! Watch me!",
+      "pt": "Tá bom! Uma volta! Por duas pizzas! Olha só!",
+      "act": "run",
+      "mark": "shop"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "en": "He's actually running! I'm so proud! I think I'm gonna cry!",
+      "pt": "Ele tá correndo mesmo! Que orgulho! Acho que vou chorar!",
+      "act": "flex"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "en": "I'm back! One full lap! Pay up, coach!",
+      "pt": "Voltei! Uma volta completa! Paga aí, treinador!",
+      "act": "jump",
+      "mark": "left"
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "en": "In twenty seconds? That's impossible!",
+      "pt": "Em vinte segundos? Isso é impossível!",
+      "act": "shrug"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "neutral",
+      "en": "I took a shortcut. Through the pizza shop.",
+      "pt": "Peguei um atalho. Pela pizzaria.",
+      "act": "point"
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "happy",
+      "en": "Wait. Why do you smell like pepperoni?",
+      "pt": "Peraí. Por que você tá com cheiro de calabresa?",
+      "act": "shrug"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "en": "Because I already ordered the two pizzas. With your card.",
+      "pt": "Porque eu já pedi as duas pizzas. Com o seu cartão.",
+      "act": "phone",
+      "fx": [{"kind": "money", "who": "bix", "at": 1.6}],
+      "sfx": [{"name": "cash", "at": 1.7}]
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "en": "My card?! Bix! Come back here!",
+      "pt": "Meu cartão?! Bix! Volta aqui!",
+      "act": "angry"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "en": "Look at you, coach! Now you are doing cardio!",
+      "pt": "Olha você, treinador! Agora é você que tá fazendo cardio!",
+      "act": "run",
+      "react_act": "run"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "happy",
+      "en": "One lap! Both of us! Right now!",
+      "pt": "Uma volta! Nós dois! Agora!",
+      "act": "run",
+      "react_act": "run"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "en": "Deal. But the pizza is coming with us.",
+      "pt": "Fechado. Mas a pizza vai junto.",
+      "act": "run",
+      "react_act": "run"
+    }
+  ],
+  "start": {
+    "bix": {
+      "act": "idle",
+      "mark": "left"
+    },
+    "brutus": {
+      "act": "idle",
+      "mark": "right"
+    }
+  },
+  "music": "gym.mp3",
+  "music_volume": 0.1
+}

@@ -55,7 +55,8 @@ jobs:
           git pull -q --rebase origin "${GITHUB_REF_NAME}" || true
           EP="${{ github.event.inputs.episode }}"
           if [ -z "$EP" ]; then
-            for f in episodes/*.json; do
+            # episodes marked "priority": true (e.g. the next part of a series) go first, then in id order
+            for f in $(python3 -c "import json,glob; fs=sorted(glob.glob('episodes/*.json')); print(' '.join(sorted(fs, key=lambda f: not json.load(open(f)).get('priority'))))"); do
               id=$(basename "$f" .json)
               grep -qx "${id}_${{ matrix.lang }}" state/rendered.txt 2>/dev/null && continue
               # seasonal episodes wait for their date ("not_before": "YYYY-MM-DD")

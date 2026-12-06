@@ -54,3 +54,19 @@ Sources at the bottom. "Done" items are in `engine3d/world.js`; "Next" is the ba
 - Comedy editing: https://www.descript.com/blog/article/learn-how-to-edit-a-comedy-clip-and-make-your-jokes-land ·
   https://air.io/en/youtube-hacks/editing-tricks-for-fast-paced-funny-videos ·
   https://fiveable.me/directing/unit-9/comedy-direction-timing-pacing-visual-gags/study-guide/A8eV02diI4fgIt9g
+
+
+## Study log — 2026-12-06 (dialogue pace + acting)
+- Pace carries comedy more than the line; rapid back-and-forth vs deadpan is set by line length and the action between
+  lines ([PremiumBeat](https://www.premiumbeat.com/blog/how-to-edit-comedy-scenes-for-maximum-laughs),
+  [Descript](https://descript.com/blog/article/learn-how-to-edit-a-comedy-clip-and-make-your-jokes-land)).
+  Applied: cut pauses inside lines to 0.25 s, 0.06 s between lines, comic pauses capped at 0.35 s.
+- Editors overlap lines to speed exchanges up ([Motionographer](https://motionographer.com/2022/03/03/7-top-tips-for-animating-sketch-comedy/)).
+  Backlog: allow a small negative gap for interruptions ("Bix! Come back—").
+- Moving holds: never fully still between actions — breathing, eye darts, small head support moves
+  ([AnimSchool blog](https://blog.animschool.edu/tag/animation-tips/page/4)). We already have breathing + eye darts;
+  backlog: a slow weight shift on long listening holds.
+- Lip sync: hold the lips closed a few frames then "pop" them open; delay the jaw 1–2 frames
+  ([CG Channel](https://www.cgchannel.com/2024/10/10-subtle-tricks-to-improve-your-character-animation/)).
+  Backlog: mouth pop on the first word of each line.
+- Surprise gag: skip the anticipation pose on purpose when the move should surprise (AnimSchool).

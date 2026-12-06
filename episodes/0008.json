@@ -60,6 +60,14 @@
     {
       "who": "bix",
       "emo": "happy",
+      "react": "shocked",
+      "en": "On purpose. With money. My own money.",
+      "pt": "De propósito. Com dinheiro. Meu próprio dinheiro.",
+      "act": "flex"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
       "react": "neutral",
       "act": "flex",
       "en": "Look at these. Day one gains.",
@@ -81,6 +89,22 @@
       "en": "I lifted the membership bill. Very heavy.",
       "pt": "Levantei o boleto da academia. Pesadíssimo.",
       "react_act": "facepalm"
+    },
+    {
+      "who": "brutus",
+      "emo": "sad",
+      "react": "happy",
+      "en": "Paying is not lifting, Bix.",
+      "pt": "Pagar não é levantar peso, Bix.",
+      "act": "facepalm"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "neutral",
+      "en": "Tell that to my bank account. It's exhausted.",
+      "pt": "Fala isso pra minha conta. Ela tá exausta.",
+      "act": "shrug"
     },
     {
       "who": "brutus",
@@ -159,6 +183,14 @@
     },
     {
       "who": "brutus",
+      "emo": "angry",
+      "react": "happy",
+      "en": "Half a push-up is a nap with good posture!",
+      "pt": "Meia flexão é um cochilo com boa postura!",
+      "act": "point"
+    },
+    {
+      "who": "brutus",
       "emo": "neutral",
       "react": "sad",
       "act": "talk",
@@ -197,6 +229,14 @@
       "act": "flop",
       "en": "I can't. I'm sore from the push-up. The half one.",
       "pt": "Não dá. Tô dolorido da flexão. Aquela meia."
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "sad",
+      "en": "From one half push-up?!",
+      "pt": "De uma meia flexão?!",
+      "act": "angry"
     },
     {
       "who": "bix",

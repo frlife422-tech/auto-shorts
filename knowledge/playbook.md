@@ -15,9 +15,14 @@ The rules every new episode is written and rendered against. Each rule says wher
   give a body action (`act`) to the speaker *and* a reaction (`react_act`/`react`) to the listener.
 - **Ending loops into the start** [research: rewatches]: the last line should make the first line make sense again,
   or cut mid-action so a replay feels seamless. Write the ending first.
-- **≥ 61.5 s with content, not padding** (TikTok Creator Rewards needs > 1 min). ~20–23 lines, **≥ 740 characters
-  of English dialogue** [ours: our voices speak ~11.5 chars/s incl. gaps; 0006 at 642 chars ran 56 s]. The render prints a
-  WARNING when silence has to pad the end.
+- **≥ 61.5 s with content, not padding** (TikTok Creator Rewards needs > 1 min). ~22–24 lines, **≥ 880 characters
+  of dialogue per language** [ours: since 2026-12-06 pauses are cut, the voices run ~13.7 chars/s incl. gaps, so
+  820 chars ≈ 61.5 s]. The render prints a WARNING when silence has to pad the end.
+- **Near-continuous dialogue** [ours: owner, 2026-12-06 — gaps make people swipe; research: pace carries comedy more
+  than the line]: 0.06 s between lines, pauses inside a line cut to ≤ 0.25 s, `"pause"` (after a line) capped at 0.35 s
+  and used only as a comic beat before a punchline. Comedy timing comes from short lines and quick back-and-forth.
+- **Series**: a cliffhanger end card per episode (`"cta": {"en": "PART 3? FOLLOW!", ...}`); the next part gets
+  `"priority": true` so the daily run renders it first.
 - Money = humour only (being broke, rent, payday). Never investing or financial advice.
 - Memes: use the *format* (a catchphrase, a rhythm like "huss huss huss"), never copyrighted audio or characters.
 
@@ -39,6 +44,8 @@ talk, point, flex, curl, squat, lift (barbell), run (treadmill / jogging), shrug
   `"sfx": "scratch"` or `[{"name": "trombone", "at": 1.2}]`. Library: see `assets/sfx/` (`tools/make_sfx.py`).
 
 ## 3. Editing / sound
+- Voices reviewed locally can be kept in `voices/<id>/<lang>/` (mp3 + json): the daily run reuses them (no credits,
+  same audio as the preview).
 - Whoosh on the first cut after the hook; SFX on every physical gag; record scratch / sad trombone for a flop moment.
 - Music under the voices, ducked by sidechain compression (louder in the gaps, quiet under words).
 - Captions word by word, active word yellow, never covering faces (top third is the hook banner, centre is captions).

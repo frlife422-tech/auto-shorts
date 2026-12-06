@@ -138,37 +138,52 @@
     },
     {
       "who": "brutus",
+      "emo": "angry",
+      "react": "sad",
+      "en": "Suffering builds character!",
+      "pt": "Sofrer constrói caráter!",
+      "act": "angry"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "en": "My character is already built. It's a couch.",
+      "pt": "Meu caráter já tá pronto. É um sofá.",
+      "act": "flop"
+    },
+    {
+      "who": "brutus",
       "emo": "neutral",
       "react": "neutral",
       "act": "talk",
-      "en": "Free workout. Run with me. Zero dollars.",
-      "pt": "Treino de graça. Corre comigo. Zero reais.",
-      "mark": "left"
+      "en": "Free workout. Push-ups right here. Zero dollars.",
+      "pt": "Treino de graça. Flexão aqui mesmo. Zero reais."
     },
     {
       "who": "bix",
       "emo": "neutral",
       "react": "happy",
-      "act": "run",
-      "en": "Fine. One lap. Where are we running?",
-      "pt": "Tá bom. Uma volta. Pra onde a gente vai correr?",
-      "mark": "right"
+      "act": "plank",
+      "en": "Fine. Push-ups on the sidewalk. Very glamorous.",
+      "pt": "Tá bom. Flexão na calçada. Muito chique.",
+      "mark": "floor"
     },
     {
       "who": "brutus",
       "emo": "happy",
       "react": "sad",
-      "act": "run",
-      "en": "Around the block! Huss huss huss!",
-      "pt": "Volta no quarteirão! Huss huss huss!"
+      "act": "pushup",
+      "en": "Down and up! Huss huss huss!",
+      "pt": "Desce e sobe! Huss huss huss!"
     },
     {
       "who": "bix",
       "emo": "happy",
       "react": "shocked",
       "act": "jump",
-      "en": "Brutus! I found something on the way!",
-      "pt": "Brutus! Achei uma coisa no caminho!",
+      "en": "Brutus! Somebody dropped a coupon! Free pizza!",
+      "pt": "Brutus! Alguém deixou cair um cupom! Pizza grátis!",
       "mark": "shop"
     },
     {
@@ -176,16 +191,16 @@
       "emo": "shocked",
       "react": "happy",
       "act": "shocked",
-      "en": "Is that... the pizza place?!",
-      "pt": "Isso é... a pizzaria?!"
+      "en": "Is that... a pizza coupon?!",
+      "pt": "Isso é... um cupom de pizza?!"
     },
     {
       "who": "bix",
       "emo": "happy",
       "react": "angry",
       "act": "sit_eat",
-      "en": "Cardio and carbs. A balanced lifestyle.",
-      "pt": "Cardio e carboidrato. Vida equilibrada.",
+      "en": "Free pizza after a workout. A balanced lifestyle.",
+      "pt": "Pizza grátis depois do treino. Vida equilibrada.",
       "mark": "bench"
     },
     {
@@ -193,16 +208,16 @@
       "emo": "angry",
       "react": "happy",
       "act": "facepalm",
-      "en": "How did you even pay for that?!",
-      "pt": "Como você pagou isso?!"
+      "en": "You did zero push-ups!",
+      "pt": "Você fez zero flexão!"
     },
     {
       "who": "bix",
       "emo": "happy",
       "react": "angry",
       "act": "sit_eat",
-      "en": "Four dollars and twelve cents. Broke again.",
-      "pt": "Quatro reais e doze centavos. Falido de novo.",
+      "en": "And I paid zero dollars. Still rich. Four dollars and twelve cents.",
+      "pt": "E paguei zero reais. Continuo rico. Quatro reais e doze centavos.",
       "sfx": [
         {
           "name": "cash",

@@ -29,6 +29,8 @@ TEMPO = {"pt": {"bix": 1.15}}
 # silences inside a line longer than this (s) are cut down to it: the same voice also left ~1 s gaps between short
 # sentences ("Ta. Uma flexao. Pela pizza.")
 MAX_GAP = {"pt": {"bix": 0.22}}
+# everyone else: no pause inside a line longer than this (owner, 2026-12-06: lines must feel almost continuous)
+DEFAULT_MAX_GAP = 0.25
 # default performance tag per emotion (a line can override it with "tag", or "" for none)
 EMO_TAGS = {
     "bix": {"happy": "[excited]", "angry": "[annoyed]", "shocked": "[surprised]", "sad": "[sighs]", "neutral": ""},
@@ -144,11 +146,17 @@ def speak(text: str, lang: str, who: str, out_dir: Path, idx: int, emo: str = "n
     mp3, wav, meta = (out_dir / f"{idx:03d}.{e}" for e in ("mp3", "wav", "json"))
     voice = json.loads((ROOT / "assets" / "voices.json").read_text())[lang][who]
     tempo = TEMPO.get(lang, {}).get(who, 1.0)
-    max_gap = MAX_GAP.get(lang, {}).get(who)
+    max_gap = MAX_GAP.get(lang, {}).get(who, DEFAULT_MAX_GAP)
     key = f"eleven:{MODEL}:{voice}:{text}" + (f":x{tempo}" if tempo != 1.0 else "") + (f":g{max_gap}" if max_gap else "")
-    if meta.exists() and wav.exists():
+    if meta.exists() and (wav.exists() or mp3.exists()):
         cached = json.loads(meta.read_text())
         if cached.get("key") == key:
+            if not wav.exists():      # voices kept in the repo (voices/) ship as mp3 + json: rebuild the wav the same way
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(mp3), "-ac", "1", "-ar", "48000",
+                                *(["-af", f"atempo={tempo}"] if tempo != 1.0 else []), str(wav)], check=True)
+                if max_gap:
+                    _tighten(wav, [], max_gap)
+            cached["wav"] = str(wav)
             return cached
     settings = V3_SETTINGS[who] if MODEL == "eleven_v3" else SETTINGS[who]
     body = json.dumps({"text": text, "model_id": MODEL, "voice_settings": settings,

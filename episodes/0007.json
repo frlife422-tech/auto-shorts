@@ -98,6 +98,14 @@
       "react_act": "facepalm"
     },
     {
+      "who": "brutus",
+      "emo": "sad",
+      "react": "happy",
+      "en": "Forty resolutions and zero plans.",
+      "pt": "Quarenta metas e zero plano.",
+      "act": "facepalm"
+    },
+    {
       "who": "bix",
       "emo": "happy",
       "react": "happy",
@@ -138,6 +146,22 @@
       "pt": "É uma agenda muito bonita. Tem adesivo."
     },
     {
+      "who": "brutus",
+      "emo": "sad",
+      "react": "happy",
+      "en": "Stickers don't save money, Bix.",
+      "pt": "Adesivo não economiza dinheiro, Bix.",
+      "act": "facepalm"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "en": "They save my mood. Mood is priceless.",
+      "pt": "Eles salvam meu humor. Humor não tem preço.",
+      "act": "shrug"
+    },
+    {
       "who": "bix",
       "emo": "neutral",
       "react": "happy",
@@ -169,6 +193,14 @@
       "act": "angry",
       "en": "That's not how fruit works!",
       "pt": "Não é assim que fruta funciona!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "en": "Fruit on pizza is still fruit. Science.",
+      "pt": "Fruta na pizza continua sendo fruta. Ciência.",
+      "act": "sit_eat"
     },
     {
       "who": "bix",

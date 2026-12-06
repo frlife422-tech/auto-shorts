@@ -184,6 +184,22 @@
       "who": "bix",
       "emo": "happy",
       "react": "shocked",
+      "en": "Discipline? I already used the coupon. Free fries wait for no one.",
+      "pt": "Disciplina? Já usei o cupom. Batata grátis não espera ninguém.",
+      "act": "phone"
+    },
+    {
+      "who": "brutus",
+      "emo": "sad",
+      "react": "happy",
+      "en": "So you have three dollars and zero fries.",
+      "pt": "Então você tem três reais e zero batata.",
+      "act": "facepalm"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
       "act": "jump",
       "en": "Wait! Money just came in!",
       "pt": "Pera! Caiu dinheiro!",

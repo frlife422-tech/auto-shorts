@@ -161,11 +161,43 @@
     },
     {
       "who": "brutus",
+      "emo": "angry",
+      "react": "happy",
+      "en": "That's not how math works!",
+      "pt": "A matemática não funciona assim!",
+      "act": "point"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "en": "My banking app says it's fine. It also says I'm a millionaire.",
+      "pt": "Meu app do banco diz que tá tudo bem. Também diz que eu sou milionário.",
+      "act": "phone"
+    },
+    {
+      "who": "brutus",
       "emo": "shocked",
       "react": "happy",
       "act": "facepalm",
       "en": "I need a protein shake. A big one.",
       "pt": "Eu preciso de um shake de proteína. Dos grandes."
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "en": "Good idea. Put it on my card. Future millionaire pays.",
+      "pt": "Boa ideia. Passa no meu cartão. O milionário do futuro paga.",
+      "act": "phone"
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "en": "Bix! Future you is broke too!",
+      "pt": "Bix! O você do futuro também tá falido!",
+      "act": "angry"
     }
   ]
 }

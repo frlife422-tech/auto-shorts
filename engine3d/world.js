@@ -256,7 +256,7 @@ SETS.street = (set) => {   // the street outside: pizza place, bank with an ATM,
   rim.color.set(0xfff2cc); rim.intensity = 1.4;
   floorPlane(tileTexture('#b9b6ad', '#8f8c84', 5, 0.07), set);
   box(30, 0.05, 6, 0x3b3d42, set, 0, 0.01, 6.0);              // road in front (behind the camera)
-  box(30, 0.18, 0.3, 0xd8d4c8, set, 0, 0.09, 2.95);           // curb
+  const curb = box(30, 0.18, 0.3, 0xd8d4c8, set, 0, 0.09, 2.95);   // curb (hidden when a low camera stands behind it)
   const shop = (x, w, wall, awning, sign, signBg, signFg) => {
     box(w, 7, 0.4, wall, set, x, 3.5, -3.2);
     texBox(Math.min(w * 0.62, 2.1), 0.6, 0.08, signTexture(sign, signBg, signFg, 1024, 256, 150), set, x, 3.05, -2.96, 0x222222);
@@ -290,6 +290,7 @@ SETS.street = (set) => {   // the street outside: pizza place, bank with an ATM,
       couch: [-3.4, -1.55], gym: [2.9, -1.4], tv: [1.9, -2.05] },
     obst: [[1.45, 2.35, -3.1, -2.6], [-4.4, -2.4, -2.25, -1.6], [-1.05, -0.75, -1.85, -1.55], [3.1, 3.7, -2.6, -2.0],
       [-4.95, -4.25, -2.75, -2.05], [-4.35, -4.05, 1.05, 1.35]],
+    hideBehind: [{ mesh: curb, z: 2.95 }],
     dust: 0xc9c3b4,
   };
 };
@@ -1572,6 +1573,8 @@ window.renderFrame = (t) => {
   applyContacts(t);                 // hands on targets (after the camera's look-ahead re-posed bodies)
   scene.updateMatrixWorld(true);
   camera.updateMatrixWorld(true);
+  // set pieces between a low camera and the actors (the street curb) would fill the bottom of the frame: drop them
+  for (const o of SET.hideBehind || []) o.mesh.visible = camera.position.z < o.z - 0.25;
   placeEmotes(t);
   placeDust(t);
   bokeh.uniforms.focus.value = FOCUS.dist;

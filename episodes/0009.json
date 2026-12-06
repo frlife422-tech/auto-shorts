@@ -94,6 +94,14 @@
       "sfx": "whoosh"
     },
     {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "shocked",
+      "en": "That's how treadmills work!",
+      "pt": "Esteira é assim mesmo!",
+      "act": "point"
+    },
+    {
       "who": "bix",
       "emo": "sad",
       "react": "neutral",
@@ -149,6 +157,22 @@
       "act": "sit",
       "en": "Beautiful. I'll do the breathing part.",
       "pt": "Lindo. Eu faço a parte de respirar."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "happy",
+      "en": "Breathing is not a workout!",
+      "pt": "Respirar não é treino!",
+      "act": "angry"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "angry",
+      "en": "Then why am I so tired?",
+      "pt": "Então por que eu tô tão cansado?",
+      "act": "sit"
     },
     {
       "who": "brutus",

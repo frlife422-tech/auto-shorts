@@ -100,6 +100,22 @@
     },
     {
       "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "en": "Ten? Can we start with a warm-up? Like a nap?",
+      "pt": "Dez? Dá pra começar com um aquecimento? Tipo um cochilo?",
+      "act": "shrug"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "sad",
+      "en": "A nap is not a warm-up!",
+      "pt": "Cochilo não é aquecimento!",
+      "act": "angry"
+    },
+    {
+      "who": "bix",
       "emo": "neutral",
       "react": "neutral",
       "act": "squat",
@@ -156,6 +172,14 @@
     {
       "who": "brutus",
       "emo": "angry",
+      "react": "shocked",
+      "en": "Then we evict it! Squats are the eviction notice!",
+      "pt": "Então a gente despeja ela! Agachamento é a ordem de despejo!",
+      "act": "point"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
       "react": "neutral",
       "act": "squat",
       "en": "Watch me! This is a squat! Huss! Huss!",
@@ -184,6 +208,14 @@
       "act": "jump",
       "en": "Okay, okay! Leg day! Leg day!",
       "pt": "Tá bom, tá bom! Dia de perna!"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "sad",
+      "en": "That's my champion! Squat with me! Down and up!",
+      "pt": "Esse é o meu campeão! Agacha comigo! Desce e sobe!",
+      "act": "flex"
     },
     {
       "who": "bix",

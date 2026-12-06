@@ -1,5 +1,6 @@
 """2.5D renderer: background + talking sprites + word-by-word captions -> 1080x1920 mp4."""
 import json
+import shutil
 import math
 import subprocess
 import wave
@@ -21,7 +22,8 @@ def speak(text, lang, who, out_dir, idx, emo="neutral", tag=None):
 ROOT = Path(__file__).resolve().parent.parent
 W, H, FPS, SR = 1080, 1920, 30, 48000
 MIN_DURATION = 61.5          # TikTok pays only for videos longer than 1 minute
-LINE_GAP = 0.18
+LINE_GAP = 0.06             # near-continuous dialogue: the next line starts right after the last word
+MAX_PAUSE = 0.35            # a script "pause" is a comic beat, never dead air
 FONT = str(ROOT / "assets" / "fonts" / "InterDisplay-Black.otf")
 YELLOW, WHITE, BLACK = (255, 212, 0, 255), (255, 255, 255, 255), (0, 0, 0, 255)
 
@@ -52,13 +54,22 @@ def font(size: int) -> ImageFont.FreeTypeFont:
 def build_timeline(ep: dict, lang: str, work: Path):
     """TTS every line, lay them out in time and mix one mono track."""
     lines, t = [], 0.4
+    # voices already generated (and checked) for this episode are kept in voices/<id>/<lang>/: reuse them, so the
+    # CI render costs no ElevenLabs credits and sounds exactly like the reviewed preview
+    kept = ROOT / "voices" / ep.get("id", "") / lang
+    if kept.is_dir():
+        dst = work / "tts" / f"eleven_{lang}"
+        dst.mkdir(parents=True, exist_ok=True)
+        for f in kept.iterdir():
+            if not (dst / f.name).exists():
+                shutil.copy(f, dst / f.name)
     for i, ln in enumerate(ep["lines"]):
         res = speak(ln[lang], lang, ln["who"], work / "tts" / lang, i, ln.get("emo", "neutral"), ln.get("tag"))
         # edge-tts leaves ~0.5s of silence at the end; cut it so the dialogue feels snappy
         spoken = min(res["duration"], res["words"][-1]["end"] + 0.15) if res["words"] else res["duration"]
         lines.append({**ln, "start": t, "end": t + spoken, "wav": res["wav"],
                       "words": [{**w, "start": w["start"] + t, "end": w["end"] + t} for w in res["words"]]})
-        t += spoken + LINE_GAP + ln.get("pause", 0)
+        t += spoken + LINE_GAP + min(ln.get("pause", 0), MAX_PAUSE)
     if t + 1.2 < MIN_DURATION - 1.0:
         print(f"WARNING: script is short: {MIN_DURATION - t - 1.2:.1f}s of silence pads it to {MIN_DURATION}s. Add lines.")
     total = max(t + 1.2, MIN_DURATION)
