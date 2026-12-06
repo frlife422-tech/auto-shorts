@@ -1,6 +1,8 @@
 # Best posting times (researched 2026-12-05)
 
 English videos target a US audience; Portuguese goes only to the Brazilian YouTube channel.
+**The user lives in Michigan (US Eastern time): tell them the ET times.** Brazil (UTC-3, no DST) is 2 h ahead of
+EST and 1 h ahead of EDT, so the PT slot 19:00 BRT = 5 PM EST (Nov–Mar) / 6 PM EDT (Mar–Nov); weekend 12:00 BRT = 10 AM EST.
 Times below are **Brasília time (BRT, UTC-3)**. US Eastern is 2 h behind BRT from November to March (EST) and
 1 h behind from March to November (EDT): the US time is what matters, so from mid-March subtract one hour from
 the BRT column (e.g. TikTok 19:00 → 18:00).
