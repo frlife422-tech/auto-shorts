@@ -1644,7 +1644,9 @@ function cameraAt(t) {
       const lim = shot === 'medium' ? 0.95 : 0.7;
       const pick = (subj) => {
         const fy = faceYawOver(subj, s0, s1, t);
-        const base = fy + clamp(yaw * mul - fy, -lim * 0.6, lim * 0.6);   // keep some of the shot's own angle
+        // the lens stays on the audience's side of the set (never behind the back wall or inside a building)
+        const base = clamp(fy + clamp(yaw * mul - fy, -lim * 0.6, lim * 0.6), -1.2, 1.2);
+        if (Math.abs(wrapA(base - fy)) > lim) return [base, 0, 99];     // that face points into the set: no shot
         const [off, hits] = clearYaw(subj, onHead, s0, s1, width, base, py, hf, fov, false, t, fy, lim);
         return [base, off, hits];
       };
@@ -1653,6 +1655,13 @@ function cameraAt(t) {
         const other = subject === speaker ? listener : speaker;
         const alt = pick(other);
         if (alt[2] < hits) { subject = other; h = headWorld(subject); [base, off, hits] = alt; }
+      }
+      if (hits >= 99) {   // neither face can be seen from the front of the set: show both of them
+        const a = CHARS.bix.root.position, b = CHARS.brutus.root.position;
+        const mid = a.clone().add(b).multiplyScalar(0.5); mid.y = 1.0;
+        const wd = Math.min(Math.abs(a.x - b.x) + 2.2, 6.0);
+        f = frameShot(mid, wd, yaw * 0.6, 0.35, 0.16, 36); keepBothInFrame(f, mid, wd, yaw * 0.6);
+        shot = 'two'; DEBUG_EXTRA = [base, 0, hits, s0, s1, f.pos.x, f.pos.z]; break;
       }
       f = frameShot(onHead ? h.clone() : bodyCenter(subject), width, base + off, py, hf, fov);
       keepHeadInFrame(f, subject);
@@ -1663,7 +1672,9 @@ function cameraAt(t) {
       const look = bodyCenter(subject).multiplyScalar(0.35).add(h.clone().multiplyScalar(0.65));
       const away = Math.sign(subject.root.position.x - (subject === speaker ? listener : speaker).root.position.x) || 1;
       // from above, leaning away from the other character so they never stand between us and the face
-      const pos = look.clone().add(new THREE.Vector3(1.0 * away, 3.1 - 0.4 * p, 1.3));
+      // steep, from the feet side: the face reads upright and the chest does not hide the chin
+      const feet = bodyCenter(subject).sub(h).setY(0); if (feet.lengthSq() < 1e-4) feet.set(0, 0, 1); feet.normalize();
+      const pos = look.clone().add(new THREE.Vector3(0.45 * away + 0.6 * feet.x, 3.3 - 0.3 * p, 0.6 * feet.z + 0.35));
       f = { pos, look: look.add(new THREE.Vector3(0, 0, -0.2)), fov: 40 }; break;
     }
     case 'side': {   // lying / push-up: frame the whole body, from the hips to the head
