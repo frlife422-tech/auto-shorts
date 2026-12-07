@@ -89,10 +89,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="ep-${{ steps.pick.outputs.ep }}-${{ matrix.lang }}"
-          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          # Releases are created as DRAFTS: only the owner (logged in) sees them, so the repo can be public
+          # without the video leaking before it is posted. A draft of the same episode is replaced; a release
+          # that was already published is never deleted (the re-render gets its own tag instead).
+          state=$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null || echo none)
+          if [ "$state" = "true" ]; then
+            gh release delete "$TAG" --yes 2>/dev/null || true
+          elif [ "$state" = "false" ]; then
+            TAG="$TAG-r$(date -u +%m%d%H%M)"
+          fi
           gh release create "$TAG" "out/${{ steps.pick.outputs.ep }}_${{ matrix.lang }}.mp4" \
             "out/${{ steps.pick.outputs.ep }}_${{ matrix.lang }}_cover.jpg" \
-            --title "$(head -n1 out/caption.md | sed 's/^# //')" --notes-file out/caption.md
+            --draft --title "$(head -n1 out/caption.md | sed 's/^# //')" --notes-file out/caption.md
       - name: Mark rendered
         if: steps.pick.outputs.ep
         run: |
