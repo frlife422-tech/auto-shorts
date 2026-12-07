@@ -1517,14 +1517,53 @@ function partsAt(who, tt) {   // world positions of the parts that can hide some
   return [[w(c.torso).add(new THREE.Vector3(0, 0.3, 0)), who === 'brutus' ? 0.5 : 0.36], [w(c.head), 0.3],
     ...c.arms.flatMap((a) => [[w(a.hand), 0.2], [w(a.elbow), 0.2]])];
 }
-function clearYaw(subject, onHead, s0, s1, width, yaw, py, hf, fov, aimMid = false, tNow = s0) {
+// where `c`'s face points (yaw, radians) over a shot window: body heading + head turn, averaged
+function faceYawOver(c, s0, s1, tNow) {
+  let sx = 0, sz = 0;
+  const q = new THREE.Quaternion(), v = new THREE.Vector3();
+  for (const k of [0.15, 0.5, 0.85]) {
+    placeCharacter(c.name, s0 + k * Math.max(s1 - s0, 0.2), true); c.root.updateMatrixWorld(true);
+    c.head.getWorldQuaternion(q); v.set(0, 0, 1).applyQuaternion(q);
+    sx += v.x; sz += v.z;
+  }
+  placeCharacter(c.name, tNow); c.root.updateMatrixWorld(true);
+  return Math.atan2(sx, sz);
+}
+// the whole head (hair included) stays below the top edge: raise the lens and its aim together if needed
+const _camTmp = new THREE.PerspectiveCamera();
+function keepHeadInFrame(f, c) {
+  const hs = c.head.geometry.parameters.height;
+  const top = headWorld(c).add(new THREE.Vector3(0, hs / 2 + 0.16, 0));
+  for (let k = 0; k < 4; k++) {
+    _camTmp.fov = f.fov; _camTmp.aspect = W / H; _camTmp.near = 0.05; _camTmp.far = 100; _camTmp.updateProjectionMatrix();
+    _camTmp.position.copy(f.pos); _camTmp.lookAt(f.look); _camTmp.updateMatrixWorld(true);
+    const y = top.clone().project(_camTmp).y;
+    if (y <= 0.84) return;
+    const half = f.pos.distanceTo(f.look) * Math.tan(THREE.MathUtils.degToRad(f.fov / 2));
+    const dy = (y - 0.8) * half;
+    f.pos.y += dy; f.look.y += dy;
+  }
+}
+// two-shot: both heads well inside the frame (not cut by the side edges): pull back until they fit
+function keepBothInFrame(f, mid, width, yaw) {
+  for (let k = 0; k < 5; k++) {
+    _camTmp.fov = f.fov; _camTmp.aspect = W / H; _camTmp.near = 0.05; _camTmp.far = 100; _camTmp.updateProjectionMatrix();
+    _camTmp.position.copy(f.pos); _camTmp.lookAt(f.look); _camTmp.updateMatrixWorld(true);
+    const worst = Math.max(...['bix', 'brutus'].map((w) => Math.abs(headWorld(CHARS[w]).project(_camTmp).x)));
+    if (worst <= 0.8) return;
+    width *= 1.15;
+    const g = frameShot(mid, width, yaw, 0.35, 0.16, 36); f.pos.copy(g.pos); f.look.copy(g.look);
+  }
+}
+function clearYaw(subject, onHead, s0, s1, width, yaw, py, hf, fov, aimMid = false, tNow = s0, faceYaw = null, faceLim = 9) {
   const who = subject.name, oth = OTHER[who];
   const ty = onHead ? headWorld(subject).y : bodyCenter(subject).y, fy = headWorld(subject).y;   // same aim as the real shot
   const times = [0.05, 0.3, 0.55, 0.8, 0.97].map((k) => s0 + k * Math.max(s1 - s0, 0.2));
   const parts = times.map((tt) => partsAt(oth, tt));
   placeCharacter(oth, tNow); CHARS[oth].root.updateMatrixWorld(true);   // put them back as they are now (full pose)
   let best = 0, bestHits = 99;
-  for (const off of [0, 0.45, -0.45, 0.8, -0.8, 1.15, -1.15]) {
+  for (const off of [0, 0.25, -0.25, 0.45, -0.45, 0.8, -0.8, 1.15, -1.15]) {
+    if (faceYaw !== null && Math.abs(wrapA(yaw + off - faceYaw)) > faceLim) continue;   // would show a profile
     let hits = 0;
     times.forEach((tt, k) => {
       const [sx, sz] = placeAt(who, tt), [ox, oz] = placeAt(oth, tt);
@@ -1600,15 +1639,28 @@ function cameraAt(t) {
   switch (shot) {
     case 'close': case 'hero': case 'medium': case 'low': {
       const [onHead, width, mul, py, hf, fov] = SINGLE[shot];
-      let [off, hits] = clearYaw(subject, onHead, s0, s1, width, yaw * mul, py, hf, fov, false, t);
-      if (hits >= 2) {   // no clear angle: show the one in front instead (their reaction)
-        subject = subject === speaker ? listener : speaker; h = headWorld(subject);
-        [off] = clearYaw(subject, onHead, s0, s1, width, yaw * mul, py, hf, fov, false, t);
+      // blocky faces are a flat front plane: seen from more than ~45 deg they read as a profile (one eye at the edge).
+      // Aim the lens at where the subject's FACE points over this shot (body + head turn), not at the set's front.
+      const lim = shot === 'medium' ? 0.95 : 0.7;
+      const pick = (subj) => {
+        const fy = faceYawOver(subj, s0, s1, t);
+        const base = fy + clamp(yaw * mul - fy, -lim * 0.6, lim * 0.6);   // keep some of the shot's own angle
+        const [off, hits] = clearYaw(subj, onHead, s0, s1, width, base, py, hf, fov, false, t, fy, lim);
+        return [base, off, hits];
+      };
+      let [base, off, hits] = pick(subject);
+      if (hits >= 2) {   // no clear angle on that face: show the other one (their reaction) if that is cleaner
+        const other = subject === speaker ? listener : speaker;
+        const alt = pick(other);
+        if (alt[2] < hits) { subject = other; h = headWorld(subject); [base, off, hits] = alt; }
       }
-      f = frameShot(onHead ? h.clone() : bodyCenter(subject), width, yaw * mul + off, py, hf, fov); DEBUG_EXTRA = [yaw * mul, off, hits, s0, s1, f.pos.x, f.pos.z]; break;
+      f = frameShot(onHead ? h.clone() : bodyCenter(subject), width, base + off, py, hf, fov);
+      keepHeadInFrame(f, subject);
+      DEBUG_EXTRA = [base, off, hits, s0, s1, f.pos.x, f.pos.z]; break;
     }
     case 'top': {
-      const look = bodyCenter(subject);
+      // centred between the chest and the head (the face is the point of the shot, not the belly)
+      const look = bodyCenter(subject).multiplyScalar(0.35).add(h.clone().multiplyScalar(0.65));
       const away = Math.sign(subject.root.position.x - (subject === speaker ? listener : speaker).root.position.x) || 1;
       // from above, leaning away from the other character so they never stand between us and the face
       const pos = look.clone().add(new THREE.Vector3(1.0 * away, 3.1 - 0.4 * p, 1.3));
@@ -1640,6 +1692,7 @@ function cameraAt(t) {
       const back = a.z < b.z ? CHARS.bix : CHARS.brutus;
       const off = Math.abs(a.z - b.z) > 0.6 ? clearYaw(back, false, s0, s1, width, yaw * 0.6, 0.35, 0.16, 36, true, t)[0] : 0;
       f = frameShot(mid, width, yaw * 0.6 + off, 0.35, 0.16, 36);
+      keepBothInFrame(f, mid, width, yaw * 0.6 + off);
     }
   }
   if (li >= 0 && (ln.emo === 'shocked' || ln.emo === 'angry') && t - start < 0.3) {
@@ -1763,4 +1816,53 @@ window.debugPos = (t) => {
   const r = (c) => [c.root.position.x, c.root.position.z, c.root.rotation.y].map((v) => +v.toFixed(2));
   const w = (o) => o.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2));
   return { bixHead: w(CHARS.bix.head), brSh: CHARS.brutus.arms.map((a) => w(a.sh)), bix: r(CHARS.bix), brutus: r(CHARS.brutus), bixHands: CHARS.bix.arms.map((a) => w(a.hand)), brHands: CHARS.brutus.arms.map((a) => w(a.hand)) };
+};
+// debug: framing check per sampled time (used by tests, not by rendering). For the shot the camera picked:
+// face angle to the lens, head position in the frame (cut at the top / off the sides), a hand in front of the face.
+// Returns [t, shot, subject, reason, value] for every failing sample.
+window.debugFrames = (step = 0.1, from = 0, to = 1e9) => {
+  const out = [];
+  const v = new THREE.Vector3(), q = new THREE.Quaternion();
+  const ndc = (p) => p.clone().project(camera);
+  for (let t = from; t < Math.min(TL.total, to); t += step) {
+    placeCharacter('bix', t); placeCharacter('brutus', t); scene.updateMatrixWorld(true);
+    cameraAt(t); scene.updateMatrixWorld(true); applyContacts(t); scene.updateMatrixWorld(true); camera.updateMatrixWorld(true);
+    const [shot, name] = DEBUG_SHOT.split(':');
+    const tt = +t.toFixed(2);
+    const check = (c, single) => {
+      const hp = c.head.getWorldPosition(new THREE.Vector3());
+      const hs = c.head.geometry.parameters.height;
+      c.head.getWorldQuaternion(q);
+      const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(q).setY(0).normalize();
+      const toCam = camera.position.clone().sub(hp).setY(0).normalize();
+      const ang = THREE.MathUtils.radToDeg(Math.acos(clamp(fwd.dot(toCam), -1, 1)));
+      const lim = { close: 55, hero: 55, low: 60, medium: 70, contact: 95, two: 95 }[shot];
+      if (lim && (single || ang > 100) && ang > lim) out.push([tt, shot, c.name, 'face_angle', Math.round(ang)]);
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+      const top = ndc(hp.clone().addScaledVector(up, hs / 2 + 0.14)), mid = ndc(hp);
+      if (top.y > 1.0) out.push([tt, shot, c.name, 'head_cut_top', +top.y.toFixed(2)]);
+      if (Math.abs(mid.x) > 0.92 || mid.y < -0.85) out.push([tt, shot, c.name, 'head_off_frame', +mid.x.toFixed(2)]);
+      if (single && (shot === 'close' || shot === 'hero' || shot === 'low' || shot === 'medium')) {
+        // any hand (own or the other's) in front of the face, overlapping it on screen
+        const dFace = camera.position.distanceTo(hp);
+        for (const o of ['bix', 'brutus']) for (const a of CHARS[o].arms) {
+          const hw = a.hand.getWorldPosition(new THREE.Vector3());
+          const dh = camera.position.distanceTo(hw);
+          if (dh > dFace - 0.12) continue;
+          const pf = ndc(hp), ph = ndc(hw);
+          const rf = 0.9 * hs / dFace, rh = 0.12 / dh;          // rough screen radii (tan of half fov ~0.3)
+          const dx = (pf.x - ph.x) * (W / H), dy = pf.y - ph.y;
+          if (Math.hypot(dx, dy) < (rf + rh) * 1.2) out.push([tt, shot, c.name, o === c.name ? 'own_hand_on_face' : 'other_hand_on_face', +Math.hypot(dx, dy).toFixed(2)]);
+        }
+      }
+    };
+    const single = ['close', 'hero', 'low', 'medium'].includes(shot);
+    if (single) check(CHARS[name], true);
+    else if (shot === 'top' || shot === 'side') {   // lying / push-up: the head must be well inside the frame
+      const m = ndc(CHARS[name].head.getWorldPosition(new THREE.Vector3()));
+      if (Math.abs(m.x) > 0.75 || Math.abs(m.y) > 0.8) out.push([tt, shot, name, 'head_off_frame', +Math.max(Math.abs(m.x), Math.abs(m.y)).toFixed(2)]);
+    }
+    else if (shot !== 'wide' && shot !== 'run') { check(CHARS.bix, false); check(CHARS.brutus, false); }
+  }
+  return out;
 };

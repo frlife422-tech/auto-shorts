@@ -1,0 +1,208 @@
+{
+  "id": "0013",
+  "priority": true,
+  "set": "street",
+  "tags": [
+    "theme:gym",
+    "series:pizza-deal",
+    "format:exploit-the-coach",
+    "gag:food",
+    "gag:squat",
+    "set:street",
+    "hook:cold-open-rule"
+  ],
+  "hook": {
+    "en": "Every slice costs 10 squats",
+    "pt": "Cada fatia custa 10 agachamentos"
+  },
+  "title": {
+    "en": "Bix vs the pizza deal (part 4) #shorts",
+    "pt": "Bix vs o acordo da pizza (parte 4) #shorts"
+  },
+  "description": {
+    "en": "Part 4: Brutus made every slice cost squats. Bix found the loophole: Brutus loves to demonstrate.\n#gym #funny #animation #gymhumor #pizza",
+    "pt": "Parte 4: o Brutus fez cada fatia custar agachamento. O Bix achou a brecha: o Brutus ama demonstrar.\n#academia #humor #animação #pizza #engraçado"
+  },
+  "cta": {
+    "en": "PART 5? FOLLOW!",
+    "pt": "PARTE 5? SEGUE!"
+  },
+  "start": {
+    "bix": {
+      "act": "sit_eat",
+      "mark": "bench"
+    },
+    "brutus": {
+      "act": "idle",
+      "mark": "right"
+    }
+  },
+  "music": "gym.mp3",
+  "music_volume": 0.1,
+  "lines": [
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "point",
+      "en": "Pizza's here. Paid with MY card. So the rules changed. Every slice costs ten squats.",
+      "pt": "A pizza chegou. Paga com o MEU cartão. Então mudou a regra. Cada fatia custa dez agachamentos."
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "happy",
+      "act": "sit_eat",
+      "en": "Ten? This slice is half pepperoni. Half a slice, half the squats. Five.",
+      "pt": "Dez? Essa fatia é metade calabresa. Meia fatia, meio agachamento. Cinco."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "flex",
+      "en": "Pepperoni is a heavy topping. That's a weighted slice. Fifteen.",
+      "pt": "Calabresa é cobertura pesada. Isso é fatia com carga. Quinze."
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "angry",
+      "act": "shrug",
+      "en": "Chewing is exercise. My jaw has been training every day since I was born.",
+      "pt": "Mastigar é exercício. Minha mandíbula treina todo dia desde que eu nasci."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "facepalm",
+      "en": "And it's the only muscle you have that's in shape.",
+      "pt": "E é o único músculo teu que tá em forma."
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "happy",
+      "act": "squat",
+      "en": "Fine. Watch. Squat number one... Is my knee supposed to make that noise?",
+      "pt": "Tá bom. Olha. Agachamento um... É normal o joelho fazer esse barulho?",
+      "mark": "left"
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "point",
+      "en": "No, no, no! Chest up! Knees out! Here, let me show you!",
+      "pt": "Não, não, não! Peito pra cima! Joelho pra fora! Deixa eu te mostrar!"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "happy",
+      "act": "squat",
+      "en": "Down slow, up fast! Feel that? That's a real squat!",
+      "pt": "Desce devagar, sobe rápido! Sentiu? Isso é agachamento de verdade!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "happy",
+      "act": "sit_eat",
+      "en": "Wow. Beautiful form. Do ten more so I can study it.",
+      "pt": "Nossa. Que postura linda. Faz mais dez pra eu estudar.",
+      "mark": "bench"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "happy",
+      "act": "squat",
+      "en": "Ten more! For science! Count with me!",
+      "pt": "Mais dez! Pela ciência! Conta comigo!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "happy",
+      "act": "sit_eat",
+      "en": "One... two... mmm, this crust... three...",
+      "pt": "Um... dois... hmm, essa borda... três..."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "pushup",
+      "en": "Now push-ups! Chest all the way to the floor!",
+      "pt": "Agora flexão! Peito até o chão!",
+      "mark": "center"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "happy",
+      "act": "sit_eat",
+      "en": "Incredible. Now burpees. I've never understood burpees.",
+      "pt": "Incrível. Agora burpee. Eu nunca entendi o burpee."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "jump",
+      "en": "Nobody understands burpees! That's why they work! Watch!",
+      "pt": "Ninguém entende o burpee! Por isso que funciona! Olha!"
+    },
+    {
+      "who": "brutus",
+      "emo": "sad",
+      "react": "happy",
+      "act": "flop",
+      "en": "Sixty squats... forty push-ups... I earned... a slice.",
+      "pt": "Sessenta agachamentos... quarenta flexões... eu mereci... uma fatia."
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "sad",
+      "act": "shrug",
+      "en": "Good news. You burned eight slices. Bad news. I ate eight slices.",
+      "pt": "Boa notícia: você queimou oito fatias. Má notícia: eu comi oito fatias.",
+      "mark": "lamp"
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "flop",
+      "en": "Bix... calories don't transfer between people!",
+      "pt": "Bix... caloria não passa de uma pessoa pra outra!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "point",
+      "en": "Relax. I saved you the best part.",
+      "pt": "Relaxa. Eu guardei a melhor parte pra você."
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "flop",
+      "en": "...The box?",
+      "pt": "...A caixa?"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "shrug",
+      "en": "Cardboard. High fiber. Zero calories. You're welcome.",
+      "pt": "Papelão. Muita fibra. Zero caloria. De nada."
+    }
+  ]
+}

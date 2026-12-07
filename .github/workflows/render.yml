@@ -111,6 +111,10 @@ jobs:
             mkdir -p state
             grep -qx "${{ steps.pick.outputs.ep }}_${{ matrix.lang }}" state/rendered.txt 2>/dev/null || \
               echo "${{ steps.pick.outputs.ep }}_${{ matrix.lang }}" >> state/rendered.txt
+            # keep the generated voices, so a re-render of this episode costs no ElevenLabs credits
+            V="voices/${{ steps.pick.outputs.ep }}/${{ matrix.lang }}"
+            SRC="build/${{ steps.pick.outputs.ep }}/tts/eleven_${{ matrix.lang }}"
+            if [ -d "$SRC" ] && [ ! -d "$V" ]; then mkdir -p "$V" && cp "$SRC"/* "$V"/ && git add "$V"; fi
             git add state/rendered.txt
             git diff --cached --quiet || git commit -q -m "Rendered ${{ steps.pick.outputs.ep }} (${{ matrix.lang }})"
             git push -q && break
