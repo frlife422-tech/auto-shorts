@@ -29,7 +29,7 @@ function mat(color, opts = {}) {
 }
 // Cartoon outline: a slightly bigger copy of each box, drawn inside-out in near-black (inverted hull).
 let OUTLINE = 0;
-const outlineMat = new THREE.MeshBasicMaterial({ color: 0x1c1410, side: THREE.BackSide });
+const outlineMat = new THREE.MeshBasicMaterial({ color: 0x1c1410, side: THREE.BackSide, name: 'outline' });
 function box(w, h, d, color, parent, x = 0, y = 0, z = 0, opts) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), Array.isArray(color) ? color : mat(color, opts));
   m.position.set(x, y, z);
@@ -268,7 +268,8 @@ SETS.street = (set) => {   // the street outside: pizza place, bank with an ATM,
   shop(-3.0, 3.6, 0xe7c29a, 0xd8322f, 'PIZZA', '#d8322f', '#ffffff');
   shop(0.6, 3.6, 0xa9c4e0, 0x2b5fb3, 'BANK', '#1f3f7a', '#ffd400');
   shop(4.2, 3.0, 0x7c6f8f, 0x2a2a2e, 'GYM', '#111214', '#ffd400');
-  box(30, 7, 0.4, 0xc9b8a0, set, -17.8, 3.5, -3.2); box(30, 7, 0.4, 0xb8c9a0, set, 20.7, 3.5, -3.2);
+  // neighbours: they end where the shop fronts begin and sit a hair further back (no overlapping, flickering faces)
+  box(30, 7, 0.4, 0xc9b8a0, set, -19.8, 3.5, -3.25); box(30, 7, 0.4, 0xb8c9a0, set, 20.7, 3.5, -3.25);
   // ATM in the bank wall
   const atm = group(set, 1.9, 0, -2.85);
   box(0.8, 1.7, 0.45, 0x2e3440, atm, 0, 0.85, 0);
@@ -437,7 +438,7 @@ function buildCharacter(name) {
   c.faceCtx = c.faceCanvas.getContext('2d');
   c.faceTex = new THREE.CanvasTexture(c.faceCanvas); c.faceTex.colorSpace = THREE.SRGBColorSpace;
   const skin = mat(s.skin3);
-  const faceMat = new THREE.MeshStandardMaterial({ map: c.faceTex, roughness: 0.7 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: c.faceTex, roughness: 0.7, name: 'face_' + name });
   const hs = s.head;
   c.head = box(hs, hs, hs, [skin, skin, skin, skin, faceMat, skin], c.neck, 0, hs / 2 + 0.02, 0);
   // ears
@@ -1762,7 +1763,8 @@ const grade = new ShaderPass({
 composer.addPass(grade);
 
 window.loadTimeline = (tl) => { TL = tl; buildSet(TL.set || 'apartment'); buildPlan(); return true; };
-window.renderFrame = (t) => {
+// pose the whole world at time t (no drawing): used by renderFrame and by the Blender export
+window.poseFrame = (t) => {
   placeCharacter('bix', t);
   placeCharacter('brutus', t); if (window.debugHide) CHARS[window.debugHide].root.visible = false;
   scene.updateMatrixWorld(true);
@@ -1775,6 +1777,9 @@ window.renderFrame = (t) => {
   for (const o of SET.hideBehind || []) o.mesh.visible = camera.position.z < o.z - 0.25;
   placeEmotes(t);
   placeDust(t);
+};
+window.renderFrame = (t) => {
+  window.poseFrame(t);
   bokeh.uniforms.focus.value = FOCUS.dist;
   bokeh.uniforms.aperture.value = FOCUS.aperture;
   composer.render();
@@ -1782,6 +1787,8 @@ window.renderFrame = (t) => {
 };
 await document.fonts.load('900 100px "Inter Display"').catch(() => {});
 window.debugPlan = () => PLAN;
+// the live objects, for exporters (tools/blender)
+window.worldRefs = () => ({ THREE, scene, camera, CHARS, FOCUS });
 window.planSummary = () => ({ contacts: PLAN.contacts.map((c) => ({ kind: c.kind, init: c.init, t: +c.t.toFixed(3) })) });
 window.debugState = () => ({ camPos: camera.position.toArray().map((v) => +v.toFixed(2)), hands: CHARS.brutus.arms.map((a) => a.hand.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2))), bhead: CHARS.brutus.head.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), cam: DEBUG_SHOT, x: DEBUG_EXTRA && DEBUG_EXTRA.map((v) => +(+v).toFixed(2)), bix: [CHARS.bix.root.position.x, CHARS.bix.root.position.z, CHARS.bix.root.rotation.y].map((v) => +v.toFixed(2)), brutus: [CHARS.brutus.root.position.x, CHARS.brutus.root.position.z, CHARS.brutus.root.rotation.y].map((v) => +v.toFixed(2)) });
 window.ready = true;
