@@ -1,0 +1,36 @@
+name: Blender render benchmark
+
+# One-off measurement: how long Blender (EEVEE / Cycles on CPU) takes per frame on a GitHub runner.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: bench-blender
+  cancel-in-progress: false
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Blender (bpy) and software OpenGL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglx-mesa0 mesa-vulkan-drivers libvulkan1 libxi6 libxkbcommon0 libsm6 > /dev/null
+          pip install -q bpy==5.3.0
+          nproc; lscpu | grep -E "Model name|^CPU\(s\)"
+      - name: Benchmark
+        run: |
+          mkdir -p out
+          for cfg in "BLENDER_EEVEE 4" "CYCLES 8" "BLENDER_EEVEE 16" "CYCLES 32"; do
+            FOG=0.0 python tools/blender/bench.py $cfg out 3 50 2>&1 | grep -E "RESULT|rror" || true
+          done
+          FOG=0.0 python tools/blender/bench.py CYCLES 16 out 2 100 2>&1 | grep -E "RESULT|rror" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-frames
+          path: out/
