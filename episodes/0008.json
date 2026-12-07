@@ -62,7 +62,7 @@
       "emo": "happy",
       "react": "shocked",
       "en": "On purpose. With money. My own money.",
-      "pt": "De propósito. Com dinheiro. Meu próprio dinheiro.",
+      "pt": "De propósito. E pagando. Com o meu dinheiro.",
       "act": "flex"
     },
     {
@@ -120,7 +120,7 @@
       "react": "angry",
       "act": "plank",
       "en": "Ten? I thought the year started slow.",
-      "pt": "Dez? Achei que o ano começava devagar.",
+      "pt": "Dez? Achei que o ano ia começar devagar.",
       "mark": "floor"
     },
     {
@@ -178,7 +178,7 @@
       "react": "angry",
       "act": "flop",
       "en": "Half is a lot for January first.",
-      "pt": "Meia é muito pra primeiro de janeiro.",
+      "pt": "Meia já é muito pra primeiro de janeiro.",
       "react_act": "facepalm"
     },
     {
@@ -195,7 +195,7 @@
       "react": "sad",
       "act": "talk",
       "en": "January second. You coming?",
-      "pt": "Dois de janeiro. Você vem?",
+      "pt": "Dia dois de janeiro! Bora?",
       "sfx": "whoosh",
       "fx": [
         {
@@ -219,7 +219,7 @@
       "react": "neutral",
       "act": "angry",
       "en": "January third!",
-      "pt": "Três de janeiro!",
+      "pt": "Dia três de janeiro!",
       "sfx": "whoosh"
     },
     {
@@ -228,7 +228,7 @@
       "react": "angry",
       "act": "flop",
       "en": "I can't. I'm sore from the push-up. The half one.",
-      "pt": "Não dá. Tô dolorido da flexão. Aquela meia."
+      "pt": "Não dá. Tô todo dolorido da flexão. Aquela meia."
     },
     {
       "who": "brutus",
@@ -278,7 +278,7 @@
       "react": "sad",
       "act": "sit_eat",
       "en": "New year. Same me.",
-      "pt": "Ano novo. Eu de sempre.",
+      "pt": "Ano novo. Vida velha.",
       "sfx": [
         {
           "name": "trombone",

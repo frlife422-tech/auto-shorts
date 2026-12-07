@@ -79,7 +79,7 @@
       "react": "sad",
       "act": "point",
       "en": "Look at you. Your legs are two sticks.",
-      "pt": "Olha pra você. Suas pernas são dois palitos."
+      "pt": "Olha pra você. Essas pernas são dois palitos."
     },
     {
       "who": "bix",
@@ -87,7 +87,7 @@
       "react": "neutral",
       "act": "angry",
       "en": "My legs are lightweight! Built for speed!",
-      "pt": "Minhas pernas são leves! Feitas pra velocidade!",
+      "pt": "Minhas pernas são leves! Feitas pra correr!",
       "mark": "center"
     },
     {
@@ -167,7 +167,7 @@
       "react": "angry",
       "act": "flop",
       "en": "Then I'm very weak. And it's not leaving. It lives here now.",
-      "pt": "Então eu sou muito fraco. E ela não tá saindo. Ela mora aqui agora."
+      "pt": "Então eu sou muito fraco. E ela não tá saindo, não. Ela mora aqui agora."
     },
     {
       "who": "brutus",
@@ -223,7 +223,7 @@
       "react": "neutral",
       "act": "squat",
       "en": "Brutus... I can't feel my legs.",
-      "pt": "Brutus... eu não tô sentindo as pernas.",
+      "pt": "Brutus... não tô sentindo minhas pernas.",
       "mark": "floor"
     },
     {
@@ -232,7 +232,7 @@
       "react": "sad",
       "act": "pat",
       "en": "That means it's working!",
-      "pt": "Isso quer dizer que tá funcionando!"
+      "pt": "Sinal que tá funcionando!"
     },
     {
       "who": "bix",

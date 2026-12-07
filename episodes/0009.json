@@ -54,7 +54,7 @@
       "react": "happy",
       "act": "shocked",
       "en": "Bro, it smells like socks and broken dreams.",
-      "pt": "Mano, aqui tem cheiro de meia e de sonho quebrado.",
+      "pt": "Mano, aqui tem cheiro de meia suada e sonho frustrado.",
       "mark": "left"
     },
     {
@@ -63,7 +63,7 @@
       "react": "neutral",
       "act": "flex",
       "en": "That's the smell of gains! First stop: cardio!",
-      "pt": "Isso é cheiro de resultado! Primeira parada: cardio!",
+      "pt": "Isso é cheiro de shape! Primeira parada: cardio!",
       "mark": "right"
     },
     {
@@ -72,7 +72,7 @@
       "react": "neutral",
       "act": "run",
       "en": "The treadmill. Easy. It's just walking, but sweaty.",
-      "pt": "A esteira. Fácil. É só andar, só que suado.",
+      "pt": "A esteira. Fácil. É só andar, só que suando.",
       "mark": "treadmill"
     },
     {
@@ -203,7 +203,7 @@
       "react": "sad",
       "act": "shocked",
       "en": "That's not a flex. That's a shrug with confidence.",
-      "pt": "Isso não é muque. É um dar de ombros com confiança."
+      "pt": "Isso não é muque. É um ombro encolhido com autoestima."
     },
     {
       "who": "bix",
@@ -220,7 +220,7 @@
       "react": "neutral",
       "act": "angry",
       "en": "The other ten percent is lifting!",
-      "pt": "Os outros dez por cento é levantar peso!"
+      "pt": "Os outros dez por cento são levantar peso!"
     },
     {
       "who": "bix",
@@ -237,7 +237,7 @@
       "react": "happy",
       "act": "shocked",
       "en": "We've been here four minutes!",
-      "pt": "A gente tá aqui faz quatro minutos!"
+      "pt": "A gente chegou faz quatro minutos!"
     },
     {
       "who": "bix",

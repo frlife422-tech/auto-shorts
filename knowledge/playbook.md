@@ -23,6 +23,11 @@ The rules every new episode is written and rendered against. Each rule says wher
   and used only as a comic beat before a punchline. Comedy timing comes from short lines and quick back-and-forth.
 - **Series**: a cliffhanger end card per episode (`"cta": {"en": "PART 3? FOLLOW!", ...}`); the next part gets
   `"priority": true` so the daily run renders it first.
+- **Portuguese is written, not translated** [owner, 2026-12-07: some PT lines sounded odd]: write each PT line as a
+  Brazilian would say it, keeping the joke, not the English words. Avoid calques ("Não é assim que X funciona",
+  "dar de ombros com confiança", "sócio" for a gym member → "aluno"); keep one form of address (`você`, never mixed
+  with `teu`/`tu`); everyday slang where it fits (tá duro, bora, shape, boleto); use the full tense ("Paguei com o
+  MEU cartão", not "Paga com"). Read every PT line out loud before it goes in the queue.
 - Money = humour only (being broke, rent, payday). Never investing or financial advice.
 - Memes: use the *format* (a catchphrase, a rhythm like "huss huss huss"), never copyrighted audio or characters.
 

@@ -40,7 +40,7 @@
       "react": "neutral",
       "act": "jump",
       "en": "Brutus! Payday! Time to check my millions!",
-      "pt": "Brutus! Dia de pagamento! Hora de ver meus milhões!",
+      "pt": "Brutus! Caiu o salário! Hora de conferir meus milhões!",
       "mark": "atm",
       "react_act": "run"
     },
@@ -50,7 +50,7 @@
       "react": "happy",
       "act": "run",
       "en": "You said that last month. And the month before.",
-      "pt": "Você falou isso mês passado. E no mês anterior."
+      "pt": "Você disse isso mês passado. E no retrasado."
     },
     {
       "who": "bix",
@@ -58,7 +58,7 @@
       "react": "shocked",
       "act": "phone",
       "en": "This time I feel it. Card in. PIN: one, two, three, four.",
-      "pt": "Dessa vez eu sinto. Cartão. Senha: um, dois, três, quatro."
+      "pt": "Dessa vez eu tô sentindo. Cartão... senha: um, dois, três, quatro."
     },
     {
       "who": "brutus",
@@ -92,7 +92,7 @@
       "react": "sad",
       "act": "point",
       "en": "Where did your whole paycheck go?",
-      "pt": "Pra onde foi o seu salário inteiro?"
+      "pt": "Cadê o seu salário inteiro?"
     },
     {
       "who": "bix",
@@ -108,7 +108,7 @@
       "react": "neutral",
       "act": "flex",
       "en": "At least one smart choice! The gym!",
-      "pt": "Pelo menos uma escolha boa! A academia!"
+      "pt": "Pelo menos uma escolha inteligente! A academia!"
     },
     {
       "who": "bix",
@@ -149,7 +149,7 @@
       "emo": "happy",
       "react": "angry",
       "en": "My character is already built. It's a couch.",
-      "pt": "Meu caráter já tá pronto. É um sofá.",
+      "pt": "Meu caráter já tá formado. É um sofá.",
       "act": "flop"
     },
     {
@@ -231,7 +231,7 @@
       "react": "angry",
       "act": "point",
       "en": "Same time next payday?",
-      "pt": "Mesmo horário no próximo pagamento?",
+      "pt": "Mesmo horário no próximo salário?",
       "sfx": [
         {
           "name": "trombone",

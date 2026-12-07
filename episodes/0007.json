@@ -86,7 +86,7 @@
       "react": "neutral",
       "act": "angry",
       "en": "Those two can't both happen!",
-      "pt": "Essas duas não dá pra fazer juntas!"
+      "pt": "Não dá pra cumprir as duas!"
     },
     {
       "who": "bix",
@@ -94,7 +94,7 @@
       "react": "angry",
       "act": "shrug",
       "en": "That's why I have forty. Some will work.",
-      "pt": "Por isso eu tenho quarenta. Alguma vai dar certo.",
+      "pt": "Por isso que eu fiz quarenta. Alguma vai dar certo.",
       "react_act": "facepalm"
     },
     {
@@ -127,7 +127,7 @@
       "react": "shocked",
       "act": "phone",
       "en": "Number four. Buy a fifty-dollar planner to track my savings.",
-      "pt": "Número quatro. Comprar uma agenda de cinquenta reais pra anotar a economia."
+      "pt": "Número quatro. Comprar uma agenda de cinquenta reais pra anotar quanto eu economizo."
     },
     {
       "who": "brutus",
@@ -143,7 +143,7 @@
       "react": "angry",
       "act": "shrug",
       "en": "It's a very nice planner. It has stickers.",
-      "pt": "É uma agenda muito bonita. Tem adesivo."
+      "pt": "Mas é uma agenda linda. Vem com adesivo."
     },
     {
       "who": "brutus",
@@ -158,7 +158,7 @@
       "emo": "happy",
       "react": "angry",
       "en": "They save my mood. Mood is priceless.",
-      "pt": "Eles salvam meu humor. Humor não tem preço.",
+      "pt": "Mas melhora o meu humor. E humor não tem preço.",
       "act": "shrug"
     },
     {
@@ -192,7 +192,7 @@
       "react": "neutral",
       "act": "angry",
       "en": "That's not how fruit works!",
-      "pt": "Não é assim que fruta funciona!"
+      "pt": "Pizza de abacaxi não conta como fruta!"
     },
     {
       "who": "bix",

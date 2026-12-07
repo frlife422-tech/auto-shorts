@@ -69,7 +69,7 @@
       "react": "angry",
       "act": "flex",
       "en": "Easy. Give everyone a workout plan. Free and life-changing!",
-      "pt": "Fácil. Dá um treino pra cada um. De graça e muda a vida!",
+      "pt": "Fácil. Dá uma ficha de treino pra cada um. É de graça e muda vidas!",
       "mark": "right"
     },
     {
@@ -95,7 +95,7 @@
       "react": "neutral",
       "act": "phone",
       "en": "Okay. Plan B. I re-gift stuff I already got.",
-      "pt": "Tá. Plano B. Eu dou de presente coisas que eu já ganhei."
+      "pt": "Tá. Plano B: eu repasso os presentes que eu ganhei."
     },
     {
       "who": "brutus",
@@ -119,7 +119,7 @@
       "react": "neutral",
       "act": "angry",
       "en": "That was a gift from the heart!",
-      "pt": "Aquilo foi presente de coração!"
+      "pt": "Eu te dei aquilo de coração!"
     },
     {
       "who": "bix",
@@ -127,7 +127,7 @@
       "react": "neutral",
       "act": "talk",
       "en": "Plan C. I make the gifts myself. Handmade. Very emotional.",
-      "pt": "Plano C. Eu mesmo faço os presentes. Artesanal. Muito emocionante.",
+      "pt": "Plano C: eu mesmo faço os presentes. Artesanal. Coisa que emociona.",
       "mark": "couch"
     },
     {
@@ -159,7 +159,7 @@
       "react": "angry",
       "act": "sit_eat",
       "en": "Aged. Like a fine wine.",
-      "pt": "Envelhecida. Igual vinho."
+      "pt": "Envelhecida. Que nem vinho bom."
     },
     {
       "who": "brutus",
@@ -167,7 +167,7 @@
       "react": "sad",
       "act": "facepalm",
       "en": "Bix, just tell people the truth. You're broke.",
-      "pt": "Bix, fala a verdade pro pessoal. Você tá falido."
+      "pt": "Bix, fala a verdade pro pessoal: você tá duro."
     },
     {
       "who": "bix",
@@ -175,7 +175,7 @@
       "react": "shocked",
       "act": "shrug",
       "en": "I'm not broke. I'm on a gift-free diet.",
-      "pt": "Eu não tô falido. Eu tô numa dieta sem presentes.",
+      "pt": "Eu não tô duro. Eu tô de dieta de presente.",
       "mark": "floor"
     },
     {
@@ -184,7 +184,7 @@
       "react": "happy",
       "act": "flex",
       "en": "A diet? Now you're speaking my language!",
-      "pt": "Dieta? Agora você tá falando a minha língua!"
+      "pt": "Dieta? Agora sim você falou a minha língua!"
     },
     {
       "who": "bix",
@@ -199,7 +199,7 @@
       "emo": "happy",
       "react": "happy",
       "en": "I'm actually proud of you. That's discipline!",
-      "pt": "Na real, tô orgulhoso. Isso é disciplina!",
+      "pt": "Tô até orgulhoso de você. Isso é disciplina!",
       "act": "pat"
     },
     {
@@ -208,7 +208,7 @@
       "react": "happy",
       "act": "point",
       "en": "So you'll give me a gift this year?",
-      "pt": "Então esse ano você me dá um presente?"
+      "pt": "Então esse ano você vai me dar presente?"
     },
     {
       "who": "brutus",

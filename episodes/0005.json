@@ -61,7 +61,7 @@
       "react": "neutral",
       "act": "phone",
       "en": "Rich enough to buy you a protein shake. A small one.",
-      "pt": "Rico o bastante pra te pagar um whey. Um pequeno."
+      "pt": "Rico o bastante pra te pagar um whey. Um pequenininho."
     },
     {
       "who": "bix",
@@ -103,7 +103,7 @@
       "react": "sad",
       "act": "angry",
       "en": "You have a gym membership?! Since when?!",
-      "pt": "Você tem academia?! Desde quando?!"
+      "pt": "Você paga academia?! Desde quando?!"
     },
     {
       "who": "bix",
@@ -146,7 +146,7 @@
       "react": "sad",
       "act": "point",
       "en": "Cancel six. Right now. That's three protein shakes a month!",
-      "pt": "Cancela seis. Agora. Isso dá três potes de whey por mês!"
+      "pt": "Cancela os seis. Agora. Isso dá três potes de whey por mês!"
     },
     {
       "who": "bix",
@@ -185,7 +185,7 @@
       "emo": "happy",
       "react": "shocked",
       "en": "Discipline? I already used the coupon. Free fries wait for no one.",
-      "pt": "Disciplina? Já usei o cupom. Batata grátis não espera ninguém.",
+      "pt": "Disciplina? Já usei o cupom. Batata de graça não espera ninguém.",
       "act": "phone"
     },
     {
@@ -219,7 +219,7 @@
       "react": "shocked",
       "act": "phone",
       "en": "The gym refunded me. They said I'm a ghost member.",
-      "pt": "A academia me devolveu. Disseram que eu sou sócio fantasma."
+      "pt": "A academia devolveu meu dinheiro. Disseram que eu sou aluno fantasma."
     },
     {
       "who": "brutus",
@@ -227,7 +227,7 @@
       "react": "neutral",
       "act": "point",
       "en": "Give me that phone. You're coming to my gym. Right now.",
-      "pt": "Me dá esse celular. Você vai pra minha academia. Agora.",
+      "pt": "Me dá esse celular. Você vai é pra minha academia. Agora.",
       "mark": "left"
     },
     {
