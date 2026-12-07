@@ -1,0 +1,69 @@
+name: Study reference shorts
+
+# One-off, by hand only: download reference shorts, measure them (tools/refs/measure.py) and keep the numbers
+# plus small contact sheets in a DRAFT release (only the owner sees it; deleted with mode=cleanup).
+# The videos themselves are never stored.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "YouTube ids, separated by spaces"
+        required: false
+      mode:
+        description: "measure or cleanup"
+        default: "measure"
+
+permissions:
+  contents: write
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cleanup old study drafts
+        if: github.event.inputs.mode == 'cleanup'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in $(gh api repos/${{ github.repository }}/releases --jq '.[] | select(.draft and (.name | startswith("ref-study"))) | .id'); do
+            gh api -X DELETE repos/${{ github.repository }}/releases/$id && echo "deleted $id"
+          done
+      - uses: actions/setup-python@v5
+        if: github.event.inputs.mode != 'cleanup'
+        with:
+          python-version: "3.12"
+      - name: Install
+        if: github.event.inputs.mode != 'cleanup'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q "yt-dlp[default]" numpy pillow scipy
+      - name: Download and measure
+        if: github.event.inputs.mode != 'cleanup'
+        env:
+          IDS: ${{ github.event.inputs.ids }}
+        run: |
+          mkdir -p vids out
+          for id in $IDS; do
+            case "$id" in *[!A-Za-z0-9_-]*) echo "skip $id"; continue;; esac
+            if yt-dlp -q --no-warnings --js-runtimes node -f "bv*[height<=1280][ext=mp4]+ba[ext=m4a]/b[height<=1280]/b" \
+                 -o "vids/$id.%(ext)s" --merge-output-format mp4 "https://www.youtube.com/shorts/$id"; then
+              python tools/refs/measure.py "vids/$id.mp4" out > /dev/null && echo "OK $id" || echo "MEASURE-FAIL $id"
+            else
+              echo "DOWNLOAD-FAIL $id"
+            fi
+            rm -f vids/$id.*
+            sleep 3
+          done
+          python -c "import json,glob; print(json.dumps([json.load(open(f)) for f in sorted(glob.glob('out/*.json'))]))" > out/summary.json
+          echo "SUMMARY $(cat out/summary.json)"
+      - name: Keep the results in a draft release
+        if: github.event.inputs.mode != 'cleanup'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out && zip -q -r ../study.zip . && cd ..
+          gh release create "ref-study-${{ github.run_id }}" study.zip --draft --title "ref-study ${{ github.run_id }}" \
+            --notes "Reference measurements (study only, delete with mode=cleanup)"
