@@ -1,0 +1,257 @@
+{
+  "id": "0015",
+  "set": "apartment",
+  "tags": [
+    "theme:money",
+    "season:christmas",
+    "series:christmas-gifts",
+    "format:escalating-reveal",
+    "gag:grandma",
+    "hook:news"
+  ],
+  "hook": {
+    "en": "Grandma opened Brutus' workout plan early",
+    "pt": "A vó abriu o treino do Brutus antes do Natal"
+  },
+  "title": {
+    "en": "Grandma opened her gift early 🎁 (part 2) #shorts",
+    "pt": "A vó abriu o presente antes (parte 2) 🎁 #shorts"
+  },
+  "description": {
+    "en": "Part 2: Bix re-gifted Brutus' workout plan to his grandma. She's 81. She did leg day twice.\n#christmas #grandma #gym #funny #animation",
+    "pt": "Parte 2: o Bix repassou a ficha de treino do Brutus pra vó. Ela tem 81 anos. Fez treino de perna duas vezes.\n#natal #vó #academia #humor #animação"
+  },
+  "cta": {
+    "en": "GRANDMA VS BRUTUS? FOLLOW!",
+    "pt": "VÓ CONTRA BRUTUS? SEGUE!"
+  },
+  "start": {
+    "bix": {
+      "act": "sit",
+      "mark": "couch"
+    },
+    "brutus": {
+      "act": "curl",
+      "mark": "gym"
+    }
+  },
+  "music": "money.mp3",
+  "music_volume": 0.1,
+  "lines": [
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "phone",
+      "en": "Brutus! Grandma opened her gift early! Your workout plan!",
+      "pt": "Brutus! A vó abriu o presente adiantado! A ficha de treino que você deu!",
+      "mark": "center",
+      "react_act": "curl"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "flex",
+      "en": "And? Did she cry? Tears of gains?",
+      "pt": "E aí?! Ela chorou?! Chorou de emoção?!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "happy",
+      "act": "phone",
+      "en": "She did your leg day. Twice.",
+      "pt": "Ela fez o seu treino de perna. Duas vezes."
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "jump",
+      "en": "Twice?! That plan made grown men cry!",
+      "pt": "Duas vezes?! Esse treino já fez marmanjo chorar!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "shocked",
+      "act": "shrug",
+      "en": "She's eighty-one. She said it was a light warm-up.",
+      "pt": "Ela tem oitenta e um anos. Disse que foi treino fofo."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "curl",
+      "en": "I need to meet this woman. She's a legend.",
+      "pt": "Eu preciso conhecer essa mulher. Ela é uma lenda.",
+      "fx": [
+        {
+          "kind": "heart",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "happy",
+      "act": "phone",
+      "en": "She sent a video. She's squatting the Christmas tree.",
+      "pt": "Ela mandou vídeo. Tá agachando com a árvore de Natal nas costas."
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "shocked",
+      "en": "The whole tree?! With the lights on?!",
+      "pt": "A árvore inteira?! Com pisca-pisca e tudo?!",
+      "mark": "right"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "phone",
+      "en": "And the star on top. Grandma says form comes first.",
+      "pt": "E com a estrela lá em cima. A vó falou: primeiro a postura."
+    },
+    {
+      "who": "brutus",
+      "emo": "sad",
+      "react": "neutral",
+      "act": "facepalm",
+      "en": "Bix... your grandma is stronger than you.",
+      "pt": "Bix... a sua vó é mais forte que você."
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "shrug",
+      "en": "Everybody is stronger than me. It's my brand.",
+      "pt": "Todo mundo é mais forte que eu. É a minha marca registrada."
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "neutral",
+      "act": "phone",
+      "en": "Wait. She sent me a gift back. Express delivery.",
+      "pt": "Pera. Ela me mandou um presente de volta. Por Sedex.",
+      "fx": [
+        {
+          "kind": "shock",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "happy",
+      "act": "jump",
+      "en": "Open it! Open it! Open it!",
+      "pt": "Abre! Abre! Abre!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "happy",
+      "act": "talk",
+      "en": "It's... a workout plan. YOUR workout plan.",
+      "pt": "É... uma ficha de treino. A SUA ficha de treino."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "sad",
+      "act": "point",
+      "en": "She re-gifted it! That woman thinks like a champion!",
+      "pt": "Ela repassou! Essa mulher tem mentalidade de campeã!"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "happy",
+      "act": "talk",
+      "en": "She wrote on the back: 'Do it right, sweetie. Grandma is watching.'",
+      "pt": "E escreveu atrás: 'Faz direitinho, meu amor. A vó tá de olho.'"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "flex",
+      "en": "Then we start now! Grandma is watching!",
+      "pt": "Então bora começar! A vó tá de olho!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "shocked",
+      "act": "point",
+      "en": "Fine. I'm re-gifting it to you. Merry Christmas.",
+      "pt": "Tá bom. Eu repasso pra você. Feliz Natal."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "angry",
+      "en": "You can't give me my own plan!",
+      "pt": "Você não pode me dar a minha própria ficha!",
+      "fx": [
+        {
+          "kind": "anger",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "shrug",
+      "en": "Why not? Grandma did. It's a family tradition now.",
+      "pt": "Por que não? A vó deu. Agora é tradição de família."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "sad",
+      "act": "point",
+      "en": "Bix! Ten squats! For Grandma!",
+      "pt": "Bix! Dez agachamentos! Pela vó!",
+      "mark": "center"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "happy",
+      "act": "squat",
+      "en": "One... Grandma, if you're watching... this one's for you.",
+      "pt": "Um... Vó, se a senhora tiver vendo... esse é pra você.",
+      "mark": "floor"
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "sad",
+      "act": "jump",
+      "en": "Look at that! The plan works!",
+      "pt": "Olha isso! A ficha funciona!"
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "happy",
+      "act": "flop",
+      "en": "Next year, everybody gets socks.",
+      "pt": "Ano que vem, todo mundo ganha meia."
+    }
+  ]
+}

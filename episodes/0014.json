@@ -1,0 +1,249 @@
+{
+  "id": "0014",
+  "priority": true,
+  "set": "street",
+  "tags": [
+    "theme:gym",
+    "series:pizza-deal",
+    "format:role-swap",
+    "gag:food",
+    "set:street",
+    "hook:absurd-claim"
+  ],
+  "hook": {
+    "en": "Brutus made his own pizza. The crust is chicken.",
+    "pt": "O Brutus fez pizza. A massa é frango."
+  },
+  "title": {
+    "en": "Bix vs the pizza deal (part 5) #shorts",
+    "pt": "Bix vs o acordo da pizza (parte 5) #shorts"
+  },
+  "description": {
+    "en": "Part 5: Brutus invented protein pizza. Bix made him try one real slice. Big mistake.\n#gym #funny #animation #gymhumor #pizza",
+    "pt": "Parte 5: o Brutus inventou a pizza proteica. O Bix fez ele provar uma fatia de verdade. Erro grave.\n#academia #humor #animação #pizza #engraçado"
+  },
+  "cta": {
+    "en": "SEASON 2? FOLLOW!",
+    "pt": "TEMPORADA 2? SEGUE!"
+  },
+  "start": {
+    "bix": {
+      "act": "sit",
+      "mark": "bench"
+    },
+    "brutus": {
+      "act": "idle",
+      "mark": "gym"
+    }
+  },
+  "music": "gym.mp3",
+  "music_volume": 0.1,
+  "lines": [
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "point",
+      "en": "Bix! No more pizza deals. I made my own pizza. Protein pizza!",
+      "pt": "Bix! Chega de acordo de pizza. Eu fiz a minha própria. Pizza proteica!",
+      "mark": "center"
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "sit",
+      "en": "Protein pizza? Those two words hate each other.",
+      "pt": "Pizza proteica? Essas duas palavras nem se falam."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "flex",
+      "en": "The crust is chicken breast. Flattened. With love.",
+      "pt": "A massa é peito de frango. Amassado. Com amor."
+    },
+    {
+      "who": "bix",
+      "emo": "sad",
+      "react": "happy",
+      "act": "sit",
+      "en": "And the cheese? Please say cheese.",
+      "pt": "E o queijo? Fala que tem queijo."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "talk",
+      "en": "Egg whites. And the pepperoni is broccoli, cut in little circles.",
+      "pt": "Clara de ovo. E a calabresa é brócolis cortado em rodelinha."
+    },
+    {
+      "who": "bix",
+      "emo": "angry",
+      "react": "happy",
+      "act": "facepalm",
+      "en": "You put a vegetable in a pepperoni costume?!",
+      "pt": "Você fantasiou um brócolis de calabresa?!",
+      "fx": [
+        {
+          "kind": "anger",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "point",
+      "en": "Try it! Forty grams of protein per slice!",
+      "pt": "Experimenta! Quarenta gramas de proteína por fatia!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "happy",
+      "act": "sit_eat",
+      "en": "Okay... It tastes like a gym bag.",
+      "pt": "Tá... Tem gosto de mochila de academia."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "neutral",
+      "act": "flex",
+      "en": "That's the taste of discipline!",
+      "pt": "Isso é gosto de disciplina!"
+    },
+    {
+      "who": "bix",
+      "emo": "neutral",
+      "react": "angry",
+      "act": "sit_eat",
+      "en": "Discipline needs salt. And cheese. And to be a pizza.",
+      "pt": "Disciplina precisa de sal. E de queijo. E de ser pizza."
+    },
+    {
+      "who": "brutus",
+      "emo": "angry",
+      "react": "neutral",
+      "act": "angry",
+      "en": "And how much protein is in YOUR pizza, huh?",
+      "pt": "E a sua pizza tem quanto de proteína, hein?"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "angry",
+      "act": "sit_eat",
+      "en": "Zero. But it has a hundred grams of happiness.",
+      "pt": "Zero. Mas tem cem gramas de felicidade.",
+      "fx": [
+        {
+          "kind": "heart",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "who": "brutus",
+      "emo": "neutral",
+      "react": "happy",
+      "act": "facepalm",
+      "en": "Happiness is not a macro, Bix.",
+      "pt": "Felicidade não é macro, Bix."
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "point",
+      "en": "Deal. I eat your slice, you eat one real slice. Just one.",
+      "pt": "Fechado. Eu como a sua fatia, você come uma fatia de verdade. Uma só.",
+      "mark": "center"
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "shocked",
+      "en": "A real slice?! I haven't had a cheat day in four years!",
+      "pt": "Uma fatia de verdade?! Eu não tenho dia do lixo faz quatro anos!"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "sad",
+      "act": "shrug",
+      "en": "Four years? Brutus, that's not discipline. That's a hostage situation.",
+      "pt": "Quatro anos? Brutus, isso não é disciplina. É sequestro."
+    },
+    {
+      "who": "brutus",
+      "emo": "sad",
+      "react": "happy",
+      "act": "sit_eat",
+      "en": "Fine. One bite. For science.",
+      "pt": "Tá bom. Uma mordida. Pela ciência.",
+      "mark": "bench"
+    },
+    {
+      "who": "brutus",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "jump",
+      "en": "Bix... why did nobody tell me?! It's so soft!",
+      "pt": "Bix... por que ninguém me contou?! É tão macia!",
+      "fx": [
+        {
+          "kind": "heart",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "happy",
+      "act": "talk",
+      "en": "Easy, coach. Chew. Breathe.",
+      "pt": "Calma, professor. Mastiga. Respira."
+    },
+    {
+      "who": "brutus",
+      "emo": "happy",
+      "react": "shocked",
+      "act": "sit_eat",
+      "en": "Just one more. Okay, the whole pizza. It's a bulk.",
+      "pt": "Só mais uma. Tá, a pizza inteira. É bulking."
+    },
+    {
+      "who": "bix",
+      "emo": "shocked",
+      "react": "happy",
+      "act": "shocked",
+      "en": "He ate eight slices. The master became the student.",
+      "pt": "Ele comeu oito fatias. O mestre virou aluno."
+    },
+    {
+      "who": "brutus",
+      "emo": "sad",
+      "react": "happy",
+      "act": "flop",
+      "en": "Bix... I think I need a coach.",
+      "pt": "Bix... acho que eu preciso de um treinador.",
+      "mark": "floor"
+    },
+    {
+      "who": "bix",
+      "emo": "happy",
+      "react": "sad",
+      "act": "flex",
+      "en": "First rule: never skip pizza day. Huss!",
+      "pt": "Primeira regra: nunca pule o dia da pizza. Huss!"
+    }
+  ]
+}
