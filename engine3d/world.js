@@ -1601,7 +1601,9 @@ function cameraAt(t) {
   if (touch) { shot = 'contact'; s0 = touch.t - 0.85; s1 = touch.t + 1.1; }
   // long lines get sub-cuts every ~2.2 s: speaker -> listener's reaction -> speaker from another angle
   if (li >= 0 && !ln.shot && !touch && end - start > 3.0) {
-    const n = Math.max(2, Math.round((end - start) / 2.2)), part = Math.min(n - 1, Math.floor((t - start) / ((end - start) / n)));
+    // an odd number of parts: the line always ends on the speaker (the punchline is never on the listener's face)
+    let n = Math.max(2, Math.round((end - start) / 2.2)); if (n % 2 === 0) n += 1;
+    const part = Math.min(n - 1, Math.floor((t - start) / ((end - start) / n)));
     s0 = start + part * (end - start) / n; s1 = s0 + (end - start) / n;
     if (part % 2 === 1) { shot = 'close'; subject = listener; }
     else if (part > 0) shot = shot === 'close' ? 'medium' : 'close';
