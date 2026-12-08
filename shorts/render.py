@@ -35,6 +35,9 @@ CAST = {
 DRAW_ORDER = ["brutus", "bix"]
 
 CTA = {"en": "PART 2? FOLLOW!", "pt": "PARTE 2? SEGUE!"}
+# captions sit in the lower-middle band (~61 % down), like the reference shorts (55-75 %): faces stay above them,
+# and the platforms' own buttons and titles (bottom ~25 %) stay below
+CAPTION_Y = 1170
 
 
 # ---------------------------------------------------------------- assets
@@ -234,13 +237,13 @@ class Renderer:
                 if cap2.width > W - 40:
                     s = (W - 40) / cap2.width
                     cap2 = cap2.resize((int(cap2.width * s), int(cap2.height * s)), Image.BILINEAR)
-                img.alpha_composite(cap2, ((W - cap2.width) // 2, 820 - cap2.height // 2))
+                img.alpha_composite(cap2, ((W - cap2.width) // 2, CAPTION_Y - cap2.height // 2))
                 break
 
         # call to action at the end
         if cta_on:
             b = render_banner((self.ep.get("cta") or CTA)[self.lang], 92)   # an episode can set its own end card
-            img.alpha_composite(b, ((W - b.width) // 2, 820 - b.height // 2))
+            img.alpha_composite(b, ((W - b.width) // 2, CAPTION_Y - b.height // 2))
         return img.convert("RGB")
 
 

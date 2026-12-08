@@ -1329,12 +1329,13 @@ function placeEmotes(t) {
     sp.position.set(h.x + side * 0.3, h.y + c.s.head * 0.5 + 0.28 + 0.03 * Math.sin(a * 6), h.z + 0.1);
     sp.material.rotation = 0.12 * side * Math.sin(a * 5);
     // keep it on screen: pull it back inside the frame edges
-    // keep it below the caption band (NDC y ~0.05..0.35): slide it down beside the head instead
+    // keep it out of the caption band (NDC y ~-0.12..-0.33, 61 % down): lift it above the band
     const hv = h.clone().project(camera);
     if (Math.abs(hv.x) > 1 || Math.abs(hv.y) > 1 || hv.z > 1) { sp.visible = false; continue; }   // off screen
     const v = sp.position.clone().project(camera);
-    if (Math.abs(v.x) > 0.78 || v.y > -0.12) {
-      if (v.y > -0.12) { v.x += side * Math.min(v.y + 0.12, 0.3); v.y = -0.12; }
+    if (Math.abs(v.x) > 0.78 || v.y > 0.86 || (v.y > -0.36 && v.y < -0.08)) {
+      if (v.y > 0.86) v.y = 0.86;
+      if (v.y > -0.36 && v.y < -0.08) v.y = -0.06;
       v.x = clamp(v.x, -0.78, 0.78);
       sp.position.copy(v.unproject(camera));
     }
@@ -1553,7 +1554,7 @@ function keepBothInFrame(f, mid, width, yaw) {
     const worst = Math.max(...['bix', 'brutus'].map((w) => Math.abs(headWorld(CHARS[w]).project(_camTmp).x)));
     if (worst <= 0.8) return;
     width *= 1.15;
-    const g = frameShot(mid, width, yaw, 0.35, 0.16, 36); f.pos.copy(g.pos); f.look.copy(g.look);
+    const g = frameShot(mid, width, yaw, 0.35, 0.08, 36); f.pos.copy(g.pos); f.look.copy(g.look);
   }
 }
 function clearYaw(subject, onHead, s0, s1, width, yaw, py, hf, fov, aimMid = false, tNow = s0, faceYaw = null, faceLim = 9) {
@@ -1632,9 +1633,9 @@ function cameraAt(t) {
   let f;
   // single-subject shots: [aim at head?, width, yaw multiplier, camera height, head offset, lens]
   const SINGLE = {
-    close: [true, 1.5 - 0.15 * p, 1, 0.05, 0.13, 30],
-    hero: [true, 1.45 - 0.12 * p, 1.4, -0.22, -0.04, 56],      // slightly low, face below the captions
-    medium: [false, (ws.act === 'walk' ? 2.8 : 2.1) - 0.25 * p, 1, 0.15, 0.12, 34],
+    close: [true, 1.5 - 0.15 * p, 1, 0.05, -0.12, 30],     // face in the upper third, above the captions
+    hero: [true, 1.45 - 0.12 * p, 1.4, -0.22, -0.12, 56],      // slightly low, face above the captions
+    medium: [false, (ws.act === 'walk' ? 2.8 : 2.1) - 0.25 * p, 1, 0.15, 0.05, 34],
     low: [false, 2.0 - 0.2 * p, 1, -0.75, 0.08, 40],
   };
   switch (shot) {
@@ -1661,7 +1662,7 @@ function cameraAt(t) {
         const a = CHARS.bix.root.position, b = CHARS.brutus.root.position;
         const mid = a.clone().add(b).multiplyScalar(0.5); mid.y = 1.0;
         const wd = Math.min(Math.abs(a.x - b.x) + 2.2, 6.0);
-        f = frameShot(mid, wd, yaw * 0.6, 0.35, 0.16, 36); keepBothInFrame(f, mid, wd, yaw * 0.6);
+        f = frameShot(mid, wd, yaw * 0.6, 0.35, 0.08, 36); keepBothInFrame(f, mid, wd, yaw * 0.6);
         shot = 'two'; DEBUG_EXTRA = [base, 0, hits, s0, s1, f.pos.x, f.pos.z]; break;
       }
       f = frameShot(onHead ? h.clone() : bodyCenter(subject), width, base + off, py, hf, fov);
@@ -1670,12 +1671,13 @@ function cameraAt(t) {
     }
     case 'top': {
       // centred between the chest and the head (the face is the point of the shot, not the belly)
-      const look = bodyCenter(subject).multiplyScalar(0.35).add(h.clone().multiplyScalar(0.65));
+      // aimed nearer the belly than the face, so the head sits in the upper part of the frame, above the captions
+      const look = bodyCenter(subject).multiplyScalar(0.75).add(h.clone().multiplyScalar(0.25));
       const away = Math.sign(subject.root.position.x - (subject === speaker ? listener : speaker).root.position.x) || 1;
       // from above, leaning away from the other character so they never stand between us and the face
       // steep, from the feet side: the face reads upright and the chest does not hide the chin
       const feet = bodyCenter(subject).sub(h).setY(0); if (feet.lengthSq() < 1e-4) feet.set(0, 0, 1); feet.normalize();
-      const pos = look.clone().add(new THREE.Vector3(0.45 * away + 0.6 * feet.x, 3.3 - 0.3 * p, 0.6 * feet.z + 0.35));
+      const pos = look.clone().add(new THREE.Vector3(0.45 * away + 0.7 * feet.x, 3.9 - 0.3 * p, 0.7 * feet.z + 0.35));
       f = { pos, look: look.add(new THREE.Vector3(0, 0, -0.2)), fov: 40 }; break;
     }
     case 'side': {   // lying / push-up: frame the whole body, from the hips to the head
@@ -1702,8 +1704,8 @@ function cameraAt(t) {
       const width = spread + 2.0 - 0.2 * p;
       // the one further back must not be hidden behind the one in front
       const back = a.z < b.z ? CHARS.bix : CHARS.brutus;
-      const off = Math.abs(a.z - b.z) > 0.6 ? clearYaw(back, false, s0, s1, width, yaw * 0.6, 0.35, 0.16, 36, true, t)[0] : 0;
-      f = frameShot(mid, width, yaw * 0.6 + off, 0.35, 0.16, 36);
+      const off = Math.abs(a.z - b.z) > 0.6 ? clearYaw(back, false, s0, s1, width, yaw * 0.6, 0.35, 0.08, 36, true, t)[0] : 0;
+      f = frameShot(mid, width, yaw * 0.6 + off, 0.35, 0.08, 36);
       keepBothInFrame(f, mid, width, yaw * 0.6 + off);
     }
   }
@@ -1762,6 +1764,38 @@ const grade = new ShaderPass({
 });
 composer.addPass(grade);
 
+// a free-standing set piece (lamp post, bench, plant...) between the lens and a face is moved out of the shot for
+// that frame, the way a film crew "cheats" the set: never a wall, the floor or anything hanging (awnings, signs)
+const _ray = new THREE.Raycaster(), _hidden = [];
+function setPiece(o) { while (o.parent && o.parent !== set) o = o.parent; return o.parent === set ? o : null; }
+function hideOccluders() {
+  for (const o of _hidden) o.visible = true;
+  _hidden.length = 0;
+  const cam = camera.position, box3 = new THREE.Box3(), sz = new THREE.Vector3();
+  const grounded = (o) => { box3.setFromObject(o); box3.getSize(sz); return box3.min.y < 0.3 && Math.max(sz.x, sz.y, sz.z) < 3.6; };
+  const hide = (o) => { if (o.visible) { o.visible = false; _hidden.push(o); } };
+  for (const c of Object.values(CHARS)) {
+    if (!c.root.visible) continue;
+    const h = headWorld(c);
+    for (const p of [h, h.clone().add(new THREE.Vector3(0, -0.28, 0))]) {
+      const dir = p.clone().sub(cam), dist = dir.length();
+      _ray.set(cam, dir.normalize()); _ray.far = dist - 0.3;
+      for (const hit of _ray.intersectObject(set, true)) {
+        const piece = setPiece(hit.object);
+        if (!piece || !piece.visible || !grounded(piece)) continue;
+        hide(piece);
+        // the rest of the same prop (the lamp on top of its post): direct set pieces standing at the same spot
+        const c0 = box3.setFromObject(piece).getCenter(new THREE.Vector3());
+        for (const o of set.children) {
+          if (o === piece || !o.visible || !o.isMesh) continue;
+          const c1 = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+          if (Math.hypot(c1.x - c0.x, c1.z - c0.z) < 0.3) { new THREE.Box3().setFromObject(o).getSize(sz); if (Math.max(sz.x, sz.z) < 1.2) hide(o); }
+        }
+      }
+    }
+  }
+}
+
 window.loadTimeline = (tl) => { TL = tl; buildSet(TL.set || 'apartment'); buildPlan(); return true; };
 // pose the whole world at time t (no drawing): used by renderFrame and by the Blender export
 window.poseFrame = (t) => {
@@ -1775,6 +1809,7 @@ window.poseFrame = (t) => {
   camera.updateMatrixWorld(true);
   // set pieces between a low camera and the actors (the street curb) would fill the bottom of the frame: drop them
   for (const o of SET.hideBehind || []) o.mesh.visible = camera.position.z < o.z - 0.25;
+  hideOccluders();
   placeEmotes(t);
   placeDust(t);
 };
