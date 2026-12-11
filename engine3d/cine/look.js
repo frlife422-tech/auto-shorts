@@ -47,7 +47,8 @@ export function makeLook(canvas) {
   const camera = new THREE.PerspectiveCamera(32, W / H, 0.05, 400);
   const composer = new EffectComposer(renderer);
   composer.setPixelRatio(1); composer.setSize(W, H);
-  composer.addPass(new RenderPass(scene, camera));
+  const renderPass = new RenderPass(scene, camera);
+  composer.addPass(renderPass);
   const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.32, 0.55, 0.88);
   composer.addPass(bloom);
   const dof = new BokehPass(scene, camera, { focus: 4, aperture: 0.004, maxblur: 0.008 });
@@ -56,12 +57,15 @@ export function makeLook(canvas) {
   const grade = new ShaderPass(GradeShader);
   composer.addPass(grade);
   return {
-    renderer, scene, camera, composer, bloom, dof, grade,
+    renderer, scene, camera, composer, bloom, dof, grade, envTex,
+    newScene() { const s = new THREE.Scene(); s.environment = envTex; s.environmentIntensity = 0.35; return s; },
+    setScene(s) { renderPass.scene = s; dof.scene = s; },
     shot(pos, target, fov = 32, focusDist = null, aperture = 0.004) {
       camera.position.set(...pos); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(...target);
       const fd = focusDist ?? camera.position.distanceTo(new THREE.Vector3(...target));
       dof.uniforms.focus.value = fd; dof.uniforms.aperture.value = aperture;
     },
     render(t = 0) { grade.uniforms.uTime.value = t; composer.render(); return canvas.toDataURL('image/jpeg', 0.92); },
+    draw(t = 0) { grade.uniforms.uTime.value = t; composer.render(); },
   };
 }
