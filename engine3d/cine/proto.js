@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { makeLook } from './look.js';
 import { loadCharacter, pose2 as pose } from './chars.js';
-import { apartment, street, moon, pizzaSlice, dumbbell } from './sets.js';
+import { apartment, street, moon, gym, peak, pizzaSlice, dumbbell } from './sets.js';
 
 const look = makeLook(document.getElementById('c'));
 const { scene } = look;
@@ -50,6 +50,19 @@ const SHOTS = {
     pose(brutus, { pos: [-1.9, 0.1, -3.4], rotY: 0.75, emo: 'angry', mouth: 0.9, lean: 0.15, arms: [[-1.2, 0.3, -0.2], [0.2, 0.9, -1.9]], legs: [[-0.55, 0.3], [0.45, 0.4]] });
     hold(brutus, 1, dumbbell(scene), [0, -0.07, 0.02], [0, 0, Math.PI / 2]);
     look.shot([2.2, 1.0, 4.6], [-0.9, 1.7, -3.0], 42, 4.9, 0.0025);
+  },
+  gym() {
+    gym(scene);
+    pose(brutus, { pos: [0.75, 0, -0.4], rotY: -0.5, emo: 'happy', mouth: 0.5, arms: [[-2.7, 0.2, -0.3], [0.1, 0.2, -0.3]] });
+    pose(bix, { pos: [-0.6, 0, 0.1], rotY: 0.6, emo: 'smug', look: 0.5, headX: -0.35, arms: [[0.1, 0.15, -0.3], [-0.2, 0.15, -2.0]] });
+    look.shot([0.2, 1.4, 5.0], [0.1, 1.5, -0.6], 40, null, 0.002);
+  },
+  peak() {
+    peak(scene);
+    pose(brutus, { pos: [0.55, 0, -0.3], rotY: -0.35, emo: 'shocked', mouth: 0.6, lean: 0.2, arms: [[-1.4, 0.2, -0.6], [0.2, 0.5, -0.3]], legs: [[-0.3, 0.3], [0.2, 0.1]] });
+    pose(bix, { pos: [-0.55, 0, -0.1], rotY: 0.5, emo: 'smug', arms: [[0.0, 0.2, -0.3], [-1.0, 0.2, -1.7]] });
+    hold(bix, 1, pizzaSlice(scene), [0, -0.1, 0.08], [-1.3, 0, 0.4]);
+    look.shot([0.3, 1.3, 4.4], [0, 1.1, -0.3], 42, null, 0.0025);
   },
 };
 SHOTS[shot]();

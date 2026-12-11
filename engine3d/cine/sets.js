@@ -269,3 +269,101 @@ export function moon(scene) {
   scene.add(new THREE.HemisphereLight(0x5c7cc4, 0x1a1a1e, 0.55));
   return { name: 'moon' };
 }
+
+// ------------------------------------------------------------------ gym (daylight + neon), with a climbing rope
+export function gym(scene) {
+  scene.background = new THREE.Color(0x20232b);
+  scene.fog = new THREE.Fog(0x2a2d36, 9, 26);
+  const g = new THREE.Group(); scene.add(g);
+  const rubber = canvasTex(512, 512, (c, w, h) => { c.fillStyle = '#2b2e33'; c.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const v = 40 + rnd() * 40; c.fillStyle = `rgba(${v},${v},${v + 6},0.5)`; c.fillRect(rnd() * w, rnd() * h, 2, 2); } c.strokeStyle = '#1b1d21'; c.lineWidth = 6; c.strokeRect(0, 0, w, h); }, [8, 8]);
+  mesh(g, new THREE.PlaneGeometry(16, 16), std(0xffffff, 0.85, { map: rubber }), 0, 0, 0, false).rotation.x = -Math.PI / 2;
+  const wall = std(0xd9d6cf, 0.9), dark = std(0x3a3f4a, 0.8);
+  mesh(g, new THREE.PlaneGeometry(16, 5), wall, 0, 2.5, -4, false);
+  mesh(g, new THREE.PlaneGeometry(16, 1.2), dark, 0, 0.6, -3.99, false);
+  const lw = mesh(g, new THREE.PlaneGeometry(10, 5), wall, -5, 2.5, 1, false); lw.rotation.y = Math.PI / 2;
+  // big windows with daylight
+  for (const x of [-3.2, -0.6, 2.0]) {
+    mesh(g, new THREE.PlaneGeometry(2.0, 1.8), new THREE.MeshBasicMaterial({ color: 0xcfe6ff }), x, 2.7, -3.97, false);
+    mesh(g, rbox(2.1, 0.08, 0.1), std(0x22252b, 0.5), x, 1.78, -3.94); mesh(g, rbox(2.1, 0.08, 0.1), std(0x22252b, 0.5), x, 3.62, -3.94);
+    mesh(g, rbox(0.06, 1.85, 0.08), std(0x22252b, 0.5), x, 2.7, -3.94);
+  }
+  // neon sign
+  const neon = sign('NO PAIN NO GAIN', '#000000', '#ff3b6b', 1024, 200, 120);
+  mesh(g, new THREE.PlaneGeometry(3.4, 0.66), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: neon, emissiveIntensity: 2.2, transparent: true, alphaMap: neon }), 4.2, 3.6, -3.95, false);
+  const pink = new THREE.PointLight(0xff3b6b, 3, 6, 1.6); pink.position.set(4.2, 3.4, -3.3); scene.add(pink);
+  // dumbbell rack
+  const rack = new THREE.Group(); rack.position.set(-1.5, 0, -3.3); g.add(rack);
+  mesh(rack, rbox(3.2, 0.06, 0.5, 0.02), std(0x1c1e22, 0.5, { metalness: 0.6 }), 0, 0.55, 0);
+  mesh(rack, rbox(3.2, 0.06, 0.5, 0.02), std(0x1c1e22, 0.5, { metalness: 0.6 }), 0, 0.95, -0.1);
+  for (const x of [-1.5, 1.5]) mesh(rack, rbox(0.08, 1.0, 0.6, 0.02), std(0x1c1e22, 0.5, { metalness: 0.6 }), x, 0.5, -0.05);
+  for (let i = 0; i < 9; i++) for (const [y, z] of [[0.66, 0], [1.06, -0.1]]) { const d = dumbbell(rack, [0x2b2d33, 0xd8342c, 0x2f6fd6][i % 3]); d.position.set(-1.3 + i * 0.32, y, z); d.rotation.y = Math.PI / 2; d.scale.setScalar(0.75 + (i % 3) * 0.08); }
+  // squat rack with barbell
+  const sq = new THREE.Group(); sq.position.set(3.0, 0, -2.2); g.add(sq);
+  const steel = std(0x2b2f36, 0.4, { metalness: 0.7 });
+  for (const [x, z] of [[-0.7, -0.5], [0.7, -0.5], [-0.7, 0.5], [0.7, 0.5]]) mesh(sq, rbox(0.08, 2.4, 0.08, 0.01), steel, x, 1.2, z);
+  for (const y of [2.4]) for (const z of [-0.5, 0.5]) mesh(sq, rbox(1.5, 0.08, 0.08, 0.01), steel, 0, y, z);
+  const bar = new THREE.Group(); bar.position.set(0, 1.45, 0.45); sq.add(bar);
+  mesh(bar, new THREE.CylinderGeometry(0.025, 0.025, 2.2, 12), std(0xb9bec6, 0.25, { metalness: 0.9 })).rotation.z = Math.PI / 2;
+  for (const s of [-1, 1]) for (let k = 0; k < 2; k++) mesh(bar, new THREE.CylinderGeometry(0.23 - k * 0.05, 0.23 - k * 0.05, 0.06, 28), std(k ? 0x2f6fd6 : 0xd8342c, 0.5), s * (0.8 + k * 0.07), 0, 0).rotation.z = Math.PI / 2;
+  // ceiling beam + climbing rope (pizza tied on top, see the pilot)
+  mesh(g, rbox(8, 0.25, 0.3, 0.02), std(0x30343c, 0.6, { metalness: 0.4 }), 0, 4.9, -0.6);
+  const ropeGeo = new THREE.CylinderGeometry(0.04, 0.045, 4.6, 12, 40);
+  const rope = mesh(g, ropeGeo, std(0xc9a46a, 0.95, { map: canvasTex(64, 512, (c, w, h) => { c.fillStyle = '#c9a46a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#8a6a3a'; c.lineWidth = 6; for (let y = -64; y < h; y += 16) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y + 48); c.stroke(); } }, [1, 6]) }), 0.3, 2.55, -0.6);
+  mesh(g, new THREE.SphereGeometry(0.08, 12, 10), std(0x8a6a3a, 0.9), 0.3, 0.3, -0.6);
+  // punching bag, bench, mats
+  mesh(g, new THREE.CapsuleGeometry(0.28, 0.9, 6, 20), std(0x9c2a26, 0.6), -3.6, 1.6, -1.6);
+  mesh(g, new THREE.CylinderGeometry(0.01, 0.01, 2.2, 6), std(0x777777, 0.5, { metalness: 0.8 }), -3.6, 3.8, -1.6);
+  mesh(g, rbox(0.35, 0.12, 1.3, 0.05), std(0x1d1f24, 0.6), 1.4, 0.48, 0.2); mesh(g, rbox(0.08, 0.42, 0.08, 0.01), steel, 1.4, 0.21, -0.3); mesh(g, rbox(0.08, 0.42, 0.08, 0.01), steel, 1.4, 0.21, 0.7);
+  // lighting: daylight through the windows + overhead strips
+  const sun = new THREE.DirectionalLight(0xfff1dc, 2.6); sun.position.set(-2, 6, -9); sun.target.position.set(0, 0, 0);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 }); sun.shadow.radius = 4; sun.shadow.bias = -0.0005;
+  scene.add(sun, sun.target);
+  for (const x of [-3, 0, 3]) {
+    mesh(g, rbox(1.6, 0.05, 0.2, 0.02), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8ff, emissiveIntensity: 2 }), x, 4.75, 1.2, false);
+    const l = new THREE.PointLight(0xeaf2ff, 3.5, 9, 1.6); l.position.set(x, 4.4, 1.2); scene.add(l);
+  }
+  scene.add(new THREE.HemisphereLight(0xdde8ff, 0x2a2622, 0.8));
+  return { name: 'gym', rope };
+}
+
+// ------------------------------------------------------------------ snowy mountain peak above the clouds
+export function peak(scene) {
+  const skyTex = canvasTex(64, 1024, (c, w, h) => { const s = c.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#0f3a7a'); s.addColorStop(0.5, '#4f8fd6'); s.addColorStop(0.8, '#bfe0ff'); s.addColorStop(1, '#ffffff'); c.fillStyle = s; c.fillRect(0, 0, w, h); });
+  scene.background = skyTex;
+  scene.fog = new THREE.Fog(0xdcecff, 30, 140);
+  const geo = new THREE.ConeGeometry(14, 9, 96, 40, false);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const n = Math.sin(x * 0.9 + z * 0.4) * 0.35 + Math.sin(z * 1.7 - x * 0.6) * 0.2 + Math.sin(x * 3.1) * 0.08;
+    const k = (4.5 - y) / 9;
+    p.setX(i, x * (1 + n * 0.25 * k)); p.setZ(i, z * (1 + n * 0.25 * k)); p.setY(i, y + n * 0.6 * k);
+  }
+  geo.computeVertexNormals();
+  const snow = std(0xf4f8ff, 0.75);
+  const mtn = mesh(scene, geo, snow, 0, -4.55, -2, false); mtn.receiveShadow = true;
+  // flat-ish summit to stand on
+  mesh(scene, new THREE.CylinderGeometry(1.6, 2.2, 0.5, 32), snow, 0, -0.25, -0.2, false);
+  // rocks poking through
+  for (let i = 0; i < 14; i++) { const r = mesh(scene, new THREE.DodecahedronGeometry(0.3 + rnd() * 0.5, 0), std(0x5d6370, 0.9, { flatShading: true }), (rnd() - 0.5) * 10, -1 - rnd() * 3, -2 + (rnd() - 0.5) * 10); r.rotation.set(rnd() * 3, rnd() * 3, 0); }
+  // sea of clouds below
+  for (let i = 0; i < 90; i++) {
+    const a = rnd() * Math.PI * 2, d = 12 + rnd() * 60;
+    const cl = mesh(scene, new THREE.SphereGeometry(2 + rnd() * 3.5, 16, 12), std(0xffffff, 1, { emissive: 0xffffff, emissiveIntensity: 0.15 }), Math.cos(a) * d, -6 - rnd() * 2, -2 + Math.sin(a) * d, false);
+    cl.scale.set(1.6, 0.55, 1.2);
+  }
+  // summit flag
+  const flag = new THREE.Group(); flag.position.set(-0.9, 0, -0.9); scene.add(flag);
+  mesh(flag, new THREE.CylinderGeometry(0.025, 0.025, 1.8, 8), std(0x8a6a3a, 0.8), 0, 0.9, 0);
+  mesh(flag, new THREE.PlaneGeometry(0.8, 0.5, 12, 4), std(0xd8342c, 0.8, { side: THREE.DoubleSide }), 0.42, 1.55, 0);
+  const sun = new THREE.DirectionalLight(0xfff6e8, 3.4); sun.position.set(8, 10, 6); sun.target.position.set(0, 0, -0.5);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 40 }); sun.shadow.radius = 3; sun.shadow.bias = -0.0005;
+  scene.add(sun, sun.target);
+  scene.add(new THREE.HemisphereLight(0xa8ccff, 0xe8f0ff, 1.0));
+  // blowing snow
+  const sv = []; for (let i = 0; i < 1400; i++) sv.push((rnd() - 0.5) * 12, rnd() * 5, (rnd() - 0.5) * 12 - 1);
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sv, 3));
+  const flakes = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.03, transparent: true, opacity: 0.85 }));
+  scene.add(flakes);
+  return { name: 'peak', flakes };
+}
