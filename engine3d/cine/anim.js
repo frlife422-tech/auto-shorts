@@ -106,6 +106,8 @@ const SHOTS = [
       const lt = t - 6.3, shock = lt < 0.9;
       pose(A.bix, { pos: [-0.45, 0, -1.55], rotY: 0.3, hipY: 0.28, legs: [[-1.45, 1.5], [-1.4, 1.45]], lean: shock ? -0.2 : -0.28, headX: shock ? -0.05 : 0.12, headZ: shock ? 0 : 0.12,
         emo: shock ? 'shocked' : 'smug', mouth: shock ? 0.35 : 0, look: shock ? 0 : -0.4, blink: !shock && blink(t, 0.3), arms: [[-0.2, 0.25, -0.6], [-0.4, 0.2, -1.2]] });
+      // every shot poses every character in its scene: frames render in parallel workers, so no pose may leak from the previous shot
+      pose(A.brutus, { pos: [1.2, 0, -0.75], rotY: -0.45, emo: 'smug', blink: blink(t, 1.2), look: 0.3, headY: 0.15, arms: [[0, 0.12, -0.25], [-0.45, 0.05, -0.4]] });
       const punch = 1 - easeOut(lt / 0.25);
       look.shot([0.05, 1.58, 0.45 - 0.3 * ease(u)].map((v, i) => v + wob(t, 1.5)[i]), [-0.42, 1.48, -1.45], 30 - 6 * punch, null, 0.005);
     } },
