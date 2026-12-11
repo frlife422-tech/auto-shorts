@@ -13,8 +13,9 @@ on:
         description: "en, pt or both"
         required: false
         default: "both"
-  schedule:
-    - cron: "17 13 * * *"   # every day 13:17 UTC (10:17 Brasília)
+  # PAUSED 2026-12-11: no posting until the channel redesign is ready. Uncomment the 2 lines below to resume.
+#  schedule:
+#    - cron: "17 13 * * *"   # every day 13:17 UTC (10:17 Brasília)
 
 permissions:
   contents: write
