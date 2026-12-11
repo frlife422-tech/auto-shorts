@@ -1,0 +1,22 @@
+name: voice-test
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  kokoro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q espeak-ng ffmpeg
+      - run: pip install -q "kokoro>=0.9.4" soundfile "misaki[en]"
+      - run: python tools/voicetest/kokoro_test.py
+      - name: Push samples to the voicetest branch
+        run: |
+          mkdir -p /tmp/vt && cp build/voicetest/*.mp3 /tmp/vt/
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan voicetest && git rm -rqf . && rm -rf build
+          cp /tmp/vt/*.mp3 . && git add *.mp3 && git commit -qm "Kokoro voice samples" && git push -f origin voicetest
