@@ -123,7 +123,146 @@ def outfit(body, name, regions, solid=0.006, smooth=3, off_smooth=6, cuts=(), sp
     return ob
 
 
-def paint_garment(body, name, sdf, color, rough=0.75, hem=0.009, hem_dark=0.72, edge=0.0025, smooth=12, sheen=0.12):
+def boundary_loops(ob):
+    """Boundary loops of a mesh as ordered vertex-index lists."""
+    me = ob.data; nb = {}
+    ec = {}
+    for pg in me.polygons:
+        for k in pg.edge_keys: ec[k] = ec.get(k, 0) + 1
+    for (a, b), c in ec.items():
+        if c == 1: nb.setdefault(a, []).append(b); nb.setdefault(b, []).append(a)
+    seen, loops = set(), []
+    for s0 in nb:
+        if s0 in seen or len(nb[s0]) != 2: continue
+        loop = [s0]; seen.add(s0); prev, cur = None, s0
+        while True:
+            nxt = [n for n in nb[cur] if n != prev and len(nb.get(n, [])) == 2]
+            if not nxt or nxt[0] == s0: break
+            prev, cur = cur, nxt[0]
+            if cur in seen: break
+            loop.append(cur); seen.add(cur)
+        if len(loop) > 8: loops.append(loop)
+    return loops
+
+
+def edge_tube(ob, arm, loop, radius, material, push=0.003, name='tube', smooth=6, squash=1.0):
+    """A soft rolled edge (rib collar / cuff) following a boundary loop of a garment shell, skinned like the shell."""
+    me = ob.data; P = [me.vertices[i].co.copy() for i in loop]; Nn = [me.vertices[i].normal.copy() for i in loop]
+    n = len(P)
+    for _ in range(smooth):   # take the zigzag out of the loop
+        P = [P[k] * 0.5 + (P[k - 1] + P[(k + 1) % n]) * 0.25 for k in range(n)]
+    gnames = {g.index: g.name for g in ob.vertex_groups}
+    M = 10; verts, faces, wts = [], [], []
+    for k in range(n):
+        t = (P[(k + 1) % n] - P[k - 1]).normalized(); nr = (Nn[k] - t * Nn[k].dot(t)).normalized(); bn = t.cross(nr)
+        c = P[k] + nr * push
+        for j in range(M):
+            a = 2 * math.pi * j / M
+            verts.append(tuple(c + (nr * math.cos(a) * squash + bn * math.sin(a)) * radius))
+            wts.append([(gnames[g.group], g.weight) for g in me.vertices[loop[k]].groups])
+    for k in range(n):
+        for j in range(M):
+            a0 = k * M + j; a1 = k * M + (j + 1) % M; b0 = ((k + 1) % n) * M + j; b1 = ((k + 1) % n) * M + (j + 1) % M
+            faces.append((a0, a1, b1, b0))
+    tm = bpy.data.meshes.new(name); tm.from_pydata(verts, [], faces); tm.validate()
+    for pg in tm.polygons: pg.use_smooth = True
+    to = bpy.data.objects.new(name, tm); ob.users_collection[0].objects.link(to); tm.materials.append(material)
+    groups = {}
+    for vi, wl in enumerate(wts):
+        for g, w in wl:
+            if g not in groups: groups[g] = to.vertex_groups.new(name=g)
+            groups[g].add([vi], w, 'REPLACE')
+    mw = ob.matrix_world.copy(); to.parent = arm; to.matrix_world = mw
+    to.modifiers.new('arm', 'ARMATURE').object = arm
+    return to, P
+
+
+def cord(arm, start, length, radius, material, bone, tip_mat=None, name='cord', sway=0.0, surface=None, lift=0.006):
+    """A hanging drawstring: thin tube from start straight down (slight forward curve), rigid on one bone, with an aglet."""
+    pts = [Vector(start) + Vector((sway * (k / 8) ** 2, -0.012 * math.sin(math.pi * k / 8), -length * k / 8)) for k in range(9)]
+    if surface:   # lie on the garment: snap each point to the closest surface point, a little outside it
+        from mathutils.bvhtree import BVHTree
+        sm = surface.data   # base shell (no solidify): its normals point outward; the solidify adds its thickness outside
+        tree = BVHTree.FromPolygons([v.co for v in sm.vertices], [tuple(pg.vertices) for pg in sm.polygons])
+        thick = next((m.thickness for m in surface.modifiers if m.type == 'SOLIDIFY'), 0.0)
+        out = []
+        for pnt in pts:
+            hit, nrm, _, _ = tree.find_nearest(pnt)
+            out.append(hit + nrm * (thick + lift + radius) if hit is not None else pnt)
+        pts = out
+    M = 8; verts, faces = [], []
+    for k, c in enumerate(pts):
+        for j in range(M):
+            a = 2 * math.pi * j / M; verts.append((c.x + radius * math.cos(a), c.y + radius * math.sin(a), c.z))
+    for k in range(len(pts) - 1):
+        for j in range(M):
+            faces.append((k * M + j, k * M + (j + 1) % M, (k + 1) * M + (j + 1) % M, (k + 1) * M + j))
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.validate()
+    for pg in me.polygons: pg.use_smooth = True
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(material)
+    if surface:   # skin like the garment underneath (nearest garment vertex), so it moves with the cloth
+        from mathutils.kdtree import KDTree
+        sm = surface.data; kd = KDTree(len(sm.vertices))
+        for v in sm.vertices: kd.insert(v.co, v.index)
+        kd.balance(); gn = {g.index: g.name for g in surface.vertex_groups}; groups = {}
+        for vi, v in enumerate(me.vertices):
+            _, idx, _ = kd.find(v.co)
+            for g in sm.vertices[idx].groups:
+                nm = gn[g.group]
+                if nm not in groups: groups[nm] = o.vertex_groups.new(name=nm)
+                groups[nm].add([vi], g.weight, 'REPLACE')
+    else:
+        g = o.vertex_groups.new(name=bone); g.add(list(range(len(verts))), 1.0, 'REPLACE')
+    o.parent = arm; o.modifiers.new('arm', 'ARMATURE').object = arm
+    if tip_mat:
+        e = pts[-1]
+        bpy.ops.mesh.primitive_cylinder_add(radius=radius * 1.3, depth=0.018, location=(e.x, e.y, e.z - 0.009), vertices=10)
+        t = bpy.context.object; t.data.materials.append(tip_mat)
+        gt = t.vertex_groups.new(name=bone); gt.add(list(range(len(t.data.vertices))), 1.0, 'REPLACE')
+        mw = t.matrix_world.copy(); t.parent = arm; t.matrix_world = mw; t.modifiers.new('arm', 'ARMATURE').object = arm
+    return o
+
+
+class NodeMath:
+    """Tiny expression builder over shader math nodes: values are floats or sockets."""
+    def __init__(self, nt): self.nt = nt
+    def op(self, kind, a, b=None, c=None):
+        n = self.nt.nodes.new('ShaderNodeMath'); n.operation = kind
+        for k, v in enumerate((a, b, c)):
+            if v is None: continue
+            if isinstance(v, (int, float)): n.inputs[k].default_value = v
+            else: self.nt.links.new(v, n.inputs[k])
+        return n.outputs[0]
+    def add(self, a, b): return self.op('ADD', a, b)
+    def sub(self, a, b): return self.op('SUBTRACT', a, b)
+    def mul(self, a, b): return self.op('MULTIPLY', a, b)
+    def div(self, a, b): return self.op('DIVIDE', a, b)
+    def mn(self, a, b): return self.op('MINIMUM', a, b)
+    def mx(self, a, b): return self.op('MAXIMUM', a, b)
+    def abs(self, a): return self.op('ABSOLUTE', a)
+    def sqrt(self, a): return self.op('SQRT', a)
+    def sign(self, a): return self.op('SIGN', a)
+    def smoothstep(self, lo, hi, v):
+        r = self.nt.nodes.new('ShaderNodeMapRange'); r.interpolation_type = 'SMOOTHSTEP'
+        r.inputs['From Min'].default_value = lo; r.inputs['From Max'].default_value = hi; self.nt.links.new(v, r.inputs['Value'])
+        return r.outputs['Result']
+
+
+def tank_sdf_nodes(E, x, y, z):
+    """tank_sdf, evaluated per shading point on the rest-pose position (clean curved edges at any mesh density).
+    Armholes are elliptic cylinders along Y around the shoulder joint, so their edge crosses the torso side transversally."""
+    ax = E.abs(x)
+    d_waist = E.sub(z, 0.95)
+    ex = E.div(E.sub(ax, 0.205), 0.1); ez = E.div(E.sub(z, 1.40), 0.24)
+    d_arm = E.mul(E.sub(E.sqrt(E.add(E.mul(ex, ex), E.mul(ez, ez))), 1.0), 0.1)
+    d_side = E.sub(0.212, ax)
+    nz = E.add(E.add(1.465, E.mul(E.sign(y), 0.025)), E.mul(E.mul(ax, ax), 4.0))
+    d_neck = E.mx(E.sub(nz, z), E.sub(ax, 0.066))
+    d_top = E.sub(1.6, z)
+    return E.mn(E.mn(E.mn(d_waist, d_arm), E.mn(d_side, d_neck)), d_top)
+
+
+def paint_garment(body, name, sdf, color, rough=0.75, hem=0.009, hem_dark=0.72, edge=0.0025, smooth=12, sheen=0.12, sdf_nodes=None):
     """Skin-tight garment painted on the body: sdf(co) > 0 inside (metres, rest pose). Stored per vertex as an attribute,
     so it deforms with the mesh; the shader thresholds it into a clean edge with a darker hem and a raised-edge bump."""
     me = body.data
@@ -142,13 +281,20 @@ def paint_garment(body, name, sdf, color, rough=0.75, hem=0.009, hem_dark=0.72, 
             m_ = sum(val[i] for i in g) / len(g)
             for i in g: val[i] = m_
     for i, x in enumerate(val): at.data[i].value = x
+    if sdf_nodes and 'rest_co' not in me.attributes:
+        rc = me.attributes.new('rest_co', 'FLOAT_VECTOR', 'POINT')
+        for i, v in enumerate(me.vertices): rc.data[i].vector = v.co
     for m in me.materials:
         nt = m.node_tree; N = nt.nodes; L = nt.links; p = N.get('Principled BSDF')
         if not p: continue
-        a = N.new('ShaderNodeAttribute'); a.attribute_name = name
+        if sdf_nodes:
+            ra = N.new('ShaderNodeAttribute'); ra.attribute_name = 'rest_co'; sp = N.new('ShaderNodeSeparateXYZ')
+            L.new(ra.outputs['Vector'], sp.inputs[0]); field = sdf_nodes(NodeMath(nt), sp.outputs['X'], sp.outputs['Y'], sp.outputs['Z'])
+        else:
+            a = N.new('ShaderNodeAttribute'); a.attribute_name = name; field = a.outputs['Fac']
         def ramp(lo, hi):
             r = N.new('ShaderNodeMapRange'); r.inputs['From Min'].default_value = lo; r.inputs['From Max'].default_value = hi
-            r.interpolation_type = 'SMOOTHSTEP'; L.new(a.outputs['Fac'], r.inputs['Value']); return r
+            r.interpolation_type = 'SMOOTHSTEP'; L.new(field, r.inputs['Value']); return r
         mask = ramp(-edge * 0.4, edge * 0.4); inner = ramp(hem, hem + 0.003)
         def mixnode(dtype):
             mx = N.new('ShaderNodeMix'); mx.data_type = dtype; t = 'VALUE' if dtype == 'FLOAT' else 'RGBA'
@@ -291,6 +437,21 @@ def face_keys(body, eyes, extras=()):
     return centers
 
 
+def fill_dimple(body, near, radius, iters=12):
+    """Smooth away a dimple (e.g. the navel) around the deepest front vertex near `near`."""
+    me = body.data; c = Vector(near)
+    cand = [v for v in me.vertices if (v.co - c).length < radius * 3 and abs(v.co.x) < 0.025 and v.co.y < 0]
+    if not cand: return
+    deep = max(cand, key=lambda v: v.co.y)          # the navel is the most inward (+Y) point of the belly front
+    ring_ = [v.co.y for v in me.vertices if radius < (v.co - deep.co).length < radius * 1.5 and v.co.y < 0]
+    if not ring_: return
+    flat = sum(ring_) / len(ring_)
+    for v in me.vertices:
+        d = (v.co - deep.co).length
+        if d < radius and v.co.y > flat:      # inside the pit: lift it to the surrounding surface
+            v.co.y = flat + (v.co.y - flat) * (d / radius) ** 2
+
+
 def bulge(body, center, radius, amount, axis=(0, -1, 0), front_only=True):
     c = Vector(center); ax = Vector(axis)
     for v in body.data.vertices:
@@ -347,6 +508,7 @@ def build(who, x=0.0):
         for v in body.data.vertices:
             if 1.52 < v.co.z < 1.65 and v.co.y < 0.02 and abs(v.co.x) < 0.09:
                 v.co.x *= 1.0 + 0.16 * (1 - (v.co.z - 1.52) / 0.13)
+        fill_dimple(body, (0.0, -0.1, 1.03), 0.03)
         red = mat('tank', (0.62, 0.03, 0.04), rough=0.75, bump=0.15, sheen=0.4)
         grey = mat('shorts', (0.06, 0.07, 0.09), rough=0.7, bump=0.1, sheen=0.3)
         white = mat('band', (0.92, 0.92, 0.9), rough=0.8, bump=0.2)
@@ -355,16 +517,17 @@ def build(who, x=0.0):
         tank = lambda co, b: (torso(co, b) and abs(co.x) < 0.19 and co.z < 1.5 and not (co.z > 1.39 and abs(co.x) < 0.075 and co.y < 0.0)) \
             or (b in ('spine_03', 'clavicle_l', 'clavicle_r', 'neck_01') and 0.05 < abs(co.x) < 0.12 and co.z < 1.6)
         shorts = lambda co, b: (b in ('pelvis', 'spine_01') and co.z < 1.0) or (b.startswith('thigh') and co.z > 0.5)
-        outfit(body, 'brutus_shorts', [(shorts, lambda co: 0.012 + max(0, 0.78 - co.z) * 0.14, grey)], solid=0.004, smooth=2,
+        shorts_ob = outfit(body, 'brutus_shorts', [(shorts, lambda co: 0.012 + max(0, 0.78 - co.z) * 0.14 + 0.012 * smoothstep(0.88, 0.98, co.z), grey)], solid=0.004, smooth=2,
                cuts=[((0, 0, 0.6), (0, 0, -1))])
-        paint_garment(body, 'tank', tank_sdf, (0.62, 0.03, 0.04), smooth=6)
-        band(arm, body, 0.975, 'pelvis', 0.016, grey, pad=0.03)
-        foot_keep = lambda co, b: b.startswith(('foot', 'ball')) or (b.startswith('calf') and co.z < 0.13)
-        sneaker(grow(body, 'brutus_shoes', foot_keep, 0.026, shoe, smooth=2), white)
+        paint_garment(body, 'tank', tank_sdf, (0.62, 0.03, 0.04), smooth=0, hem=0.007, hem_dark=0.6, edge=0.0015, sdf_nodes=tank_sdf_nodes)
+        sl = boundary_loops(shorts_ob)
+        edge_tube(shorts_ob, arm, max(sl, key=lambda l: sum(shorts_ob.data.vertices[i].co.z for i in l)), 0.016, grey, name='waistband', squash=0.6, push=0.009)
+        for sd_ in 'lr':
+            make_sneaker(arm, body, sd_, shoe, white, red, white, margin=0.016)
         # headband + wristbands as rigid rings on bones
         band(arm, body, 1.745, 'Head', 0.011, white, pad=0.006, xmax=0.2, sq=1.6)
         for s in 'lr':
-            ring(arm, 'lowerarm_' + s, ((0.035 if s == 'l' else -0.035), 0, 0), 0.033, 0.011, white, rot=(0, math.pi / 2, 0), at='tail')
+            ring(arm, 'lowerarm_' + s, ((0.035 if s == 'l' else -0.035), 0, 0), 0.03, 0.0085, white, rot=(0, math.pi / 2, 0), at='tail', scale=(1, 1, 2.2))
         attach(import_gltf(os.path.join(HAIR, 'Hair_Buzzed.gltf')), arm, hm)
         attach(import_gltf(os.path.join(HAIR, 'Hair_Beard.gltf')), arm, hm)
     else:
@@ -377,12 +540,25 @@ def build(who, x=0.0):
         hood = lambda co, b: ((b in ('spine_01', 'spine_02', 'spine_03', 'neck_01') and co.z < 1.53) or b.startswith(('clavicle', 'upperarm', 'lowerarm'))
                               or (b in ('pelvis', 'thigh_l', 'thigh_r') and co.z > 0.93)) and not b.startswith('hand')
         jeans = lambda co, b: b in ('pelvis', 'spine_01') or b.startswith('thigh') or (b.startswith('calf') and co.z > 0.06)
-        outfit(body, 'bix_clothes', [(hood, lambda co: 0.026 + 0.03 * min(1.0, max(0.0, (1.12 - co.z) / 0.2)) ** 2, yel), (jeans, lambda co: 0.014 + max(0.0, 0.5 - co.z) * 0.04, jean)], solid=0.006, smooth=6,
+        clothes = outfit(body, 'bix_clothes', [(hood, lambda co: 0.026 + 0.03 * min(1.0, max(0.0, (1.12 - co.z) / 0.2)) ** 2, yel), (jeans, lambda co: 0.014 + max(0.0, 0.5 - co.z) * 0.04, jean)], solid=0.006, smooth=6,
                cuts=[((0, 0, 0.1), (0, 0, -1)), ((0.665, 0, 0), (1, 0, 0)), ((-0.665, 0, 0), (-1, 0, 0))], split=(0.93, 0, 1, 0.3))
         band(arm, body, 0.935, 'pelvis', 0.011, mat('rib', (0.85, 0.45, 0.03), rough=0.9, bump=0.4), pad=0.04, sq=2.0)
-        foot_keep = lambda co, b: b.startswith(('foot', 'ball')) or (b.startswith('calf') and co.z < 0.12)
-        sneaker(grow(body, 'bix_shoes', foot_keep, 0.03, shoe, smooth=2), mat('sole', (0.95, 0.95, 0.92), rough=0.6))
+        sole_ = mat('sole', (0.92, 0.9, 0.84), rough=0.6)
+        for sd_ in 'lr':
+            make_sneaker(arm, body, sd_, mat('canvas', (0.85, 0.83, 0.78), rough=0.85, bump=0.3), sole_, shoe, mat('lace', (0.95, 0.95, 0.95), rough=0.8), margin=0.014, collar=0.13)
         ring(arm, 'neck_01', (0, 0.035, -0.02), 0.085, 0.034, yel, scale=(1.35, 1.1, 0.8), keep=lambda co: co.y > -0.005, tilt=0.35)   # hood lying on the back   # hood roll
+        # rib collar along the neckline and rib cuffs at the sleeve ends (tubes that follow the shell's cut edges)
+        rib = mat('rib_hood', (0.88, 0.48, 0.03), rough=0.9, bump=0.5)
+        loops = boundary_loops(clothes); vz = lambda l: sum(clothes.data.vertices[i].co.z for i in l) / len(l)
+        vx = lambda l: sum(clothes.data.vertices[i].co.x for i in l) / len(l)
+        neck = max(loops, key=vz); _, cp = edge_tube(clothes, arm, neck, 0.011, rib, name='collar')
+        for l in loops:
+            if abs(vx(l)) > 0.6: edge_tube(clothes, arm, l, 0.012, rib, name='cuff')
+        front = sorted(cp, key=lambda c: c.y)[:12]
+        for sx in (1, -1):   # drawstrings hang from the two front corners of the collar
+            c = min(front, key=lambda c: abs(c.x - 0.035 * sx))
+            cord(arm, (c.x, c.y - 0.008, c.z - 0.004), 0.2, 0.0035, mat('string', (0.95, 0.93, 0.88), rough=0.8), 'spine_03',
+                 tip_mat=mat('aglet', (0.75, 0.75, 0.78), rough=0.3), name='drawstring', sway=0.01 * sx, surface=clothes, lift=0.003)
         attach(import_gltf(os.path.join(HAIR, 'Hair_SimpleParted.gltf')), arm, hm)
     beard = [o for o in arm.children if o.type == 'MESH' and o.data.materials and o.data.materials[0] == hm and o != brows and 'Beard' in ''.join(m.name for m in [o.data] ) or (o.type == 'MESH' and 'Beard' in o.name)]
     face_keys(body, eyes, extras=tuple(beard))
@@ -393,6 +569,76 @@ def build(who, x=0.0):
     sd = body.modifiers.new('subd', 'SUBSURF'); sd.levels = 0; sd.render_levels = 1
     arm.location.x = x; arm.scale = (SIZE[who],) * 3
     return arm
+
+
+def make_sneaker(arm, body, side, upper, sole, accent, lace, margin=0.014, collar=0.115, toe_up=0.012):
+    """A real sneaker lofted around the body's foot (rest pose), skinned to foot_<side> / ball_<side>.
+    Sections follow the measured foot outline (heel -> toe); rounded-box cross-sections; a thicker white sole,
+    a side accent stripe and lace bars on top. The body's toes stay hidden inside."""
+    dom = dominant(body); fb, bb = 'foot_' + side, 'ball_' + side
+    pts = [v.co.copy() for v, d in zip(body.data.vertices, dom) if d in (fb, bb) or (d == 'calf_' + side and v.co.z < collar)]
+    ys = [p.y for p in pts]; y_heel, y_toe = max(ys) + margin, min(ys) - margin
+    S, N = 26, 28; secs = []
+    for k in range(S + 1):
+        t = k / S; y = y_heel + (y_toe - y_heel) * t; win = [p for p in pts if abs(p.y - y) < 0.025] or pts
+        cx = sum(p.x for p in win) / len(win); a = max(abs(p.x - cx) for p in win) + margin
+        h = min(collar, max(p.z for p in win) + margin * 0.8)
+        end = min(t, 1 - t) / 0.12                       # round heel and toe
+        r = math.sqrt(max(0.0, min(1.0, end))) if end < 1 else 1.0
+        secs.append((y, cx, max(0.012, a * (0.35 + 0.65 * r)), max(0.03, h * (0.55 + 0.45 * r)), t))
+    # smooth the measured outline a little
+    for _ in range(3):
+        secs = [secs[0]] + [tuple((secs[j - 1][q] + 2 * secs[j][q] + secs[j + 1][q]) / 4 if q in (1, 2, 3) else secs[j][q] for q in range(5))
+                            for j in range(1, len(secs) - 1)] + [secs[-1]]
+
+    def loft(name, z0, zscale, ascale, n_exp, mats):
+        verts, faces = [], []
+        for (y, cx, a, h, t) in secs:
+            hh = (h - z0) * zscale; zc = z0 + hh / 2
+            lift = toe_up * max(0.0, (t - 0.8) / 0.2) ** 2
+            for j in range(N):
+                th = 2 * math.pi * j / N; c, sn = math.cos(th), math.sin(th)
+                x = cx + a * ascale * math.copysign(abs(c) ** (2 / n_exp), c)
+                z = zc + hh / 2 * math.copysign(abs(sn) ** (2 / n_exp), sn)
+                verts.append((x, y, max(0.0, z) + (lift if z > zc - hh * 0.4 else lift * 0.5)))
+        for k in range(len(secs) - 1):
+            for j in range(N):
+                a0 = k * N + j; a1 = k * N + (j + 1) % N
+                faces.append((a0, a1, a1 + N, a0 + N))
+        c0 = len(verts); verts.append((secs[0][1], secs[0][0] + 0.004, z0 + (secs[0][3] - z0) * zscale / 2))
+        c1 = len(verts); verts.append((secs[-1][1], secs[-1][0] - 0.004, z0 + (secs[-1][3] - z0) * zscale / 2))
+        faces += [(c0, (j + 1) % N, j) for j in range(N)] + [(c1, (S) * N + j, (S) * N + (j + 1) % N) for j in range(N)]
+        me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.validate()
+        for pg in me.polygons: pg.use_smooth = True
+        o = bpy.data.objects.new(name, me); body.users_collection[0].objects.link(o)
+        for m in mats: me.materials.append(m)
+        return o
+    up = loft('sneaker_' + side, 0.018, 1.0, 1.0, 3.2, [upper, accent])
+    so = loft('sole_' + side, 0.0, 1.0, 1.05, 7.0, [sole])
+    for v in so.data.vertices: v.co.z = min(v.co.z, 0.034)          # flat slab: clamp the sole loft to 3.4 cm
+    # accent: heel counter and a toe-cap band in the accent colour (they follow the section rings, so the lines are clean)
+    me = up.data
+    for pg in me.polygons:
+        c = pg.center; k = min(range(len(secs)), key=lambda q: abs(secs[q][0] - c.y)); y, cx, a, h, t = secs[k]
+        if t < 0.2 or (t > 0.84 and c.z < 0.045): pg.material_index = 1
+    # laces: bars across the instep
+    ob_l = []
+    for q, t in enumerate((0.42, 0.5, 0.58, 0.66)):
+        k = int(t * S); y, cx, a, h, _ = secs[k]
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(cx, y, h + 0.002)); l = bpy.context.object
+        l.scale = (a * 1.0, 0.007, 0.004); l.rotation_euler = (0.0, 0.0, 0.12 * (-1) ** q)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True); l.data.materials.append(lace); ob_l.append(l)
+    # skin: everything rigid to the foot except the toe box which follows the ball bone
+    yb = (arm.data.bones[bb].head_local).y
+    for o in [up, so] + ob_l:
+        gf = o.vertex_groups.new(name=fb); gb = o.vertex_groups.new(name=bb)
+        for v in o.data.vertices:
+            w = min(1.0, max(0.0, (yb - v.co.y) / 0.04 + 0.5))      # 0 behind the ball joint, 1 in front
+            gf.add([v.index], 1 - w, 'REPLACE'); gb.add([v.index], w, 'REPLACE')
+        md = o.modifiers.new('arm', 'ARMATURE'); md.object = arm
+        mw = o.matrix_world.copy(); o.parent = arm; o.matrix_world = mw
+    sd = up.modifiers.new('subd', 'SUBSURF'); sd.levels = 0; sd.render_levels = 1
+    return up
 
 
 def sneaker(ob, sole_mat):

@@ -1,0 +1,111 @@
+name: Render pro shots (parallel)
+
+# By hand only. Renders every line of tools/blender/pro/jobs/<jobs>.txt on its own runner (Blender/Cycles on CPU),
+# encodes each shot to a high-quality mp4 and commits the mp4s to the "renders" branch under renders/<jobs>/.
+# A line is: <shot_name> <command...>  where the command writes PNG frames into $OUT (e.g. SET=gym python3 clip.py -- $OUT 1 48 100 32).
+
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "job list name (tools/blender/pro/jobs/<name>.txt)"
+        required: true
+        default: "intro"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-pro-${{ github.event.inputs.jobs }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        env:
+          JOBS: ${{ github.event.inputs.jobs }}
+        run: |
+          case "$JOBS" in *[!A-Za-z0-9_-]*) echo "bad name"; exit 1;; esac
+          python3 -c "
+          import json
+          lines=[l.split()[0] for l in open('tools/blender/pro/jobs/$JOBS.txt') if l.strip() and not l.startswith('#')]
+          print('matrix='+json.dumps({'shot': lines}))" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Blender (bpy)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxkbcommon0 libsm6 ffmpeg > /dev/null
+          pip install -q bpy==5.3.0 pillow
+      - uses: actions/cache@v4
+        with:
+          path: assets/polyhaven
+          key: polyhaven-${{ hashFiles('tools/blender/pro/fetch_assets.py') }}
+      - name: Fetch CC0 assets
+        run: python3 tools/blender/pro/fetch_assets.py 1k
+      - name: Render
+        env:
+          JOBS: ${{ github.event.inputs.jobs }}
+          SHOT: ${{ matrix.shot }}
+        run: |
+          export QUAT="$GITHUB_WORKSPACE/assets/quaternius"
+          export OUT="$GITHUB_WORKSPACE/out/$SHOT"; mkdir -p "$OUT"
+          CMD=$(awk -v s="$SHOT" '$1==s { $1=""; print; exit }' "tools/blender/pro/jobs/$JOBS.txt")
+          cd tools/blender/pro
+          echo "+ $CMD"; start=$(date +%s)
+          eval "$CMD" 2>&1 | grep -E "Saved|Error|rror:|Traceback|  File" | tail -400
+          echo "render seconds: $(( $(date +%s) - start ))"
+          ls "$OUT" | head; ls "$OUT" | wc -l
+      - name: Encode
+        env:
+          SHOT: ${{ matrix.shot }}
+        run: |
+          mkdir -p enc
+          first=$(ls out/$SHOT/f_*.png | head -1 | sed -E 's/.*f_0*([0-9]+)\.png/\1/')
+          ffmpeg -loglevel error -framerate 24 -start_number "$first" -i "out/$SHOT/f_%04d.png" -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p "enc/$SHOT.mp4"
+          ls -la enc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shot-${{ matrix.shot }}
+          path: enc/
+
+  collect:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          path: got
+      - name: Commit to renders branch
+        env:
+          JOBS: ${{ github.event.inputs.jobs }}
+        run: |
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          mkdir -p /tmp/r && find got -name "*.mp4" -exec cp {} /tmp/r/ \;
+          ls -la /tmp/r
+          git fetch origin renders || true
+          if git rev-parse --verify origin/renders >/dev/null 2>&1; then git checkout -B renders origin/renders; else git checkout --orphan renders; git rm -rfq .; fi
+          mkdir -p "renders/$JOBS" && cp /tmp/r/*.mp4 "renders/$JOBS/"
+          git add "renders/$JOBS" && git commit -qm "renders: $JOBS (run ${{ github.run_id }})" && git push -q origin renders
