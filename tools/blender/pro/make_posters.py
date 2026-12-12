@@ -71,7 +71,7 @@ def gym_poster(line1='NO PAIN', line2='NO GAIN', sub='IRON TEMPLE GYM'):
 
 def sign_pizzeria():
     w, h = 1200, 300; im = Image.new('RGB', (w, h), (25, 10, 8)); d = ImageDraw.Draw(im)
-    centered(d, 40, "TONY'S PIZZA", font(170, True), (255, 210, 120), w)
+    centered(d, 70, "TONY'S PIZZA", font(132, True), (255, 210, 120), w)
     return im
 
 
@@ -116,7 +116,7 @@ def win_room(kind, seed):
 
 def shop_interior(kind):
     """Shop interiors seen through the ground-floor glass (slightly defocused)."""
-    w, h = 800, 440; rnd = random.Random(hash(kind) % 1000)
+    w, h = 800, 440; rnd = random.Random(sum(map(ord, kind)))   # stable across runs (str hash is salted per process)
     if kind == 'pizzeria':
         im, d = _room_base(w, h, (180, 110, 60), (70, 35, 25), 1)
         d.rectangle((0, 0, w, 60), fill=(60, 30, 20))

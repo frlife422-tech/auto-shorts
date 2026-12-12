@@ -730,11 +730,29 @@ def clip_for(who, act):
 
 def play(arm, act, offset=0):
     a, unkeyed = clip_for(arm.name, act)
+    for fc in fcurves(a):          # loop the clip for shots longer than it
+        if not any(m.type == 'CYCLES' for m in fc.modifiers): fc.modifiers.new('CYCLES')
     arm.animation_data_create(); arm.animation_data.action = a
     if hasattr(arm.animation_data, 'action_slot') and len(a.slots): arm.animation_data.action_slot = a.slots[0]
     for bone in unkeyed:
         arm.pose.bones[bone].scale = (PROPORTIONS[arm.name][bone],) * 3
     return a
+
+
+def ground(arm, frames=(1, 12, 24, 36, 48)):
+    """Plant the character: shift the armature so the lowest sole point over a few frames sits on the floor (z=0)."""
+    sc = bpy.context.scene; cur = sc.frame_current; lows = []
+    soles = [o for o in arm.children if o.name.startswith(('sole_', 'sneaker_'))]
+    if not soles: return 0.0
+    for f in frames:
+        sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); m = 9.0
+        for o in soles:
+            e = o.evaluated_get(dg); me = e.to_mesh(); mw = e.matrix_world
+            m = min(m, min((mw @ v.co).z for v in me.vertices)); e.to_mesh_clear()
+        lows.append(m)
+    sc.frame_set(cur); lows.sort(); dz = -lows[len(lows) // 2]   # the planted foot, median over the sampled frames
+    arm.location.z += dz
+    return dz
 
 
 def face(arm, frame, **vals):

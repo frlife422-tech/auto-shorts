@@ -694,9 +694,9 @@ def street():
     t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(GENDIR, 'sign_pizzeria.png'), check_existing=True)
     e = nt.nodes.new('ShaderNodeEmission'); e.inputs['Strength'].default_value = 3.0
     nt.links.new(t.outputs['Color'], e.inputs['Color']); nt.links.new(e.outputs[0], nt.nodes['Material Output'].inputs[0])
-    bpy.ops.mesh.primitive_plane_add(size=1); sg = bpy.context.object; sg.scale = (3.6, 0.9, 1); sg.rotation_euler = (math.radians(90), 0, 0)
+    bpy.ops.mesh.primitive_plane_add(size=1); sg = bpy.context.object; sg.scale = (3.3, 0.83, 1); sg.rotation_euler = (math.radians(90), 0, 0)
     bpy.ops.object.transform_apply(rotation=True, scale=True); sg.location = (-2.0, 5.86, 3.25); sg.data.materials.append(sign)
-    box('sign_box', (-2.0, 5.93, 3.25), (3.75, 0.12, 1.0), M('signbox', (0.05, 0.03, 0.03), rough=0.4), bevel=0.1)
+    box('sign_box', (-2.0, 5.93, 3.25), (3.45, 0.12, 0.95), M('signbox', (0.05, 0.03, 0.03), rough=0.4), bevel=0.1)
     light('AREA', 'signglow', (-2.0, 5.4, 3.0), 160, (1.0, 0.7, 0.35), 3.0, aim=(-2.0, 3.0, 0.5))
     box('shop_window', (-2.0, 5.985, 1.45), (3.4, 0.03, 1.9), glassmat('shop_pizzeria', 'shop_pizzeria', 2.0, 'x'), bevel=0)
     for dx in (-1.75, 1.75, 0.0):
@@ -725,11 +725,18 @@ def street():
     prop('security_camera_01', (2.5, 5.85, 3.0), 0)
     for k in range(3):
         pizza_box((7.8 + 0.02 * k, 5.6, 0.14 + 0.04 * k), 10 * k)
-    # puddles: low-roughness patches on the road that reflect the neon
-    wet = M('puddle', (0.02, 0.02, 0.025), rough=0.02)
-    for px, py, sx, sy in ((-1.5, 1.6, 2.2, 1.0), (4.0, -1.2, 1.4, 0.7), (-8.0, 0.6, 2.8, 1.2)):
-        bpy.ops.mesh.primitive_circle_add(vertices=24, radius=1, fill_type='NGON', location=(px, py, 0.003)); o = bpy.context.object
-        o.scale = (sx, sy, 1); o.data.materials.append(wet)
+    # puddles: irregular wet patches (glossy core inside a damp, darker rim) instead of hard black discs
+    wet = M('puddle', (0.045, 0.045, 0.05), rough=0.05); damp = M('damp', (0.06, 0.058, 0.06), rough=0.35)
+    prnd = random.Random(7)
+    for px, py, sx, sy in ((-1.5, 1.6, 2.0, 0.9), (4.0, -1.2, 1.3, 0.6), (-8.0, 0.6, 2.6, 1.1)):
+        ph = [prnd.uniform(0, 6.28) for _ in range(3)]
+        for k, (mm, sc_, zz) in enumerate(((damp, 1.18, 0.002), (wet, 1.0, 0.0035))):
+            vs = [(px, py, zz)]
+            for i in range(48):
+                a = 2 * math.pi * i / 48
+                r = sc_ * (1 + 0.22 * math.sin(3 * a + ph[0]) + 0.12 * math.sin(5 * a + ph[1]) + 0.06 * math.sin(9 * a + ph[2]))
+                vs.append((px + sx * r * math.cos(a), py + sy * r * math.sin(a), zz))
+            _obj('puddle%d' % k, vs, [(0, 1 + i, 1 + (i + 1) % 48) for i in range(48)], (0, 0, 0), (0, 0, 0), mm, False)
     night_sky()
     light('SUN', 'moon', (0, 0, 20), 0.15, (0.55, 0.65, 1.0), 0.02).rotation_euler = (math.radians(50), 0, math.radians(30))
     return {'center': (0.0, 2.0), 'pizzeria': (-2.0, 4.6), 'alley': (6.8, 4.5), 'crosswalk': (9.0, 0.0), 'bounds': (-10.0, 10.0, -6.0, 6.0, 7.0)}

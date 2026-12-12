@@ -8,10 +8,11 @@ import chars
 M = chars.mat
 clips = chars.load_clips()
 SET = os.environ.get('SET', 'apartment')
-SPOT = {'apartment': (0.3, 0.7), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25)}[SET]     # where the pair stands; camera looks +Y
+SPOT = {'apartment': (0.3, 0.15), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25)}[SET]     # where the pair stands; camera looks +Y
 bix = chars.build('bix', x=SPOT[0] + 0.45); bru = chars.build('brutus', x=SPOT[0] - 0.45)
 for a in (bix, bru): a.location.y = SPOT[1]
 chars.play(bix, clips['Idle_Loop']); chars.play(bru, clips['Idle_Talking_Loop'])
+for _a in (bix, bru): print('ground', _a.name, round(chars.ground(_a), 4))
 bix.rotation_euler.z = math.radians(-35); bru.rotation_euler.z = math.radians(30)
 bix.location.y = SPOT[1] + 0.1
 sc = bpy.context.scene; sc.render.fps = 24
@@ -67,6 +68,8 @@ sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage 
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = -0.1
 sc.render.film_transparent = False
 sc.frame_start, sc.frame_end = F0, F1
+if os.environ.get('RANGE'):                     # RANGE=25,48 renders only that sub-range (animation still timed on F0..F1)
+    sc.frame_start, sc.frame_end = map(int, os.environ['RANGE'].split(','))
 sc.render.filepath = os.path.join(OUT, 'f_'); sc.render.image_settings.file_format = 'PNG'
 if os.environ.get('STILL'):                     # STILL=20,55,85 renders those frames as still_<f>.png
     for f in map(int, os.environ['STILL'].split(',')):

@@ -10,6 +10,7 @@ from mathutils import Vector
 clips = chars.load_clips()
 bix = chars.build('bix', x=0.42); bru = chars.build('brutus', x=-0.42)
 chars.play(bix, clips['Idle_Loop']); chars.play(bru, clips['Idle_Talking_Loop'])
+for _a in (bix, bru): print('ground', _a.name, round(chars.ground(_a), 4))
 sc = bpy.context.scene; sc.frame_set(FR)
 M = chars.mat
 bpy.ops.mesh.primitive_plane_add(size=30); bpy.context.object.data.materials.append(M('floor', (0.35, 0.33, 0.31), rough=0.6))
