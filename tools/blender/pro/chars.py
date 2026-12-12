@@ -321,7 +321,12 @@ def paint_garment(body, name, sdf, color, rough=0.75, hem=0.009, hem_dark=0.72, 
         h = N.new('ShaderNodeMath'); h.operation = 'MULTIPLY_ADD'
         L.new(knit.outputs['Fac'], h.inputs[0]); h.inputs[1].default_value = 0.15; L.new(mask.outputs['Result'], h.inputs[2])
         L.new(h.outputs[0], bump.inputs['Height'])
-        if p.inputs['Normal'].is_linked: L.new(p.inputs['Normal'].links[0].from_socket, bump.inputs['Normal'])
+        if p.inputs['Normal'].is_linked:   # under the fabric the skin normal map (navel, nipples, pores) fades to the plain surface normal
+            geo = N.new('ShaderNodeNewGeometry'); mf = N.new('ShaderNodeMath'); mf.operation = 'MULTIPLY'
+            L.new(mask.outputs['Result'], mf.inputs[0]); mf.inputs[1].default_value = 1.0
+            mn = N.new('ShaderNodeMix'); mn.data_type = 'VECTOR'
+            L.new(mf.outputs[0], mn.inputs['Factor']); L.new(p.inputs['Normal'].links[0].from_socket, mn.inputs[4]); L.new(geo.outputs['Normal'], mn.inputs[5])
+            L.new(mn.outputs[1], bump.inputs['Normal'])
         L.new(bump.outputs['Normal'], p.inputs['Normal'])
 
 
@@ -450,6 +455,21 @@ def fill_dimple(body, near, radius, iters=12):
         d = (v.co - deep.co).length
         if d < radius and v.co.y > flat:      # inside the pit: lift it to the surrounding surface
             v.co.y = flat + (v.co.y - flat) * (d / radius) ** 2
+    # the imported custom normals still point into the old pit, and the centre seam is split: there, give every corner the
+    # area-weighted normal of all faces meeting at its position (seam copies included), blended out over 2x radius
+    if me.has_custom_normals:
+        from collections import defaultdict
+        key = lambda co: (round(co.x, 4), round(co.y, 4), round(co.z, 4))
+        acc = defaultdict(lambda: Vector((0, 0, 0)))
+        for pg in me.polygons:
+            if (pg.center - deep.co).length < radius * 2.5:
+                for vi in pg.vertices: acc[key(me.vertices[vi].co)] += pg.normal * pg.area
+        ln = [Vector(c.vector) for c in me.corner_normals]
+        for lp in me.loops:
+            co = me.vertices[lp.vertex_index].co; d = (co - deep.co).length
+            if d < radius * 2.0 and acc[key(co)].length > 0:
+                w = smoothstep(radius * 2.0, radius * 1.2, d); ln[lp.index] = ln[lp.index].lerp(acc[key(co)].normalized(), w).normalized()
+        me.normals_split_custom_set(ln)
 
 
 def bulge(body, center, radius, amount, axis=(0, -1, 0), front_only=True):
@@ -490,6 +510,11 @@ def build(who, x=0.0):
     brows = next(o for o in objs if o.name.startswith('Eyebrows'))
     eyes = next(o for o in objs if o.name.startswith('Eyes'))
     body.name = who + '_body'
+    # weld the UV-seam duplicates (same position, same weights): left open, the render subdivision pulls them apart into cracks
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(body.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm.to_mesh(body.data); bm.free()
     skin = body.data.materials[0]
     # skin: lighter texture for Bix, subsurface for both
     p = skin.node_tree.nodes.get('Principled BSDF')
@@ -517,8 +542,8 @@ def build(who, x=0.0):
         torso = lambda co, b: b in ('spine_01', 'spine_02', 'spine_03') or (b == 'pelvis' and co.z > 0.97)
         tank = lambda co, b: (torso(co, b) and abs(co.x) < 0.19 and co.z < 1.5 and not (co.z > 1.39 and abs(co.x) < 0.075 and co.y < 0.0)) \
             or (b in ('spine_03', 'clavicle_l', 'clavicle_r', 'neck_01') and 0.05 < abs(co.x) < 0.12 and co.z < 1.6)
-        shorts = lambda co, b: (b in ('pelvis', 'spine_01') and co.z < 1.0) or (b.startswith('thigh') and co.z > 0.5)
-        shorts_ob = outfit(body, 'brutus_shorts', [(shorts, lambda co: 0.012 + max(0, 0.78 - co.z) * 0.14 + 0.012 * smoothstep(0.88, 0.98, co.z), grey)], solid=0.004, smooth=2,
+        shorts = lambda co, b: (b in ('pelvis', 'spine_01') and co.z < 1.03) or (b.startswith('thigh') and co.z > 0.5)
+        shorts_ob = outfit(body, 'brutus_shorts', [(shorts, lambda co: 0.012 + max(0, 0.78 - co.z) * 0.14 + 0.012 * smoothstep(0.91, 1.01, co.z), grey)], solid=0.004, smooth=2,
                cuts=[((0, 0, 0.6), (0, 0, -1))])
         paint_garment(body, 'tank', tank_sdf, (0.62, 0.03, 0.04), smooth=0, hem=0.007, hem_dark=0.6, edge=0.0015, sdf_nodes=tank_sdf_nodes)
         sl = boundary_loops(shorts_ob)
@@ -527,8 +552,9 @@ def build(who, x=0.0):
             make_sneaker(arm, body, sd_, shoe, white, red, white, margin=0.016)
         # headband + wristbands as rigid rings on bones
         band(arm, body, 1.745, 'Head', 0.011, white, pad=0.006, xmax=0.2, sq=1.6)
+        terry = mat('terry', (0.92, 0.92, 0.9), rough=0.95, bump=0.8, sheen=0.7)
         for s in 'lr':
-            ring(arm, 'lowerarm_' + s, ((0.035 if s == 'l' else -0.035), 0, 0), 0.03, 0.0085, white, rot=(0, math.pi / 2, 0), at='tail', scale=(1, 1, 2.2))
+            sweatband(arm, body, s, terry)
         attach(import_gltf(os.path.join(HAIR, 'Hair_Buzzed.gltf')), arm, hm)
         attach(import_gltf(os.path.join(HAIR, 'Hair_Beard.gltf')), arm, hm)
     else:
@@ -640,6 +666,52 @@ def make_sneaker(arm, body, side, upper, sole, accent, lace, margin=0.014, colla
         mw = o.matrix_world.copy(); o.parent = arm; o.matrix_world = mw
     sd = up.modifiers.new('subd', 'SUBSURF'); sd.levels = 0; sd.render_levels = 1
     return up
+
+
+def sweatband(arm, body, side, material, length=0.065, back=0.03, pad=0.012, name='wristband'):
+    """Terry wristband fitted to the forearm just above the wrist: lofted around the measured arm cross-sections
+    (rest pose), puffy rounded profile (thickest mid-band, tucked into the skin at both edges), rigid to lowerarm_<side>."""
+    bn = 'lowerarm_' + side; b = arm.data.bones[bn]
+    T = b.tail_local.copy(); ax = (b.tail_local - b.head_local).normalized()
+    u = ax.cross(Vector((0, 0, 1))); u = u.normalized() if u.length > 1e-4 else ax.cross(Vector((0, 1, 0))).normalized()
+    w = ax.cross(u).normalized()
+    dom = dominant(body)
+    pts = [v.co - T for v, d in zip(body.data.vertices, dom) if d in (bn, 'hand_' + side)]
+    pts = [(p.dot(ax), p.dot(u), p.dot(w)) for p in pts]
+    pts = [q for q in pts if -back - length - 0.02 < q[0] < -back + 0.02 and math.hypot(q[1], q[2]) < 0.09]
+    S, N = 10, 36; secs = []
+    for k in range(S + 1):
+        t = -back - length + length * k / S; win = [q for q in pts if abs(q[0] - t) < 0.01] or pts
+        cu = sum(q[1] for q in win) / len(win); cw = sum(q[2] for q in win) / len(win)
+        rad = []
+        for j in range(N):
+            th = 2 * math.pi * j / N; dx, dy = math.cos(th), math.sin(th)
+            near = [math.hypot(q[1] - cu, q[2] - cw) for q in win if math.cos(math.atan2(q[2] - cw, q[1] - cu) - th) > 0.82]
+            rad.append(max(near) if near else None)
+        good = [r for r in rad if r] or [0.03]; mean = sum(good) / len(good)
+        rad = [r if r else mean for r in rad]
+        for _ in range(2): rad = [max(rad[j], (rad[j - 1] + 2 * rad[j] + rad[(j + 1) % N]) / 4) for j in range(N)]   # smooth, never inward
+        secs.append((t, cu, cw, rad))
+    for _ in range(2):   # smooth along the arm too
+        secs = [secs[0]] + [(secs[k][0], (secs[k - 1][1] + 2 * secs[k][1] + secs[k + 1][1]) / 4, (secs[k - 1][2] + 2 * secs[k][2] + secs[k + 1][2]) / 4,
+                             [(secs[k - 1][3][j] + 2 * secs[k][3][j] + secs[k + 1][3][j]) / 4 for j in range(N)]) for k in range(1, S)] + [secs[-1]]
+    verts, faces = [], []
+    for k, (t, cu, cw, rad) in enumerate(secs):
+        sk = k / S; off = pad * math.sin(math.pi * sk) ** 0.35 - 0.003 * (1 - math.sin(math.pi * sk) ** 0.35)   # puffy, edges tucked in
+        for j in range(N):
+            th = 2 * math.pi * j / N; r = rad[j] + off
+            verts.append(tuple(T + ax * t + u * (cu + r * math.cos(th)) + w * (cw + r * math.sin(th))))
+    for k in range(S):
+        for j in range(N):
+            a0 = k * N + j; a1 = k * N + (j + 1) % N; faces.append((a0, a1, a1 + N, a0 + N))
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.validate()
+    for pg in me.polygons: pg.use_smooth = True
+    o = bpy.data.objects.new(name + '_' + side, me); body.users_collection[0].objects.link(o); me.materials.append(material)
+    g = o.vertex_groups.new(name=bn); g.add(list(range(len(verts))), 1.0, 'REPLACE')
+    o.modifiers.new('arm', 'ARMATURE').object = arm
+    mw = o.matrix_world.copy(); o.parent = arm; o.matrix_world = mw
+    sd = o.modifiers.new('subd', 'SUBSURF'); sd.levels = 0; sd.render_levels = 1
+    return o
 
 
 def sneaker(ob, sole_mat):
