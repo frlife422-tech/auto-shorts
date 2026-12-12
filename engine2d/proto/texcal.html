@@ -1,0 +1,10 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<svg id="s" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+import { baseDefs, inkFilter } from '../lib/style.js';
+const k = new URLSearchParams(location.search).get('k') || '0.9';
+let s = `<defs>${baseDefs()}${inkFilter('cal', 5, { k: +k })}</defs>`;
+const cols = ['#808080', '#f8b52a', '#4d6fc4', '#f6c6a0'];
+cols.forEach((c, i) => { s += `<rect x="${i * 270}" y="0" width="260" height="900" fill="${c}"/><rect x="${i * 270}" y="960" width="260" height="900" fill="${c}" filter="url(#cal)"/>`; });
+document.getElementById('s').innerHTML = s; window.ready = true;
+</script></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: 'IB'; src: url('../../assets/fonts/InterDisplay-Black.otf'); }
+html,body{margin:0;background:#000}</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+import { DEFS, baseDefs } from '../lib/style.js';
+import { bix, head, mouth, EXPR, MOUTHS } from '../lib/bix.js';
+let s = `<rect width="1080" height="1920" fill="url(#bg)"/>`;
+s += `<rect width="1080" height="1920" filter="url(#grain)" opacity="0.10" style="mix-blend-mode:overlay"/>`;
+s += `<text x="40" y="64" font-family="IB" font-size="32" fill="#fff4e0" opacity="0.9">BIX · model sheet v2</text>`;
+s += `<ellipse cx="545" cy="930" rx="230" ry="26" fill="#1a0f2e" opacity="0.35"/>`;
+s += `<g transform="translate(540,700) scale(0.82)"><g filter="url(#ink)">${bix({})}</g></g>`;
+const names = Object.keys(EXPR);
+names.forEach((n, i) => {
+  const x = 190 + (i % 3) * 350, y = 1230 + Math.floor(i / 3) * 330;
+  s += `<g transform="translate(${x},${y}) scale(0.62)"><g filter="url(#ink2)">${head(EXPR[n])}</g></g>`;
+  s += `<text x="${x}" y="${y + 70}" font-family="IB" font-size="30" fill="#fff4e0" text-anchor="middle">${n.toUpperCase()}</text>`;
+});
+MOUTHS.forEach((m, i) => {
+  const x = 95 + (i % 6) * 178, y = 1720 + Math.floor(i / 6) * 120;
+  s += `<rect x="${x - 70}" y="${y - 50}" width="140" height="96" rx="18" fill="#f6c6a0"/>` + mouth(m, x, y - 4, 1);
+  s += `<text x="${x}" y="${y + 66}" font-family="IB" font-size="20" fill="#fff4e0" text-anchor="middle">${m}</text>`;
+});
+const defs = `<defs>${baseDefs()}<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f7a"/><stop offset="1" stop-color="#1e1d40"/></linearGradient>${DEFS.join('')}</defs>`;
+document.getElementById('s').innerHTML = defs + s;
+window.ready = true;
+</script></body></html>
