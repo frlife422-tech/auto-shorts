@@ -1,4 +1,4 @@
-# Test clip: Brutus lectures, Bix stands bored, in a small night apartment. Usage: python3 clip.py -- outdir start end [pct] [samples]
+# Test clip: Brutus lectures, Bix stands bored. Usage: [SET=apartment|gym|street] python3 clip.py -- outdir start end [pct] [samples]
 import bpy, sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
 A = sys.argv[sys.argv.index('--') + 1:]
@@ -7,10 +7,13 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 import chars
 M = chars.mat
 clips = chars.load_clips()
-bix = chars.build('bix', x=0.45); bru = chars.build('brutus', x=-0.45)
+SET = os.environ.get('SET', 'apartment')
+SPOT = {'apartment': (0.3, 0.7), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25)}[SET]     # where the pair stands; camera looks +Y
+bix = chars.build('bix', x=SPOT[0] + 0.45); bru = chars.build('brutus', x=SPOT[0] - 0.45)
+for a in (bix, bru): a.location.y = SPOT[1]
 chars.play(bix, clips['Idle_Loop']); chars.play(bru, clips['Idle_Talking_Loop'])
 bix.rotation_euler.z = math.radians(-35); bru.rotation_euler.z = math.radians(30)
-bix.location.y = 0.1
+bix.location.y = SPOT[1] + 0.1
 sc = bpy.context.scene; sc.render.fps = 24
 # --- faces: Brutus talks (jaw syllables), both blink
 import random
@@ -29,7 +32,7 @@ chars.face(bru, F0, brow_up=0.6, smile=0.3)
 chars.face(bix, F0, brow_up=0.0, smile=0.0)
 # --- set + lights
 import sets
-sets.apartment()
+getattr(sets, SET)()
 def light(kind, name, loc, energy, color, size=1.0, aim=(0, 0.2, 1.3)):
     l = bpy.data.lights.new(name, kind); l.energy = energy; l.color = color
     if kind == 'AREA': l.size = size
@@ -37,11 +40,10 @@ def light(kind, name, loc, energy, color, size=1.0, aim=(0, 0.2, 1.3)):
     o = bpy.data.objects.new(name, l); sc.collection.objects.link(o); o.location = loc
     t = bpy.data.objects.new(name + '_aim', None); sc.collection.objects.link(t); t.location = aim
     o.constraints.new('TRACK_TO').target = t; return o
-light('POINT', 'lampL', (2.95, 1.75, 1.64), 110, (1.0, 0.62, 0.32), 0.12)                 # warm practical
-light('AREA', 'key', (1.8, -2.0, 2.5), 150, (1.0, 0.84, 0.7), 1.0)                         # warm key, camera right
-light('AREA', 'moon', (-1.2, 3.4, 2.4), 600, (0.42, 0.58, 1.0), 1.3, aim=(-0.3, 0.0, 1.2))  # cool light through the window
-light('AREA', 'rim', (0.4, 1.6, 2.6), 90, (0.6, 0.72, 1.0), 0.8, aim=(0, 0.1, 1.6))         # hair/shoulder rim
-light('AREA', 'fill', (-2.0, -2.6, 1.4), 18, (0.7, 0.75, 1.0), 3.0)
+sx, sy = SPOT; K = {'apartment': 1.0, 'gym': 1.3, 'street': 0.8}[SET]                 # character light rig, follows the spot
+light('AREA', 'key', (sx + 1.8, sy - 2.0, 2.5), 150 * K, (1.0, 0.84, 0.7), 1.0, aim=(sx, sy, 1.3))
+light('AREA', 'rim', (sx + 0.4, sy + 1.5, 2.6), 110 * K, (0.6, 0.72, 1.0), 0.8, aim=(sx, sy + 0.1, 1.6))
+light('AREA', 'fill', (sx - 2.0, sy - 2.6, 1.4), 18 * K, (0.7, 0.75, 1.0), 3.0, aim=(sx, sy, 1.2))
 # --- cameras: 3 shots cut with markers (two-shot push-in, Brutus close-up, Bix reaction)
 def head_at(arm, frame):
     sc.frame_set(frame); return arm.matrix_world @ arm.pose.bones['Head'].head
@@ -56,7 +58,7 @@ def shot(name, start, loc0, loc1, aim, lens, fstop, end):
 L = F1 - F0 + 1; s1, s2 = F0 + int(L * 0.42), F0 + int(L * 0.72)
 hb = head_at(bru, (s1 + s2) // 2); hx = head_at(bix, (s2 + F1) // 2)
 mid = (hb + hx) / 2
-shot('two', F0, (0.15, -3.3, 1.5), (0.05, -2.8, 1.45), (mid.x, 0.1, 1.3), 40, 2.8, s1 - 1)
+shot('two', F0, (sx + 0.15, sy - 3.0, 1.5), (sx + 0.05, sy - 2.5, 1.45), (mid.x, sy + 0.1, 1.3), 35, 2.8, s1 - 1)
 shot('cu_bru', s1, (hb.x + 0.55, hb.y - 1.35, hb.z - 0.02), (hb.x + 0.5, hb.y - 1.2, hb.z - 0.02), (hb.x, hb.y, hb.z - 0.06), 58, 2.0, s2 - 1)
 shot('cu_bix', s2, (hx.x - 0.5, hx.y - 1.3, hx.z - 0.04), (hx.x - 0.47, hx.y - 1.22, hx.z - 0.04), (hx.x, hx.y, hx.z - 0.06), 58, 2.0, F1)
 sc.camera = bpy.data.objects['two']

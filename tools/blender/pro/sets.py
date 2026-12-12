@@ -642,7 +642,7 @@ def building(x0, width, floors, side, wall_m, rnd, shop=True, end=0, depth=8.0, 
         r = rnd.random(); u = cu - 0.6
         if r < 0.5:
             sk = rnd.choice(('market', 'laundry', 'barber', 'bar'))
-            B('shopglass', u, 0.01, 1.9, min(4.0, width - 2.4), 0.02, 2.2, glassmat('shop_' + sk, 'shop_' + sk, 1.6, ax, fl))
+            B('shopglass', u, 0.01, 1.9, min(4.0, width - 2.4), 0.02, 2.2, glassmat('shop_' + sk, 'shop_' + sk, 0.75, ax, fl))
             for dd in (-0.5, 0.5): B('shopmull', u + dd * (min(4.0, width - 2.4) + 0.05), 0.04, 1.9, 0.08, 0.08, 2.3, frame_m)
             B('shopframe', u, 0.04, 3.05, min(4.0, width - 2.4) + 0.1, 0.08, 0.1, frame_m)
         else:
