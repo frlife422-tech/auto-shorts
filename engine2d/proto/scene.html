@@ -1,0 +1,269 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'InterBlack'; src: url('../../assets/fonts/InterDisplay-Black.otf'); }
+html, body { margin: 0; background: #000; }
+svg { display: block; }
+</style></head>
+<body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// 2D style test: flat-vector "cinematic illustration". Every surface = base colour + soft core shadow
+// (crescent away from the key light) + rim light on the lit edge; then glow, god rays, grain and vignette.
+let uid = 0;
+const D = [];          // <defs>
+const id = (p) => `${p}${uid++}`;
+const KEY = [1, -0.35];   // key light comes from the right (warm lamp), slightly above
+
+function shaded(d, base, shade, rim, o = {}) {
+  const c = id('c'), off = o.off ?? 22, ro = o.ro ?? 7;
+  D.push(`<clipPath id="${c}"><path d="${d}"/></clipPath>`);
+  const tx = KEY[0] * off, ty = KEY[1] * off;
+  return `<g>
+    <path d="${d}" fill="${shade}"/>
+    <g clip-path="url(#${c})">
+      <path d="${d}" fill="${base}" transform="translate(${tx},${ty})" filter="url(#soft)"/>
+      ${rim ? `<path d="${d}" fill="none" stroke="${rim}" stroke-width="${ro * 2}" transform="translate(${-KEY[0] * ro * 1.6},${-KEY[1] * ro * 1.6})" opacity="0.9" filter="url(#soft2)"/>` : ''}
+      ${o.inner || ''}
+    </g>
+    ${o.line ? `<path d="${d}" fill="none" stroke="${o.line}" stroke-width="${o.lw ?? 5}" stroke-linejoin="round"/>` : ''}
+  </g>`;
+}
+// path helpers
+const ell = (cx, cy, rx, ry) => `M${cx - rx},${cy} a${rx},${ry} 0 1,0 ${rx * 2},0 a${rx},${ry} 0 1,0 ${-rx * 2},0Z`;
+const rr = (x, y, w, h, r) => `M${x + r},${y} h${w - 2 * r} q${r},0 ${r},${r} v${h - 2 * r} q0,${r} ${-r},${r} h${-(w - 2 * r)} q${-r},0 ${-r},${-r} v${-(h - 2 * r)} q0,${-r} ${r},${-r}Z`;
+// tapered limb (capsule from a to b with radii ra, rb)
+function limb(a, b, ra, rb) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+  const p1 = [a[0] + nx * ra, a[1] + ny * ra], p2 = [b[0] + nx * rb, b[1] + ny * rb], p3 = [b[0] - nx * rb, b[1] - ny * rb], p4 = [a[0] - nx * ra, a[1] - ny * ra];
+  return `M${p1} L${p2} A${rb},${rb} 0 0,0 ${p3} L${p4} A${ra},${ra} 0 0,0 ${p1}Z`;
+}
+const INK = '#2a1a2e';
+
+// ------------------------------------------------------------------ background: night apartment
+function room() {
+  let s = '';
+  s += `<rect width="1080" height="1920" fill="url(#wall)"/>`;
+  // wallpaper stripes
+  for (let x = -20; x < 1100; x += 70) s += `<rect x="${x}" y="0" width="26" height="1290" fill="#ffffff" opacity="0.025"/>`;
+  // window with city
+  s += `<g>
+    <rect x="96" y="300" width="430" height="620" rx="10" fill="#141a33"/>
+    <rect x="110" y="314" width="402" height="592" fill="url(#night)"/>
+    <circle cx="420" cy="420" r="46" fill="#fff6d8"/><circle cx="420" cy="420" r="110" fill="#fff2c4" opacity="0.10"/>
+    ${city()}
+    <rect x="305" y="314" width="12" height="592" fill="#20284a"/><rect x="110" y="600" width="402" height="12" fill="#20284a"/>
+    <rect x="80" y="912" width="462" height="26" rx="6" fill="#3a2f55"/>
+    <rect x="80" y="912" width="462" height="7" rx="3" fill="#6a5a8a"/>
+  </g>`;
+  // moonlight shaft on the floor/wall
+  s += `<polygon points="110,906 512,906 760,1700 260,1700" fill="url(#shaft)" opacity="0.5"/>`;
+  // poster
+  s += `<g transform="rotate(-3 690 470)"><rect x="600" y="330" width="190" height="260" rx="6" fill="#e8553f"/>
+    <rect x="612" y="342" width="166" height="236" rx="3" fill="none" stroke="#ffd166" stroke-width="5"/>
+    <text x="695" y="440" font-family="InterBlack" font-size="44" fill="#fff6e0" text-anchor="middle">NO</text>
+    <text x="695" y="488" font-family="InterBlack" font-size="44" fill="#fff6e0" text-anchor="middle">DAYS</text>
+    <text x="695" y="536" font-family="InterBlack" font-size="44" fill="#ffd166" text-anchor="middle">OFF</text></g>`;
+  // floor
+  s += `<rect x="0" y="1290" width="1080" height="630" fill="url(#floor)"/>`;
+  for (let i = 0; i < 9; i++) { const y = 1290 + Math.pow(i / 8, 1.7) * 630; s += `<line x1="0" y1="${y}" x2="1080" y2="${y}" stroke="#2a1830" stroke-width="${2 + i * 0.6}" opacity="0.35"/>`; }
+  s += `<rect x="0" y="1278" width="1080" height="18" fill="#3b2540"/>`;
+  // rug
+  s += `<ellipse cx="470" cy="1600" rx="470" ry="150" fill="#5b3a7a"/><ellipse cx="470" cy="1600" rx="400" ry="118" fill="none" stroke="#8a5bb0" stroke-width="10"/>
+        <ellipse cx="470" cy="1600" rx="300" ry="82" fill="none" stroke="#7a4ea0" stroke-width="8"/>`;
+  return s;
+}
+function city() {
+  let s = '', seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let layer = 0; layer < 2; layer++) {
+    let x = 110;
+    while (x < 512) {
+      const w = 40 + rnd() * 60, h = (layer ? 140 : 220) + rnd() * (layer ? 160 : 230), top = 906 - h;
+      s += `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${layer ? '#2b3466' : '#1d2450'}"/>`;
+      if (layer) for (let wy = top + 14; wy < 896; wy += 22) for (let wx = x + 8; wx < x + w - 10; wx += 16) if (rnd() > 0.55) s += `<rect x="${wx}" y="${wy}" width="7" height="10" fill="#ffd37a" opacity="${0.5 + rnd() * 0.5}"/>`;
+      x += w + 4;
+    }
+  }
+  return s;
+}
+
+// ------------------------------------------------------------------ furniture
+function couch() {
+  let s = '';
+  s += shaded(rr(40, 1010, 760, 250, 70), '#7a2f4f', '#4e1c36', '#ff9e7a');                 // backrest
+  s += shaded(rr(60, 1170, 720, 170, 50), '#8e3a5c', '#5a2040', '#ffb08a');                 // seat
+  s += shaded(rr(0, 1110, 130, 290, 60), '#7a2f4f', '#4e1c36', '#ff9e7a');                  // arm L
+  s += shaded(rr(710, 1110, 130, 290, 60), '#7a2f4f', '#4e1c36', '#ffb08a');                // arm R
+  s += `<rect x="70" y="1395" width="26" height="40" rx="8" fill="#2a1424"/><rect x="745" y="1395" width="26" height="40" rx="8" fill="#2a1424"/>`;
+  s += shaded(rr(95, 1050, 150, 120, 46), '#f2b632', '#b07a12', '#fff0a8');                // cushion
+  return s;
+}
+function table() {
+  let s = '';
+  s += shaded(rr(250, 1560, 470, 40, 14), '#8a5a3c', '#5a3622', '#ffc99a');
+  s += `<rect x="285" y="1598" width="22" height="110" fill="#4a2c1c"/><rect x="665" y="1598" width="22" height="110" fill="#4a2c1c"/>`;
+  // open pizza box + slices
+  s += `<path d="M300,1560 L340,1500 L560,1500 L600,1560Z" fill="#e9d4ae"/><path d="M300,1560 L600,1560 L600,1568 L300,1568Z" fill="#c8a876"/>`;
+  s += `<ellipse cx="450" cy="1532" rx="118" ry="24" fill="#f0b23c"/><ellipse cx="450" cy="1530" rx="104" ry="19" fill="#e2502e"/>`;
+  for (const [x, y] of [[410, 1526], [470, 1536], [495, 1522], [430, 1538]]) s += `<ellipse cx="${x}" cy="${y}" rx="11" ry="5" fill="#a8283a"/>`;
+  s += `<rect x="620" y="1522" width="34" height="40" rx="6" fill="#3a8fe0"/><rect x="620" y="1522" width="34" height="9" rx="4" fill="#9fd0ff"/>`;  // soda can
+  return s;
+}
+function lamp() {
+  return `<rect x="955" y="700" width="14" height="590" fill="#2a2030"/><ellipse cx="962" cy="1292" rx="60" ry="14" fill="#2a2030"/>
+    <path d="M880,560 L1044,560 L1010,700 L914,700Z" fill="#ffd89a"/><path d="M880,560 L1044,560 L1040,575 L884,575Z" fill="#fff3d6"/>`;
+}
+
+// ------------------------------------------------------------------ BIX (sitting, eating, lazy)
+function bix(x, y) {   // x,y = hips
+  const SK = '#f6c9a4', SKs = '#d48f72', SKr = '#fff1dc';
+  const HO = '#f7b928', HOs = '#c27c12', HOr = '#fff0a0';
+  let s = `<g>`;
+  // sitting: thighs foreshortened toward camera, shins hang over the seat edge
+  s += `<ellipse cx="${x}" cy="${y + 268}" rx="150" ry="16" fill="#140a18" opacity="0.35"/>`;
+  s += `<ellipse cx="${x}" cy="${y + 62}" rx="190" ry="40" fill="#3a1028" opacity="0.55" filter="url(#soft)"/>`;   // seat sinks under him
+  s += shaded(limb([x - 52, y + 120], [x - 64, y + 215], 36, 31), '#4a6cc0', '#2f4686', '#9cc2ff');
+  s += shaded(limb([x + 52, y + 120], [x + 62, y + 215], 36, 31), '#4a6cc0', '#2f4686', '#9cc2ff');
+  s += shaded(ell(x - 54, y + 92, 66, 48), '#5a80d2', '#2f4686', '#a8ccff', { off: 16 });
+  s += shaded(ell(x + 54, y + 92, 66, 48), '#5a80d2', '#2f4686', '#a8ccff', { off: 16 });
+  s += `<ellipse cx="${x - 50}" cy="${y + 96}" rx="30" ry="20" fill="#c8deff" opacity="0.35"/><ellipse cx="${x + 58}" cy="${y + 96}" rx="30" ry="20" fill="#c8deff" opacity="0.35"/>`;
+  s += shaded(ell(x - 70, y + 238, 50, 28), '#3f7cf0', '#2550b0', '#b8d6ff') + `<rect x="${x - 120}" y="${y + 246}" width="100" height="17" rx="8" fill="#f4f4f4"/>`;
+  s += shaded(ell(x + 68, y + 238, 50, 28), '#3f7cf0', '#2550b0', '#b8d6ff') + `<rect x="${x + 18}" y="${y + 246}" width="100" height="17" rx="8" fill="#f4f4f4"/>`;
+  // hoodie body: pear
+  const body = `M${x - 120},${y + 40} C${x - 150},${y - 60} ${x - 120},${y - 190} ${x - 60},${y - 215} C${x - 20},${y - 230} ${x + 20},${y - 230} ${x + 60},${y - 215} C${x + 120},${y - 190} ${x + 150},${y - 60} ${x + 120},${y + 40} C${x + 60},${y + 70} ${x - 60},${y + 70} ${x - 120},${y + 40}Z`;
+  s += shaded(body, HO, HOs, HOr, { off: 30 });
+  s += `<path d="M${x - 80},${y - 40} q80,30 160,0 l-10,70 q-70,22 -140,0Z" fill="${HOs}" opacity="0.45"/>`;            // pocket
+  s += `<path d="M${x - 70},${y - 45} q70,26 140,0" fill="none" stroke="${HOr}" stroke-width="4" opacity="0.5"/>`;
+  // hood roll behind neck
+  s += shaded(`M${x - 95},${y - 205} C${x - 90},${y - 260} ${x + 90},${y - 260} ${x + 95},${y - 205} C${x + 60},${y - 180} ${x - 60},${y - 180} ${x - 95},${y - 205}Z`, '#e8a61c', HOs, HOr);
+  // drawstrings
+  s += `<path d="M${x - 28},${y - 200} q-6,60 -2,95" stroke="#fff6e8" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M${x + 28},${y - 200} q8,55 4,88" stroke="#fff6e8" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  // left arm resting on belly (viewer-left)
+  s += shaded(limb([x - 108, y - 160], [x - 70, y - 20], 40, 36), HO, HOs, HOr);
+  s += shaded(ell(x - 58, y - 10, 30, 26), SK, SKs, SKr);
+  // right arm up, holding pizza to the mouth
+  s += shaded(limb([x + 110, y - 160], [x + 150, y - 70], 40, 36), HO, HOs, HOr);
+  s += shaded(limb([x + 150, y - 70], [x + 92, y - 215], 36, 32), HO, HOs, HOr);
+  // head
+  const hx = x + 6, hy = y - 345;
+  s += shaded(ell(hx - 128, hy + 10, 26, 34), SK, SKs, SKr) + shaded(ell(hx + 128, hy + 10, 26, 34), SK, SKs, SKr);   // ears
+  s += shaded(`M${hx - 130},${hy - 10} C${hx - 135},${hy - 120} ${hx - 70},${hy - 150} ${hx},${hy - 150} C${hx + 70},${hy - 150} ${hx + 135},${hy - 120} ${hx + 130},${hy - 10} C${hx + 128},${hy + 80} ${hx + 80},${hy + 125} ${hx},${hy + 128} C${hx - 80},${hy + 125} ${hx - 128},${hy + 80} ${hx - 130},${hy - 10}Z`, SK, SKs, SKr, { off: 26 });
+  s += `<ellipse cx="${hx - 72}" cy="${hy + 52}" rx="28" ry="16" fill="#ff8a8a" opacity="0.45"/><ellipse cx="${hx + 76}" cy="${hy + 52}" rx="28" ry="16" fill="#ff8a8a" opacity="0.45"/>`;
+  // eyes: big, heavy lazy lids, looking at the pizza
+  for (const [ex, dir] of [[hx - 48, -1], [hx + 48, 1]]) {
+    s += `<ellipse cx="${ex}" cy="${hy + 4}" rx="36" ry="40" fill="#ffffff"/>
+      <circle cx="${ex + 12}" cy="${hy + 12}" r="19" fill="#6b3d1f"/><circle cx="${ex + 13}" cy="${hy + 13}" r="10" fill="#1a0f12"/>
+      <circle cx="${ex + 6}" cy="${hy + 4}" r="6" fill="#ffffff"/>
+      <path d="M${ex - 40},${hy + 2} C${ex - 40},${hy - 50} ${ex + 40},${hy - 50} ${ex + 40},${hy + 2} C${ex + 20},${hy - 6} ${ex - 20},${hy - 6} ${ex - 40},${hy + 2}Z" fill="${SK}"/>
+      <path d="M${ex - 38},${hy + 1} C${ex - 18},${hy - 7} ${ex + 18},${hy - 7} ${ex + 38},${hy + 1}" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M${ex - 30},${hy - 52} q30,${-10 + dir * 2} 60,4" stroke="#4a2a18" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  }
+  s += shaded(ell(hx + 4, hy + 50, 17, 14), '#f2b08e', '#d08a6c', null);
+  // chewing mouth, cheek stuffed
+  s += `<path d="M${hx - 30},${hy + 86} q34,18 62,-6" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="${hx + 52}" cy="${hy + 68}" rx="26" ry="20" fill="${SK}"/><circle cx="${hx + 10}" cy="${hy + 104}" r="4" fill="#e8582e"/>`;
+  // pizza slice (drawn over the face: it is at his mouth)
+  s += `<g transform="rotate(-28 ${x + 70} ${y - 255})">
+    <path d="M${x + 20},${y - 255} L${x + 150},${y - 300} L${x + 150},${y - 210}Z" fill="#f5c04a"/>
+    <path d="M${x + 30},${y - 255} L${x + 146},${y - 294} L${x + 146},${y - 216}Z" fill="#e8582e"/>
+    <circle cx="${x + 95}" cy="${y - 262}" r="11" fill="#a8283a"/><circle cx="${x + 122}" cy="${y - 240}" r="10" fill="#a8283a"/><circle cx="${x + 120}" cy="${y - 280}" r="9" fill="#a8283a"/>
+    <path d="M${x + 146},${y - 302} q14,46 0,92" stroke="#c98a2a" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <path d="M${x + 60},${y - 238} q4,26 -4,40" stroke="#ffd36a" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>`;
+  s += shaded(ell(x + 92, y - 222, 32, 28), SK, SKs, SKr);
+  // messy hair
+  const hair = `M${hx - 132},${hy - 20} C${hx - 150},${hy - 110} ${hx - 120},${hy - 175} ${hx - 40},${hy - 185} C${hx - 30},${hy - 215} ${hx + 20},${hy - 222} ${hx + 30},${hy - 190} C${hx + 70},${hy - 210} ${hx + 120},${hy - 180} ${hx + 115},${hy - 140} C${hx + 160},${hy - 120} ${hx + 150},${hy - 50} ${hx + 132},${hy - 20} C${hx + 120},${hy - 70} ${hx + 95},${hy - 85} ${hx + 70},${hy - 80} C${hx + 60},${hy - 60} ${hx + 30},${hy - 52} ${hx + 18},${hy - 70} C${hx},${hy - 48} ${hx - 40},${hy - 48} ${hx - 45},${hy - 72} C${hx - 70},${hy - 58} ${hx - 110},${hy - 60} ${hx - 132},${hy - 20}Z`;
+  s += shaded(hair, '#5a3420', '#3a2014', '#a8724a', { off: 18 });
+  s += `<path d="M${hx - 60},${hy - 150} q30,-18 60,-10" stroke="#a8724a" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.7"/>`;
+  return s + `</g>`;
+}
+
+// ------------------------------------------------------------------ BRUTUS (standing, curling, smug)
+function brutus(x, y) {   // x,y = feet centre
+  const SK = '#d9906a', SKs = '#a35f45', SKr = '#ffd2b0';
+  const TOP = '#e23b3b', TOPs = '#9c1f2a', TOPr = '#ff9c8a';
+  let s = `<g>`;
+  s += `<ellipse cx="${x}" cy="${y + 4}" rx="190" ry="20" fill="#140a18" opacity="0.4"/>`;
+  for (const sd of [-1, 1]) {
+    s += shaded(ell(x + sd * 84, y - 175, 46, 66), SKs, '#8a4a36', null);                             // calf (behind)
+    s += shaded(limb([x + sd * 70, y - 230], [x + sd * 72, y - 60], 50, 36), SK, SKs, SKr);       // shin
+    s += shaded(limb([x + sd * 62, y - 430], [x + sd * 70, y - 230], 82, 56), SK, SKs, SKr);      // thigh
+    s += `<ellipse cx="${x + sd * 68}" cy="${y - 232}" rx="30" ry="22" fill="${SKr}" opacity="0.25"/>`;   // kneecap
+  }
+  // shorts
+  s += shaded(`M${x - 125},${y - 560} L${x + 125},${y - 560} L${x + 140},${y - 370} L${x + 10},${y - 360} L${x},${y - 420} L${x - 10},${y - 360} L${x - 140},${y - 370}Z`, '#2c2c3a', '#16161f', '#7a7aa0');
+  // torso: inverted triangle
+  const tw = 260;   // half shoulder width
+  const torso = `M${x - tw},${y - 920} C${x - tw + 30},${y - 960} ${x + tw - 30},${y - 960} ${x + tw},${y - 920} C${x + tw + 10},${y - 800} ${x + 160},${y - 650} ${x + 120},${y - 555} L${x - 120},${y - 555} C${x - 160},${y - 650} ${x - tw - 10},${y - 800} ${x - tw},${y - 920}Z`;
+  s += shaded(torso, SK, SKs, SKr, { off: 30 });
+  // tank top
+  const tank = `M${x - 150},${y - 930} C${x - 120},${y - 860} ${x + 120},${y - 860} ${x + 150},${y - 930} L${x + 185},${y - 925} C${x + 175},${y - 820} ${x + 200},${y - 760} ${x + 150},${y - 700} C${x + 135},${y - 650} ${x + 130},${y - 600} ${x + 128},${y - 545} L${x - 128},${y - 545} C${x - 130},${y - 600} ${x - 135},${y - 650} ${x - 150},${y - 700} C${x - 200},${y - 760} ${x - 175},${y - 820} ${x - 185},${y - 925}Z`;
+  s += shaded(tank, TOP, TOPs, TOPr, { off: 26 });
+  s += `<path d="M${x - 115},${y - 800} q55,40 110,8 M${x + 5},${y - 792} q55,32 110,-8" stroke="${TOPs}" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.6"/>`;   // pec lines
+  s += `<text x="${x}" y="${y - 655}" font-family="InterBlack" font-size="42" fill="#fff3e8" text-anchor="middle" opacity="0.92">COACH</text>`;
+  // neck + traps
+  s += shaded(`M${x - 150},${y - 925} C${x - 90},${y - 990} ${x - 60},${y - 1010} ${x - 55},${y - 1050} L${x + 55},${y - 1050} C${x + 60},${y - 1010} ${x + 90},${y - 990} ${x + 150},${y - 925} C${x + 60},${y - 905} ${x - 60},${y - 905} ${x - 150},${y - 925}Z`, SK, SKs, SKr);
+  // left arm (viewer-left): fist on hip
+  s += shaded(ell(x - tw + 10, y - 900, 92, 84), SK, SKs, SKr);                                             // delt
+  s += shaded(limb([x - tw - 10, y - 870], [x - tw - 30, y - 700], 70, 56), SK, SKs, SKr);                // upper arm
+  s += shaded(limb([x - tw - 30, y - 700], [x - 140, y - 610], 54, 40), SK, SKs, SKr);                    // forearm to hip
+  s += shaded(ell(x - 140, y - 595, 46, 40), SK, SKs, SKr);
+  s += `<rect x="${x - 195}" y="${y - 650}" width="70" height="30" rx="12" transform="rotate(40 ${x - 160} ${y - 635})" fill="#ffffff"/>`;
+  // right arm (viewer-right): big curl, dumbbell near shoulder
+  s += shaded(ell(x + tw - 10, y - 900, 92, 84), SK, SKs, SKr);
+  s += shaded(limb([x + tw + 10, y - 880], [x + tw + 60, y - 700], 72, 60), SK, SKs, SKr);
+  s += shaded(ell(x + tw + 40, y - 800, 64, 70), SK, SKs, SKr);                                            // bicep peak
+  s += shaded(limb([x + tw + 60, y - 700], [x + tw + 10, y - 900], 56, 46), SK, SKs, SKr);
+  // dumbbell
+  s += `<g transform="rotate(-12 ${x + tw + 10} ${y - 930})">
+    <rect x="${x + tw - 90}" y="${y - 942}" width="200" height="24" rx="8" fill="#5a6070"/>
+    ${shaded(rr(x + tw - 120, y - 1000, 56, 140, 16), '#3a3f4e', '#22252f', '#8f98b0')}
+    ${shaded(rr(x + tw + 84, y - 1000, 56, 140, 16), '#3a3f4e', '#22252f', '#8f98b0')}
+  </g>`;
+  s += shaded(ell(x + tw + 8, y - 925, 48, 42), SK, SKs, SKr);
+  s += `<rect x="${x + tw - 30}" y="${y - 880}" width="80" height="34" rx="12" fill="#ffffff"/>`;
+  // head: small cranium, huge jaw
+  const hx = x + 4, hy = y - 1130;
+  s += shaded(ell(hx - 78, hy + 10, 18, 28), SK, SKs, SKr) + shaded(ell(hx + 78, hy + 10, 18, 28), SK, SKs, SKr);
+  s += shaded(`M${hx - 72},${hy - 40} C${hx - 76},${hy - 110} ${hx + 76},${hy - 110} ${hx + 72},${hy - 40} L${hx + 88},${hy + 60} C${hx + 86},${hy + 100} ${hx + 50},${hy + 112} ${hx},${hy + 112} C${hx - 50},${hy + 112} ${hx - 86},${hy + 100} ${hx - 88},${hy + 60}Z`, SK, SKs, SKr, { off: 20 });
+  s += `<path d="M${hx - 74},${hy - 50} C${hx - 76},${hy - 112} ${hx + 76},${hy - 112} ${hx + 74},${hy - 50} C${hx + 40},${hy - 70} ${hx - 40},${hy - 70} ${hx - 74},${hy - 50}Z" fill="#2a1a14"/>`;   // buzz cut
+  s += `<path d="M${hx - 78},${hy - 52} C${hx - 40},${hy - 74} ${hx + 40},${hy - 74} ${hx + 78},${hy - 52} L${hx + 80},${hy - 30} C${hx + 40},${hy - 50} ${hx - 40},${hy - 50} ${hx - 80},${hy - 30}Z" fill="#ffffff"/>`;   // headband
+  s += `<path d="M${hx - 50},${hy + 60} q50,30 100,0" fill="#9c5a40" opacity="0.35"/>`;                                       // stubble
+  for (const ex of [hx - 30, hx + 30]) s += `<ellipse cx="${ex}" cy="${hy + 2}" rx="15" ry="13" fill="#fff"/><circle cx="${ex - 3}" cy="${hy + 4}" r="8" fill="#2f6fd6"/><circle cx="${ex - 3}" cy="${hy + 4}" r="4" fill="#0e1020"/><circle cx="${ex - 6}" cy="${hy}" r="3" fill="#fff"/>
+     <path d="M${ex - 17},${hy - 2} q17,-10 34,0 l0,-6 q-17,-10 -34,0Z" fill="${SK}"/>`;
+  s += `<path d="M${hx - 50},${hy - 22} l38,8 M${hx + 50},${hy - 26} l-38,10" stroke="#2a1a14" stroke-width="10" stroke-linecap="round"/>`;   // one brow raised
+  s += shaded(`M${hx - 8},${hy + 6} L${hx - 12},${hy + 40} q12,8 24,0 L${hx + 8},${hy + 6}Z`, '#c97c58', '#a35f45', null, { off: 8 });
+  s += `<path d="M${hx - 30},${hy + 72} q30,6 52,-14" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>`;   // smirk
+  return s + `</g>`;
+}
+
+// ------------------------------------------------------------------ compose
+const W = 1080, H = 1920;
+let body = room() + lamp() + couch() + bix(400, 1215) + `<g transform="translate(895 1560) scale(0.8) translate(-895 -1560)">${brutus(895, 1560)}</g>` + table();
+// lamp glow, dust, god rays, grade
+let fx = `<circle cx="962" cy="640" r="380" fill="url(#lampglow)" style="mix-blend-mode:screen"/>
+  <rect width="${W}" height="${H}" fill="url(#warmside)" style="mix-blend-mode:soft-light"/>`;
+let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < 40; i++) { const px = 140 + rnd() * 600, py = 950 + rnd() * 700; fx += `<circle cx="${px}" cy="${py}" r="${1 + rnd() * 2.5}" fill="#dfe8ff" opacity="${0.2 + rnd() * 0.5}"/>`; }
+fx += `<rect width="${W}" height="${H}" fill="url(#vig)"/><rect width="${W}" height="${H}" filter="url(#grain)" opacity="0.08" style="mix-blend-mode:overlay"/>`;
+// caption sample
+fx += `<g font-family="InterBlack" font-size="108" text-anchor="middle"><text x="540" y="1840" fill="none" stroke="#120a18" stroke-width="22" stroke-linejoin="round">ONE <tspan>RULE:</tspan></text>
+  <text x="540" y="1840" fill="#ffffff">ONE <tspan fill="#ffd23f">RULE:</tspan></text></g>`;
+
+const defs = `<defs>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="soft2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2a4f"/><stop offset="1" stop-color="#34345e"/></linearGradient>
+  <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26306e"/><stop offset="1" stop-color="#7a5aa8"/></linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4a5e"/><stop offset="1" stop-color="#3a2238"/></linearGradient>
+  <linearGradient id="shaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8c8ff" stop-opacity="0.5"/><stop offset="1" stop-color="#b8c8ff" stop-opacity="0"/></linearGradient>
+  <radialGradient id="lampglow"><stop offset="0" stop-color="#ffcf80" stop-opacity="0.55"/><stop offset="1" stop-color="#ffcf80" stop-opacity="0"/></radialGradient>
+  <linearGradient id="warmside" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a50ff" stop-opacity="0.35"/><stop offset="1" stop-color="#ffa040" stop-opacity="0.45"/></linearGradient>
+  <radialGradient id="vig" cx="0.5" cy="0.45" r="0.75"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#05020a" stop-opacity="0.6"/></radialGradient>
+  ${D.join('\n')}
+</defs>`;
+document.getElementById('s').innerHTML = defs + body + fx;
+window.ready = true;
+</script>
+</body></html>
