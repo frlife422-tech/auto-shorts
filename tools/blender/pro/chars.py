@@ -114,6 +114,101 @@ def outfit(body, name, regions, solid=0.006, smooth=3, off_smooth=6, cuts=(), sp
     return ob
 
 
+def face_keys(body, eyes, extras=()):
+    """Procedural face shape keys on the sculpted head: 'jaw' (mouth open, for lip sync), 'blink', 'smile', 'brow_up'.
+    Measured on this mesh: mouth line z=1.624, chin z=1.58, nose tip z=1.655 (rest pose, metres)."""
+    MOUTH, HINGE = 1.624, Vector((0, 0.012, 1.648))
+    ev = [eyes.matrix_world @ v.co for v in eyes.data.vertices]
+    L = [v for v in ev if v.x > 0]; R = [v for v in ev if v.x < 0]
+    centers = [sum(L, Vector()) / len(L), sum(R, Vector()) / len(R)]
+    er = max((v - centers[0]).length for v in L)
+
+    # Which side of the mouth each vertex belongs to: geodesic (Dijkstra) distance from a chin seed vs a nose seed,
+    # inside the mouth region. The sculpt has separate upper/lower lip edges, so this splits the lips cleanly.
+    import heapq
+    me = body.data
+    reg = [i for i, v in enumerate(me.vertices) if abs(v.co.x) < 0.065 and 1.565 < v.co.z < 1.67 and v.co.y < 0.0]
+    rs = set(reg); adj = {i: [] for i in reg}
+    for e in me.edges:
+        a_, b_ = e.vertices
+        if a_ in rs and b_ in rs:
+            l = (me.vertices[a_].co - me.vertices[b_].co).length; adj[a_].append((b_, l)); adj[b_].append((a_, l))
+    def dij(seed):
+        s0 = min(reg, key=lambda i: (me.vertices[i].co - Vector(seed)).length)
+        dist = {s0: 0.0}; h = [(0.0, s0)]
+        while h:
+            d, u = heapq.heappop(h)
+            if d > dist.get(u, 9): continue
+            for w_, l in adj[u]:
+                nd = d + l
+                if nd < dist.get(w_, 9): dist[w_] = nd; heapq.heappush(h, (nd, w_))
+        return dist
+    dc, dn = dij((0, -0.085, 1.595)), dij((0, -0.1, 1.645))
+    lower = {i for i in reg if dc.get(i, 9) < dn.get(i, 9)}
+
+    def jaw(co, amt=1.0, idx=None):
+        if co.y > 0.03 or co.z < 1.5 or co.z > 1.66: return None
+        if idx is not None and idx in rs:
+            if idx not in lower: return None
+        elif co.z > 1.618: return None
+        w = min(1.0, max(0.0, (co.z - 1.5) / 0.05)) * min(1.0, max(0.0, (0.03 - co.y) / 0.04))
+        ang = math.radians(14) * w * amt
+        d = co - HINGE
+        return HINGE + Vector((d.x, d.y * math.cos(ang) - d.z * math.sin(ang), d.y * math.sin(ang) + d.z * math.cos(ang)))
+
+    def blink(co):
+        # upper-lid vertices sit in front of the eyeball, ~0.7-1.0 er from its centre: swing each down to the lash line
+        for c in centers:
+            d = co - c
+            if d.length < er * 1.25 and d.z > -er * 0.05 and -d.y > er * 0.2:
+                w = 1.0 if d.length < er * 1.05 else max(0.0, 1 - (d.length - er * 1.05) / (er * 0.2))
+                th = math.atan2(d.z, -d.y); r = math.hypot(d.z, d.y)
+                th2 = th - (th - (-0.12)) * w
+                return c + Vector((d.x, -r * math.cos(th2), r * math.sin(th2)))
+        return None
+
+    def smile(co):
+        if not (1.6 < co.z < 1.66 and co.y < -0.04): return None
+        for sx in (1, -1):
+            c = Vector((0.026 * sx, -0.08, 1.624)); d = (co - c).length
+            if d < 0.03:
+                w = (1 - d / 0.03) ** 2
+                return co + Vector((0.009 * sx, 0.004, 0.011)) * w
+        return None
+
+    def brow(co):
+        for c in centers:
+            d = co - (c + Vector((0, -0.005, er * 1.8)))
+            if d.length < er * 2.2 and co.y < c.y + 0.01:
+                return co + Vector((0, 0, 0.007)) * (1 - d.length / (er * 2.2)) ** 1.5
+        return None
+
+    mouth = mat('mouth', (0.05, 0.008, 0.01), rough=0.6)
+    body.data.materials.append(mouth); mi = len(body.data.materials) - 1
+    for f in body.data.polygons:   # the mouth cavity behind the lips
+        c = f.center
+        if -0.0735 < c.y < 0.0 and abs(c.x) < 0.032 and 1.598 < c.z < 1.64 and f.normal.y > -0.5:
+            f.material_index = mi
+    teeth = bpy.data.meshes.new('teeth'); vs, fs = [], []
+    for i in range(13):
+        t = (i / 12 - 0.5) * 2; x = t * 0.02; y = -0.0785 + 0.012 * t * t
+        vs += [(x, y, 1.6172), (x, y, 1.6236)]
+        if i: fs.append((2 * i - 2, 2 * i, 2 * i + 1, 2 * i - 1))
+    teeth.from_pydata(vs, [], fs); to = bpy.data.objects.new('teeth', teeth); body.users_collection[0].objects.link(to)
+    to.data.materials.append(mat('teeth', (0.9, 0.88, 0.82), rough=0.35))
+    vg = to.vertex_groups.new(name='Head'); vg.add(list(range(len(vs))), 1.0, 'REPLACE')
+    to.parent = body.parent; to.modifiers.new('arm', 'ARMATURE').object = body.parent
+    for ob in (body,) + tuple(extras):
+        if not ob.data.shape_keys: ob.shape_key_add(name='Basis')
+        mw = ob.matrix_world; inv = mw.inverted()
+        for name, fn in (('jaw', jaw), ('blink', blink), ('smile', smile), ('brow_up', brow)):
+            k = ob.shape_key_add(name=name, from_mix=False)
+            for i, v in enumerate(ob.data.vertices):
+                r = fn(mw @ v.co, idx=i) if (fn is jaw and ob is body) else fn(mw @ v.co)
+                if r is not None: k.data[i].co = inv @ r
+    return centers
+
+
 def bulge(body, center, radius, amount, axis=(0, -1, 0), front_only=True):
     c = Vector(center); ax = Vector(axis)
     for v in body.data.vertices:
@@ -123,7 +218,7 @@ def bulge(body, center, radius, amount, axis=(0, -1, 0), front_only=True):
         v.co += ax * amount * w
 
 
-def attach(objs, arm):
+def attach(objs, arm, material=None):
     """Re-target an imported rigged accessory (hair, brows) to our armature."""
     meshes = [o for o in objs if o.type == 'MESH']
     for o in objs:
@@ -132,6 +227,8 @@ def attach(objs, arm):
         mw = m.matrix_world.copy(); m.parent = arm; m.matrix_world = mw
         md = next((x for x in m.modifiers if x.type == 'ARMATURE'), None) or m.modifiers.new('arm', 'ARMATURE')
         md.object = arm
+        if material:
+            m.data.materials.clear(); m.data.materials.append(material)
     return meshes
 
 
@@ -147,6 +244,7 @@ def build(who, x=0.0):
     arm = next(o for o in objs if o.type == 'ARMATURE'); arm.name = who
     body = next(o for o in objs if o.type == 'MESH' and o.name.startswith('SuperHero'))
     brows = next(o for o in objs if o.name.startswith('Eyebrows'))
+    eyes = next(o for o in objs if o.name.startswith('Eyes'))
     body.name = who + '_body'
     skin = body.data.materials[0]
     # skin: lighter texture for Bix, subsurface for both
@@ -159,7 +257,7 @@ def build(who, x=0.0):
                 if n.type == 'TEX_IMAGE' and 'Dark' in (n.image.name if n.image else ''):
                     n.image = bpy.data.images.load(os.path.join(TEX, 'T_Superhero_Male_Ligh.png'))
     hair_col = (0.05, 0.025, 0.015) if who == 'brutus' else (0.09, 0.045, 0.02)
-    hm = mat(who + '_hair', hair_col, rough=0.55, sheen=0.3)
+    hm = mat(who + '_hair', hair_col, rough=0.5)
     brows.data.materials.clear(); brows.data.materials.append(hm)
 
     if who == 'brutus':
@@ -181,11 +279,11 @@ def build(who, x=0.0):
         foot_keep = lambda co, b: b.startswith(('foot', 'ball')) or (b.startswith('calf') and co.z < 0.13)
         sneaker(grow(body, 'brutus_shoes', foot_keep, 0.026, shoe, smooth=2), white)
         # headband + wristbands as rigid rings on bones
-        ring(arm, 'Head', (0, -0.005, 0.15), 0.098, 0.014, white, scale=(0.92, 1.08, 1.0))
+        band(arm, body, 1.745, 'Head', 0.011, white, pad=0.006, xmax=0.2, sq=1.6)
         for s in 'lr':
             ring(arm, 'lowerarm_' + s, ((0.035 if s == 'l' else -0.035), 0, 0), 0.04, 0.015, white, rot=(0, math.pi / 2, 0), at='tail')
-        attach(import_gltf(os.path.join(HAIR, 'Hair_Buzzed.gltf')), arm)
-        attach(import_gltf(os.path.join(HAIR, 'Hair_Beard.gltf')), arm)
+        attach(import_gltf(os.path.join(HAIR, 'Hair_Buzzed.gltf')), arm, hm)
+        attach(import_gltf(os.path.join(HAIR, 'Hair_Beard.gltf')), arm, hm)
     else:
         # soft belly + softer chest, then hoodie/jeans grown from it
         bulge(body, (0, -0.10, 1.04), 0.19, 0.12)
@@ -202,7 +300,10 @@ def build(who, x=0.0):
         foot_keep = lambda co, b: b.startswith(('foot', 'ball')) or (b.startswith('calf') and co.z < 0.12)
         sneaker(grow(body, 'bix_shoes', foot_keep, 0.03, shoe, smooth=2), mat('sole', (0.95, 0.95, 0.92), rough=0.6))
         ring(arm, 'neck_01', (0, 0.015, 0.0), 0.09, 0.036, yel, scale=(1.3, 1.25, 1.0))   # hood roll
-        attach(import_gltf(os.path.join(HAIR, 'Hair_SimpleParted.gltf')), arm)
+        attach(import_gltf(os.path.join(HAIR, 'Hair_SimpleParted.gltf')), arm, hm)
+    beard = [o for o in arm.children if o.type == 'MESH' and o.data.materials and o.data.materials[0] == hm and o != brows and 'Beard' in ''.join(m.name for m in [o.data] ) or (o.type == 'MESH' and 'Beard' in o.name)]
+    face_keys(body, eyes, extras=tuple(beard))
+    arm['face'] = [body.name] + [b.name for b in beard] + [brows.name]
     for o in arm.children:
         if o.type == 'MESH' and o.name.startswith(('Hair', 'Eyebrows')) and o != brows:
             o.data.materials.clear(); o.data.materials.append(hm)
@@ -295,3 +396,13 @@ def play(arm, act, offset=0):
     for bone in unkeyed:
         arm.pose.bones[bone].scale = (PROPORTIONS[arm.name][bone],) * 3
     return a
+
+
+def face(arm, frame, **vals):
+    """Keyframe face shape keys (jaw, blink, smile, brow_up) on the body and beard at a frame."""
+    for n in arm['face']:
+        ob = bpy.data.objects[n]
+        if not ob.data.shape_keys: continue
+        for k, v in vals.items():
+            kb = ob.data.shape_keys.key_blocks.get(k)
+            if kb: kb.value = v; kb.keyframe_insert('value', frame=frame)

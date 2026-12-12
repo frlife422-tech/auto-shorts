@@ -12,6 +12,21 @@ chars.play(bix, clips['Idle_Loop']); chars.play(bru, clips['Idle_Talking_Loop'])
 bix.rotation_euler.z = math.radians(-35); bru.rotation_euler.z = math.radians(30)
 bix.location.y = 0.1
 sc = bpy.context.scene; sc.render.fps = 24
+# --- faces: Brutus talks (jaw syllables), both blink
+import random
+rnd = random.Random(7)
+f = F0
+while f < F1:                                  # syllables: open 2-4 frames, close 1-3, pauses between phrases
+    n = rnd.randint(4, 9)
+    for _ in range(n):
+        chars.face(bru, f, jaw=0.0); chars.face(bru, f + 2, jaw=rnd.uniform(0.45, 1.0)); f += rnd.randint(3, 5)
+    chars.face(bru, f, jaw=0.0); f += rnd.randint(6, 12)
+for a, off, rest in ((bru, 11, 0.0), (bix, 30, 0.38)):       # Bix lives with heavy, sleepy lids
+    chars.face(a, F0, blink=rest); f = F0 + off
+    while f < F1:
+        chars.face(a, f - 1, blink=rest); chars.face(a, f + 1, blink=1.0); chars.face(a, f + 4, blink=rest); f += rnd.randint(55, 90)
+chars.face(bru, F0, brow_up=0.6, smile=0.3)
+chars.face(bix, F0, brow_up=0.0, smile=0.0)
 # --- set: back wall with window, side wall, wood floor, rug, couch, lamp
 def box(name, loc, dim, m):
     bpy.ops.mesh.primitive_cube_add(location=loc); o = bpy.context.object; o.name = name; o.scale = (dim[0] / 2, dim[1] / 2, dim[2] / 2)
