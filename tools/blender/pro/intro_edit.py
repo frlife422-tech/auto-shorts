@@ -125,7 +125,7 @@ def build():
         oldb = Clip(old12, 12.0, 0.1).frame()
         segs.append(('tb', 4.0, lambda: Clip(S('turn_brutus')), lambda im, t, o=oldb: (inset(im, o, t - 0.4, 'BEFORE'), chip(im, 'BRUTUS', (W - 360, 1500), t - 0.6, size=64), chip(im, 'the coach', (W - 330, 1610), t - 0.8, col=(255, 255, 255), size=40), im)[-1]))
     if have('turn_bix'):
-        oldx = Clip(old12, 42.0, 0.1).frame()
+        oldx = Clip(old12, 43.0, 0.1).frame()
         segs.append(('tx', 4.0, lambda: Clip(S('turn_bix')), lambda im, t, o=oldx: (inset(im, o, t - 0.4, 'BEFORE'), chip(im, 'BIX', (W - 240, 1500), t - 0.6, size=64), chip(im, 'the excuse expert', (W - 450, 1610), t - 0.8, col=(255, 255, 255), size=40), im)[-1]))
     # 6) the sets
     for n, lab in (('fly_apartment', 'THE APARTMENT'), ('fly_gym', 'IRON TEMPLE GYM')):
@@ -163,7 +163,7 @@ def build():
 def mix(cuts, tot):
     """Music bed + a few whooshes/hits on the cuts (no shrill sounds)."""
     music = os.path.join(ROOT, 'assets', 'music', 'gym.mp3'); sfx = os.path.join(ROOT, 'assets', 'sfx')
-    inputs = ['-i', OUTP + '.video.mp4', '-i', music]; filt = []; k = 2; mixes = ['[m]']
+    inputs = ['-i', OUTP + '.video.mp4', '-stream_loop', '-1', '-i', music]; filt = []; k = 2; mixes = ['[m]']   # bed loops: the edit outlasts the track
     filt.append(f"[1:a]atrim=0:{tot},afade=t=in:d=0.4,afade=t=out:st={tot - 1.2}:d=1.2,volume=0.55[m]")
     for name, t in cuts:
         snd = {'glitch': 'scratch', 'card': 'hit', 'street': 'whoosh', 'tb': 'whoosh', 'tx': 'whoosh', 'fly_apartment': 'whoosh', 'fly_gym': 'whoosh', 'end': 'riser'}.get(name)
@@ -173,7 +173,7 @@ def mix(cuts, tot):
         filt.append(f"[{k}:a]adelay={delay}|{delay},volume={0.5 if snd != 'hit' else 0.7}[s{k}]"); mixes.append(f'[s{k}]'); k += 1
     filt.append(f"{''.join(mixes)}amix=inputs={len(mixes)}:normalize=0,alimiter=limit=0.9[a]")
     subprocess.check_call(['ffmpeg', '-loglevel', 'error', '-y'] + inputs + ['-filter_complex', ';'.join(filt), '-map', '0:v', '-map', '[a]',
-                                                                              '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', OUTP])
+                                                                              '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', f'{tot:.3f}', OUTP])
     os.remove(OUTP + '.video.mp4')
 
 

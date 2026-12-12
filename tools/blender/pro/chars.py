@@ -485,6 +485,7 @@ def build(who, x=0.0):
     objs = [o for o in objs if o not in junk]
     for o in junk: bpy.data.objects.remove(o, do_unlink=True)
     arm = next(o for o in objs if o.type == 'ARMATURE'); arm.name = who
+    arm.rotation_mode = 'XYZ'   # glTF import leaves QUATERNION, which makes rotation_euler (turns, facing) a silent no-op
     body = next(o for o in objs if o.type == 'MESH' and o.name.startswith('SuperHero'))
     brows = next(o for o in objs if o.name.startswith('Eyebrows'))
     eyes = next(o for o in objs if o.name.startswith('Eyes'))
