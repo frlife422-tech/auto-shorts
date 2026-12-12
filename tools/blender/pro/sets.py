@@ -42,20 +42,34 @@ def emis(name, color, strength):
     nt.links.new(e.outputs[0], nt.nodes['Material Output'].inputs[0]); return m
 
 
+def _obj(name, verts, faces, loc, rot, m, smooth=True):
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.validate()
+    if smooth:
+        me.shade_smooth() if hasattr(me, 'shade_smooth') else [setattr(p, 'use_smooth', True) for p in me.polygons]
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    o.location = loc; o.rotation_euler = rot; me.materials.append(m)
+    return o
+
+
 def box(name, loc, dim, m, bevel=0.15, rot=(0, 0, 0)):
-    bpy.ops.mesh.primitive_cube_add(location=loc, rotation=rot); o = bpy.context.object; o.name = name
-    o.scale = (dim[0] / 2, dim[1] / 2, dim[2] / 2); bpy.ops.object.transform_apply(scale=True)
+    """Axis box of size dim centred at loc (built directly, no operators: fast with thousands of objects)."""
+    x, y, z = dim[0] / 2, dim[1] / 2, dim[2] / 2
+    v = [(-x, -y, -z), (x, -y, -z), (x, y, -z), (-x, y, -z), (-x, -y, z), (x, -y, z), (x, y, z), (-x, y, z)]
+    f = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    o = _obj(name, v, f, loc, rot, m, smooth=bool(bevel))
     if bevel:
-        bv = o.modifiers.new('bv', 'BEVEL'); bv.width = min(dim) * bevel; bv.segments = 3
-    o.data.materials.append(m)
-    for p in o.data.polygons: p.use_smooth = True
+        bv = o.modifiers.new('bv', 'BEVEL'); bv.width = min(dim) * bevel; bv.segments = 3; bv.harden_normals = False
+        if hasattr(bv, 'limit_method'): bv.limit_method = 'NONE'
     return o
 
 
 def cyl(name, loc, r, h, m, rot=(0, 0, 0), verts=32):
-    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, location=loc, rotation=rot, vertices=verts)
-    o = bpy.context.object; o.name = name; o.data.materials.append(m)
-    for p in o.data.polygons: p.use_smooth = True
+    n = verts; v = []
+    for zz in (-h / 2, h / 2):
+        for k in range(n):
+            a = 2 * math.pi * k / n; v.append((r * math.cos(a), r * math.sin(a), zz))
+    f = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))] + [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)]
+    o = _obj(name, v, f, loc, rot, m)
     o.modifiers.new('bv', 'BEVEL').width = min(r, h) * 0.12
     return o
 
@@ -519,3 +533,203 @@ def gym():
     light('AREA', 'skyfill', (0, 0, H - 0.3), 900, (0.9, 0.93, 1.0), 8.0, aim=(0, 0, 0))   # bounce from the ceiling
     return {'center': (0.0, 0.0), 'rack': (2.6, Y1 - 2.9), 'mirror': (X0 + 1.6, 0.0), 'treadmill': (-3.4, Y0 + 2.8), 'lockers': (X1 - 1.6, 0.0),
             'bounds': (X0, X1, Y0, Y1, H)}
+
+
+def hdri_world(name, strength=0.3, rot=0.0):
+    sc = bpy.context.scene; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; nt = w.node_tree
+    env = nt.nodes.new('ShaderNodeTexEnvironment')
+    env.image = bpy.data.images.load(os.path.join(os.path.dirname(MODELDIR), 'hdri', f'{name}_2k.hdr'), check_existing=True)
+    tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value[2] = math.radians(rot)
+    nt.links.new(tc.outputs['Generated'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], env.inputs['Vector'])
+    bg = nt.nodes['Background']; nt.links.new(env.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = strength
+
+
+def night_sky():
+    sc = bpy.context.scene; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; nt = w.node_tree; N = nt.nodes; L = nt.links
+    tc = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sep.inputs[0])
+    cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (0.05, 0.035, 0.06, 1); cr.color_ramp.elements[1].color = (0.004, 0.008, 0.03, 1)
+    cr.color_ramp.elements[0].position = 0.5; cr.color_ramp.elements[1].position = 0.75
+    L.new(sep.outputs['Z'], cr.inputs['Fac'])
+    st = N.new('ShaderNodeTexVoronoi'); st.inputs['Scale'].default_value = 400
+    th = N.new('ShaderNodeMath'); th.operation = 'LESS_THAN'; th.inputs[1].default_value = 0.035; L.new(st.outputs['Distance'], th.inputs[0])
+    mx = N.new('ShaderNodeMath'); mx.operation = 'MULTIPLY_ADD'; L.new(th.outputs[0], mx.inputs[0]); mx.inputs[1].default_value = 0.6
+    add = N.new('ShaderNodeMix'); add.data_type = 'RGBA'; add.blend_type = 'ADD'
+    A = next(k for k in add.inputs if k.name == 'A' and k.type == 'RGBA'); B = next(k for k in add.inputs if k.name == 'B' and k.type == 'RGBA')
+    R = next(k for k in add.outputs if k.name == 'Result' and k.type == 'RGBA')
+    L.new(cr.outputs['Color'], A); L.new(th.outputs[0], B); add.inputs['Factor'].default_value = 0.4
+    L.new(R, N['Background'].inputs['Color']); N['Background'].inputs['Strength'].default_value = 1.0
+
+
+def glassmat(name, img, strength, axis='x', flip=False, tint=(1, 1, 1)):
+    """Window glass showing an interior image (assets/generated) as emission, with dark glossy reflections on top.
+    The image is mapped by the object's Generated coordinates: axis 'x' for facades along X, 'y' for facades along Y."""
+    key = '%s_%s%s' % (name, axis, '_f' if flip else '')
+    if key in bpy.data.materials: return bpy.data.materials[key]
+    m = bpy.data.materials.new(key); m.use_nodes = True; nt = m.node_tree; bs = nt.nodes['Principled BSDF']
+    bs.inputs['Base Color'].default_value = (0.005, 0.006, 0.008, 1); bs.inputs['Roughness'].default_value = 0.04
+    tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Generated'], sp.inputs[0])
+    cb = nt.nodes.new('ShaderNodeCombineXYZ'); u = sp.outputs['X' if axis == 'x' else 'Y']
+    if flip:
+        inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0; nt.links.new(u, inv.inputs[1]); u = inv.outputs[0]
+    nt.links.new(u, cb.inputs['X']); nt.links.new(sp.outputs['Z'], cb.inputs['Y'])
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(GENDIR, img + '.png'), check_existing=True)
+    t.extension = 'EXTEND'; nt.links.new(cb.outputs[0], t.inputs[0])
+    mul = nt.nodes.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1.0
+    nt.links.new(t.outputs['Color'], mul.inputs[6]); mul.inputs[7].default_value = (*tint, 1)
+    nt.links.new(mul.outputs[2], bs.inputs['Emission Color']); bs.inputs['Emission Strength'].default_value = strength
+    return m
+
+
+def building(x0, width, floors, side, wall_m, rnd, shop=True, end=0, depth=8.0, front=6.0):
+    """One procedural street building. side=+1: north row (facade at y=front, facing -Y); -1: south row (facing +Y).
+    end=+-1: a cross-row building at x=+-(42) facing back down the street (x0 then runs along Y)."""
+    M = chars.mat
+    FH = 3.1; G = 3.6; H = G + floors * FH + 0.5
+    frame_m = bpy.data.materials.get('winframe') or M('winframe', (0.12, 0.1, 0.09), rough=0.5)
+    stone = bpy.data.materials.get('stonetrim') or texmat('stonetrim', 'brushed_concrete', scale=0.6, tint=(0.5, 0.47, 0.43))
+    dark = bpy.data.materials.get('wingl_dark') or M('wingl_dark', (0.01, 0.012, 0.018), rough=0.05)
+    ax = 'x' if end == 0 else 'y'; fl = (side == -1) if end == 0 else (end == 1)
+    lit = [[glassmat('win_warm%d' % v, 'win_warm%d' % v, 2.2, ax, fl) for v in range(3)],
+           [glassmat('win_cool%d' % v, 'win_cool%d' % v, 1.4, ax, fl) for v in range(2)],
+           [glassmat('win_tv%d' % v, 'win_tv%d' % v, 1.6, ax, fl) for v in range(3)]]
+    dark = glassmat('win_dark', 'win_warm1', 0.04, ax, fl)
+    metal = bpy.data.materials.get('blackmetal') or M('blackmetal', (0.04, 0.04, 0.045), rough=0.35)
+    objs = []
+
+    def B(name, u, v, z, du, dv, dz, m, bevel=0.0):
+        # u: along the facade, v: outward from the facade (towards the street), in local terms -> world
+        if end == 0:
+            loc = (u, side * (front - v) if side == 1 else -(front - v), z); dim = (du, dv, dz)
+        else:
+            loc = (end * (42.0 - v), u, z); dim = (dv, du, dz)
+        o = box(name, loc, dim, m, bevel=bevel); objs.append(o); return o
+    cu = x0 + width / 2
+    B('bld', cu, -depth / 2, H / 2, width - 0.02, depth, H, wall_m)
+    B('pilaster', x0 + 0.15, 0.06, H / 2, 0.3, 0.12, H, stone)
+    B('cornice', cu, 0.18, H - 0.25, width, 0.36, 0.3, stone, bevel=0.2)
+    B('cornice2', cu, 0.1, H - 0.55, width, 0.2, 0.12, stone, bevel=0.2)
+    B('groundband', cu, 0.08, G, width, 0.16, 0.22, stone, bevel=0.2)
+    n = max(2, int((width - 0.6) / 1.75)); step = (width - 0.6) / n
+    for f in range(floors):
+        zc = G + 0.25 + f * FH + 1.45
+        for k in range(n):
+            u = x0 + 0.3 + step * (k + 0.5)
+            r = rnd.random(); gm = rnd.choice(lit[0]) if r < 0.3 else rnd.choice(lit[1]) if r < 0.38 else rnd.choice(lit[2]) if r < 0.43 else dark
+            B('glass', u, 0.005, zc, 0.95, 0.01, 1.55, gm)
+            for du, dz, w_, h_ in ((-0.5, 0, 0.07, 1.65), (0.5, 0, 0.07, 1.65), (0, 0.8, 1.07, 0.07), (0, -0.8, 1.07, 0.07), (0, 0.2, 0.95, 0.05), (0, 0, 0.05, 1.55)):
+                B('wframe', u + du, 0.03, zc + dz, w_, 0.06, h_, frame_m)
+            B('sill', u, 0.08, zc - 0.88, 1.2, 0.16, 0.07, stone, bevel=0.2)
+            B('lintel', u, 0.05, zc + 0.95, 1.2, 0.1, 0.16, stone, bevel=0.1)
+            if gm in lit[0] and rnd.random() < 0.5:   # curtain behind a lit window
+                B('curt', u - 0.3, -0.04, zc + 0.1, 0.35, 0.01, 1.3, bpy.data.materials.get('wincurt') or M('wincurt', (0.6, 0.25, 0.15), rough=0.9))
+    if end == 0 and floors >= 4 and rnd.random() < 0.5:   # fire escape
+        fx = x0 + width * 0.3
+        for f in range(1, floors):
+            z = G + 0.25 + f * FH
+            B('fe_platform', fx, 0.55, z, 2.6, 1.0, 0.04, metal)
+            B('fe_rail', fx, 1.03, z + 0.5, 2.6, 0.03, 0.03, metal); B('fe_rail', fx, 1.03, z + 0.95, 2.6, 0.03, 0.03, metal)
+            for du in (-1.3, -0.65, 0, 0.65, 1.3):
+                B('fe_post', fx + du, 1.03, z + 0.5, 0.025, 0.025, 1.0, metal)
+            ld = B('fe_ladder', fx + 0.6, 0.55, z - FH / 2, 0.5, 0.06, FH * 1.05, metal)
+            ld.rotation_euler = (0, math.radians(32), 0) if end == 0 else (math.radians(32), 0, 0)
+    if end == 0:
+        B('downpipe', x0 + width - 0.25, 0.08, H / 2, 0.1, 0.1, H, metal)
+        if rnd.random() < 0.6:
+            u = x0 + 1.0 + rnd.random() * (width - 2.0); z = G + 0.25 + rnd.randint(0, floors - 1) * FH + 0.4
+            o = prop('exterior_aircon_unit', (u, side * (front - 0.25) if side == 1 else -(front - 0.25), z), 0 if side == 1 else 180, 0.45); objs.append(o)
+    # ground floor: shopfront (warm window or roller shutter) + entrance door
+    if shop:
+        r = rnd.random(); u = cu - 0.6
+        if r < 0.5:
+            sk = rnd.choice(('market', 'laundry', 'barber', 'bar'))
+            B('shopglass', u, 0.01, 1.9, min(4.0, width - 2.4), 0.02, 2.2, glassmat('shop_' + sk, 'shop_' + sk, 1.6, ax, fl))
+            for dd in (-0.5, 0.5): B('shopmull', u + dd * (min(4.0, width - 2.4) + 0.05), 0.04, 1.9, 0.08, 0.08, 2.3, frame_m)
+            B('shopframe', u, 0.04, 3.05, min(4.0, width - 2.4) + 0.1, 0.08, 0.1, frame_m)
+        else:
+            B('shutter_box', u, 0.15, 3.25, 3.2, 0.3, 0.35, metal)
+            sh = bpy.data.materials.get('shutter') or texmat('shutter', 'painted_metal_shutter', scale=0.8)
+            B('shutter', u, 0.04, 1.65, 3.1, 0.04, 3.0, sh)
+    B('door', x0 + width - 1.0, 0.02, 1.25, 1.1, 0.04, 2.3, frame_m, bevel=0.05)
+    B('door_lintel', x0 + width - 1.0, 0.08, 2.5, 1.4, 0.16, 0.18, stone, bevel=0.2)
+    B('step', x0 + width - 1.0, 0.25, 0.2, 1.5, 0.5, 0.12, stone, bevel=0.2)
+    return objs
+
+
+def street():
+    """Night downtown street: 6 m road along X, sidewalks, apartment facades on both sides (N faces -Y, S faces +Y),
+    street lamps, a pizzeria with a neon sign, hydrant, bins, utility boxes, parked covered car, manholes, a rat."""
+    M = chars.mat
+    asphalt = texmat('asphalt', 'asphalt_02', scale=0.25, tint=(0.6, 0.6, 0.62), rough_mul=0.55)
+    walk = texmat('sidewalk', 'concrete_pavement', scale=0.35, tint=(0.75, 0.74, 0.72))
+    curb_m = texmat('curb', 'brushed_concrete', scale=0.5, tint=(0.7, 0.7, 0.7))
+    L = 110.0
+    box('road', (0, 0, -0.05), (L, 6.0, 0.1), asphalt, bevel=0)
+    for sy in (1, -1):
+        box('sidewalk', (0, sy * 4.6, 0.07), (L, 3.2, 0.14), walk, bevel=0)
+        box('curb', (0, sy * 3.05, 0.075), (L, 0.18, 0.15), curb_m, bevel=0.2)
+        box('gutter', (0, sy * 2.85, 0.002), (L, 0.25, 0.004), M('gutter', (0.03, 0.03, 0.03), rough=0.2), bevel=0)
+    paint = M('roadpaint', (0.85, 0.8, 0.55), rough=0.6)
+    for k in range(-25, 26):
+        box('dash', (k * 4.0, 0, 0.002), (2.0, 0.12, 0.004), paint, bevel=0)
+    zebra = M('zebra', (0.9, 0.9, 0.88), rough=0.6)
+    for k in range(7):
+        box('zebra', (9.0, -2.4 + k * 0.8, 0.003), (2.6, 0.45, 0.006), zebra, bevel=0)
+    # buildings on both sides + cross rows closing both ends of the street
+    rnd = random.Random(21)
+    bricks = [texmat('brickA', 'red_brick_03', scale=0.5, tint=(0.85, 0.7, 0.62)), texmat('brickB', 'worn_brick_wall', scale=0.5, tint=(0.8, 0.75, 0.7)),
+              texmat('brickC', 'painted_brick', scale=0.5, tint=(0.62, 0.68, 0.6)), texmat('brickD', 'red_brick_03', scale=0.5, tint=(0.5, 0.38, 0.32))]
+    for side in (1, -1):
+        x = -40.0
+        while x < 40.0:
+            w_ = rnd.choice((6.0, 7.5, 9.0, 10.5))
+            if side == 1 and x < -2.0 < x + w_: w_ = max(w_, -2.0 - x + 4.0)    # keep the pizzeria inside one building
+            building(x, w_, rnd.randint(3, 6), side, rnd.choice(bricks), rnd, shop=not (side == 1 and x < -2.0 < x + w_))
+            x += w_
+    for ex in (-1, 1):
+        y = -26.0
+        while y < 26.0:
+            w_ = rnd.choice((7.5, 9.0, 10.5)); building(y, w_, rnd.randint(4, 7), 0, rnd.choice(bricks), rnd, end=ex); y += w_
+    # pizzeria shopfront on the north side: neon sign, warm window, roller shutter next door
+    sign = bpy.data.materials.new('pizzasign'); sign.use_nodes = True; nt = sign.node_tree
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(GENDIR, 'sign_pizzeria.png'), check_existing=True)
+    e = nt.nodes.new('ShaderNodeEmission'); e.inputs['Strength'].default_value = 3.0
+    nt.links.new(t.outputs['Color'], e.inputs['Color']); nt.links.new(e.outputs[0], nt.nodes['Material Output'].inputs[0])
+    bpy.ops.mesh.primitive_plane_add(size=1); sg = bpy.context.object; sg.scale = (3.6, 0.9, 1); sg.rotation_euler = (math.radians(90), 0, 0)
+    bpy.ops.object.transform_apply(rotation=True, scale=True); sg.location = (-2.0, 5.86, 3.25); sg.data.materials.append(sign)
+    box('sign_box', (-2.0, 5.93, 3.25), (3.75, 0.12, 1.0), M('signbox', (0.05, 0.03, 0.03), rough=0.4), bevel=0.1)
+    light('AREA', 'signglow', (-2.0, 5.4, 3.0), 160, (1.0, 0.7, 0.35), 3.0, aim=(-2.0, 3.0, 0.5))
+    box('shop_window', (-2.0, 5.985, 1.45), (3.4, 0.03, 1.9), glassmat('shop_pizzeria', 'shop_pizzeria', 2.0, 'x'), bevel=0)
+    for dx in (-1.75, 1.75, 0.0):
+        box('shop_mullion', (-2.0 + dx, 5.96, 1.45), (0.08, 0.06, 1.95), M('shopframe', (0.08, 0.05, 0.03), rough=0.4), bevel=0.2)
+    light('AREA', 'shoplight', (-2.0, 5.6, 1.6), 260, (1.0, 0.68, 0.38), 3.0, aim=(-2.0, 2.0, 0.2))
+    awning = M('awning', (0.55, 0.06, 0.05), rough=0.8, bump=0.3, sheen=0.4)
+    box('awning', (-2.0, 5.55, 2.65), (3.9, 1.1, 0.04), awning, bevel=0.1, rot=(math.radians(-18), 0, 0))
+
+    # street furniture
+    for k, lx in enumerate((-16.0, -6.0, 4.0, 14.0)):
+        prop('street_lamp_01', (lx, 3.45, 0.14), 180)
+        light('POINT', 'lamp', (lx, 3.3, 3.75), 300, (1.0, 0.6, 0.28), 0.15)
+        prop('street_lamp_01', (lx + 5.0, -3.45, 0.14), 0)
+        light('POINT', 'lamp', (lx + 5.0, -3.3, 3.75), 300, (1.0, 0.6, 0.28), 0.15)
+    prop('fire_hydrant', (1.3, 3.55, 0.14), 180, 0.5)
+    prop('metal_trash_can', (6.5, 5.6, 0.14), 0, 0.7)
+    prop('utility_box_01', (-7.5, 5.7, 0.14), 0); prop('utility_box_02', (10.5, -5.7, 0.14), 180)
+    prop('covered_car', (-11.0, 2.0, 0.0), 90)
+    prop('concrete_road_barrier', (16.0, 2.2, 0.0), 0)
+    prop('water_manhole_cover', (2.0, -0.8, 0.0), 0); prop('water_manhole_cover', (-14.0, 1.0, 0.0), 0)
+    prop('Barrel_01', (7.4, 5.7, 0.14), 0)
+    prop('cardboard_box_01', (7.0, 5.0, 0.14), 25); prop('cardboard_box_01', (7.3, 5.2, 0.48), -10, 0.8)
+    prop('street_rat', (6.2, 5.0, 0.14), 60, 1.6)
+    prop('modular_street_seating', (-14.0, -4.9, 0.14), 180, 0.7)
+    prop('exterior_aircon_unit', (5.5, 5.8, 4.2), 0, 0.6)
+    prop('security_camera_01', (2.5, 5.85, 3.0), 0)
+    for k in range(3):
+        pizza_box((7.8 + 0.02 * k, 5.6, 0.14 + 0.04 * k), 10 * k)
+    # puddles: low-roughness patches on the road that reflect the neon
+    wet = M('puddle', (0.02, 0.02, 0.025), rough=0.02)
+    for px, py, sx, sy in ((-1.5, 1.6, 2.2, 1.0), (4.0, -1.2, 1.4, 0.7), (-8.0, 0.6, 2.8, 1.2)):
+        bpy.ops.mesh.primitive_circle_add(vertices=24, radius=1, fill_type='NGON', location=(px, py, 0.003)); o = bpy.context.object
+        o.scale = (sx, sy, 1); o.data.materials.append(wet)
+    night_sky()
+    light('SUN', 'moon', (0, 0, 20), 0.15, (0.55, 0.65, 1.0), 0.02).rotation_euler = (math.radians(50), 0, math.radians(30))
+    return {'center': (0.0, 2.0), 'pizzeria': (-2.0, 4.6), 'alley': (6.8, 4.5), 'crosswalk': (9.0, 0.0), 'bounds': (-10.0, 10.0, -6.0, 6.0, 7.0)}
