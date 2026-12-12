@@ -91,6 +91,9 @@ jobs:
     needs: render
     if: always()
     runs-on: ubuntu-latest
+    concurrency:
+      group: renders-branch
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,7 +108,9 @@ jobs:
           git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
           mkdir -p /tmp/r && find got -name "*.mp4" -exec cp {} /tmp/r/ \;
           ls -la /tmp/r
+          # renders is a single history-less commit (force-pushed): old mp4s would otherwise pile up in git history forever
           git fetch origin renders || true
-          if git rev-parse --verify origin/renders >/dev/null 2>&1; then git checkout -B renders origin/renders; else git checkout --orphan renders; git rm -rfq .; fi
+          git checkout -q --orphan renders-new && git rm -rfq . && rm -rf renders
+          if git rev-parse --verify origin/renders >/dev/null 2>&1; then git checkout origin/renders -- renders 2>/dev/null || true; fi
           mkdir -p "renders/$JOBS" && cp /tmp/r/*.mp4 "renders/$JOBS/"
-          git add "renders/$JOBS" && git commit -qm "renders: $JOBS (run ${{ github.run_id }})" && git push -q origin renders
+          git add renders && git commit -qm "renders (latest: $JOBS, run ${{ github.run_id }})" && git push -qf origin renders-new:renders
