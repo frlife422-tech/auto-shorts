@@ -2,3 +2,7 @@ build/
 out/
 __pycache__/
 *.pyc
+assets/polyhaven/models/
+assets/polyhaven/hdri/
+assets/polyhaven/tex/
+assets/polyhaven/*.hdr

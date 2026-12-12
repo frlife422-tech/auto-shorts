@@ -391,7 +391,7 @@ def build(who, x=0.0):
         if o.type == 'MESH' and o.name.startswith(('Hair', 'Eyebrows')) and o != brows:
             o.data.materials.clear(); o.data.materials.append(hm)
     sd = body.modifiers.new('subd', 'SUBSURF'); sd.levels = 0; sd.render_levels = 1
-    arm.location.x = x
+    arm.location.x = x; arm.scale = (SIZE[who],) * 3
     return arm
 
 
@@ -449,8 +449,9 @@ def band(arm, body, z, bone, minor, material, pad=0.02, xmax=0.3, sq=1.0):
 
 PROPORTIONS = {
     'brutus': {'spine_03': 1.14, 'neck_01': 0.95, 'Head': 0.8, 'thigh_l': 1.06, 'thigh_r': 1.06, 'lowerarm_l': 1.06, 'lowerarm_r': 1.06},
-    'bix': {'Head': 1.28, 'spine_03': 0.96, 'thigh_l': 0.92, 'thigh_r': 0.92},
+    'bix': {'Head': 1.18, 'spine_03': 0.96, 'thigh_l': 0.92, 'thigh_r': 0.92},
 }
+SIZE = {'brutus': 1.08, 'bix': 0.95}   # whole-body scale: Brutus ~1.97 m and broad, Bix ~1.70 m
 
 
 def load_clips():
