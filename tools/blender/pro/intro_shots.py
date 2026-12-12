@@ -1,6 +1,6 @@
 # Shots for the "old look -> new look" intro. Usage: python3 intro_shots.py -- <shot> <outdir> <f0> <f1> [pct] [spp]
 #   turn_brutus / turn_bix : studio turntable of one character (camera orbits 300 deg over 96 frames)
-#   fly_apartment / fly_gym / fly_street : camera move through an empty set (72 frames)
+#   fly_apartment / fly_gym / fly_street / fly_pizzeria / fly_supermarket : camera move through an empty set (72 frames)
 # Frames are written as <outdir>/f_####.png (frame numbers kept, so chunks of one shot can be rendered on different machines).
 import bpy, sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
@@ -76,11 +76,15 @@ if SHOT.startswith('turn_'):
 elif SHOT.startswith('fly_'):
     which = SHOT[4:]
     getattr(sets, which)()
-    aim = empty('aim', (0, 0, 1)); cam = camera({'apartment': 20, 'gym': 22, 'street': 24}[which]); cam.constraints.new('TRACK_TO').target = aim
+    aim = empty('aim', (0, 0, 1)); cam = camera({'apartment': 20, 'gym': 22, 'street': 24, 'pizzeria': 20, 'supermarket': 22}[which]); cam.constraints.new('TRACK_TO').target = aim
     if which == 'apartment':   # from the front door corner, gliding towards the window, panning across the room
         path = [(0.0, (2.9, -2.6, 1.6), (0.0, 1.0, 1.3)), (0.5, (1.6, -1.6, 1.45), (-1.2, 2.0, 1.25)), (1.0, (0.4, -0.7, 1.35), (-2.6, 1.6, 1.1))]
     elif which == 'gym':       # low dolly along the platforms towards the racks and the neon
         path = [(0.0, (-5.5, -3.8, 0.9), (0.0, 2.0, 1.8)), (0.6, (-2.0, -2.0, 1.2), (2.6, 3.0, 1.6)), (1.0, (0.2, -0.8, 1.5), (3.5, 4.0, 2.2))]
+    elif which == 'pizzeria':  # in through the front, over the tables, ending on the glowing oven
+        path = [(0.0, (-3.6, -2.9, 1.75), (0.0, 2.2, 1.3)), (0.5, (-1.6, -1.3, 1.55), (1.4, 2.8, 1.3)), (1.0, (0.5, -0.1, 1.4), (2.5, 2.6, 1.1))]
+    elif which == 'supermarket':   # dolly down the centre aisle to the pizza freezer
+        path = [(0.0, (0.0, -4.2, 1.95), (0.0, 4.0, 1.3)), (0.5, (0.1, -1.2, 1.65), (0.0, 5.0, 1.0)), (1.0, (0.15, 2.4, 1.35), (0.0, 5.2, 0.7))]
     else:                      # crane down from the rooftops to Tony's Pizza
         path = [(0.0, (9.0, -1.0, 9.0), (-2.0, 5.0, 2.0)), (0.55, (4.0, 0.2, 4.5), (-2.0, 5.5, 2.4)), (1.0, (0.6, 1.2, 1.7), (-2.0, 5.8, 2.4))]
     key_path(cam, aim, path, 1, 72)

@@ -483,9 +483,10 @@ def bulge(body, center, radius, amount, axis=(0, -1, 0), front_only=True):
 
 def attach(objs, arm, material=None):
     """Re-target an imported rigged accessory (hair, brows) to our armature."""
-    meshes = [o for o in objs if o.type == 'MESH']
+    junk = [o for o in objs if o.name.startswith('Icosphere')]          # the asset files carry a 2 m placeholder sphere
+    meshes = [o for o in objs if o.type == 'MESH' and o not in junk]
     for o in objs:
-        if o.type == 'ARMATURE': bpy.data.objects.remove(o, do_unlink=True)
+        if o.type == 'ARMATURE' or o in junk: bpy.data.objects.remove(o, do_unlink=True)
     for m in meshes:
         mw = m.matrix_world.copy(); m.parent = arm; m.matrix_world = mw
         md = next((x for x in m.modifiers if x.type == 'ARMATURE'), None) or m.modifiers.new('arm', 'ARMATURE')
@@ -812,16 +813,30 @@ def play(arm, act, offset=0):
     return a
 
 
+def floor_height(x, y, ignore=(), top=0.6):
+    """Height of whatever walkable surface is under (x, y): ray straight down from `top`, skipping `ignore` objects."""
+    sc = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get(); o = Vector((x, y, top))
+    for _ in range(8):
+        hit, loc, nrm, idx, ob, _m = sc.ray_cast(dg, o, Vector((0, 0, -1)), distance=top + 1.0)
+        if not hit: return 0.0
+        if ob not in ignore and nrm.z > 0.5: return loc.z
+        o = loc - Vector((0, 0, 0.001))
+    return 0.0
+
+
 def ground(arm, frames=(1, 12, 24, 36, 48)):
-    """Plant the character: shift the armature so the lowest sole point over a few frames sits on the floor (z=0)."""
+    """Plant the character: shift the armature so the lowest sole point over a few frames (median) sits on the floor
+    under the feet (a raised sidewalk, a stage...). Call it after the set is built; with no set the floor is z=0."""
     sc = bpy.context.scene; cur = sc.frame_current; lows = []
     soles = [o for o in arm.children if o.name.startswith(('sole_', 'sneaker_'))]
     if not soles: return 0.0
+    mine = set(arm.children) | {arm}
     for f in frames:
         sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); m = 9.0
         for o in soles:
-            e = o.evaluated_get(dg); me = e.to_mesh(); mw = e.matrix_world
-            m = min(m, min((mw @ v.co).z for v in me.vertices)); e.to_mesh_clear()
+            e = o.evaluated_get(dg); me = e.to_mesh(); mw = e.matrix_world; ws = [mw @ v.co for v in me.vertices]; e.to_mesh_clear()
+            c = sum(ws, Vector()) / len(ws); fl = floor_height(c.x, c.y, mine)
+            m = min(m, min(w.z for w in ws) - fl)
         lows.append(m)
     sc.frame_set(cur); lows.sort(); dz = -lows[len(lows) // 2]   # the planted foot, median over the sampled frames
     arm.location.z += dz

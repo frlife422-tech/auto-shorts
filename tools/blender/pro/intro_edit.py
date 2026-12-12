@@ -1,6 +1,6 @@
 # Edit the "old look -> new look" intro (1080x1920, 30 fps) from rendered shots + old episodes.
 # Usage: python3 intro_edit.py <shots_dir> <out.mp4>
-#   shots_dir holds <shot>.mp4 files (turn_brutus, turn_bix, fly_street, fly_apartment, fly_gym, scene_gym, scene_street, scene_apartment);
+#   shots_dir holds <shot>.mp4 files (turn_brutus, turn_bix, fly_street, fly_apartment, fly_gym, fly_pizzeria, fly_supermarket, scene_gym, scene_pizzeria, scene_supermarket, scene_street);
 #   missing shots are skipped. Old-look footage comes from out/0012_en.mp4 and out/0011_en.mp4 (their burned-in captions are cropped/covered).
 import os, sys, subprocess, math, random
 import numpy as np
@@ -128,10 +128,10 @@ def build():
         oldx = Clip(old12, 43.0, 0.1).frame()
         segs.append(('tx', 4.0, lambda: Clip(S('turn_bix')), lambda im, t, o=oldx: (inset(im, o, t - 0.4, 'BEFORE'), chip(im, 'BIX', (W - 240, 1500), t - 0.6, size=64), chip(im, 'the excuse expert', (W - 450, 1610), t - 0.8, col=(255, 255, 255), size=40), im)[-1]))
     # 6) the sets
-    for n, lab in (('fly_apartment', 'THE APARTMENT'), ('fly_gym', 'IRON TEMPLE GYM')):
-        if have(n): segs.append((n, 3.0, (lambda n=n: Clip(S(n))), (lambda im, t, lab=lab: (chip(im, lab, (60, 1600), t - 0.3, size=60), im)[1])))
+    for n, lab in (('fly_apartment', 'THE APARTMENT'), ('fly_gym', 'IRON TEMPLE GYM'), ('fly_pizzeria', "TONY'S PIZZA"), ('fly_supermarket', 'FRESH MART')):
+        if have(n): segs.append((n, 2.4, (lambda n=n: Clip(S(n))), (lambda im, t, lab=lab: (chip(im, lab, (60, 1600), t - 0.3, size=60), im)[1])))
     # 7) acting in the sets
-    for n, d in (('scene_gym', 5.5), ('scene_apartment', 4.0)):
+    for n, d in (('scene_gym', 4.5), ('scene_pizzeria', 3.5), ('scene_supermarket', 3.5)):
         if have(n): segs.append((n, d, (lambda n=n: Clip(S(n))), lambda im, t: im))
     # 8) end card over the street scene
     if have('scene_street'):
@@ -166,15 +166,16 @@ def mix(cuts, tot):
     inputs = ['-i', OUTP + '.video.mp4', '-stream_loop', '-1', '-i', music]; filt = []; k = 2; mixes = ['[m]']   # bed loops: the edit outlasts the track
     filt.append(f"[1:a]atrim=0:{tot},afade=t=in:d=0.4,afade=t=out:st={tot - 1.2}:d=1.2,volume=0.55[m]")
     for name, t in cuts:
-        snd = {'glitch': 'scratch', 'card': 'hit', 'street': 'whoosh', 'tb': 'whoosh', 'tx': 'whoosh', 'fly_apartment': 'whoosh', 'fly_gym': 'whoosh', 'end': 'riser'}.get(name)
+        snd = {'glitch': 'scratch', 'card': 'hit', 'street': 'whoosh', 'tb': 'whoosh', 'tx': 'whoosh', 'fly_apartment': 'whoosh', 'fly_gym': 'whoosh', 'fly_pizzeria': 'whoosh', 'fly_supermarket': 'whoosh', 'end': 'riser'}.get(name)
         if not snd: continue
         inputs += ['-i', os.path.join(sfx, snd + '.mp3')]
         delay = max(0, int((t - (0.25 if snd == 'whoosh' else 0.0)) * 1000))
         filt.append(f"[{k}:a]adelay={delay}|{delay},volume={0.5 if snd != 'hit' else 0.7}[s{k}]"); mixes.append(f'[s{k}]'); k += 1
-    filt.append(f"{''.join(mixes)}amix=inputs={len(mixes)}:normalize=0,alimiter=limit=0.9[a]")
+    filt.append(f"{''.join(mixes)}amix=inputs={len(mixes)}:normalize=0[a]")
     subprocess.check_call(['ffmpeg', '-loglevel', 'error', '-y'] + inputs + ['-filter_complex', ';'.join(filt), '-map', '0:v', '-map', '[a]',
                                                                               '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', f'{tot:.3f}', OUTP])
     os.remove(OUTP + '.video.mp4')
+    sys.path.insert(0, os.path.join(ROOT, 'tools')); import loudnorm2; print('loudness', loudnorm2.normalize(OUTP))   # -14 LUFS, true peak <= -1.5
 
 
 if __name__ == '__main__':

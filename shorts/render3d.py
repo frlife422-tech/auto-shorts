@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 
 from . import fx as fxplan
-from .render import FPS, H, ROOT, SR, W, Renderer
+from .render import FPS, H, ROOT, SR, W, Renderer, _loudnorm
 
 ENGINE = ROOT / "engine3d"
 
@@ -146,5 +146,6 @@ def render_episode_3d(ep_path: Path, lang: str, out: Path, preview_seconds: floa
     enc.stdin.close()
     if enc.wait() != 0:
         raise RuntimeError("ffmpeg failed")
+    _loudnorm(out)
     print(f"rendered {out} ({total - start_seconds:.1f}s)")
     return out

@@ -277,5 +277,15 @@ def render_episode(ep_path: Path, lang: str, out: Path, preview_seconds: float |
     proc.stdin.close()
     if proc.wait() != 0:
         raise RuntimeError("ffmpeg failed")
+    _loudnorm(out)
     print(f"rendered {out} ({total:.1f}s)")
     return out
+
+
+def _loudnorm(path):
+    """Two-pass loudness normalisation to -14 LUFS / true peak <= -1.5 dBTP (tools/loudnorm2.py)."""
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import loudnorm2
+    i, tp = loudnorm2.normalize(str(path))
+    print(f"  loudness {i} LUFS / {tp} dBTP -> -14 LUFS")
