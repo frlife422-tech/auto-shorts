@@ -88,7 +88,15 @@ area('key', (-2.2, -3.0, 3.2), 650, 2.5, (1.0, 0.93, 0.85))
 area('rim', (2.5, 2.2, 2.6), 700, 1.5, (0.7, 0.8, 1.0))
 area('fill', (2.8, -2.5, 1.2), 250, 3.0, (0.95, 0.95, 1.0))
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
-w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.25, 0.27, 0.32, 1); w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.6
+bg = w.node_tree.nodes['Background']
+import os
+hdri = os.environ.get('HDRI')
+if hdri:   # CC0 Poly Haven HDRI as image-based light: soft realistic reflections and bounce
+    env = w.node_tree.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(hdri)
+    w.node_tree.links.new(env.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = float(os.environ.get('HDRI_STRENGTH', '0.8'))
+    for nm in ('key', 'fill'): bpy.data.objects[nm].data.energy *= 0.55
+else:
+    bg.inputs['Color'].default_value = (0.25, 0.27, 0.32, 1); bg.inputs['Strength'].default_value = 0.6
 
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = samples; sc.cycles.use_denoising = True
 sc.render.resolution_x, sc.render.resolution_y = 600, 1000

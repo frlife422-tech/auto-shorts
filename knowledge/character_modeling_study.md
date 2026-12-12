@@ -22,3 +22,15 @@ User verdict on prototype v1: "muito básico", and the bodies were bad, Brutus's
 - Mouth: shape keys / visemes for lip sync. Brow shapes per emotion.
 - Bix: softer hair clumps (the current cones are too spiky), a visible hood, fabric folds at the elbows and waist.
 - Brutus: temple hair artifacts under the headband, a less stiff neck/trap transition.
+
+## References studied 2026-12-12 (user links)
+- **Reel "Claude can build 3D worlds" (five free tools):** MapAnything (photos → 3D scene), Blender MCP (Claude drives the Blender UI), Hunyuan3D (photo → 3D model), UniRig (AI auto-rig), Poly Haven (CC0 HDRIs, textures, models). For us:
+  - We already script Blender headless with bpy, which is what Blender MCP gives you without the UI.
+  - We build our own skeleton because we know every joint, so UniRig isn't needed.
+  - Hunyuan3D and MapAnything need a GPU or paid credits. They might be useful later for props, with permission.
+  - **Poly Haven is the immediate win:** it is CC0 and now allowed in the environment. `sheet.py` takes `HDRI=` (studio_small_09 for model sheets). Next, its textures go into the sets (wood floors, plaster, fabric).
+- **Carousel "15 Blender add-ons":** BlenderKit, HardOps/BoxCutter, Quick Fur, DecalMachine, UVPackmaster, MESHmachine, Curvy 3D, MACHIN3tools, Node Wrangler, KIT OPS, Lighter, Simply Cloth, Spring Bones, Disarray, Animax. Most target interactive hard-surface/game work, and several are paid add-ons despite the "free" title. What transfers to code:
+  - **Spring bones:** secondary motion (Bix's hair and hood strings, Brutus's pecs) as a spring filter on bones.
+  - **Quick Fur / curve hair:** a possible upgrade for Bix's hair.
+  - **Cloth simulation:** the built-in cloth sim could drape the hoodie per pose.
+  - **Scatter (geometry nodes):** set dressing.
