@@ -26,6 +26,10 @@ MODELS = [
     'rollershutter_window_01', 'utility_box_01', 'covered_car', 'concrete_road_barrier', 'water_manhole_cover', 'security_light',
     'exterior_aircon_unit', 'modular_metal_gutter', 'Barrel_01', 'street_rat', 'modular_street_seating', 'security_camera_01',
     'modular_airduct_rectangular_01', 'utility_box_02',
+    # pizzeria interior / supermarket
+    'round_wooden_table_01', 'dining_chair_02', 'painted_wooden_chair_01', 'wine_bottles_01', 'wine_barrel_01', 'potted_plant_02',
+    'wooden_crate_01', 'wooden_crate_02', 'food_apple_01', 'food_lime_01', 'food_avocado_01', 'food_pears_asian_01', 'food_kiwi_01',
+    'plastic_crate_01', 'russian_food_cans_01', 'long_life_food', 'wicker_basket_01', 'trashbag', 'brass_pan_01',
 ]
 HDRIS = []   # filled from the command line list below if wanted
 

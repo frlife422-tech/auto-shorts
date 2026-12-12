@@ -1,21 +1,29 @@
-# Set QA: 6 wide views (N, E, S, W from the centre, a high corner, the ceiling). Usage: python3 setview.py -- <set> <out_prefix> [spp]
+# Set QA: render a contact sheet of a set from 4 views (no characters). Usage: python3 setview.py -- <set> <out.png> [pct] [spp]
 import bpy, sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
 A = sys.argv[sys.argv.index('--') + 1:]
-NAME, OUT = A[0], A[1]; SPP = int(A[2]) if len(A) > 2 else 16
+SET, OUT = A[0], A[1]; PCT = int(A[2]) if len(A) > 2 else 25; SPP = int(A[3]) if len(A) > 3 else 16
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import sets
-info = getattr(sets, NAME)()
-X0, X1, Y0, Y1, H = info['bounds']
-cx, cy = info['center']
+from PIL import Image
+sp = getattr(sets, SET)(); X0, X1, Y0, Y1, H = sp['bounds']; cx, cy = sp['center']
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True
-sc.render.resolution_x, sc.render.resolution_y = 960, 540
+sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1080, 1920, PCT
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'
-cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam
-eye = min(1.55, H - 0.3)
-views = [('N', (cx, cy - 0.5, eye), (90, 0, 0), 18), ('E', (cx - 0.5, cy, eye), (90, 0, -90), 18), ('S', (cx, cy + 0.5, eye), (90, 0, 180), 18),
-         ('W', (cx + 0.5, cy, eye), (90, 0, 90), 18), ('corner', (X1 - 0.3, Y0 + 0.3, H - 0.25), (62, 0, 40), 14), ('up', (cx, cy, 1.0), (180 - 25, 0, 0), 14)]
-for n, loc, rot, lens in views:
-    cam.location = loc; cam.rotation_euler = tuple(math.radians(r) for r in rot); cd.lens = lens
-    sc.render.filepath = f'{OUT}_{n}.png'; bpy.ops.render.render(write_still=True)
+views = [((cx, Y0 + 0.4, 1.5), (cx, Y1, 1.3), 18), ((cx, Y1 - 0.5, 1.6), (cx, Y0, 1.2), 18),
+         ((X0 + 0.5, Y0 + 0.5, H - 0.4), (cx, cy + 1, 0.8), 16), ((cx + 0.2, cy - 2.6, 1.45), (cx, cy + 0.5, 1.2), 32)]
+for k, (spot, ) in enumerate([(v,) for v in sp if v not in ('bounds', 'center')]):
+    if len(views) >= 6: break
+    x, y = sp[spot]; views.append(((x + 0.3, y - 2.4, 1.5), (x, y + 0.5, 1.2), 28))
+tiles = []
+for k, (loc, aim, lens) in enumerate(views):
+    cd = bpy.data.cameras.new('c%d' % k); cd.lens = lens; c = bpy.data.objects.new('c%d' % k, cd); sc.collection.objects.link(c)
+    t = bpy.data.objects.new('t%d' % k, None); sc.collection.objects.link(t); t.location = aim; c.location = loc
+    c.constraints.new('TRACK_TO').target = t; sc.camera = c
+    f = OUT + '.%d.png' % k; sc.render.filepath = f; bpy.ops.render.render(write_still=True); tiles.append(f)
+ims = [Image.open(f) for f in tiles]; w, h = ims[0].size
+sheet = Image.new('RGB', (w * len(ims), h))
+for k, im in enumerate(ims): sheet.paste(im, (k * w, 0))
+sheet.save(OUT); [os.remove(f) for f in tiles]
+print('sheet', OUT, len(ims))

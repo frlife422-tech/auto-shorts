@@ -1,4 +1,4 @@
-# Test clip: Brutus lectures, Bix stands bored. Usage: [SET=apartment|gym|street] python3 clip.py -- outdir start end [pct] [samples]
+# Test clip: Brutus lectures, Bix stands bored. Usage: [SET=apartment|gym|street|pizzeria|supermarket] python3 clip.py -- outdir start end [pct] [samples]
 import bpy, sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
 A = sys.argv[sys.argv.index('--') + 1:]
@@ -8,7 +8,7 @@ import chars
 M = chars.mat
 clips = chars.load_clips()
 SET = os.environ.get('SET', 'apartment')
-SPOT = {'apartment': (0.3, 0.15), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25)}[SET]     # where the pair stands; camera looks +Y
+SPOT = {'apartment': (0.3, 0.15), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25), 'pizzeria': (-1.2, 0.75), 'supermarket': (0.0, 0.3)}[SET]     # where the pair stands; camera looks +Y
 bix = chars.build('bix', x=SPOT[0] + 0.45); bru = chars.build('brutus', x=SPOT[0] - 0.45)
 for a in (bix, bru): a.location.y = SPOT[1]
 chars.play(bix, clips['Idle_Loop']); chars.play(bru, clips['Idle_Talking_Loop'])
@@ -41,7 +41,7 @@ def light(kind, name, loc, energy, color, size=1.0, aim=(0, 0.2, 1.3)):
     o = bpy.data.objects.new(name, l); sc.collection.objects.link(o); o.location = loc
     t = bpy.data.objects.new(name + '_aim', None); sc.collection.objects.link(t); t.location = aim
     o.constraints.new('TRACK_TO').target = t; return o
-sx, sy = SPOT; K = {'apartment': 1.0, 'gym': 1.3, 'street': 0.8}[SET]                 # character light rig, follows the spot
+sx, sy = SPOT; K = {'apartment': 1.0, 'gym': 1.3, 'street': 0.8, 'pizzeria': 0.9, 'supermarket': 0.55}[SET]                 # character light rig, follows the spot
 light('AREA', 'key', (sx + 1.8, sy - 2.0, 2.5), 150 * K, (1.0, 0.84, 0.7), 1.0, aim=(sx, sy, 1.3))
 light('AREA', 'rim', (sx + 0.4, sy + 1.5, 2.6), 110 * K, (0.6, 0.72, 1.0), 0.8, aim=(sx, sy + 0.1, 1.6))
 light('AREA', 'fill', (sx - 2.0, sy - 2.6, 1.4), 18 * K, (0.7, 0.75, 1.0), 3.0, aim=(sx, sy, 1.2))

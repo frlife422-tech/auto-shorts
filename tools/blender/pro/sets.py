@@ -562,16 +562,17 @@ def night_sky():
 
 def glassmat(name, img, strength, axis='x', flip=False, tint=(1, 1, 1)):
     """Window glass showing an interior image (assets/generated) as emission, with dark glossy reflections on top.
-    The image is mapped by the object's Generated coordinates: axis 'x' for facades along X, 'y' for facades along Y."""
+    The image is mapped by the object's Generated coordinates: axis 'x' for facades along X, 'y' for facades along Y,
+    'top' for horizontal glass (u = X, v = Y)."""
     key = '%s_%s%s' % (name, axis, '_f' if flip else '')
     if key in bpy.data.materials: return bpy.data.materials[key]
     m = bpy.data.materials.new(key); m.use_nodes = True; nt = m.node_tree; bs = nt.nodes['Principled BSDF']
     bs.inputs['Base Color'].default_value = (0.005, 0.006, 0.008, 1); bs.inputs['Roughness'].default_value = 0.04
     tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Generated'], sp.inputs[0])
-    cb = nt.nodes.new('ShaderNodeCombineXYZ'); u = sp.outputs['X' if axis == 'x' else 'Y']
+    cb = nt.nodes.new('ShaderNodeCombineXYZ'); u = sp.outputs['Y' if axis == 'y' else 'X']
     if flip:
         inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0; nt.links.new(u, inv.inputs[1]); u = inv.outputs[0]
-    nt.links.new(u, cb.inputs['X']); nt.links.new(sp.outputs['Z'], cb.inputs['Y'])
+    nt.links.new(u, cb.inputs['X']); nt.links.new(sp.outputs['Y' if axis == 'top' else 'Z'], cb.inputs['Y'])
     t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(GENDIR, img + '.png'), check_existing=True)
     t.extension = 'EXTEND'; nt.links.new(cb.outputs[0], t.inputs[0])
     mul = nt.nodes.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1.0
@@ -740,3 +741,300 @@ def street():
     night_sky()
     light('SUN', 'moon', (0, 0, 20), 0.15, (0.55, 0.65, 1.0), 0.02).rotation_euler = (math.radians(50), 0, math.radians(30))
     return {'center': (0.0, 2.0), 'pizzeria': (-2.0, 4.6), 'alley': (6.8, 4.5), 'crosswalk': (9.0, 0.0), 'bounds': (-10.0, 10.0, -6.0, 6.0, 7.0)}
+
+
+def checker_floor(name, a, b, tile=0.3, rough=0.22):
+    """Classic checkerboard tile floor (procedural, glossy) with faint grout and smudge variation."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links; p = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord'); ck = N.new('ShaderNodeTexChecker'); ck.inputs['Scale'].default_value = 1.0 / tile
+    ck.inputs['Color1'].default_value = (*a, 1); ck.inputs['Color2'].default_value = (*b, 1)
+    L.new(tc.outputs['Object'], ck.inputs['Vector']); L.new(ck.outputs['Color'], p.inputs['Base Color'])
+    ns = N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 3.0; L.new(tc.outputs['Object'], ns.inputs['Vector'])
+    mr = N.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = rough * 0.6; mr.inputs['To Max'].default_value = rough * 1.8
+    L.new(ns.outputs['Fac'], mr.inputs['Value']); L.new(mr.outputs['Result'], p.inputs['Roughness'])
+    return m
+
+
+def pizza_pie(loc, r=0.2, rz=0.0):
+    """A whole pizza: crust ring, cheese, pepperoni."""
+    M = chars.mat
+    crust = bpy.data.materials.get('crust') or M('crust', (0.78, 0.5, 0.22), rough=0.75, bump=0.5)
+    cheese = bpy.data.materials.get('cheese') or M('cheese', (0.98, 0.78, 0.32), rough=0.45, sss=0.2)
+    pep = bpy.data.materials.get('pep') or M('pep', (0.62, 0.1, 0.06), rough=0.5)
+    bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=0.018, location=(loc[0], loc[1], loc[2] + 0.014)); t = bpy.context.object
+    t.scale = (1, 1, 0.8); t.data.materials.append(crust); [setattr(p, 'use_smooth', True) for p in t.data.polygons]
+    cyl('cheese', (loc[0], loc[1], loc[2] + 0.012), r - 0.004, 0.014, cheese, verts=40)
+    rnd = random.Random(int(loc[0] * 100 + loc[1] * 10))
+    for k in range(9):
+        a = rnd.uniform(0, 6.28); d = rnd.uniform(0.0, r - 0.05)
+        cyl('pep', (loc[0] + d * math.cos(a), loc[1] + d * math.sin(a), loc[2] + 0.02), 0.022, 0.004, pep, verts=16)
+
+
+def pizzeria():
+    """Tony's Pizza, inside. 9 x 7 m, 3.2 m ceiling. Camera usually looks north (+Y).
+    N: counter (pizza on a stand, register, boxes), brick wood-fired oven glowing, chalk menus, wine shelf, pendants.
+    E: two red booths with checkered tables. W: entrance door + street window. S: wine barrel, plant, posters, neon OPEN.
+    Black/cream checker floor, brick wainscot, cream plaster, dark wood beams."""
+    M = chars.mat; sc = bpy.context.scene
+    X0, X1, Y0, Y1, H = -4.5, 4.5, -3.5, 3.5, 3.2
+    plaster = texmat('pz_plaster', 'painted_plaster_wall', scale=0.6, tint=(0.86, 0.74, 0.56), nrm=0.5)
+    floor = checker_floor('pz_floor', (0.86, 0.82, 0.72), (0.05, 0.05, 0.05))
+    ceil = texmat('pz_ceil', 'white_plaster_02', scale=0.5, tint=(0.55, 0.45, 0.36))
+    wood = texmat('pz_wood', 'kitchen_wood', scale=1.0, tint=(0.42, 0.26, 0.15))
+    brick = texmat('pz_brick', 'red_brick_03', scale=0.7, tint=(0.95, 0.8, 0.75))
+    room(X0, X1, Y0, Y1, H, plaster, floor, ceil, wood, holes=[((X0 - 0.075, -1.6, 1.1), (0.5, 1.0, 2.2)), ((X0 - 0.075, 1.0, 1.6), (0.5, 2.2, 1.5))])
+    # brick wainscot (1.1 m) on every wall + wood cap
+    for nm, loc, dim in (('wn', (0, Y1 - 0.03, 0.55), (X1 - X0, 0.06, 1.1)), ('ws', (0, Y0 + 0.03, 0.55), (X1 - X0, 0.06, 1.1)),
+                         ('we', (X1 - 0.03, 0, 0.55), (0.06, Y1 - Y0, 1.1))):
+        box('wains_' + nm, loc, dim, brick, bevel=0)
+    for (y0_, y1_) in ((Y0, -2.15), (-1.05, -0.15), (2.15, Y1)):          # west wall: around the door and the window
+        box('wains_w', (X0 + 0.03, (y0_ + y1_) / 2, 0.55), (0.06, y1_ - y0_, 1.1), brick, bevel=0)
+    box('wains_w2', (X0 + 0.03, 1.0, 0.43), (0.06, 2.3, 0.86), brick, bevel=0)
+    for nm, loc, dim in (('cn', (0, Y1 - 0.07, 1.12), (X1 - X0, 0.06, 0.05)), ('cs', (0, Y0 + 0.07, 1.12), (X1 - X0, 0.06, 0.05)),
+                         ('ce', (X1 - 0.07, 0, 1.12), (0.06, Y1 - Y0, 0.05))):
+        box('cap_' + nm, loc, dim, wood, bevel=0.2)
+    # ceiling beams
+    for x in (-3.0, -1.0, 1.0, 3.0):
+        box('beam', (x, 0, H - 0.12), (0.18, Y1 - Y0, 0.24), wood, bevel=0.05)
+    # --- north: wood-fired oven (brick dome, glowing mouth) at the east end, counter in front of the west half
+    ox, oy = 2.5, Y1 - 0.85
+    box('oven_base', (ox, oy, 0.5), (1.9, 1.5, 1.0), brick, bevel=0.02)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=0.85, location=(ox, oy + 0.05, 1.0)); dome = bpy.context.object
+    dome.scale = (1.0, 0.85, 0.8); dome.data.materials.append(brick); [setattr(p, 'use_smooth', True) for p in dome.data.polygons]
+    fire = M('pz_fire', (0.02, 0.01, 0.0), rough=0.9); fn = fire.node_tree
+    em = fn.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (1.0, 0.42, 0.1, 1); em.inputs[1].default_value = 9.0
+    fn.links.new(em.outputs[0], fn.nodes['Material Output'].inputs[0])
+    bpy.ops.mesh.primitive_circle_add(vertices=32, radius=0.32, fill_type='NGON', location=(ox, oy - 0.66, 1.13), rotation=(math.pi / 2, 0, 0))
+    mouth = bpy.context.object; mouth.scale = (1.0, 0.75, 1.0); mouth.data.materials.append(fire)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.36, minor_radius=0.05, location=(ox, oy - 0.68, 1.13), rotation=(math.pi / 2, 0, 0))
+    arch = bpy.context.object; arch.scale = (1.0, 0.78, 1.0); arch.data.materials.append(brick)
+    light('POINT', 'ovenfire', (ox, oy - 0.85, 1.12), 90, (1.0, 0.45, 0.15), 0.25)
+    copper = M('copper', (0.85, 0.45, 0.25), rough=0.3); copper.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 1.0
+    box('flue', (ox, oy + 0.2, (1.65 + H) / 2), (0.4, 0.4, H - 1.65), copper, bevel=0.05)
+    text("TONY'S", (ox, oy - 0.72, 0.55), 0.22, M('pz_gold', (0.9, 0.7, 0.3), rough=0.3), extrude=0.008)
+    prop('brass_pan_01', (ox + 0.75, oy - 0.85, 0.0), 0, 1.0, rx=80)   # pizza peel stand-in leaning on the oven
+    # counter
+    cx0, cx1, cy = -3.7, 1.0, 1.95
+    box('counter', ((cx0 + cx1) / 2, cy, 0.5), (cx1 - cx0, 0.7, 1.0), wood, bevel=0.02)
+    for k in range(6):
+        x = cx0 + (cx1 - cx0) * (k + 0.5) / 6
+        box('counter_panel', (x, cy - 0.355, 0.5), ((cx1 - cx0) / 6 - 0.08, 0.02, 0.8), wood, bevel=0.15)
+    marble = texmat('pz_marble', 'marble_01', scale=1.0)
+    box('countertop', ((cx0 + cx1) / 2, cy, 1.02), (cx1 - cx0 + 0.06, 0.8, 0.04), marble, bevel=0.15)
+    steel = M('pz_steel', (0.65, 0.65, 0.66), rough=0.25); steel.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 1.0
+    cyl('stand', (-1.2, cy - 0.05, 1.1), 0.02, 0.16, steel); cyl('stand_plate', (-1.2, cy - 0.05, 1.18), 0.24, 0.006, steel, verts=40)
+    pizza_pie((-1.2, cy - 0.05, 1.185), 0.21)
+    pizza_pie((-0.3, cy + 0.1, 1.04), 0.17)
+    box('register', (0.55, cy + 0.05, 1.17), (0.4, 0.35, 0.26), M('pz_reg', (0.1, 0.1, 0.11), rough=0.4), bevel=0.1, rot=(0, 0, math.radians(-15)))
+    box('register_scr', (0.5, cy - 0.12, 1.33), (0.26, 0.02, 0.16), emis('pz_scr', (0.3, 0.9, 0.6), 1.5), bevel=0, rot=(math.radians(-20), 0, math.radians(-15)))
+    for k in range(6): pizza_box((-3.2 + 0.01 * k, cy + 0.05, 1.04 + 0.04 * k), 5 * (k % 2))
+    box('napkins', (-2.2, cy - 0.2, 1.1), (0.12, 0.1, 0.13), steel, bevel=0.2)
+    for k, xx in enumerate((-2.5, -2.4, -2.3)):
+        cyl('shaker', (xx, cy - 0.25, 1.08), 0.025, 0.1, M('glass_c', (0.9, 0.9, 0.85), rough=0.1) if k < 2 else M('chili', (0.7, 0.15, 0.05), rough=0.3))
+    # back wall behind the counter: chalk menus, wine shelf, tiles
+    tiles = texmat('pz_tiles', 'long_white_tiles', scale=1.4, tint=(0.95, 0.92, 0.85))
+    box('backsplash', (-1.35, Y1 - 0.065, 1.65), (4.7, 0.02, 1.0), tiles, bevel=0)
+    poster('menu_pizza', (-2.6, Y1 - 0.06, 2.45), 0.85, 0, frame=False)
+    poster('menu_more', (-0.9, Y1 - 0.06, 2.45), 0.85, 0, frame=False)
+    box('wineshelf', (0.6, Y1 - 0.15, 1.6), (0.9, 0.26, 0.03), wood, bevel=0.2); box('wineshelf2', (0.6, Y1 - 0.15, 1.95), (0.9, 0.26, 0.03), wood, bevel=0.2)
+    prop('wine_bottles_01', (0.3, Y1 - 0.15, 1.615), 0); prop('wine_bottles_01', (0.35, Y1 - 0.15, 1.965), 0)
+    for x in (-2.8, -1.4, 0.0):
+        prop('hanging_industrial_lamp', (x, cy, H), 0, 0.75)
+        light('POINT', 'pend', (x, cy, H - 1.05), 55, (1.0, 0.68, 0.38), 0.1)
+    # --- east: three booths with checkered tables
+    leather = texmat('pz_leather', 'fabric_leather_02', scale=2.0, tint=(0.62, 0.07, 0.05))
+    cloth = bpy.data.materials.new('pz_cloth'); cloth.use_nodes = True; cn = cloth.node_tree
+    ck = cn.nodes.new('ShaderNodeTexChecker'); ck.inputs['Scale'].default_value = 14
+    ck.inputs['Color1'].default_value = (0.75, 0.05, 0.04, 1); ck.inputs['Color2'].default_value = (0.92, 0.9, 0.86, 1)
+    tcn = cn.nodes.new('ShaderNodeTexCoord'); cn.links.new(tcn.outputs['Object'], ck.inputs['Vector'])
+    cn.links.new(ck.outputs['Color'], cn.nodes['Principled BSDF'].inputs['Base Color']); cn.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.85
+    for by in (-2.4, -0.6):
+        tx = X1 - 0.7
+        for side in (-1, 1):
+            sy = by + side * 0.72
+            box('booth_seat', (tx, sy, 0.24), (1.2, 0.5, 0.46), leather, bevel=0.12)
+            box('booth_back', (tx, sy + side * 0.2, 0.78), (1.2, 0.14, 0.7), leather, bevel=0.2)
+            box('booth_base', (tx, sy, 0.05), (1.2, 0.5, 0.1), wood, bevel=0)
+        box('booth_table', (tx, by, 0.75), (1.0, 0.75, 0.04), cloth, bevel=0.1)
+        cyl('booth_ped', (tx, by, 0.37), 0.05, 0.74, M('blackmetal', (0.04, 0.04, 0.045), rough=0.35))
+        cyl('booth_foot', (tx, by, 0.015), 0.25, 0.03, M('blackmetal', (0.04, 0.04, 0.045), rough=0.35))
+        light('POINT', 'booth_lamp', (tx, by, 1.85), 30, (1.0, 0.65, 0.35), 0.12)
+        cyl('booth_shade', (tx, by, 1.95), 0.14, 0.12, M('pz_shade', (0.55, 0.08, 0.05), rough=0.5), verts=24)
+        cyl('booth_cord', (tx, by, (1.95 + H) / 2), 0.005, H - 1.95, M('blackmetal', (0.04, 0.04, 0.045), rough=0.35))
+    pizza_box((X1 - 0.7, -2.45, 0.77), 15, open_=True); pizza_pie((X1 - 0.75, -0.6, 0.78), 0.16)
+    # --- centre: two round tables with chairs
+    for (tx, ty) in ((-2.9, -1.1), (0.5, -2.2)):
+        prop('round_wooden_table_01', (tx, ty, 0), 0, 0.74)
+        for a in range(4):
+            ang = math.pi / 4 + a * math.pi / 2
+            prop('dining_chair_02', (tx + 0.72 * math.cos(ang), ty + 0.72 * math.sin(ang), 0), math.degrees(ang) + 90)
+    # --- west: entrance door (glass) + window with the street outside, OPEN sign
+    door_m = M('pz_door', (0.12, 0.07, 0.04), rough=0.4)
+    for dy, w, hh, dz in ((-0.48, 0.07, 2.2, 1.1), (0.48, 0.07, 2.2, 1.1), (0, 1.0, 0.08, 2.18), (0, 1.0, 0.1, 0.05)):
+        box('door_fr', (X0 + 0.03, -1.6 + dy, dz), (0.08, w, hh), door_m, bevel=0.2)
+    box('door_glass', (X0 - 0.02, -1.6, 1.1), (0.02, 0.9, 2.1), glassmat('pz_out_door', 'shop_market', 0.5, 'y'), bevel=0)
+    box('win_glass', (X0 - 0.03, 1.0, 1.6), (0.02, 2.2, 1.5), glassmat('pz_out_win', 'win_cool1', 0.35, 'y'), bevel=0)
+    for dy, w, hh, dz in ((-1.1, 0.07, 1.55, 1.6), (1.1, 0.07, 1.55, 1.6), (0, 2.25, 0.07, 2.36), (0, 2.25, 0.09, 0.84), (0, 0.05, 1.5, 1.6)):
+        box('win_fr', (X0 + 0.03, 1.0 + dy, dz), (0.08, w, hh), door_m, bevel=0.2)
+    neon = emis('pz_neon', (1.0, 0.12, 0.08), 6.0)
+    t = text('OPEN', (X0 + 0.1, 1.0, 1.9), 0.3, neon, rz=-90, extrude=0.01)
+    light('POINT', 'neon_glow', (X0 + 0.4, 1.0, 1.9), 15, (1.0, 0.15, 0.1), 0.3)
+    # --- south: wine barrel, plant, posters, clock, coat stand
+    prop('wine_barrel_01', (X1 - 0.6, Y0 + 0.6, 0), 20)
+    prop('potted_plant_02', (X0 + 0.6, Y0 + 0.6, 0), 0)
+    prop('wooden_crate_02', (1.2, Y0 + 0.45, 0), 90, 0.9)
+    poster('poster_pizza', (-1.0, Y0 + 0.02, 1.85), 0.8, 180)
+    prop('wall_clock', (1.4, Y0 + 0.03, 2.3), 180)
+    prop('trashbag', (X1 - 1.5, Y0 + 0.4, 0), 0, 0.8)
+    # fill + world
+    light('AREA', 'pz_fill', (0, -1.0, H - 0.25), 120, (1.0, 0.78, 0.55), 4.0, aim=(0, -1.0, 0))
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.01, 0.012, 0.02, 1)
+    return {'center': (-1.0, 0.75), 'counter': (-1.2, 1.15), 'booth': (X1 - 1.6, -0.6), 'table': (-2.9, -0.2), 'door': (X0 + 0.9, -1.6),
+            'bounds': (X0, X1, Y0, Y1, H)}
+
+
+def atlas_mat(name, img, rough=0.45, emit=0.0):
+    m = bpy.data.materials.get(name)
+    if m: return m
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(GENDIR, img + '.png'), check_existing=True)
+    t.interpolation = 'Linear'; nt.links.new(t.outputs['Color'], p.inputs['Base Color']); p.inputs['Roughness'].default_value = rough
+    if emit:
+        nt.links.new(t.outputs['Color'], p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = emit
+    return m
+
+
+def products(name, x_face, y0, y1, z, depth, facing, rnd, hmax=0.3, fill=0.93):
+    """One shelf row of packages facing +x (facing=1) or -x, as a single mesh with atlas UVs (front = a package design)."""
+    verts, faces, uvs = [], [], []
+    y = y0 + 0.01
+    while y < y1 - 0.06:
+        w = rnd.choice((0.07, 0.09, 0.11, 0.14, 0.18)); h = rnd.uniform(0.12, hmax); cell = rnd.randrange(64)
+        if rnd.random() > fill: y += w + 0.02; continue           # a gap where something sold out
+        n = rnd.choice((1, 1, 2, 3)); d = min(depth, 0.24)        # 1-3 identical facings side by side
+        for _ in range(n):
+            if y + w > y1 - 0.01: break
+            xf = x_face - facing * rnd.uniform(0.0, 0.03); xb = xf - facing * d
+            ci, cj = cell % 8, cell // 8; u0, u1 = ci / 8 + 0.004, (ci + 1) / 8 - 0.004; v1, v0 = 1 - cj / 8 - 0.004, 1 - (cj + 1) / 8 + 0.004
+            b = len(verts)
+            ya, yb = (y, y + w) if facing > 0 else (y + w, y)
+            verts += [(xf, ya, z), (xf, yb, z), (xf, yb, z + h), (xf, ya, z + h), (xb, ya, z), (xb, yb, z), (xb, yb, z + h), (xb, ya, z + h)]
+            quads = [((0, 1, 2, 3), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])]
+            side = [(u0 + 0.01, v1 - 0.02)] * 4                   # sides/top: the package's top-band colour
+            quads += [((1, 5, 6, 2), side), ((4, 0, 3, 7), side), ((3, 2, 6, 7), side), ((5, 4, 7, 6), side)]
+            for q, uv in quads:
+                faces.append(tuple(b + i for i in q)); uvs.append(uv)
+            y += w + 0.004
+        y += 0.012
+    if not verts: return None
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); uvl = me.uv_layers.new(name='UVMap')
+    for pg, uv in zip(me.polygons, uvs):
+        for li, (u, v) in zip(pg.loop_indices, uv): uvl.data[li].uv = (u, v)
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(atlas_mat('products', 'product_atlas'))
+    return o
+
+
+def gondola(x, y0, y1, rnd, h=2.15, depth=1.0, levels=(0.12, 0.52, 0.92, 1.32, 1.72), m_frame=None, m_shelf=None):
+    """Double-sided supermarket shelving unit along y at x, stocked on both faces."""
+    box('gond_base', (x, (y0 + y1) / 2, 0.06), (depth, y1 - y0, 0.12), m_frame, bevel=0.05)
+    box('gond_back', (x, (y0 + y1) / 2, h / 2), (0.06, y1 - y0, h), m_frame, bevel=0)
+    for yy in (y0, y1):
+        box('gond_end', (x, yy, h / 2), (depth, 0.04, h), m_frame, bevel=0.1)
+    for side in (-1, 1):
+        for z in levels:
+            box('shelf', (x + side * depth / 4, (y0 + y1) / 2, z), (depth / 2 - 0.04, y1 - y0 - 0.06, 0.025), m_shelf, bevel=0)
+            box('shelf_lip', (x + side * (depth / 2 - 0.03), (y0 + y1) / 2, z + 0.015), (0.012, y1 - y0 - 0.06, 0.05), emis('pricestrip', (0.85, 0.85, 0.8), 0.6), bevel=0)
+            products('prod', x + side * (depth / 2 - 0.04), y0 + 0.03, y1 - 0.03, z + 0.013, depth / 2 - 0.08, side, rnd,
+                     hmax=min(0.33, (levels[1] - levels[0]) - 0.06) if z < levels[-1] else 0.33)
+
+
+def supermarket():
+    """FRESH MART: 16 x 13 m, 4.2 m ceiling. Camera usually looks north (+Y) down the centre aisle.
+    Four double-sided gondolas (aisles with hanging signs), drinks coolers along the north wall, a pizza chest freezer
+    at the end of the centre aisle, produce crates on the west, checkouts on the south, fluorescent ceiling grid."""
+    M = chars.mat; sc = bpy.context.scene; rnd = random.Random(21)
+    X0, X1, Y0, Y1, H = -8.0, 8.0, -6.5, 6.5, 4.2
+    wall = texmat('sm_wall', 'painted_plaster_wall', scale=0.5, tint=(1.0, 1.0, 0.98), nrm=0.25)
+    floor = texmat('sm_floor', 'terrazzo_tiles', scale=0.6, tint=(0.9, 0.93, 0.97), rough_mul=0.55)
+    ceil = M('sm_ceil', (0.82, 0.83, 0.84), rough=0.8)
+    trim = M('sm_trim', (0.1, 0.45, 0.25), rough=0.4)
+    room(X0, X1, Y0, Y1, H, wall, floor, ceil, trim)
+    box('band_n', (0, Y1 - 0.02, 3.3), (X1 - X0, 0.03, 0.5), trim, bevel=0)                  # green brand band + store name
+    text('FRESH MART', (0, Y1 - 0.05, 3.3), 0.42, emis('sm_name', (1.0, 1.0, 0.95), 2.0), extrude=0.02)
+    for x in (-5.5, 5.5):
+        text('DRINKS' if x < 0 else 'FROZEN', (x, Y1 - 0.05, 2.75), 0.25, M('sm_lbl', (0.1, 0.45, 0.25), rough=0.4), extrude=0.01)
+    # ceiling: fluorescent panels on a grid + soft area lights (the light the panels give)
+    for x in (-6.0, -3.0, 0.0, 3.0, 6.0):
+        for y in (-4.5, -1.5, 1.5, 4.5):
+            prop('mounted_fluorescent_lights', (x, y, H), 0, 1.3)
+            box('tube_glow', (x, y, H - 0.06), (1.05, 0.62, 0.012), emis('sm_tube', (0.95, 0.98, 1.0), 5.0), bevel=0)
+    for x in (-4.5, 0.0, 4.5):
+        for y in (-3.0, 1.5):
+            light('AREA', 'sm_panel', (x, y, H - 0.1), 380, (0.95, 0.97, 1.0), 3.0)
+    # gondolas: aisles at x = -4.5 | -1.5 | 1.5 | 4.5 (centre aisle between -1.5 and 1.5)
+    frame_m = M('sm_frame', (0.86, 0.86, 0.84), rough=0.4); shelf_m = M('sm_shelf', (0.75, 0.75, 0.74), rough=0.3)
+    gy0, gy1 = -2.6, 3.6
+    names = ['SNACKS & CHIPS', 'CEREAL & BREAKFAST', 'PASTA & SAUCES', 'PROTEIN & SUPPLEMENTS']
+    for k, gx in enumerate((-4.5, -1.5, 1.5, 4.5)):
+        gondola(gx, gy0, gy1, rnd, m_frame=frame_m, m_shelf=shelf_m)
+    sign_m = M('sm_sign', (0.1, 0.45, 0.25), rough=0.5); white = emis('sm_white', (1, 1, 1), 1.6)
+    for k, ax in enumerate((-6.25, -3.0, 0.0, 3.0)):
+        if k == 0: continue
+        box('aisle_sign', (ax, 0.5, 2.95), (1.6, 0.05, 0.45), sign_m, bevel=0.1)
+        cyl('sign_wire', (ax - 0.6, 0.5, (3.17 + H) / 2), 0.004, H - 3.17, frame_m); cyl('sign_wire', (ax + 0.6, 0.5, (3.17 + H) / 2), 0.004, H - 3.17, frame_m)
+        text('AISLE %d' % k, (ax, 0.47, 3.05), 0.13, white, extrude=0.003); text(names[k - 1], (ax, 0.47, 2.87), 0.1, white, extrude=0.003)
+        text('AISLE %d' % k, (ax, 0.53, 3.05), 0.13, white, extrude=0.003, rz=180); text(names[k - 1], (ax, 0.53, 2.87), 0.1, white, extrude=0.003, rz=180)
+    # north: drinks coolers (glass doors, lit interiors) + pizza chest freezer at the end of the centre aisle
+    cool = glassmat('sm_cooler', 'fridge_drinks', 1.1, 'x')
+    for k in range(10):
+        x = -7.2 + k * 1.0 if k < 5 else 2.2 + (k - 5) * 1.0
+        box('cooler_glass', (x + 0.5, Y1 - 0.75, 1.15), (0.96, 0.02, 1.9), cool, bevel=0)
+        box('cooler_frame', (x + 0.5, Y1 - 0.74, 2.15), (1.0, 0.08, 0.1), M('sm_cf', (0.15, 0.15, 0.16), rough=0.3), bevel=0.1)
+        box('cooler_post', (x, Y1 - 0.74, 1.15), (0.05, 0.08, 2.0), M('sm_cf', (0.15, 0.15, 0.16), rough=0.3), bevel=0.1)
+        box('cooler_handle', (x + 0.88, Y1 - 0.79, 1.15), (0.03, 0.03, 0.6), M('sm_steel', (0.7, 0.7, 0.7), rough=0.2), bevel=0.3)
+    box('cooler_body', (-4.7, Y1 - 0.4, 1.15), (5.1, 0.7, 2.3), M('sm_cbody', (0.85, 0.86, 0.86), rough=0.4), bevel=0.02)
+    box('cooler_body2', (4.7, Y1 - 0.4, 1.15), (5.1, 0.7, 2.3), M('sm_cbody', (0.85, 0.86, 0.86), rough=0.4), bevel=0.02)
+    light('AREA', 'cooler_glow', (-4.7, Y1 - 1.3, 1.2), 90, (0.85, 0.92, 1.0), 4.0, aim=(-4.7, 0, 1.0))
+    light('AREA', 'cooler_glow2', (4.7, Y1 - 1.3, 1.2), 90, (0.85, 0.92, 1.0), 4.0, aim=(4.7, 0, 1.0))
+    fz = M('sm_freezer', (0.9, 0.9, 0.92), rough=0.35)
+    poster('poster_pizza', (-1.1, Y1 - 0.02, 1.7), 1.2, 0)                 # promo posters on the back wall
+    poster('poster_gym', (1.1, Y1 - 0.02, 1.7), 1.2, 0)
+    box('promo_band', (0.0, Y1 - 0.03, 2.6), (3.6, 0.03, 0.42), M('sm_promo', (0.85, 0.1, 0.08), rough=0.5), bevel=0)
+    text('PIZZA WEEK  2 FOR $9', (0.0, Y1 - 0.05, 2.6), 0.2, emis('sm_white', (1, 1, 1), 1.6), extrude=0.005)
+    box('freezer', (0.0, 4.9, 0.42), (2.4, 1.0, 0.84), fz, bevel=0.05)
+    box('freezer_glass', (0.0, 4.9, 0.86), (2.3, 0.9, 0.02), glassmat('sm_freeze', 'freezer_pizza', 0.9, 'top'), bevel=0)
+    box('freezer_band', (0.0, 4.39, 0.6), (2.4, 0.02, 0.2), emis('sm_fzband', (0.2, 0.55, 1.0), 1.2), bevel=0)
+    text('PIZZA', (0.0, 4.37, 0.6), 0.14, emis('sm_white', (1, 1, 1), 1.6), extrude=0.003)
+    # west: produce (crates of fruit on low tables)
+    wood = texmat('sm_wood', 'kitchen_wood', scale=1.0, tint=(0.6, 0.45, 0.3))
+    fruits = ('food_apple_01', 'food_lime_01', 'food_avocado_01', 'food_pears_asian_01', 'food_kiwi_01')
+    for k, py in enumerate((-2.0, -0.4, 1.2, 2.8)):
+        box('produce_table', (X0 + 0.9, py, 0.35), (1.1, 1.4, 0.7), wood, bevel=0.03)
+        for j, oy in enumerate((-0.35, 0.35)):
+            prop('wooden_crate_01', (X0 + 0.9, py + oy, 0.7), 90, 0.85, rx=-12)
+            fr = fruits[(k * 2 + j) % len(fruits)]
+            for q in range(14):
+                prop(fr, (X0 + 0.9 + rnd.uniform(-0.12, 0.12), py + oy + rnd.uniform(-0.28, 0.28), 0.82 + 0.04 * (q % 3)), rnd.uniform(0, 360))
+    prop('bananas', (X0 + 0.9, 4.2, 0.72), 30)
+    box('produce_table', (X0 + 0.9, 4.2, 0.35), (1.1, 1.0, 0.7), wood, bevel=0.03)
+    text('FRESH PRODUCE', (X0 + 0.05, 0.4, 2.6), 0.3, M('sm_lbl', (0.1, 0.45, 0.25), rough=0.4), rz=90, extrude=0.01)
+    # east: back-stock (crates, boxes), wet floor sign, baskets
+    for k in range(5):
+        prop('plastic_crate_01', (X1 - 0.5, -2.5 + k * 0.45, 0.0 + 0.26 * (k % 2)), 90)
+    prop('cardboard_box_01', (X1 - 0.6, 1.2, 0)); prop('cardboard_box_01', (X1 - 0.55, 1.25, 0.34), 15, 0.9)
+    prop('WetFloorSign_01', (0.6, -1.0, 0), 25)                  # in the centre aisle: a gag waiting to happen
+    for k in range(4): prop('wicker_basket_01', (X0 + 0.6, Y0 + 1.5, 0.12 * k), 0)
+    # south: two checkout lanes
+    belt = M('sm_belt', (0.03, 0.03, 0.035), rough=0.6)
+    for lx in (-3.0, 2.0):
+        box('checkout', (lx, -4.7, 0.45), (2.2, 0.75, 0.9), M('sm_chk', (0.2, 0.22, 0.24), rough=0.4), bevel=0.03)
+        box('belt', (lx - 0.2, -4.7, 0.91), (1.7, 0.55, 0.02), belt, bevel=0)
+        box('register', (lx + 0.85, -4.95, 1.05), (0.35, 0.3, 0.25), M('pz_reg', (0.1, 0.1, 0.11), rough=0.4), bevel=0.1)
+        box('reg_screen', (lx + 0.85, -4.79, 1.25), (0.28, 0.02, 0.18), emis('sm_scr', (0.4, 0.9, 1.0), 1.4), bevel=0)
+        cyl('lane_pole', (lx + 1.05, -4.4, 1.2), 0.02, 2.4, frame_m)
+        box('lane_light', (lx + 1.05, -4.4, 2.5), (0.3, 0.06, 0.3), emis('sm_lane', (0.2, 1.0, 0.4), 2.0), bevel=0.2)
+        products('candy', lx - 1.15, -5.0, -4.4, 0.9, 0.2, -1, rnd, hmax=0.15)
+    text('EXIT', (0.0, Y0 + 0.05, 2.6), 0.25, emis('sm_exit', (1.0, 0.15, 0.1), 3.0), rz=180, extrude=0.01)
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.05, 0.05, 0.05, 1)
+    return {'center': (0.0, 0.3), 'aisle': (0.0, 0.3), 'freezer': (0.0, 3.6), 'checkout': (-3.0, -3.7), 'produce': (X0 + 2.2, 0.4),
+            'bounds': (X0, X1, Y0, Y1, H)}

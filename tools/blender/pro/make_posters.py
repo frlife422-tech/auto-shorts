@@ -155,11 +155,92 @@ def shop_interior(kind):
     return grain(im.filter(ImageFilter.GaussianBlur(2.2)), 6, 9)
 
 
-if __name__ == '__main__':
-    for name, fn in (('poster_pizza', pizza_poster), ('poster_game', game_poster), ('poster_gym', gym_poster),
-                     ('poster_gym2', lambda: gym_poster('LIGHT', 'WEIGHT', 'BABY!')), ('sign_pizzeria', sign_pizzeria)):
-        fn().save(os.path.join(OUT, name + '.png'))
-    for k in ('warm', 'cool', 'tv'):
-        for v in range(3): win_room(k, v + 10 * len(k)).save(os.path.join(OUT, 'win_%s%d.png' % (k, v)))
-    for k in ('pizzeria', 'market', 'laundry', 'barber', 'bar'): shop_interior(k).save(os.path.join(OUT, 'shop_%s.png' % k))
+def menu_board(kind):
+    """Chalkboard menu behind the counter (hand-lettered look)."""
+    w, h = 900, 600; im = Image.new('RGB', (w, h), (28, 32, 30)); d = ImageDraw.Draw(im)
+    rnd = random.Random(31 + len(kind))
+    for _ in range(2500):   # chalk dust
+        x, y = rnd.randrange(w), rnd.randrange(h); c = rnd.randint(36, 60); d.point((x, y), fill=(c, c + 3, c))
+    d.rectangle((0, 0, w - 1, h - 1), outline=(120, 80, 45), width=26)
+    items = {'pizza': ("PIZZA", [("MARGHERITA", "12"), ("PEPPERONI", "14"), ("FOUR CHEESE", "15"), ("TONY'S SPECIAL", "17"), ("VEGGIE", "13")]),
+             'more': ("SLICES & MORE", [("SLICE", "3.50"), ("2 SLICES + SODA", "7"), ("GARLIC KNOTS", "5"), ("CALZONE", "11"), ("CANNOLI", "4")])}[kind]
+    centered(d, 50, items[0], font(76), (250, 220, 120), w)
+    d.line((140, 145, w - 140, 145), fill=(230, 230, 220), width=4)
+    for k, (name, price) in enumerate(items[1]):
+        y = 185 + k * 72; d.text((80, y), name, font=font(44, True), fill=(235, 235, 228))
+        tw = d.textlength(price, font=font(44)); d.text((w - 80 - tw, y), price, font=font(44), fill=(255, 150, 120))
+    return im.filter(ImageFilter.GaussianBlur(0.8))
+
+
+def fridge_drinks():
+    """Inside of a drinks cooler: rows of bottles and cans, lit from the top."""
+    w, h = 1200, 700; im = Image.new('RGB', (w, h), (190, 205, 215)); d = ImageDraw.Draw(im); rnd = random.Random(5)
+    cols = [(200, 30, 30), (30, 120, 200), (40, 160, 70), (240, 150, 20), (230, 230, 230), (120, 40, 140), (250, 200, 30)]
+    shelf_y = [170, 340, 510, 680]
+    for sy in shelf_y:
+        d.rectangle((0, sy, w, sy + 14), fill=(150, 160, 168))
+        x = 10
+        while x < w - 30:
+            c = rnd.choice(cols); bw = rnd.choice((34, 40, 46)); bh = rnd.randint(95, 140)
+            if rnd.random() < 0.5:   # bottle: body + neck + cap
+                d.rounded_rectangle((x, sy - bh, x + bw, sy), 8, fill=c); d.rectangle((x + bw * 0.35, sy - bh - 28, x + bw * 0.65, sy - bh), fill=c)
+                d.rectangle((x + bw * 0.3, sy - bh - 36, x + bw * 0.7, sy - bh - 28), fill=(240, 240, 240)); d.rectangle((x, sy - bh * 0.6, x + bw, sy - bh * 0.35), fill=(245, 245, 245))
+            else:                    # can
+                d.rounded_rectangle((x, sy - 80, x + bw, sy), 6, fill=c); d.rectangle((x, sy - 80, x + bw, sy - 72), fill=(200, 200, 205))
+            d.line((x + 6, sy - bh + 10, x + 6, sy - 10), fill=(255, 255, 255), width=3)   # highlight
+            x += bw + rnd.randint(4, 10)
+    lay = Image.new('RGB', (w, h), (0, 0, 0)); ImageDraw.Draw(lay).rectangle((0, 0, w, 30), fill=(255, 255, 255))
+    from PIL import ImageChops
+    im = ImageChops.screen(im, lay.filter(ImageFilter.GaussianBlur(40)))
+    return im.filter(ImageFilter.GaussianBlur(1.6))
+
+
+def freezer_pizza():
+    """Top view into a chest freezer full of frozen pizza boxes (frosted)."""
+    w, h = 1000, 400; im = Image.new('RGB', (w, h), (200, 220, 235)); d = ImageDraw.Draw(im); rnd = random.Random(8)
+    for row in range(3):
+        for col in range(9):
+            x0 = 12 + col * 109 + rnd.randint(-6, 6); y0 = 14 + row * 128 + rnd.randint(-6, 6)
+            c = rnd.choice([(190, 40, 30), (30, 90, 170), (240, 170, 30), (30, 130, 60)])
+            d.rounded_rectangle((x0, y0, x0 + 100, y0 + 118), 6, fill=c)
+            d.ellipse((x0 + 18, y0 + 26, x0 + 82, y0 + 90), fill=(230, 170, 70)); d.ellipse((x0 + 26, y0 + 34, x0 + 74, y0 + 82), fill=(210, 60, 30))
+            for _ in range(5): px, py = x0 + rnd.randint(32, 66), y0 + rnd.randint(40, 74); d.ellipse((px, py, px + 9, py + 9), fill=(150, 25, 20))
+            d.rectangle((x0, y0 + 98, x0 + 100, y0 + 112), fill=(250, 250, 250))
+    frost = Image.new('RGB', (w, h), (235, 245, 255))
+    return Image.blend(im, frost, 0.28).filter(ImageFilter.GaussianBlur(1.4))
+
+
+def product_atlas():
+    """8x8 atlas of made-up grocery packages (fronts). Cell = 128x192. No real brands."""
+    cw, ch, n = 128, 192, 8; im = Image.new('RGB', (cw * n, ch * n), (0, 0, 0)); d = ImageDraw.Draw(im); rnd = random.Random(12)
+    names = ['CRUNCH', 'OATY', 'ZAP', 'MEGA', 'FIZZ', 'YUM', 'PUFF', 'GAINZ', 'CHOCO', 'NOM', 'BOLT', 'SNAX', 'MOO', 'RICE', 'PASTA', 'BEANS']
+    pal = [(220, 40, 40), (250, 190, 30), (40, 120, 210), (40, 170, 80), (240, 120, 30), (130, 60, 170), (245, 245, 240), (30, 30, 40), (200, 60, 120), (90, 200, 220)]
+    for j in range(n):
+        for i in range(n):
+            x0, y0 = i * cw, j * ch; bg = rnd.choice(pal); fg = rnd.choice([c for c in pal if c != bg])
+            d.rectangle((x0, y0, x0 + cw - 1, y0 + ch - 1), fill=bg)
+            st = rnd.random()
+            if st < 0.33: d.rectangle((x0, y0 + 120, x0 + cw, y0 + 150), fill=fg)
+            elif st < 0.66: d.ellipse((x0 + 24, y0 + 70, x0 + 104, y0 + 150), fill=fg)
+            else: d.polygon([(x0, y0 + ch), (x0 + cw, y0 + 90), (x0 + cw, y0 + ch)], fill=fg)
+            name = rnd.choice(names); f = font(30 if len(name) < 6 else 24)
+            tw = d.textlength(name, font=f); txt = (255, 255, 255) if sum(bg) < 400 else (25, 25, 30)
+            d.text((x0 + (cw - tw) / 2, y0 + 22), name, font=f, fill=txt)
+            d.rectangle((x0 + 4, y0 + 4, x0 + cw - 5, y0 + 10), fill=fg)
+    return im
+
+
+GENS = {'poster_pizza': pizza_poster, 'poster_game': game_poster, 'poster_gym': gym_poster,
+        'poster_gym2': lambda: gym_poster('LIGHT', 'WEIGHT', 'BABY!'), 'sign_pizzeria': sign_pizzeria,
+        'menu_pizza': lambda: menu_board('pizza'), 'menu_more': lambda: menu_board('more'), 'fridge_drinks': fridge_drinks,
+        'freezer_pizza': freezer_pizza, 'product_atlas': product_atlas}
+for _k in ('warm', 'cool', 'tv'):
+    for _v in range(3): GENS['win_%s%d' % (_k, _v)] = (lambda k=_k, v=_v: win_room(k, v + 10 * len(k)))
+for _k in ('pizzeria', 'market', 'laundry', 'barber', 'bar'): GENS['shop_' + _k] = (lambda k=_k: shop_interior(k))
+
+
+if __name__ == '__main__':   # python3 make_posters.py [name ...]   (no names: all)
+    import sys
+    for name in (sys.argv[1:] or GENS):
+        GENS[name]().save(os.path.join(OUT, name + '.png'))
     print('ok', sorted(os.listdir(OUT)))
