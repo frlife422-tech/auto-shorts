@@ -47,6 +47,7 @@ def grow(body, name, keep, offset, material, solid=0.0, smooth=0):
     bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table()
     kill = [v for v in bm.verts if not keep(v.co, dom[v.index])]
     bmesh.ops.delete(bm, geom=kill, context='VERTS')
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)   # glTF splits verts at UV seams; offsetting would open them
     # straighten the cut edge (vertex-level cuts zigzag along the triangles)
     for _ in range(10):
         bnd = [v for v in bm.verts if v.is_boundary]
@@ -81,6 +82,14 @@ def outfit(body, name, regions, solid=0.006, smooth=3, off_smooth=6, cuts=(), sp
             if keep(v.co, dom[v.index]): reg[v] = i; break
     kill = [v for v in bm.verts if v not in reg]
     bmesh.ops.delete(bm, geom=kill, context='VERTS')
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)   # close UV-seam splits so the shell has no slits
+    for _ in range(12):   # straighten vertex-level cut edges (necklines, cuffs zigzag along the triangles)
+        new = {}
+        for v in bm.verts:
+            if not v.is_boundary: continue
+            nb = [e.other_vert(v) for e in v.link_edges if e.is_boundary]
+            if len(nb) == 2: new[v] = v.co * 0.5 + (nb[0].co + nb[1].co) * 0.25
+        for v, c in new.items(): v.co = c
     # clean straight edges: bisect along planes and drop the far side (new verts inherit a neighbour's region)
     def bisect(co, no):
         geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
@@ -112,6 +121,78 @@ def outfit(body, name, regions, solid=0.006, smooth=3, off_smooth=6, cuts=(), sp
     if solid:
         sm = ob.modifiers.new('solid', 'SOLIDIFY'); sm.thickness = solid; sm.offset = 1; sm.use_rim = True
     return ob
+
+
+def paint_garment(body, name, sdf, color, rough=0.75, hem=0.009, hem_dark=0.72, edge=0.0025, smooth=12, sheen=0.12):
+    """Skin-tight garment painted on the body: sdf(co) > 0 inside (metres, rest pose). Stored per vertex as an attribute,
+    so it deforms with the mesh; the shader thresholds it into a clean edge with a darker hem and a raised-edge bump."""
+    me = body.data
+    at = me.attributes.new(name, 'FLOAT', 'POINT')
+    val = [sdf(v.co) for v in me.vertices]
+    # smooth the field over the surface (the sculpt's bumps make raw iso-lines wobble); UV-seam duplicates stay in sync
+    nb = [[] for _ in me.vertices]
+    for e in me.edges:
+        i, j = e.vertices; nb[i].append(j); nb[j].append(i)
+    twins = {}
+    for v in me.vertices: twins.setdefault(tuple(round(c, 5) for c in v.co), []).append(v.index)
+    groups = [g for g in twins.values() if len(g) > 1]
+    for _ in range(smooth):
+        val = [0.5 * val[i] + 0.5 * sum(val[j] for j in nb[i]) / len(nb[i]) if nb[i] else val[i] for i in range(len(val))]
+        for g in groups:
+            m_ = sum(val[i] for i in g) / len(g)
+            for i in g: val[i] = m_
+    for i, x in enumerate(val): at.data[i].value = x
+    for m in me.materials:
+        nt = m.node_tree; N = nt.nodes; L = nt.links; p = N.get('Principled BSDF')
+        if not p: continue
+        a = N.new('ShaderNodeAttribute'); a.attribute_name = name
+        def ramp(lo, hi):
+            r = N.new('ShaderNodeMapRange'); r.inputs['From Min'].default_value = lo; r.inputs['From Max'].default_value = hi
+            r.interpolation_type = 'SMOOTHSTEP'; L.new(a.outputs['Fac'], r.inputs['Value']); return r
+        mask = ramp(-edge * 0.4, edge * 0.4); inner = ramp(hem, hem + 0.003)
+        def mixnode(dtype):
+            mx = N.new('ShaderNodeMix'); mx.data_type = dtype; t = 'VALUE' if dtype == 'FLOAT' else 'RGBA'
+            pick = lambda socks, nm: next(k for k in socks if k.name == nm and k.type == t)
+            return mx, pick(mx.inputs, 'A'), pick(mx.inputs, 'B'), pick(mx.outputs, 'Result')
+        hemcol, hA, hB, hR = mixnode('RGBA')
+        hA.default_value = (*(c * hem_dark for c in color), 1); hB.default_value = (*color, 1)
+        L.new(inner.outputs['Result'], hemcol.inputs['Factor'])
+        def mixin(sock, val_sock=None, val=None, dtype='FLOAT'):
+            src = sock.links[0].from_socket if sock.is_linked else None
+            mx, A, B, R = mixnode(dtype)
+            if src: L.new(src, A)
+            else: A.default_value = sock.default_value
+            if val_sock: L.new(val_sock, B)
+            else: B.default_value = val
+            L.new(mask.outputs['Result'], mx.inputs['Factor']); L.new(R, sock)
+        mixin(p.inputs['Base Color'], val_sock=hR, dtype='RGBA')
+        mixin(p.inputs['Roughness'], val=rough)
+        mixin(p.inputs['Subsurface Weight'], val=0.0)
+        mixin(p.inputs['Sheen Weight'], val=sheen)
+        # raised edge + fine knit, as bump on top of the skin normal map
+        bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.35; bump.inputs['Distance'].default_value = 0.004
+        knit = N.new('ShaderNodeTexNoise'); knit.inputs['Scale'].default_value = 900; knit.inputs['Detail'].default_value = 3
+        h = N.new('ShaderNodeMath'); h.operation = 'MULTIPLY_ADD'
+        L.new(knit.outputs['Fac'], h.inputs[0]); h.inputs[1].default_value = 0.15; L.new(mask.outputs['Result'], h.inputs[2])
+        L.new(h.outputs[0], bump.inputs['Height'])
+        if p.inputs['Normal'].is_linked: L.new(p.inputs['Normal'].links[0].from_socket, bump.inputs['Normal'])
+        L.new(bump.outputs['Normal'], p.inputs['Normal'])
+
+
+def smoothstep(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
+
+
+def tank_sdf(co):
+    """Athletic tank top on the rest-pose body: waist hem, armholes that narrow into straps, scoop neck front and back."""
+    x, y, z = abs(co.x), co.y, co.z
+    d_waist = z - 0.95
+    aw = 0.2 - 0.055 * smoothstep(1.2, 1.44, z)                 # armhole: torso width narrowing to the strap
+    d_arm = aw - x
+    nz = (1.44 if y < 0 else 1.49) + 4.0 * x * x                 # scoop neckline (a bit deeper in front)
+    d_neck = max(nz - z, x - 0.066)
+    d_top = 1.58 - z
+    return min(d_waist, d_arm, d_neck, d_top)
 
 
 def face_keys(body, eyes, extras=()):
@@ -203,6 +284,7 @@ def face_keys(body, eyes, extras=()):
         mw = ob.matrix_world; inv = mw.inverted()
         for name, fn in (('jaw', jaw), ('blink', blink), ('smile', smile), ('brow_up', brow)):
             k = ob.shape_key_add(name=name, from_mix=False)
+            k.value = 0.0          # new keys default to 1.0 here; start neutral
             for i, v in enumerate(ob.data.vertices):
                 r = fn(mw @ v.co, idx=i) if (fn is jaw and ob is body) else fn(mw @ v.co)
                 if r is not None: k.data[i].co = inv @ r
@@ -257,7 +339,7 @@ def build(who, x=0.0):
                 if n.type == 'TEX_IMAGE' and 'Dark' in (n.image.name if n.image else ''):
                     n.image = bpy.data.images.load(os.path.join(TEX, 'T_Superhero_Male_Ligh.png'))
     hair_col = (0.05, 0.025, 0.015) if who == 'brutus' else (0.09, 0.045, 0.02)
-    hm = mat(who + '_hair', hair_col, rough=0.5)
+    hm = mat(who + '_hair', hair_col, rough=0.72)
     brows.data.materials.clear(); brows.data.materials.append(hm)
 
     if who == 'brutus':
@@ -273,15 +355,16 @@ def build(who, x=0.0):
         tank = lambda co, b: (torso(co, b) and abs(co.x) < 0.19 and co.z < 1.5 and not (co.z > 1.39 and abs(co.x) < 0.075 and co.y < 0.0)) \
             or (b in ('spine_03', 'clavicle_l', 'clavicle_r', 'neck_01') and 0.05 < abs(co.x) < 0.12 and co.z < 1.6)
         shorts = lambda co, b: (b in ('pelvis', 'spine_01') and co.z < 1.0) or (b.startswith('thigh') and co.z > 0.5)
-        outfit(body, 'brutus_clothes', [(tank, 0.008, red), (shorts, lambda co: 0.012 + max(0, 0.78 - co.z) * 0.14, grey)], solid=0.004, smooth=2,
-               cuts=[((0, 0, 0.6), (0, 0, -1))], split=(0.975, 0, 1, 0.3))
+        outfit(body, 'brutus_shorts', [(shorts, lambda co: 0.012 + max(0, 0.78 - co.z) * 0.14, grey)], solid=0.004, smooth=2,
+               cuts=[((0, 0, 0.6), (0, 0, -1))])
+        paint_garment(body, 'tank', tank_sdf, (0.62, 0.03, 0.04), smooth=6)
         band(arm, body, 0.975, 'pelvis', 0.016, grey, pad=0.03)
         foot_keep = lambda co, b: b.startswith(('foot', 'ball')) or (b.startswith('calf') and co.z < 0.13)
         sneaker(grow(body, 'brutus_shoes', foot_keep, 0.026, shoe, smooth=2), white)
         # headband + wristbands as rigid rings on bones
         band(arm, body, 1.745, 'Head', 0.011, white, pad=0.006, xmax=0.2, sq=1.6)
         for s in 'lr':
-            ring(arm, 'lowerarm_' + s, ((0.035 if s == 'l' else -0.035), 0, 0), 0.04, 0.015, white, rot=(0, math.pi / 2, 0), at='tail')
+            ring(arm, 'lowerarm_' + s, ((0.035 if s == 'l' else -0.035), 0, 0), 0.033, 0.011, white, rot=(0, math.pi / 2, 0), at='tail')
         attach(import_gltf(os.path.join(HAIR, 'Hair_Buzzed.gltf')), arm, hm)
         attach(import_gltf(os.path.join(HAIR, 'Hair_Beard.gltf')), arm, hm)
     else:
@@ -296,10 +379,10 @@ def build(who, x=0.0):
         jeans = lambda co, b: b in ('pelvis', 'spine_01') or b.startswith('thigh') or (b.startswith('calf') and co.z > 0.06)
         outfit(body, 'bix_clothes', [(hood, lambda co: 0.026 + 0.03 * min(1.0, max(0.0, (1.12 - co.z) / 0.2)) ** 2, yel), (jeans, lambda co: 0.014 + max(0.0, 0.5 - co.z) * 0.04, jean)], solid=0.006, smooth=6,
                cuts=[((0, 0, 0.1), (0, 0, -1)), ((0.665, 0, 0), (1, 0, 0)), ((-0.665, 0, 0), (-1, 0, 0))], split=(0.93, 0, 1, 0.3))
-        band(arm, body, 0.935, 'pelvis', 0.018, mat('rib', (0.85, 0.45, 0.03), rough=0.9, bump=0.4), pad=0.05, sq=2.4)
+        band(arm, body, 0.935, 'pelvis', 0.011, mat('rib', (0.85, 0.45, 0.03), rough=0.9, bump=0.4), pad=0.04, sq=2.0)
         foot_keep = lambda co, b: b.startswith(('foot', 'ball')) or (b.startswith('calf') and co.z < 0.12)
         sneaker(grow(body, 'bix_shoes', foot_keep, 0.03, shoe, smooth=2), mat('sole', (0.95, 0.95, 0.92), rough=0.6))
-        ring(arm, 'neck_01', (0, 0.015, 0.0), 0.09, 0.036, yel, scale=(1.3, 1.25, 1.0))   # hood roll
+        ring(arm, 'neck_01', (0, 0.035, -0.02), 0.085, 0.034, yel, scale=(1.35, 1.1, 0.8), keep=lambda co: co.y > -0.005, tilt=0.35)   # hood lying on the back   # hood roll
         attach(import_gltf(os.path.join(HAIR, 'Hair_SimpleParted.gltf')), arm, hm)
     beard = [o for o in arm.children if o.type == 'MESH' and o.data.materials and o.data.materials[0] == hm and o != brows and 'Beard' in ''.join(m.name for m in [o.data] ) or (o.type == 'MESH' and 'Beard' in o.name)]
     face_keys(body, eyes, extras=tuple(beard))
@@ -307,6 +390,7 @@ def build(who, x=0.0):
     for o in arm.children:
         if o.type == 'MESH' and o.name.startswith(('Hair', 'Eyebrows')) and o != brows:
             o.data.materials.clear(); o.data.materials.append(hm)
+    sd = body.modifiers.new('subd', 'SUBSURF'); sd.levels = 0; sd.render_levels = 1
     arm.location.x = x
     return arm
 
@@ -322,7 +406,7 @@ def sneaker(ob, sole_mat):
     return ob
 
 
-def ring(arm, bone, offset, radius, minor, material, rot=(0, 0, 0), scale=(1, 1, 1), at='head'):
+def ring(arm, bone, offset, radius, minor, material, rot=(0, 0, 0), scale=(1, 1, 1), at='head', keep=None, tilt=0.0):
     """A rigid torus skinned 100% to one bone, placed in rest pose at the bone's head/tail + offset (world axes)."""
     b = arm.data.bones[bone]
     base = arm.matrix_world @ (b.head_local if at == 'head' else b.tail_local)
@@ -330,6 +414,14 @@ def ring(arm, bone, offset, radius, minor, material, rot=(0, 0, 0), scale=(1, 1,
                                      location=base + Vector(offset), rotation=rot)
     t = bpy.context.object; t.scale = scale
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    if keep or tilt:   # partial ring (e.g. a hood: back half only, tilted down behind the neck); local coords centred on the ring
+        bm = bmesh.new(); bm.from_mesh(t.data)
+        for v in bm.verts:   # tilt: back of the ring drops, like fabric resting on the shoulders
+            v.co.z -= tilt * max(0.0, v.co.y)
+        if keep:
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep(v.co)], context='VERTS')
+        bm.to_mesh(t.data); bm.free()
+        t.modifiers.new('s', 'SOLIDIFY').thickness = 0.004
     t.data.materials.append(material)
     for p in t.data.polygons: p.use_smooth = True
     vg = t.vertex_groups.new(name=bone); vg.add(list(range(len(t.data.vertices))), 1.0, 'REPLACE')
