@@ -30,7 +30,7 @@ json.dump(dict(fps=FPS, frames=F1, duration=T, lines=[dict(who=l['who'], t0=l['t
           open(os.path.join(OUT, 'timeline.json'), 'w'), indent=1)
 
 # ---- characters
-SPOT = {'apartment': (0.3, 0.15), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25), 'pizzeria': (-0.6, 0.75), 'supermarket': (0.0, 0.3)}[SET]
+SPOT = {'apartment': (0.3, 0.15), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25), 'pizzeria': (-0.6, 0.75), 'supermarket': (0.45, 0.3)}[SET]
 sx, sy = SPOT
 clips = chars.load_clips()
 bix = blocky.build('bix', x=sx + 0.95); bru = blocky.build('brutus', x=sx - 1.05)   # blocks are wide: 2 m apart
@@ -95,7 +95,7 @@ for o in list(bpy.data.objects):
     if o.type != 'MESH' or o in (bix, bru) or o.parent in (bix, bru) or o.name.lower().startswith(STRUCT): continue
     bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
     lo = Vector([min(v[i] for v in bb) for i in range(3)]); hi = Vector([max(v[i] for v in bb) for i in range(3)])
-    if max(hi - lo) > 2.5 or lo.z > 1.6: continue
+    if max(hi - lo) > 2.5 or lo.z > 0.05 or hi.z > 1.6: continue   # floor-standing furniture only (keeps shelf stock)
     if hi.x > sx - 2.4 and lo.x < sx + 2.0 and hi.y > sy - 3.9 and lo.y < sy + 0.45:
         bpy.data.objects.remove(o); gone += 1
 print('cleared', gone)
