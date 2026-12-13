@@ -42,6 +42,12 @@ def _eye(big, L, cx, cy, emo, blink, look, side):
     ang, lift, corner, esc, psc, xlid = EMO[emo]
     r = _p(L['eye_r']) * esc; ry = r * 1.08
     box = (cx - r, cy - ry, cx + r, cy + ry)
+    if blink >= 0.95:   # fully closed: one curved lid line with a lash flick, no eye outline (read as empty circles)
+        D = ImageDraw.Draw(big); w = int(r * 0.13); tilt = -(ang * 0.004) * r * side
+        D.arc((cx - r * 0.95, cy - ry * 0.55 + tilt, cx + r * 0.95, cy + ry * 0.45 + tilt), 15, 165, fill=INK, width=w)
+        ex = cx + side * r * 0.9; ey = cy + tilt
+        D.line([(ex, ey), (ex + side * r * 0.22, ey - r * 0.16)], fill=INK, width=int(w * 0.8))
+        return
     lay = Image.new('RGBA', big.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     d.ellipse(box, fill=(250, 248, 244, 255))
     d.ellipse((cx - r, cy - ry * 1.05, cx + r, cy + ry * 0.35), fill=(226, 222, 218, 255))   # top shade under the lid
