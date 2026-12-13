@@ -241,32 +241,44 @@ def _fcurves(act):
         return list(act.fcurves)
 
 
-def jump(arm, name='jump', fps=24, apex=0.45, hang=0.42, land_speed=1.35, ceiling=None, air=1.0):
+def jump(arm, name='jump', fps=24, apex=0.45, hang=0.42, land_speed=1.35, ceiling=None):
     """A full cartoon jump from 'Jumping Up' (anticipation crouch + launch, which ends airborne): the launch is
     followed by a ballistic arc with `hang` seconds of air time and `apex` extra metres (scaled to the body), then
-    the launch played backwards and faster as the landing (legs reach, touch down, absorb into a crouch, stand)."""
-    clip = extract('Jumping Up'); T = duration(clip); B = arm.data.bones
-    sz = B['pelvis'].head_local.z / 0.66   # Brutus = 1
+    the launch played backwards and faster as the landing (legs reach, touch down, absorb into a crouch, stand).
+    ceiling: rig-space height of the lowest thing above (ceiling, fan); the jump keeps 12 cm clear of it by giving
+    up, in order: hang height, launch height (down to a 25 % hop), arms overhead (they swing out instead)."""
+    B = arm.data.bones; sz = B['pelvis'].head_local.z / 0.66   # Brutus = 1
+    plan = [(apex, 1.0, 1.0)]
+    if ceiling is not None:
+        plan += [(apex * f, 1.0, 1.0) for f in (0.6, 0.3)] + [(0.0, a_, 1.0) for a_ in (0.75, 0.5, 0.25)] \
+            + [(0.0, 0.25, r) for r in (0.6, 0.35, 0.15)]
+    act = None
+    for ap, air, arms in plan:
+        if act is not None: bpy.data.actions.remove(act)
+        act = _jump_once(arm, name, fps, ap, hang if ap > 0 else hang * 0.5, land_speed, air, arms, sz)
+        if ceiling is None: return act
+        top = highest(arm, act)
+        if top <= ceiling - 0.12: break
+    else:
+        print('jump: no clearance under', round(ceiling, 2), 'top', round(top, 2), arm.name)
+    act['top'] = top
+    return act
+
+
+def _jump_once(arm, name, fps, apex, hang, land_speed, air, arms, sz):
+    clip = extract('Jumping Up'); T = duration(clip)
     up = [_sample(clip, f / fps) for f in range(int(T * fps) + 1)]
     top = up[-1]; na = max(2, int(hang * fps))
-    air = [top] * na
+    hang_states = [top] * na
     down = [_sample(clip, T - f / fps * land_speed) for f in range(int(T / land_speed * fps) + 1)]
     settle = [down[-1]] * int(0.25 * fps)
-    states = up + air + down + settle
+    states = up + hang_states + down + settle
     lift = [0.0] * len(up) + [4 * apex * sz * (i + 1) / (na + 1) * (1 - (i + 1) / (na + 1)) for i in range(na)] \
         + [0.0] * (len(down) + len(settle))
     damp = dict(DAMP); damp.update({'neck_01': 0.35, 'Head': 0.45})   # don't throw the big block head back
-    act = bake_states(arm, clip, name, states, in_place=True, lift=lift, damp=damp, air=air)
-    if ceiling is not None:   # rig-space height of the ceiling (or the lowest thing hanging above): keep 12 cm clear
-        over = highest(arm, act) - (ceiling - 0.12)
-        if over > 0.005:
-            bpy.data.actions.remove(act)
-            if apex * sz > over: return jump(arm, name, fps, apex - over / sz, hang, land_speed, None, air)
-            # no hang height left: lower the launch itself (the source hips rise), never below a 25 % hop
-            up_h = max(1e-3, (clip['frames'][-1]['_hips'][2] - clip['frames'][0]['_hips'][2]) * B['pelvis'].head_local.z / clip['hips_h'])
-            na_ = max(0.25, air - (over - apex * sz) / up_h)
-            return jump(arm, name, fps, 0.0, hang * 0.6, land_speed, ceiling, na_) if na_ < air - 1e-3 else jump(arm, name, fps, 0.0, hang, land_speed, None, air)
-    return act
+    if arms < 1.0:
+        for sd in 'lr': damp.update({f'clavicle_{sd}': arms, f'upperarm_{sd}': arms, f'lowerarm_{sd}': arms})
+    return bake_states(arm, clip, name, states, in_place=True, lift=lift, damp=damp, air=air)
 
 
 def _order(arm):
