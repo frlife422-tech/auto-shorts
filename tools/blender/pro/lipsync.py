@@ -61,8 +61,56 @@ def energy(wav, fps):
     return [min(1.0, r / (ref or 1.0)) for r in rms]
 
 
+def segments(en, thr=0.06, close=3, min_len=2):
+    """Voiced frame runs [a, b) from the energy curve; gaps shorter than `close` frames are bridged."""
+    segs, a = [], None
+    for f, e in enumerate(list(en) + [0.0]):
+        if e >= thr and a is None: a = f
+        elif e < thr and a is not None: segs.append([a, f]); a = None
+    out = []
+    for s in segs:
+        if out and s[0] - out[-1][1] < close: out[-1][1] = s[1]
+        else: out.append(s)
+    return [s for s in out if s[1] - s[0] >= min_len]
+
+
+def align(words, en, fps, t0=0.0):
+    """The TTS word timings drift a few frames around pauses (a word lands in silence, the next one starts early).
+    Partition the words into the audio's voiced segments (dynamic programming on start/end distance), then stretch
+    each group linearly into its segment. Returns new word dicts (seconds)."""
+    segs = segments(en)
+    W = len(words)
+    if not segs or not W: return words
+    while len(segs) > W:   # more voiced runs than words: merge across the shortest pause
+        k = min(range(len(segs) - 1), key=lambda i: segs[i + 1][0] - segs[i][1])
+        segs[k:k + 2] = [[segs[k][0], segs[k + 1][1]]]
+    S = len(segs)
+    st = [(w['start'] - t0) * fps for w in words]; en_ = [(w['end'] - t0) * fps for w in words]
+    INF = float('inf'); dp = [[INF] * W for _ in range(S)]; bk = [[0] * W for _ in range(S)]
+    for j in range(W):
+        dp[0][j] = abs(st[0] - segs[0][0]) + abs(en_[j] - segs[0][1])
+    for k in range(1, S):
+        for j in range(k, W):
+            for i in range(k, j + 1):   # segment k holds words i..j
+                c = dp[k - 1][i - 1] + abs(st[i] - segs[k][0]) + abs(en_[j] - segs[k][1])
+                if c < dp[k][j]: dp[k][j], bk[k][j] = c, i
+    groups, j = [], W - 1
+    for k in range(S - 1, -1, -1):
+        i = bk[k][j] if k else 0; groups.append((k, i, j)); j = i - 1
+    out = [dict(w) for w in words]
+    for k, i, j in groups:
+        a0, b0 = st[i], max(en_[j], st[i] + 1e-3); a1, b1 = segs[k]
+        sc_ = (b1 - a1) / (b0 - a0)
+        for n in range(i, j + 1):
+            out[n]['start'] = t0 + (a1 + (st[n] - a0) * sc_) / fps
+            out[n]['end'] = t0 + (a1 + (en_[n] - a0) * sc_) / fps
+    return out
+
+
 def visemes(words, wav=None, lang='en', fps=24, t0=0.0, frame0=1):
     """{frame: viseme} for the frames this clip covers; frame0 = scene frame where the audio starts."""
+    en = energy(wav, fps) if wav else None
+    if en is not None: words = align(words, en, fps, t0)
     track = {}
     for w in words:
         sh = word_shapes(w['text'], lang)
@@ -76,7 +124,6 @@ def visemes(words, wav=None, lang='en', fps=24, t0=0.0, frame0=1):
             t += d
     if not track: return {}
     last = max(track)
-    en = energy(wav, fps) if wav else None
     seq = []
     for f in range(0, last + 3):
         v = track.get(f, 'rest')
@@ -87,9 +134,14 @@ def visemes(words, wav=None, lang='en', fps=24, t0=0.0, frame0=1):
     for v in seq:
         if runs and runs[-1][0] == v: runs[-1][1] += 1
         else: runs.append([v, 1])
+    # a 1-frame shape never merges into a pause (that swallowed short words); it joins the neighbouring shape
     out = []
     for i, (v, n) in enumerate(runs):
-        if n < 2 and v not in ('M',) and out:
+        if n < 2 and v not in ('M', 'rest') and out and out[-1][0] != 'rest':
+            out[-1][1] += n
+        elif n < 2 and v not in ('M', 'rest') and i + 1 < len(runs) and runs[i + 1][0] != 'rest':
+            runs[i + 1][1] += n
+        elif v == 'rest' and n < 2 and out and i + 1 < len(runs):   # 1-frame dip inside speech: hold the shape
             out[-1][1] += n
         else:
             out.append([v, n])

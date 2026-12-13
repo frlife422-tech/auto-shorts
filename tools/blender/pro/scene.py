@@ -86,6 +86,19 @@ for who, arm in ARM.items():
 
 # ---- set, grounding, light rig
 getattr(sets, SET)()
+# clear loose furniture between the cameras and the actors (a chair in front of Bix in the two-shot); walls, floor,
+# counters, hanging lamps stay: only meshes that are small, low and inside the staging corridor go
+from mathutils import Vector
+STRUCT = ('wall', 'room', 'floor', 'ceil', 'beam', 'wains', 'cap_', 'counter')
+gone = 0
+for o in list(bpy.data.objects):
+    if o.type != 'MESH' or o in (bix, bru) or o.parent in (bix, bru) or o.name.lower().startswith(STRUCT): continue
+    bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    lo = Vector([min(v[i] for v in bb) for i in range(3)]); hi = Vector([max(v[i] for v in bb) for i in range(3)])
+    if max(hi - lo) > 2.5 or lo.z > 1.6: continue
+    if hi.x > sx - 2.4 and lo.x < sx + 2.0 and hi.y > sy - 3.9 and lo.y < sy + 0.45:
+        bpy.data.objects.remove(o); gone += 1
+print('cleared', gone)
 for a in (bix, bru): print('ground', a.name, round(chars.ground(a), 4))
 sc = bpy.context.scene; sc.render.fps = FPS
 K = {'apartment': 1.0, 'gym': 1.3, 'street': 0.8, 'pizzeria': 0.9, 'supermarket': 0.55}[SET]
@@ -129,8 +142,8 @@ mid = (head_at(bix, F0) + head_at(bru, F0)) / 2
 for n, l in enumerate(lines):
     a = F0 if n == 0 else fr(l['t0']) - 3; b = (fr(lines[n + 1]['t0']) - 4) if n + 1 < len(lines) else F1
     if n == 0:
-        cx = sx - 0.25   # visual centre: Brutus is much wider than Bix
-        shot('two', a, b, (cx, sy - 4.0, FZ + 1.25), (cx, sy - 3.65, FZ + 1.2), (cx, sy + 0.1, FZ + 0.95), 21, 4.0)
+        cx = sx - 0.35   # visual centre: Brutus is much wider than Bix
+        shot('two', a, b, (cx, sy - 4.0, FZ + 1.25), (cx, sy - 3.75, FZ + 1.2), (cx, sy + 0.1, FZ + 0.95), 19, 4.0)
     else:
         close(l['who'], a, b, f'cu_{n}_{l["who"]}')
 last = lines[-1]; other = 'bix' if last['who'] == 'brutus' else 'brutus'
