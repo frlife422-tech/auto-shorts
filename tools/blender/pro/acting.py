@@ -1,0 +1,263 @@
+"""Acting for the blocky rig: authored poses (by bone direction / two-bone IK) and mocap clips, laid out as NLA
+strips over the base idle, so each line of a script can carry an action ('phone', 'flex', 'jump', 'flop', ...).
+
+Rig space (armature local): the character faces -Y, its left is +X, up is +Z; arms rest along +-X (T-pose).
+Pose strips key only the bones they move (arms, head...), so the idle keeps breathing underneath; mocap strips
+(jump, flop, sit...) replace the whole body. Every strip blends in and out.
+"""
+import math, bpy
+from mathutils import Vector, Quaternion, Matrix
+
+ORDER = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head',
+         'clavicle_l', 'upperarm_l', 'lowerarm_l', 'hand_l', 'clavicle_r', 'upperarm_r', 'lowerarm_r', 'hand_r']
+V = lambda *a: Vector(a).normalized()
+
+
+def solve(arm, dirs, twist=None):
+    """{bone: armature-space direction of the bone's Y axis} -> {bone: local rotation quaternion}. Parents that are
+    not given stay at rest; bones are solved parent first so children aim correctly."""
+    twist = twist or {}; M, out = {}, {}
+    for name in ORDER:
+        if name not in dirs: continue
+        bone = arm.data.bones[name]; par = bone.parent
+        Mp = M.get(par.name, par.matrix_local)
+        C = Mp @ par.matrix_local.inverted() @ bone.matrix_local
+        v = C.to_3x3().inverted() @ Vector(dirs[name]).normalized()
+        q = Vector((0, 1, 0)).rotation_difference(v)
+        if name in twist: q = q @ Quaternion((0, 1, 0), math.radians(twist[name]))
+        out[name] = q; M[name] = C @ q.to_matrix().to_4x4()
+    return out
+
+
+def reach(arm, side, target, pole=None, hand_extra=0.06):
+    """Two-bone IK in rig space: directions for upperarm/lowerarm/hand so the hand centre lands on `target`.
+    side 'l'/'r'. The elbow bends toward `pole` (default: down, back and out)."""
+    B = arm.data.bones; sg = 1 if side == 'l' else -1
+    S = B['upperarm_' + side].head_local; E0 = B['lowerarm_' + side].head_local; H0 = B['hand_' + side].head_local
+    a = (E0 - S).length; b = (H0 - E0).length + hand_extra
+    d = Vector(target) - S; L = min(d.length, a + b - 1e-3); dn = d.normalized()
+    pole = Vector(pole) if pole is not None else Vector((0.45 * sg, 0.45, -0.75))
+    x = (a * a - b * b + L * L) / (2 * L); h = math.sqrt(max(0.0, a * a - x * x))
+    p = (pole - dn * pole.dot(dn)); p = p.normalized() if p.length > 1e-6 else Vector((0, 0, -1))
+    E = S + dn * x + p * h; H = S + dn * L
+    return {'upperarm_' + side: E - S, 'lowerarm_' + side: H - E, 'hand_' + side: H - E}
+
+
+def chest(arm):
+    """Useful rig-space landmarks for this character (built proportions differ a lot)."""
+    B = arm.data.bones
+    head = B['Head'].head_local; sh = B['upperarm_l'].head_local
+    hs = (B['Head'].tail_local - B['Head'].head_local).length
+    return dict(head=head, hs=hs, sh_z=sh.z, sh_x=abs(sh.x), face=Vector((0, -hs * 0.62, head.z + hs * 0.45)))
+
+
+# ---- the pose library: each returns ({bone: dir}, twist) for one character; t in 0..1 for cycles
+def P_phone(arm, t=0.0):
+    c = chest(arm); d = reach(arm, 'r', (-c['sh_x'] * 0.35, -0.42 - c['sh_x'] * 0.25, c['sh_z'] - 0.02), pole=(-0.6, 0.35, -0.7))
+    d['Head'] = V(0, -0.22, 1); return d, {'hand_r': -70}
+
+
+def P_phone_show(arm, t=0.0):   # hold the phone out toward the other character / camera
+    c = chest(arm); d = reach(arm, 'r', (-c['sh_x'] * 0.6, -0.75 - c['sh_x'] * 0.3, c['sh_z'] + 0.05), pole=(-0.5, 0.3, -0.8))
+    return d, {'hand_r': 20}
+
+
+def P_flex(arm, t=0.0):
+    d = {}
+    for s, g in (('l', 1), ('r', -1)):
+        d['upperarm_' + s] = V(g, 0.05, 0.12); d['lowerarm_' + s] = V(g * 0.12, 0.1, 1); d['hand_' + s] = V(g * 0.3, 0.2, 1)
+    d['spine_03'] = V(0, 0.08, 1)
+    return d, {}
+
+
+def P_shrug(arm, t=0.0):
+    d = {}
+    for s, g in (('l', 1), ('r', -1)):
+        d['clavicle_' + s] = V(g * 0.9, 0.18, 0.38)
+        d['upperarm_' + s] = V(g * 0.45, 0.05, -0.9); d['lowerarm_' + s] = V(g * 0.6, -0.78, 0.15); d['hand_' + s] = V(g * 0.75, -0.6, 0.25)
+    d['Head'] = V(0.18, -0.05, 1)
+    return d, {'lowerarm_l': -60, 'lowerarm_r': 60}
+
+
+def P_facepalm(arm, t=0.0):
+    c = chest(arm); f = c['face']
+    d = reach(arm, 'r', (f.x - 0.02, f.y - 0.05, f.z), pole=(-0.7, 0.2, -0.7))
+    d['Head'] = V(0, -0.35, 1); d['spine_03'] = V(0, -0.12, 1)
+    return d, {'hand_r': -90}
+
+
+def P_point(arm, t=0.0, target=None):
+    tgt = Vector(target) if target is not None else Vector((1.0, -1.0, 0.0))
+    dv = Vector((tgt.x, tgt.y, 0.08)).normalized()
+    return {'upperarm_r': dv, 'lowerarm_r': dv, 'hand_r': dv, 'Head': V(tgt.x * 0.2, -1, 4)}, {}
+
+
+def P_curl(arm, t=0.0):
+    up = 0.5 - 0.5 * math.cos(2 * math.pi * t)                 # 0 down .. 1 up
+    lo = Vector((-0.06, -0.25, -0.97)).lerp(Vector((-0.06, -0.55, 0.83)), up).normalized()
+    return {'upperarm_r': V(-0.12, 0.05, -1), 'lowerarm_r': lo, 'hand_r': lo}, {'lowerarm_r': 80}
+
+
+def P_hands_up(arm, t=0.0):    # shocked
+    d = {}
+    for s, g in (('l', 1), ('r', -1)):
+        d['upperarm_' + s] = V(g * 0.75, -0.25, 0.55); d['lowerarm_' + s] = V(g * 0.2, -0.35, 1); d['hand_' + s] = V(g * 0.2, -0.3, 1)
+    d['spine_03'] = V(0, 0.15, 1); d['Head'] = V(0, 0.12, 1)
+    return d, {}
+
+
+def P_hold(arm, t=0.0):        # both hands in front holding a box
+    c = chest(arm); y = -0.32 - c['sh_x'] * 0.35; z = c['sh_z'] - 0.28
+    d = reach(arm, 'l', (c['sh_x'] * 0.55, y, z), pole=(0.8, 0.3, -0.5))
+    d.update(reach(arm, 'r', (-c['sh_x'] * 0.55, y, z), pole=(-0.8, 0.3, -0.5)))
+    d['Head'] = V(0, -0.25, 1)
+    return d, {'hand_l': 90, 'hand_r': -90}
+
+
+def P_angry(arm, t=0.0):       # fists at the hips, leaning in
+    d = {}
+    for s, g in (('l', 1), ('r', -1)):
+        d['upperarm_' + s] = V(g * 0.75, 0.25, -0.62); d['lowerarm_' + s] = V(-g * 0.55, -0.35, -0.75); d['hand_' + s] = V(-g * 0.6, -0.3, -0.7)
+    d['spine_03'] = V(0, -0.2, 1)
+    return d, {}
+
+
+POSES = dict(phone=P_phone, phone_show=P_phone_show, flex=P_flex, shrug=P_shrug, facepalm=P_facepalm, point=P_point,
+             curl=P_curl, shocked=P_hands_up, hold=P_hold, angry=P_angry)
+
+
+def pose_action(arm, name, fn, frames=1, period=24, **kw):
+    """Bake a pose (or a cycle when frames > 1, t = frame/period) into a new Action keyed on the posed bones only."""
+    act = bpy.data.actions.new(f'{arm.name}_{name}')
+    ad = arm.animation_data_create(); keep = ad.action; ad.action = act
+    for f in range(0, max(1, frames), 1 if frames > 1 else 1):
+        if frames > 1 and f % 3: continue
+        dirs, tw = fn(arm, (f / period) if frames > 1 else 0.0, **kw)
+        for b, q in solve(arm, dirs, tw).items():
+            pb = arm.pose.bones[b]; pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = q
+            pb.keyframe_insert('rotation_quaternion', frame=f + 1)
+    ad.action = keep
+    for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0)
+    return act
+
+
+# ---- where a held prop sits in a pose (armature space, evaluated in that pose)
+def place(arm, act, kind, ob, toward=None):
+    """Attach prop `ob` for pose action `act`. kind: 'look' (screen toward own face), 'show' (screen toward
+    `toward`, a rig-space direction, default forward), 'hold' (between both hands), 'grip' (rest-pose grip, cycles)."""
+    import props
+    ad = arm.animation_data_create(); keep = ad.action; ad.action = act
+    bpy.context.scene.frame_set(1); bpy.context.view_layer.update()
+    hr = props.hand_center(arm, 'r'); hl = props.hand_center(arm, 'l'); c = chest(arm)
+    ad.action = keep
+    if kind == 'look':
+        face = Vector((0, -c['hs'] * 0.5, c['head'].z + c['hs'] * 0.45))
+        loc = hr + (face - hr).normalized() * 0.07
+        return props.attach_posed(ob, arm, 'hand_r', act, loc, face - loc, up=(0, 0, 1))
+    if kind == 'show':
+        n = Vector(toward) if toward is not None else Vector((0, -1, 0.1))
+        loc = hr + n.normalized() * 0.07 + Vector((0, 0, 0.06))
+        return props.attach_posed(ob, arm, 'hand_r', act, loc, n, up=(0, 0, 1))
+    if kind == 'hold':
+        loc = (hr + hl) / 2 + Vector((0, -0.02, 0.1))
+        return props.attach_posed(ob, arm, 'hand_r', act, loc, (0, 0, -1), up=(1, 0, 0))
+    props.on_hand(ob, arm, 'r'); return ob
+
+
+# ---- laying out a performance
+FULL_BODY = {'jump', 'flop', 'squat', 'hit', 'dance', 'punch'}          # mocap, whole body
+POSE_ACTS = set(POSES) | {'open', 'read', 'give'}
+WIDE = {'jump', 'flop', 'squat', 'flex', 'curl', 'angry', 'shocked', 'point', 'hold', 'open', 'hit', 'dance', 'punch', 'give'}
+PROP_OF = {'phone': 'phone', 'phone_show': 'phone', 'curl': 'dumbbell', 'hold': 'gift', 'open': 'gift'}
+
+
+def to_rig(arm, world_vec):
+    return arm.matrix_world.to_3x3().inverted() @ Vector(world_vec)
+
+
+def _strip(track, name, start, act, length, blend=5, repeat=None, hold=False):
+    s = track.strips.new(name, int(start), act)
+    n = max(1.0, s.action_frame_end - s.action_frame_start)
+    s.repeat = repeat if repeat is not None else max(0.2, length / n)
+    s.blend_in = min(blend, (s.frame_end - s.frame_start) / 2 - 0.01); s.blend_out = 0 if hold else s.blend_in
+    s.extrapolation = 'HOLD_FORWARD' if hold else 'NOTHING'
+    return s
+
+
+def perform(arm, clips, spans, other, prep, F1, kit):
+    """spans: [(a, b, act)] for this character (frames). other: the other armature (point / show target).
+    prep: blocky.prep. kit: dict with 'screen' -> png path per span index, 'plan' png, returns list of events:
+    (kind, a, b, obj) for props / inserts the scene may use (camera inserts on 'show' phones, gift opening)."""
+    import props
+    ad = arm.animation_data
+    ev = []
+    for k, (a, b, act) in enumerate(spans):
+        if act in (None, 'talk', 'idle'): continue
+        L = b - a; t_ = ad.nla_tracks.new(); t_.name = f'act{a}'   # one track per span: strips never collide
+        if act == 'jump':   # anticipation, airborne arc on the object, landing
+            s1 = _strip(t_, f'js{a}', a, prep(arm, clips['Jump_Start'], loop=False), 18, blend=4, repeat=18 / 32)
+            s2 = _strip(t_, f'jl{a}', a + 18, prep(arm, clips['Jump_Loop']), 12, blend=2)
+            s3 = _strip(t_, f'jd{a}', a + 30, prep(arm, clips['Jump_Land'], loop=False), 22, blend=3, repeat=22 / 30.4)
+            z0 = arm.location.z
+            for f, dz in ((a + 14, 0.0), (a + 21, 0.42), (a + 25, 0.46), (a + 32, 0.0)):
+                arm.location.z = z0 + dz; arm.keyframe_insert('location', index=2, frame=f)
+            arm.location.z = z0
+            continue
+        if act == 'flop':
+            _strip(t_, f'flop{a}', a, prep(arm, clips['Death01'], loop=False), 58, blend=4, repeat=1.0, hold=True); continue
+        if act == 'squat':
+            c = prep(arm, clips['Crouch_Idle_Loop'])
+            for r in range(max(1, L // 34)):
+                _strip(t_, f'sq{a}_{r}', a + r * 34, c, 26, blend=11)
+            continue
+        if act in ('hit', 'punch', 'dance'):
+            nm = {'hit': 'Hit_Chest', 'punch': 'Punch_Jab', 'dance': 'Dance_Loop'}[act]
+            _strip(t_, f'{act}{a}', a, prep(arm, clips[nm], loop=act == 'dance'), L if act == 'dance' else None, blend=3,
+                   repeat=None if act == 'dance' else 1.0); continue
+        # authored poses (+ props)
+        if act == 'point':
+            tgt = to_rig(arm, other.matrix_world.translation - arm.matrix_world.translation)
+            pa = pose_action(arm, f'point{a}', P_point, target=tgt)
+        elif act == 'curl':
+            pa = pose_action(arm, f'curl{a}', P_curl, frames=24, period=24)
+        elif act == 'open':
+            pa = pose_action(arm, f'hold{a}', P_hold)
+        elif act in ('read', 'give'):
+            pa = pose_action(arm, f'{act}{a}', P_phone if act == 'read' else P_phone_show)
+        elif act in POSES:
+            pa = pose_action(arm, f'{act}{a}', POSES[act])
+        else:
+            continue
+        st = _strip(t_, f'{act}{a}', a - 4, pa, L + 8, blend=6, repeat=None if act == 'curl' else (L + 8) / 1.0)
+        if act == 'curl': st.repeat = max(1.0, (L + 8) / 24.0)
+        pk = PROP_OF.get(act)
+        if pk == 'phone':
+            png = kit['screen'](k)
+            ob = props.phone(f'{arm.name}{a}', png, scale=1.25)
+            if act == 'phone': place(arm, pa, 'look', ob)
+            else:
+                tgt = to_rig(arm, other.matrix_world.translation - arm.matrix_world.translation); tgt.z = 0
+                fwd = Vector((0, -1, 0)); n = (fwd * 1.4 + tgt.normalized()).normalized(); n.z = 0.12
+                place(arm, pa, 'show', ob, toward=n); ev.append(('screen', a, b, ob))
+            props.show(ob, [(a - 2, b + 2)])
+        elif act in ('read', 'give'):
+            ob = props.sheet(f'{arm.name}{a}', kit['plan'])
+            if act == 'read':   # printed side half toward the camera, half toward his eyes, so the viewer reads it
+                place(arm, pa, 'show', ob, toward=Vector((0.15, -1.0, 0.45))); ev.append(('screen', a, b, ob))
+            else:
+                tgt = to_rig(arm, other.matrix_world.translation - arm.matrix_world.translation); tgt.z = 0
+                place(arm, pa, 'show', ob, toward=(tgt.normalized() + Vector((0, -0.6, 0))).normalized())
+            props.show(ob, [(a - 2, b + 2)])
+        elif pk == 'dumbbell':
+            ob = props.dumbbell(arm); props.show(ob, [(a - 4, b + 4)])
+        elif pk == 'gift':
+            g, lid = props.gift(); place(arm, pa, 'hold', g)
+            if act == 'open':
+                props.open_lid(lid, a + 8)
+                sh = props.sheet(f'{arm.name}{a}', kit['plan'], scale=0.9)
+                # the plan rises out of the box
+                sh.parent = g; sh.matrix_parent_inverse.identity(); sh.location = (0, 0, -0.05); sh.rotation_euler = (0, -1.4, 0)
+                sh.keyframe_insert('location', frame=a + 10); sh.location = (0, 0.02, 0.32); sh.keyframe_insert('location', frame=a + 22)
+                props.show(sh, [(a + 8, b + 4)]); ev.append(('gift_open', a, b, g))
+            props.show(g, [(a - 4, b + 4)])
+    return ev

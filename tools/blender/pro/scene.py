@@ -22,6 +22,7 @@ for i in IDX:
     wav = os.path.join(vd, f'{i:03d}.wav')
     if not os.path.exists(wav): wav = os.path.join(vd, f'{i:03d}.mp3')
     lines.append(dict(i=i, who=L['who'], emo=L.get('emo', 'neutral'), react=L.get('react', 'neutral'), text=L[LANG],
+                      act=L.get('act'), then=L.get('then'), react_act=L.get('react_act'), screen=L.get('screen'), enter=L.get('enter'),
                       t0=t, t1=t + meta['duration'], words=meta['words'], wav=wav))
     t += meta['duration'] + GAP
 T = t - GAP + TAIL; F0, F1 = 1, int(math.ceil(T * FPS))
@@ -47,7 +48,11 @@ def nla(arm, base, talk, spans, blend=6):
     st.repeat = max(1.0, (F1 + 60) / max(1.0, n0)); st.extrapolation = 'HOLD'
     if not spans: return
     k = blocky.prep(arm, clips[talk]); tt = arm.animation_data.nla_tracks.new(); tt.name = 'talk'
-    for a0, a1 in spans:
+    merged = []
+    for a0, a1 in sorted(spans):   # back-to-back lines of the same speaker: one strip
+        if merged and a0 - merged[-1][1] < 2 * blend + 2: merged[-1][1] = max(merged[-1][1], a1)
+        else: merged.append([a0, a1])
+    for a0, a1 in merged:
         s = tt.strips.new(f'talk{a0}', a0 - blend, k); n = s.action_frame_end - s.action_frame_start
         s.repeat = max(0.2, (a1 - a0 + 2 * blend) / max(1.0, n)); s.blend_in = blend; s.blend_out = blend; s.extrapolation = 'NOTHING'
 
@@ -95,14 +100,75 @@ for o in list(bpy.data.objects):
     if o.type != 'MESH' or o in (bix, bru) or o.parent in (bix, bru) or o.name.lower().startswith(STRUCT): continue
     bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
     lo = Vector([min(v[i] for v in bb) for i in range(3)]); hi = Vector([max(v[i] for v in bb) for i in range(3)])
-    if max(hi - lo) > 2.5 or lo.z > 0.05 or hi.z > 1.6: continue   # floor-standing furniture only (keeps shelf stock)
-    if hi.x > sx - 2.4 and lo.x < sx + 2.0 and hi.y > sy - 3.9 and lo.y < sy + 0.45:
+    if max(hi - lo) > 2.5: continue
+    floor_item = lo.z < 0.05 and hi.z < 1.6            # chairs, tables, boxes (keeps shelf stock and big units)
+    hanging = 1.4 < lo.z < 2.75 and hi.z - lo.z < 1.6   # pendant lamps the actors would hit when they jump / flex
+    if not (floor_item or hanging): continue
+    in_corridor = hi.x > sx - 2.4 and lo.x < sx + 2.0 and hi.y > sy - 3.9 and lo.y < sy + 0.45
+    near = any(hi.x > a.location.x - 1.7 and lo.x < a.location.x + 1.7 and hi.y > a.location.y - 1.7 and lo.y < a.location.y + 1.7 for a in (bix, bru))
+    if (floor_item and (in_corridor or near)) or (hanging and near):
         bpy.data.objects.remove(o); gone += 1
 print('cleared', gone)
 for a in (bix, bru): print('ground', a.name, round(chars.ground(a), 4))
 sc = bpy.context.scene; sc.render.fps = FPS
 K = {'apartment': 1.0, 'gym': 1.3, 'street': 0.8, 'pizzeria': 0.9, 'supermarket': 0.55}[SET]
 FZ = chars.floor_height(sx, sy, set(bix.children) | set(bru.children) | {bix, bru})
+
+
+# ---- acting: every line carries an action (and a second beat), props appear when used, inserts on screens
+import acting, props
+KIT_DIR = os.path.join(OUT, 'kit'); os.makedirs(KIT_DIR, exist_ok=True)
+PLAN = props.plan_sheet(os.path.join(KIT_DIR, 'plan.png'))
+SPANS = {'bix': [], 'brutus': []}; LINE_ACT = {}
+for n, l in enumerate(lines):
+    a, b = fr(l['t0']), fr(l['t1'])
+    act, then = l['act'] or 'talk', l['then']
+    if act == 'phone' and not then: then = 'phone_show'
+    if then and b - a > 30:
+        m = a + (b - a) * 11 // 20
+        SPANS[l['who']] += [(a, m - 3, act, n), (m + 3, b, then, n)]
+    else:
+        SPANS[l['who']].append((a, b, act, n))
+    LINE_ACT[n] = act
+    other_who = 'bix' if l['who'] == 'brutus' else 'brutus'
+    if l['react_act']: SPANS[other_who].append((a + 6, b, l['react_act'], n))
+
+
+def screen_png(k, who):
+    n = SPANS[who][k][3]; sc_ = lines[n]['screen'] or {}
+    path = os.path.join(KIT_DIR, f'screen_{who}_{k}.png')
+    return props.phone_screen(path, sc_.get('title', 'Grandma'), sc_.get('msgs', [lines[n]['text']]), kind=sc_.get('kind', 'chat'))
+
+
+EVENTS = []
+for who, arm in ARM.items():
+    sp = sorted(SPANS[who])
+    SPANS[who] = sp
+    ev = acting.perform(arm, clips, [(a, b, act) for a, b, act, _ in sp], ARM['bix' if who == 'brutus' else 'brutus'], blocky.prep, F1,
+                        dict(screen=lambda k, w=who: screen_png(k, w), plan=PLAN))
+    EVENTS += [(who,) + e for e in ev]
+print('acting', {w: [(a, b, x) for a, b, x, _ in SPANS[w]] for w in SPANS}, 'events', [(e[0], e[1], e[2]) for e in EVENTS])
+
+# entrances: a speaker with "enter" jogs in from the side that has room (ray cast), facing the path, then turns
+for n, l in enumerate(lines):
+    if not l['enter']: continue
+    arm = ARM[l['who']]; a = fr(l['t0']); home = arm.location.copy(); rz = arm.rotation_euler.z
+    dg = bpy.context.evaluated_depsgraph_get(); mine = set(bix.children) | set(bru.children) | {bix, bru}
+    side = 1 if l['who'] == 'bix' else -1; free = 3.0
+    for zz in (0.15, 0.5, 0.9, 1.4):
+        o_ = Vector((home.x + side * 0.6, home.y, FZ + zz))
+        hit, loc, *_ = sc.ray_cast(dg, o_, Vector((side, 0, 0)), distance=3.6)
+        if hit: free = min(free, (loc - o_).length - 0.55 + 0.6 - 0.6)
+    free = max(0.8, free)
+    start = home + Vector((side * free, 0.0, 0)); dur = int(free / 2.4 * FPS) + 4
+    arm.location = start; arm.rotation_euler.z = math.atan2(-(home - start).x, (home - start).y) + math.pi
+    arm.keyframe_insert('location', frame=max(F0, a - dur)); arm.keyframe_insert('rotation_euler', index=2, frame=max(F0, a - dur))
+    arm.location = home; arm.keyframe_insert('location', frame=a)
+    arm.keyframe_insert('rotation_euler', index=2, frame=a)
+    arm.rotation_euler.z = rz; arm.keyframe_insert('rotation_euler', index=2, frame=a + 8)
+    t_ = arm.animation_data.nla_tracks.new(); t_.name = 'enter'
+    acting._strip(t_, f'jog{a}', max(F0, a - dur) - 2, blocky.prep(arm, clips['Jog_Fwd_Loop']), dur + 4, blend=4)
+    print('enter', l['who'], 'from', tuple(round(v, 2) for v in start), dur, 'frames')
 
 
 def light(name, loc, energy, color, size, aim):
@@ -129,6 +195,54 @@ def shot(name, start, end, loc0, loc1, aim, lens, fstop):
     c.constraints.new('TRACK_TO').target = t_; cd.dof.focus_object = t_
     c.location = loc0; c.keyframe_insert('location', frame=start); c.location = loc1; c.keyframe_insert('location', frame=end)
     sc.timeline_markers.new(name, frame=start).camera = c
+    # handheld: slow noise on the aim point (~0.25 deg), so no shot is a dead tripod frame
+    dist = (Vector(loc0) - Vector(aim)).length; t_.keyframe_insert('location', frame=start)
+    for i, fc in enumerate(chars.fcurves(t_.animation_data.action)):
+        m = fc.modifiers.new('NOISE'); m.scale = 38; m.strength = dist * (0.009 if i < 2 else 0.006); m.phase = (hash(name) % 97) + i * 13
+    return c
+
+
+def mid_shot(who, a, b, name):
+    """Full-body shot of a character doing something physical (the other partly in frame)."""
+    arm = ARM[who]; h = head_at(arm, (a + b) // 2); sgn = 1 if who == 'brutus' else -1
+    d = room_back(h.x + sgn * 0.8, h.y, FZ + 1.05, 3.1); lens = max(14.0, 24.0 * d / 3.1)
+    c = (h.x + sgn * 0.8 * d / 3.1, h.y - d, FZ + 1.1)
+    return shot(name, a, b, c, (c[0] - sgn * 0.06, c[1] + min(0.3, d * 0.08), c[2]), (h.x, h.y, FZ + 0.9), lens, 3.2)
+
+
+def flop_shot(who, a, b, name):
+    """The character falls on its back: look down from the front at where the body lands."""
+    arm = ARM[who]; land = arm.matrix_world @ Vector((0, 0.75, 0)); land.z = FZ + 0.22
+    fwd = (arm.matrix_world.to_3x3() @ Vector((0, -1, 0))); fwd.z = 0; fwd.normalize()
+    c = land + fwd * 1.5 + Vector((0, 0, 1.55))
+    return shot(name, a, b, tuple(c), tuple(land + fwd * 1.3 + Vector((0, 0, 1.35))), tuple(land), 26, 3.0)
+
+
+def room_back(x, y, z, want):
+    """How far a camera can back off from (x, y) toward -Y before something is behind it (0.35 m margin)."""
+    dg = bpy.context.evaluated_depsgraph_get(); mine = set(bix.children) | set(bru.children) | {bix, bru}
+    o_ = Vector((x, y, z))
+    while True:
+        hit, loc, _, _, ob, _ = sc.ray_cast(dg, o_, Vector((0, -1, 0)), distance=want + 0.4)
+        if not hit or (ob not in mine and not ob.get('prop')): break
+        o_ = loc + Vector((0, -0.01, 0))
+    return min(want, (y - loc.y) - 0.35) if hit else want
+
+
+def insert_screen(ob, a, b, name):
+    """Close insert on a phone / sheet held toward the camera: in front of its printed face."""
+    sc.frame_set((a + b) // 2); Mw = ob.matrix_world; loc = Mw.translation.copy()
+    nrm = -(Mw.to_3x3() @ Vector((0, 0, 1))).normalized()
+    c = loc + nrm * 0.62 + Vector((0, 0, 0.03))
+    return shot(name, a, b, c, loc + nrm * 0.5 + Vector((0, 0, 0.03)), loc, 40, 2.8)
+
+
+def insert_gift(who, a, b, name):
+    arm = ARM[who]; sc.frame_set(a + 12); h = head_at(arm, a + 12)
+    fwd = arm.matrix_world.to_3x3() @ Vector((0, -1, 0))
+    tgt = Vector((h.x, h.y, h.z - 0.45)) + fwd * 0.35
+    c = tgt + fwd * 1.3 + Vector((0, 0, 0.35))
+    return shot(name, a, b, c, tgt + fwd * 1.1 + Vector((0, 0, 0.3)), tgt, 35, 2.8)
 
 
 def close(who, a, b, name):
@@ -145,18 +259,37 @@ for n, l in enumerate(lines):
         cx = sx - 0.35   # visual centre: Brutus is much wider than Bix
         # back off up to 4 m, but stay 0.35 m in front of whatever is behind the camera (small rooms), and keep the
         # framed width (4.26 m at the actors) by widening the lens; 14 mm is the widest we allow
+        # small rooms: try a few diagonals and take the direction with the most room behind the camera
         dg = bpy.context.evaluated_depsgraph_get(); mine = set(bix.children) | set(bru.children) | {bix, bru}
-        o_ = Vector((cx, sy, FZ + 1.25)); dist = 4.0
-        while True:
-            hit, loc, _, _, ob, _ = sc.ray_cast(dg, o_, Vector((0, -1, 0)), distance=dist + 0.4)
-            if not hit or ob not in mine: break
-            o_ = loc + Vector((0, -0.01, 0))
-        if hit: dist = min(dist, (sy - loc.y) - 0.35)
-        lens = max(14.0, dist * 20.25 / 4.26); push = min(0.25, dist * 0.06)
-        print('two-shot', round(dist, 2), 'm', round(lens, 1), 'mm')
-        shot('two', a, b, (cx, sy - dist, FZ + 1.25), (cx, sy - dist + push, FZ + 1.2), (cx, sy + 0.1, FZ + 0.95), lens, 4.0)
+        best = None
+        for yaw in (0, 20, -20, 35, -35):
+            dv = Vector((math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)), 0)); o_ = Vector((cx, sy, FZ + 1.25)); dist = 4.0
+            while True:
+                hit, loc, _, _, ob, _ = sc.ray_cast(dg, o_, dv, distance=4.4)
+                if not hit or (ob not in mine and not ob.get('prop')): break
+                o_ = loc + dv * 0.01
+            if hit: dist = min(dist, (loc - Vector((cx, sy, FZ + 1.25))).length - 0.35)
+            score = dist - 0.006 * abs(yaw)
+            if best is None or score > best[0]: best = (score, yaw, dist, dv)
+        _, yaw, dist, dv = best
+        lens = max(16.0, dist * 20.25 / 4.26); push = min(0.3, dist * 0.07)
+        print('two-shot', round(dist, 2), 'm', round(lens, 1), 'mm', 'yaw', yaw)
+        c0 = Vector((cx, sy, FZ + 1.25)) + dv * dist; c1 = Vector((cx, sy, FZ + 1.2)) + dv * (dist - push)
+        cam = shot('two', a, b, tuple(c0), tuple(c1), (cx, sy + 0.1, FZ + 0.95), lens, 4.0)
     else:
-        close(l['who'], a, b, f'cu_{n}_{l["who"]}')
+        if LINE_ACT[n] == 'flop': cam = flop_shot(l['who'], a, b, f'cu_{n}_{l["who"]}')
+        else: cam = (mid_shot if LINE_ACT[n] in acting.WIDE else close)(l['who'], a, b, f'cu_{n}_{l["who"]}')
+    # inserts: a screen turned toward the camera, a gift being opened; then back to the line's camera
+    for who, kind, ea, eb, ob in EVENTS:
+        if not (a <= ea < b): continue
+        if kind == 'screen':
+            i0 = ea + 4; i1 = min(eb, i0 + 30)
+            if i1 - i0 < 14: continue
+            insert_screen(ob, i0, i1, f'ins_{n}')
+        elif kind == 'gift_open':
+            i0 = ea + 2; i1 = min(eb, ea + 30); insert_gift(who, i0, i1, f'gift_{n}')
+        else: continue
+        if i1 < b - 6: sc.timeline_markers.new(f'back_{n}', frame=i1).camera = cam
 last = lines[-1]; other = 'bix' if last['who'] == 'brutus' else 'brutus'
 close(other, fr(last['t1']) + 2, F1, 'react')
 sc.camera = sorted(sc.timeline_markers, key=lambda m: m.frame)[0].camera

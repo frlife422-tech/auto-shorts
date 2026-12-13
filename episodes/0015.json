@@ -46,7 +46,16 @@
       "en": "Brutus! Grandma opened her gift early! Your workout plan!",
       "pt": "Brutus! A vó abriu o presente adiantado! A ficha de treino que você deu!",
       "mark": "center",
-      "react_act": "curl"
+      "react_act": "curl",
+      "enter": true,
+      "screen": {
+        "title": "Grandma",
+        "msgs": [
+          "Opened my gift early!!",
+          "Starting your workout plan"
+        ],
+        "kind": "chat"
+      }
     },
     {
       "who": "brutus",
@@ -62,7 +71,15 @@
       "react": "happy",
       "act": "phone",
       "en": "She did your leg day. Twice.",
-      "pt": "Ela fez o seu treino de perna. Duas vezes."
+      "pt": "Ela fez o seu treino de perna. Duas vezes.",
+      "screen": {
+        "title": "Grandma",
+        "msgs": [
+          "Leg day DONE",
+          "Did it twice. Easy."
+        ],
+        "kind": "chat"
+      }
     },
     {
       "who": "brutus",
@@ -100,7 +117,14 @@
       "react": "happy",
       "act": "phone",
       "en": "She sent a video. She's squatting the Christmas tree.",
-      "pt": "Ela mandou vídeo. Tá agachando com a árvore de Natal nas costas."
+      "pt": "Ela mandou vídeo. Tá agachando com a árvore de Natal nas costas.",
+      "screen": {
+        "title": "Grandma",
+        "msgs": [
+          "squatting the christmas tree"
+        ],
+        "kind": "video"
+      }
     },
     {
       "who": "brutus",
@@ -117,7 +141,14 @@
       "react": "shocked",
       "act": "phone",
       "en": "And the star on top. Grandma says form comes first.",
-      "pt": "E com a estrela lá em cima. A vó falou: primeiro a postura."
+      "pt": "E com a estrela lá em cima. A vó falou: primeiro a postura.",
+      "screen": {
+        "title": "Grandma",
+        "msgs": [
+          "Form comes first, sweetie."
+        ],
+        "kind": "chat"
+      }
     },
     {
       "who": "brutus",
@@ -147,7 +178,16 @@
           "kind": "shock",
           "at": 0.1
         }
-      ]
+      ],
+      "screen": {
+        "title": "Grandma",
+        "msgs": [
+          "Sent you a gift back!",
+          "Express delivery"
+        ],
+        "kind": "chat"
+      },
+      "then": "hold"
     },
     {
       "who": "brutus",
@@ -155,13 +195,14 @@
       "react": "happy",
       "act": "jump",
       "en": "Open it! Open it! Open it!",
-      "pt": "Abre! Abre! Abre!"
+      "pt": "Abre! Abre! Abre!",
+      "react_act": "hold"
     },
     {
       "who": "bix",
       "emo": "neutral",
       "react": "happy",
-      "act": "talk",
+      "act": "open",
       "en": "It's... a workout plan. YOUR workout plan.",
       "pt": "É... uma ficha de treino. A SUA ficha de treino."
     },
@@ -177,7 +218,7 @@
       "who": "bix",
       "emo": "sad",
       "react": "happy",
-      "act": "talk",
+      "act": "read",
       "en": "She wrote on the back: 'Do it right, sweetie. Grandma is watching.'",
       "pt": "E escreveu atrás: 'Faz direitinho, meu amor. A vó tá de olho.'"
     },
@@ -193,7 +234,7 @@
       "who": "bix",
       "emo": "neutral",
       "react": "shocked",
-      "act": "point",
+      "act": "give",
       "en": "Fine. I'm re-gifting it to you. Merry Christmas.",
       "pt": "Tá bom. Eu repasso pra você. Feliz Natal."
     },
