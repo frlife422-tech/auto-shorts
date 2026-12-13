@@ -1,0 +1,26 @@
+# Blocky premium test: Brutus & Bix in Tony's pizzeria, episode 0015 lines 1-4 (real voices, lip sync)
+scene_pizzeria__00 RANGE=1,12 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__01 RANGE=13,24 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__02 RANGE=25,36 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__03 RANGE=37,48 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__04 RANGE=49,60 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__05 RANGE=61,72 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__06 RANGE=73,84 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__07 RANGE=85,96 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__08 RANGE=97,108 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__09 RANGE=109,120 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__10 RANGE=121,132 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__11 RANGE=133,144 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__12 RANGE=145,156 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__13 RANGE=157,168 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__14 RANGE=169,180 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__15 RANGE=181,192 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__16 RANGE=193,204 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__17 RANGE=205,216 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__18 RANGE=217,228 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__19 RANGE=229,240 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__20 RANGE=241,252 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__21 RANGE=253,264 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__22 RANGE=265,276 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__23 RANGE=277,288 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
+scene_pizzeria__24 RANGE=289,296 PERF=fast SET=pizzeria python3 scene.py -- $OUT 0015 en 1,2,3,4 100 16
