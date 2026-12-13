@@ -143,7 +143,18 @@ for n, l in enumerate(lines):
     a = F0 if n == 0 else fr(l['t0']) - 3; b = (fr(lines[n + 1]['t0']) - 4) if n + 1 < len(lines) else F1
     if n == 0:
         cx = sx - 0.35   # visual centre: Brutus is much wider than Bix
-        shot('two', a, b, (cx, sy - 4.0, FZ + 1.25), (cx, sy - 3.75, FZ + 1.2), (cx, sy + 0.1, FZ + 0.95), 19, 4.0)
+        # back off up to 4 m, but stay 0.35 m in front of whatever is behind the camera (small rooms), and keep the
+        # framed width (4.26 m at the actors) by widening the lens; 14 mm is the widest we allow
+        dg = bpy.context.evaluated_depsgraph_get(); mine = set(bix.children) | set(bru.children) | {bix, bru}
+        o_ = Vector((cx, sy, FZ + 1.25)); dist = 4.0
+        while True:
+            hit, loc, _, _, ob, _ = sc.ray_cast(dg, o_, Vector((0, -1, 0)), distance=dist + 0.4)
+            if not hit or ob not in mine: break
+            o_ = loc + Vector((0, -0.01, 0))
+        if hit: dist = min(dist, (sy - loc.y) - 0.35)
+        lens = max(14.0, dist * 20.25 / 4.26); push = min(0.25, dist * 0.06)
+        print('two-shot', round(dist, 2), 'm', round(lens, 1), 'mm')
+        shot('two', a, b, (cx, sy - dist, FZ + 1.25), (cx, sy - dist + push, FZ + 1.2), (cx, sy + 0.1, FZ + 0.95), lens, 4.0)
     else:
         close(l['who'], a, b, f'cu_{n}_{l["who"]}')
 last = lines[-1]; other = 'bix' if last['who'] == 'brutus' else 'brutus'
