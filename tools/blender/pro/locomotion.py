@@ -102,6 +102,7 @@ def travel(arm, clips, points, f0, style='walk', end_yaw=None, name=None, max_fr
     s = tr.strips.new(tr.name, int(f0) - 3, act); s.scale = play
     cyc = (s.action_frame_end - s.action_frame_start) * play
     s.repeat = max(0.3, (f1 - f0 + 6) / cyc); s.blend_in = s.blend_out = 4; s.extrapolation = 'NOTHING'
+    blocky.safe_end(arm, s)
     _extras(arm, tr.name, f0, f1, lean, scan)
     if sq:   # heavy steps: a small squash on every footfall (twice per cycle)
         s0 = arm.scale.copy(); step = cyc / 2; t = f0 + step * 0.5

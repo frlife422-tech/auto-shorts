@@ -264,9 +264,93 @@ def prep(arm, act, offset=0, leg_scale=None, loop=True):
         if loop and not any(m.type == 'CYCLES' for m in fc.modifiers): fc.modifiers.new('CYCLES')
         if offset:
             for p in fc.keyframe_points: p.co.x += offset; p.handle_left.x += offset; p.handle_right.x += offset
-    damp(a, DAMP)
+    damp(a, DAMP); canon_hemi(a)
     if any(k in act.name for k in LOCO): ground_loop(arm, a, offset)
     return a
+
+
+def canon_hemi(a):
+    """q and -q are the same rotation, but the NLA blends quaternions channel by channel: a clip keyed in the
+    negative hemisphere (Jog/Walk thigh_r: w -1..-0.74) blended against the idle (w > 0) passes near zero and the
+    leg swings through the floor mid-blend. Flip each bone's whole curve set to w >= 0 on average (continuity kept)."""
+    by = {}
+    for fc in chars.fcurves(a):
+        if fc.data_path.endswith('rotation_quaternion'): by.setdefault(fc.data_path, {})[fc.array_index] = fc
+    for fcs in by.values():
+        if len(fcs) != 4 or not len(fcs[0].keyframe_points): continue
+        ws = [kp.co.y for kp in fcs[0].keyframe_points]
+        if sum(ws) / len(ws) >= 0: continue
+        for fc in fcs.values():
+            for kp in fc.keyframe_points: kp.co.y = -kp.co.y; kp.handle_left.y = -kp.handle_left.y; kp.handle_right.y = -kp.handle_right.y
+
+
+_PH = {}
+
+
+def _pose_at(a, t):
+    """{bone: (quat channels, loc channels)} of action `a` at time t (F-curve modifiers, i.e. cycles, included)."""
+    P = {}
+    for fc in chars.fcurves(a):
+        if '"' not in fc.data_path: continue
+        b = fc.data_path.split('"')[1]; k = 'q' if fc.data_path.endswith('rotation_quaternion') else 'l' if fc.data_path.endswith('location') else None
+        if k: P.setdefault(b, {'q': [1.0, 0, 0, 0], 'l': [0.0, 0, 0]})[k][fc.array_index] = fc.evaluate(t)
+    return P
+
+
+def blend_dip(arm, a, base, ends):
+    """Lowest block point (m, < 0 = through the floor) while strip action `a` cross-fades with `base`:
+    ends = [(action time of a, weight of a), ...]. Same channel-wise mix the NLA does."""
+    ad = arm.animation_data_create(); keep = ad.action; nla = ad.use_nla; ad.use_nla = False; ad.action = None
+    B = _pose_at(base, base.frame_range[0]); worst = 9.0
+    for t, w in ends:
+        A = _pose_at(a, t)
+        for b in set(A) | set(B):
+            pb = arm.pose.bones.get(b)
+            if pb is None: continue
+            qa = A.get(b, {}).get('q', [1, 0, 0, 0]); qb = B.get(b, {}).get('q', [1, 0, 0, 0])
+            la = A.get(b, {}).get('l', [0, 0, 0]); lb = B.get(b, {}).get('l', [0, 0, 0])
+            pb.rotation_mode = 'QUATERNION'
+            pb.rotation_quaternion = [x * w + y * (1 - w) for x, y in zip(qa, qb)]
+            pb.location = [x * w + y * (1 - w) for x, y in zip(la, lb)]
+        bpy.context.view_layer.update(); worst = min(worst, mixamo_lowest(arm))
+    for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
+    ad.action = keep; ad.use_nla = nla
+    return worst
+
+
+def mixamo_lowest(arm):
+    import mixamo
+    return mixamo.lowest(arm)
+
+
+def base_action(arm):
+    ad = arm.animation_data
+    t = ad and ad.nla_tracks.get('base')
+    return t.strips[0].action if t and len(t.strips) else None
+
+
+def safe_end(arm, s, base=None):
+    """Shift a looping strip's phase so its blend-out into `base` keeps every block above the floor (FK cross-fades
+    of a bent running leg into a straight standing one swing the toes down through the floor)."""
+    base = base or base_action(arm)
+    n = s.action_frame_end - s.action_frame_start; bo = max(1, int(round(s.blend_out)))
+    if n <= 1 or s.blend_out <= 0 or base is None: return s
+    key = (arm.name, s.action.name, base.name, bo)
+    if key not in _PH:
+        best = (-9.0, 0.0)
+        for c in range(int(n)):   # c = action phase at the start of the blend-out
+            ends = [(s.action_frame_start + (c + k) % n, 1 - k / bo) for k in range(bo + 1)]
+            best = max(best, (round(blend_dip(arm, s.action, base, ends), 3), c))
+        _PH[key] = best
+    dip, c = _PH[key]
+    r = ((s.frame_end - s.blend_out - s.frame_start) / s.scale) % n
+    d = (c - r) % n
+    if d > 0.01:
+        fs, fe = s.frame_start, s.frame_end
+        s.action_frame_end += d; s.action_frame_start += d
+        s.frame_end = fe; s.frame_start = fs
+    print('safe_end', s.name, 'phase', c, 'dip cm', round(dip * 100, 1))
+    return s
 
 
 LOCO = ('Walk', 'Jog', 'Sprint', 'Crouch_Fwd', 'Run', 'Idle')   # loops with a foot always on (or just off) the floor

@@ -28,7 +28,7 @@ def bake(a, nm):
             if 'upperarm_' + s_ not in d:
                 d.update({'upperarm_' + s_: acting.V(g * 0.22, 0.05, -1), 'lowerarm_' + s_: acting.V(g * 0.12, -0.12, -1), 'hand_' + s_: acting.V(g * 0.1, -0.1, -1)})
         return d, tw
-    act = acting.pose_action(a, nm, f2, lock=('clavicle_l', 'clavicle_r') if nm in acting.LOCK else ())
+    act = acting.pose_action(a, nm, f2, lock=acting.TORSO if nm in acting.CONTACT else (('clavicle_l', 'clavicle_r') if nm in acting.LOCK else ()))
     a.animation_data.action = act; bpy.context.scene.frame_set(1); bpy.context.view_layer.update()
     r = poseaudit.audit(a)
     a.animation_data.action = None; bpy.data.actions.remove(act)

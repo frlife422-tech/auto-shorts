@@ -75,8 +75,9 @@ def check_grips(arms, frames, err, warn):
                 th, vh = _bvh([c for c in a.children if c.parent_type == 'BONE' and c.parent_bone == hb and c.type == 'MESH' and not c.get('prop')], dg)
                 if not th: continue
                 g = _gap(tp, vp, th, vh)
-                if o.get('grip') == 'edge' and g > 0.008: err.append(f'frame {f}: {o.name} drifted {g * 1000:.0f} mm off {a.name} {hb}')
-                if o.get('grip') == 'through' and g > 0: err.append(f'frame {f}: {o.name} slipped out of {a.name} {hb} ({g * 1000:.0f} mm)')
+                if o.get('grip') == 'edge':
+                    if g > 0.008: err.append(f'frame {f}: {o.name} drifted {g * 1000:.0f} mm off {a.name} {hb}')
+                elif o.get('grip') == 'through' and g > 0: err.append(f'frame {f}: {o.name} slipped out of {a.name} {hb} ({g * 1000:.0f} mm)')
                 elif o.get('grip') != 'through' and g > 0.006: err.append(f'frame {f}: {o.name} floats {g * 1000:.0f} mm off {a.name} {hb}')
                 elif o.get('grip') != 'through' and g < -0.03: warn.append(f'frame {f}: {o.name} sunk {-g * 1000:.0f} mm into {a.name} {hb}')
             body = [c for c in a.children if c.type == 'MESH' and not c.hide_render and not c.get('prop') and not (c.parent_type == 'BONE' and c.parent_bone.startswith(('hand_', 'lowerarm_')))]

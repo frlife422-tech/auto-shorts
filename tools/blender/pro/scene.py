@@ -197,7 +197,7 @@ for n, l in enumerate(lines):
     arm.keyframe_insert('rotation_euler', index=2, frame=a)
     arm.rotation_euler.z = rz; arm.keyframe_insert('rotation_euler', index=2, frame=a + 8)
     t_ = arm.animation_data.nla_tracks.new(); t_.name = 'enter'
-    acting._strip(t_, f'jog{a}', max(F0, a - dur) - 2, blocky.prep(arm, clips['Jog_Fwd_Loop']), dur + 4, blend=4)
+    blocky.safe_end(arm, acting._strip(t_, f'jog{a}', max(F0, a - dur) - 2, blocky.prep(arm, clips['Jog_Fwd_Loop']), dur + 4, blend=2))
     print('enter', l['who'], 'from', tuple(round(v, 2) for v in start), dur, 'frames')
 
 
@@ -289,27 +289,6 @@ def _overlap(f, names=False):
 if os.environ.get('SEPDBG'):
     for f in map(int, os.environ["SEPDBG"].split(",")): print("OVLN", f, _overlap(f, True))
     sys.exit(0)
-_all = sorted(((who,) + sp for who in ('bix', 'brutus') for sp in SPANS[who]), key=lambda x: (x[3] not in acting.FULL_BODY, x[1]))
-for who, a, b, act, n in _all:   # big whole-body actions first: the one jumping makes room, not the one standing
-    arm = ARM[who]; other = ARM['bix' if who == 'brutus' else 'brutus']
-    if True:
-        if act in (None, 'talk', 'idle', 'phone'): continue
-        # only the frames where the offset is fully in (a+4..b) are judged here; a touch outside them belongs to the
-        # neighbouring line and is caught by its own pass or by the QA interpenetration check
-        fs = list(range(max(F0, a + 4), min(F1, b), 3))
-        if not fs or max(_overlap(f) for f in fs) <= 8: continue
-        away = arm.matrix_world.translation - other.matrix_world.translation; away.z = 0; away.normalize()
-        keys = ((max(F0, a - 6), 0.0), (a + 4, 1.0), (b, 1.0), (min(F1, b + 12), 0.0))
-        for d in (0.12, 0.2, 0.3, 0.4, 0.55):
-            for f, k in keys:
-                arm.delta_location = away * d * k; arm.keyframe_insert('delta_location', frame=f)
-            if max(_overlap(f) for f in fs) <= 8: break
-        else:   # moving away does not fix it (e.g. a reach toward the other): undo, leave it to QA to flag
-            for f, k in keys: arm.keyframe_delete('delta_location', frame=f)
-            print('separate FAILED', who, act, a, b); d = 0
-        arm.delta_location = (0, 0, 0)
-        if d: print('separate', who, act, a, b, 'by', d)
-
 # ---- global sweep: overlaps the per-line pass can't see (strip blend-in/out between lines, a reaction under the
 # other's line). Every 2nd frame of the whole timeline; each run of overlapping frames pushes one character apart on
 # top of whatever offset it already has, eased in/out over 6 frames, growing until the run is clean.
@@ -325,26 +304,91 @@ def _mover(f):
         for who in ('bix', 'brutus'):
             if any(a - 8 <= f <= b + 12 and want(act) for a, b, act, _ in SPANS[who]): return who
     return 'bix'
+import qa_scene as _Q
+from mathutils import Matrix as _Mx
+_CH = set(bix.children) | set(bru.children) | {bix, bru}
+_SETBB = {o: _Q._obj_bbox(o) for o in sc.objects if o.type == 'MESH' and o not in _CH and not o.hide_render
+          and not o.name.startswith(_Q.FLOORISH) and not o.get('debris') and not _Q._is_prop(o)}
+_SETT = {}
+def _set_hits(arm, fs):
+    """Face pairs between this character and the set (furniture, walls, the ceiling fan) summed over frames fs."""
+    n = 0
+    for f in fs:
+        sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
+        tree, vs = _Q._bvh(_Q._parts(arm), dg)
+        if not tree: continue
+        bb = _Q._bbox(vs)
+        for o, obb in _SETBB.items():
+            if not _Q._hit(bb, obb): continue
+            if o not in _SETT: _SETT[o] = _Q._bvh([o], dg)[0]
+            k = len(tree.overlap(_SETT[o])) if _SETT[o] else 0
+            if k > 3: n += k
+    return n
+def _dl_keys(arm):
+    ad = arm.animation_data
+    return {round(kp.co.x) for fc in (chars.fcurves(ad.action) if ad and ad.action else []) if fc.data_path == 'delta_location' for kp in fc.keyframe_points}
+def _set_dl(arm, keys, val, had):
+    for f, k in keys:
+        arm.delta_location = val(f, k); arm.keyframe_insert('delta_location', frame=f)
+    arm.delta_location = (0, 0, 0)
+def _push(who, fs, keys, label):
+    """Clear an overlap of the two bodies over frames fs by offsetting one of them (delta_location keys
+    [(frame, weight)] on top of the offset it already has): the actor first, else the other one; straight apart,
+    then swung 50 / 90 degrees either way; never into the set (furniture, walls, the ceiling fan over a jump)."""
+    ow = 'bix' if who == 'brutus' else 'brutus'
+    sc.frame_set(fs[len(fs) // 2])
+    away = ARM[who].matrix_world.translation - ARM[ow].matrix_world.translation; away.z = 0; away.normalize()
+    rot = lambda v, g: _Mx.Rotation(math.radians(g), 3, 'Z') @ v
+    cands = [(who, away), (ow, -away)] + [(w_, rot(v_, g)) for g in (50, -50, 90, -90) for w_, v_ in ((who, away), (ow, -away))]
+    base = {w_: {f: _dl_eval(ARM[w_], f) for f, _ in keys} for w_ in (who, ow)}
+    had = {w_: _dl_keys(ARM[w_]) for w_ in (who, ow)}
+    sub = fs[::2] or fs; hits0 = {w_: _set_hits(ARM[w_], sub) for w_ in (who, ow)}
+    def restore(w_):
+        arm = ARM[w_]
+        for f, _ in keys:
+            if f in had[w_]: arm.delta_location = base[w_][f]; arm.keyframe_insert('delta_location', frame=f)
+            else:
+                try: arm.keyframe_delete('delta_location', frame=f)
+                except RuntimeError: pass
+        arm.delta_location = (0, 0, 0)
+    best = None
+    for w_, v_ in cands:
+        arm = ARM[w_]
+        for d in (0.06, 0.12, 0.2, 0.3, 0.42, 0.55):
+            _set_dl(arm, keys, lambda f, k: base[w_][f] + v_ * d * k, had)
+            if max(_overlap(f) for f in fs) <= 8:
+                h = _set_hits(arm, sub) - hits0[w_]
+                if best is None or h < best[0]: best = (h, w_, v_.copy(), d)
+                break
+        restore(w_)
+        if best and best[0] <= 10: break
+    if best is None:
+        print(label, 'FAILED', who, fs[0], fs[-1]); return
+    h, w_, v_, d = best
+    _set_dl(ARM[w_], keys, lambda f, k: base[w_][f] + v_ * d * k, had[w_])
+    print(label, w_, fs[0], fs[-1], 'by', d, 'dir', tuple(round(x, 2) for x in v_), 'set pairs +', h)
+
+
+_all = sorted(((who,) + sp for who in ('bix', 'brutus') for sp in SPANS[who]), key=lambda x: (x[3] not in acting.FULL_BODY, x[1]))
+for who, a, b, act, n in _all:   # big whole-body actions first: the one jumping makes room, not the one standing
+    if act in (None, 'talk', 'idle', 'phone'): continue
+    # only the frames where the offset is fully in (a+4..b) are judged here; a touch outside them belongs to the
+    # neighbouring line and is caught by its own pass or by the global sweep
+    fs = list(range(max(F0, a + 4), min(F1, b), 3))
+    if not fs or max(_overlap(f) for f in fs) <= 8: continue
+    _push(who, fs, ((max(F0, a - 6), 0.0), (a + 4, 1.0), (b, 1.0), (min(F1, b + 12), 0.0)), f'separate {act}')
+
+# global sweep: every 2nd frame of the whole timeline; each run of overlapping frames is pushed apart
 bad = [f for f in range(F0, F1 + 1, 2) if _overlap(f) > 8]
 runs = []
 for f in bad:
     if runs and f - runs[-1][1] <= 6: runs[-1][1] = f
     else: runs.append([f, f])
 for r0, r1 in runs:
-    who = _mover((r0 + r1) // 2); arm = ARM[who]; other = ARM['bix' if who == 'brutus' else 'brutus']
-    sc.frame_set((r0 + r1) // 2)
-    away = arm.matrix_world.translation - other.matrix_world.translation; away.z = 0; away.normalize()
     kf = [max(F0, r0 - 6), r0, r1, min(F1, r1 + 6)]
-    base = {f: _dl_eval(arm, f) for f in kf}
-    fs = list(range(r0, r1 + 1))
-    for d in (0.06, 0.12, 0.2, 0.3, 0.42):
-        for f, k in zip(kf, (0.0, 1.0, 1.0, 0.0)):
-            arm.delta_location = base[f] + away * d * k; arm.keyframe_insert('delta_location', frame=f)
-        if max(_overlap(f) for f in fs) <= 8: break
-    else:
-        print('sweep FAILED', who, r0, r1)
-    arm.delta_location = (0, 0, 0)
-    print('sweep', who, r0, r1, 'by', d)
+    if kf[1] == kf[0]: kf[1] += 1
+    if kf[3] == kf[2]: kf[2] -= 1
+    _push(_mover((r0 + r1) // 2), list(range(r0, r1 + 1)), tuple(zip(kf, (0.0, 1.0, 1.0, 0.0))), 'sweep')
 
 # ---- floor lock: no body part ever goes below the floor under the character (a flop that sinks the head into the
 # floor, a jump crouch that pushes the soles down). Measured every frame; the character is raised exactly enough
@@ -550,6 +594,10 @@ if os.environ.get('HEADDBG'):   # debug: world direction each head faces + camer
                 print('GRIP', f, o_.name, [(h_, [(hp.name, round(P_.signed_gap(P_.tree_of(o_), [hp]) * 1000, 1)) for hp in P_.hand_parts(a_, h_)]) for h_ in ('hand_l', 'hand_r')])
                 for c_ in P_.tree_of(o_): print('   part', c_.name, round(P_.signed_gap([c_], P_.hand_parts(a_, 'hand_l')) * 1000, 1))
             print('HEAD', f, a_.name, tuple(round(v, 2) for v in fd.normalized()), 'cam', tuple(round(v, 2) for v in cam_.matrix_world.translation), [x for x in tr if x[1]])
+            for bn in ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head', 'clavicle_r', 'upperarm_r', 'lowerarm_r', 'hand_r', 'thigh_l', 'calf_l', 'foot_l'):
+                pbn = a_.pose.bones[bn]; yv = pbn.matrix.to_3x3().normalized().col[1]
+                print('   BONE', a_.name, bn, 'head', tuple(round(v, 3) for v in pbn.head), 'y', tuple(round(v, 2) for v in yv), 'q', tuple(round(v, 3) for v in pbn.rotation_quaternion), 'loc', tuple(round(v, 3) for v in pbn.location))
+            print('   OBJ', a_.name, 'scale', tuple(round(v, 3) for v in a_.scale), 'dloc', tuple(round(v, 3) for v in a_.delta_location), 'loc', tuple(round(v, 3) for v in a_.location))
     sys.exit(0)
 
 if os.environ.get('QA'):

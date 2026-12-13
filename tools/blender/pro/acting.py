@@ -123,9 +123,10 @@ def body(arm):
 def _posed(arm, dirs, tw=None):
     """Apply a partial pose right now (other bones at rest), evaluate, return rig-space landmarks, restore."""
     rot = solve(arm, dirs, tw or {}); keep = {pb.name: pb.rotation_quaternion.copy() for pb in arm.pose.bones}
-    ad = arm.animation_data; act = ad.action if ad else None
-    if ad: ad.action = None
-    for pb in arm.pose.bones: pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = rot.get(pb.name, Quaternion())
+    ad = arm.animation_data; act = ad.action if ad else None; nla = ad.use_nla if ad else False
+    keepl = {pb.name: pb.location.copy() for pb in arm.pose.bones}
+    if ad: ad.action = None; ad.use_nla = False   # the idle / talk tracks underneath must not move the measured rig
+    for pb in arm.pose.bones: pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = rot.get(pb.name, Quaternion()); pb.location = (0, 0, 0)
     bpy.context.view_layer.update(); Mi = arm.matrix_world.inverted()
     head = [Mi @ (o.matrix_world @ Vector(c)) for o in arm.children if o.type == 'MESH' and not o.get('prop')
             and o.parent_type == 'BONE' and o.parent_bone == 'Head' for c in o.bound_box]
@@ -134,8 +135,8 @@ def _posed(arm, dirs, tw=None):
     out = dict(head_lo=Vector([min(v[i] for v in head) for i in range(3)]), head_hi=Vector([max(v[i] for v in head) for i in range(3)]),
                tor_lo=Vector([min(v[i] for v in tor) for i in range(3)]), tor_hi=Vector([max(v[i] for v in tor) for i in range(3)]),
                sh_r=arm.pose.bones['upperarm_r'].head.copy(), sh_l=arm.pose.bones['upperarm_l'].head.copy())
-    for pb in arm.pose.bones: pb.rotation_quaternion = keep[pb.name]
-    if ad: ad.action = act
+    for pb in arm.pose.bones: pb.rotation_quaternion = keep[pb.name]; pb.location = keepl[pb.name]
+    if ad: ad.action = act; ad.use_nla = nla
     bpy.context.view_layer.update()
     return out
 
@@ -266,7 +267,7 @@ def squat_action(arm, name, period=40, depth=1.0):
     forward, arms rise straight out front for balance; pause at the bottom, drive up. Depth scales with leg length."""
     B = arm.data.bones; P = B['pelvis']
     act = bpy.data.actions.new(f'{arm.name}_{name}')
-    ad = arm.animation_data_create(); keep = ad.action; ad.action = act; _POSE[0] = 'squat'
+    ad = arm.animation_data_create(); keep = ad.action; nla = ad.use_nla; ad.use_nla = False; ad.action = act   # bake on the bare rig; _POSE[0] = 'squat'
     lg = {s: ((B['calf_' + s].head_local - B['thigh_' + s].head_local).length, (B['foot_' + s].head_local - B['calf_' + s].head_local).length) for s in 'lr'}
     Lg = sum(lg['l']); prev = {}
     for f in range(0, period + 1, 2):
@@ -316,7 +317,7 @@ CONTACT = {'facepalm', 'think', 'sip', 'cross', 'phone', 'read', 'angry', 'slam'
 def pose_action(arm, name, fn, frames=1, period=24, lock=(), **kw):
     """Bake a pose (or a cycle when frames > 1, t = frame/period) into a new Action keyed on the posed bones only."""
     act = bpy.data.actions.new(f'{arm.name}_{name}')
-    ad = arm.animation_data_create(); keep = ad.action; ad.action = act
+    ad = arm.animation_data_create(); keep = ad.action; nla = ad.use_nla; ad.use_nla = False; ad.action = act   # bake on the bare rig
     _POSE[0] = getattr(fn, '_pose', None) or {v: k for k, v in POSES.items()}.get(fn) or name.rstrip('0123456789')
     prev = {}
     for f in range(0, max(1, frames), 1 if frames > 1 else 1):
@@ -331,7 +332,7 @@ def pose_action(arm, name, fn, frames=1, period=24, lock=(), **kw):
             prev[b] = q.copy()
             pb = arm.pose.bones[b]; pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = q
             pb.keyframe_insert('rotation_quaternion', frame=f + 1)
-    ad.action = keep
+    ad.action = keep; ad.use_nla = nla
     for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0)
     return act
 
@@ -353,20 +354,21 @@ def place(arm, act, kind, ob, toward=None, lift=0.0):
         n = Vector(toward) if toward is not None else Vector((0, -1, 0.1))
         loc = hr + n.normalized() * 0.07 + Vector((0, 0, 0.06 + lift))   # lift: small props sit above the fist
         return props.attach_posed(ob, arm, 'hand_r', act, loc, n, up=(0, 0, 1))
-    if kind == 'edge':   # thin sheet held by its side edge: the paper lies 4 mm in front of the fist, fist behind its edge
+    if kind == 'edge':   # thin sheet pinched by its side edge: the edge sits inside the fist (thumb in front, fingers behind)
         n = (Vector(toward) if toward is not None else Vector((0, -1, 0.1))).normalized()
         u = Vector((0, 0, 1)); u = (u - n * u.dot(n)).normalized(); yv = (-n).cross(u)   # sheet's local +Y (across)
         def fit():
-            hp = props.hand_parts(arm, 'hand_r'); Mi = arm.matrix_world.inverted()
+            hp = [o for o in props.hand_parts(arm, 'hand_r') if 'thumb' not in o.name] or props.hand_parts(arm, 'hand_r')
+            Mi = arm.matrix_world.inverted()
             vs = [Mi @ o.matrix_world @ Vector(c) for o in hp for c in o.bound_box]
-            front = max((v - hr).dot(n) for v in vs)
-            side = max((v - hr).dot(-yv) for v in vs) if lift >= 0 else 0
-            return front, side
-        front, _ = _with_pose(arm, act, fit)
-        W = ob.dimensions.y; H = ob.dimensions.x; T = min(ob.dimensions)
-        # the fist covers the outer 4 cm of the sheet's edge (toward the holder's side), a little below the middle
-        loc = hr + n * (front + 0.004 + T / 2) + yv * (W / 2 - 0.04) + u * (H * 0.12)
-        props.attach_posed(ob, arm, 'hand_r', act, loc, n, up=(0, 0, 1), grip=False); ob['grip'] = 'edge'
+            return (max((v - hr).dot(-yv) for v in vs), max((v - hr).dot(yv) for v in vs),
+                    max((v - hr).dot(n) for v in vs), min((v - hr).dot(n) for v in vs))
+        side, inner, fr_, bk_ = _with_pose(arm, act, fit)
+        W = ob.dimensions.y; H = ob.dimensions.x
+        # the paper's plane runs through the middle of the fist; 3.5 cm of its edge is inside the fist (never past its far side)
+        e = max(inner - 0.035, -(side - 0.012))
+        loc = hr + n * ((fr_ + bk_) / 2) + yv * (W / 2 + e) + u * (H * 0.12)
+        props.attach_posed(ob, arm, 'hand_r', act, loc, n, up=(0, 0, 1), grip=False); ob['grip'] = 'through'
         return ob
     if kind == 'hold':
         loc = (hr + hl) / 2 + Vector((0, -0.02, 0.1))
