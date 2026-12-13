@@ -310,6 +310,42 @@ for who, a, b, act, n in _all:   # big whole-body actions first: the one jumping
         arm.delta_location = (0, 0, 0)
         if d: print('separate', who, act, a, b, 'by', d)
 
+# ---- global sweep: overlaps the per-line pass can't see (strip blend-in/out between lines, a reaction under the
+# other's line). Every 2nd frame of the whole timeline; each run of overlapping frames pushes one character apart on
+# top of whatever offset it already has, eased in/out over 6 frames, growing until the run is clean.
+def _dl_eval(a, f):
+    out = Vector((0, 0, 0)); ad = a.animation_data
+    if ad and ad.action:
+        for fc in chars.fcurves(ad.action):
+            if fc.data_path == 'delta_location': out[fc.array_index] = fc.evaluate(f)
+    return out
+def _mover(f):
+    """Who moves for an overlap at frame f: the one doing a whole-body action, else the one acting, else Bix."""
+    for want in (lambda x: x in acting.FULL_BODY, lambda x: x not in (None, 'talk', 'idle')):
+        for who in ('bix', 'brutus'):
+            if any(a - 8 <= f <= b + 12 and want(act) for a, b, act, _ in SPANS[who]): return who
+    return 'bix'
+bad = [f for f in range(F0, F1 + 1, 2) if _overlap(f) > 8]
+runs = []
+for f in bad:
+    if runs and f - runs[-1][1] <= 6: runs[-1][1] = f
+    else: runs.append([f, f])
+for r0, r1 in runs:
+    who = _mover((r0 + r1) // 2); arm = ARM[who]; other = ARM['bix' if who == 'brutus' else 'brutus']
+    sc.frame_set((r0 + r1) // 2)
+    away = arm.matrix_world.translation - other.matrix_world.translation; away.z = 0; away.normalize()
+    fr = [max(F0, r0 - 6), r0, r1, min(F1, r1 + 6)]
+    base = {f: _dl_eval(arm, f) for f in fr}
+    fs = list(range(r0, r1 + 1))
+    for d in (0.06, 0.12, 0.2, 0.3, 0.42):
+        for f, k in zip(fr, (0.0, 1.0, 1.0, 0.0)):
+            arm.delta_location = base[f] + away * d * k; arm.keyframe_insert('delta_location', frame=f)
+        if max(_overlap(f) for f in fs) <= 8: break
+    else:
+        print('sweep FAILED', who, r0, r1)
+    arm.delta_location = (0, 0, 0)
+    print('sweep', who, r0, r1, 'by', d)
+
 # ---- floor lock: no body part ever goes below the floor under the character (a flop that sinks the head into the
 # floor, a jump crouch that pushes the soles down). Measured every frame; the character is raised exactly enough
 # (delta_location z, separate from the separation offsets in x/y), eased over 2 frames each side.
