@@ -525,7 +525,7 @@ def chips(name, kit_dir, scale=1.0, label='CRUNCHO'):
 
 
 # ---- plant, megaphone, lapel mic, pizza slice with a dangling cheese string
-def plant(name, scale=1.0):
+def plant(name, scale=1.6):
     """Potted plant (+Z up): glazed pot, soil, blocky leaves with subsurface (light glows through them)."""
     import random
     k = blocky.K * scale; r = random.Random(7)
@@ -537,7 +537,8 @@ def plant(name, scale=1.0):
         a = i / 9 * 2 * math.pi + r.uniform(-0.2, 0.2); h = r.uniform(0.18, 0.34) * k
         lf = box(f'{name}_leaf', (0.05 * k, 0.012 * k, h), (math.cos(a) * 0.035 * k, math.sin(a) * 0.035 * k, 0.11 * k + h / 2),
                  lm if i % 2 else lm2, bevel=0.006, parent=pot)
-        lf.rotation_euler = (math.sin(a) * 0.5, -math.cos(a) * 0.5, a)
+        tilt = r.uniform(0.35, 0.75); lf.rotation_euler = (-math.sin(a) * tilt, math.cos(a) * tilt, a + math.pi / 2)
+        lf.location.x += math.cos(a) * h * tilt * 0.45; lf.location.y += math.sin(a) * h * tilt * 0.45
     return pot
 
 
@@ -565,7 +566,7 @@ def lapel_mic(arm, name=None):
     k = blocky.K; sp = blocky.SPEC[arm.name]; TD = sp.get('torsoD', 0.4) * k
     B = arm.data.bones['spine_03']; top = B.head_local
     pos = Vector((0.12 * k, -TD / 2 - 0.012, top.z + 0.05 * k))
-    mic = box(f'{name or arm.name}_lav', (0.03 * k, 0.03 * k, 0.045 * k), (0, 0, 0), pmat('lav', (0.04, 0.04, 0.045), 'rubber'), bevel=0.006)
+    mic = box(f'{name or arm.name}_lav', (0.04 * k, 0.035 * k, 0.06 * k), (0, 0, 0), pmat('lav', (0.04, 0.04, 0.045), 'rubber'), bevel=0.006)
     box(f'{name or arm.name}_lav_clip', (0.022 * k, 0.012, 0.03 * k), (0, 0.012, -0.012 * k), pmat('lav_clip', (0.5, 0.5, 0.52), 'metal_brushed'), bevel=0.003, parent=mic)
     blocky.parent(mic, arm, 'spine_03', Matrix.Translation(pos))
     mic['held_by'] = arm.name; mic['hand'] = 'spine_03'; mic['grip'] = 'worn'

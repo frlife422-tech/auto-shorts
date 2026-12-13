@@ -37,14 +37,14 @@ Nota honesta: os rostos são **decalques 2D desenhados por código** (não shape
 | Celular com tela trocável emissiva | ✅ | `props.phone` + `phone_screen()` |
 | Presente com tampa articulada + conteúdo | ✅ | `gift` / `open_lid`; o plano de treino sobe da caixa |
 | Halter | ✅ | `dumbbell` (metal rugoso) |
-| Pizza (fatia) / caixa de pizza | 🟡 | fatia ✅; ⏭️ caixa articulada e queijo esticando |
+| Pizza (fatia) / caixa de pizza | 🟡 | fatia ✅ com **fio de queijo pendurado balançando** (`cheese_string`); caixa no cenário assenta na mesa; ⏭️ caixa que abre na mão |
 | Meias | ✅ | `socks` |
-| Planta com SSS | ⏭️ | |
+| Planta com SSS | ✅ | `plant`: vaso de cerâmica esmaltada, terra, folhas com subsurface (luz atravessa) |
 | Maço de dinheiro / chuva de notas | ✅ | `cash`, act `rain` (notas voam e ficam no chão) |
 | Carteira vazia com mariposa | ✅ | act `wallet` |
 | Cartão APROVADO/RECUSADO | ✅ | act `card`, troca EN/PT sozinho |
 | Placa/plaquinha de meme/preço | ✅ | act `sign`, texto vindo do roteiro |
-| Megafone / microfone de lapela | ⏭️ | |
+| Megafone / microfone de lapela | 🟡 | `megaphone` (cone, borda de borracha, gatilho) e `lapel_mic` (preso no peito, com clipe) prontos; ⏭️ ligar a uma ação do roteiro |
 | Refri com canudo / salgadinho (com derramar) | ✅ | `sip`, `chips`, `spill` |
 | Child Of nas duas mãos | 🟡 | presos à mão direita (ou entre as mãos); ⏭️ troca de mão |
 
@@ -82,6 +82,30 @@ Todas as marcas são inventadas (BLOCK BANK, CRUNCHO), sem logotipos reais.
 | 100% CC0 / original | ✅ | Quaternius CC0, Poly Haven CC0, resto gerado por código |
 | Asset Browser com thumbnails | 💤 | o pipeline é por código; uma biblioteca .blend só ajuda edição manual |
 | Intro "antes → depois" (5–8 s) | ✅ | `intro_edit.py` / jobs `intro` |
+
+## 7. Regra de ouro: acabamento e física (dez/2026)
+
+| Item | Status | Como está |
+|---|---|---|
+| Zero atravessamento mão × objeto | ✅ | `props.seat` / `seat2`: o objeto é encaixado por medição (raio + teste de dentro/fora) até a mão apertar ~4 mm, nas duas mãos; a largura entre as mãos se ajusta ao objeto (`P_hold(half=...)`), clavículas travadas para as mãos não abrirem |
+| Zero atravessamento entre personagens | ✅ | `scene.py`: se os corpos se cruzam numa ação (pulo, golpe), quem age se afasta só o necessário (até 55 cm) e volta depois |
+| Zero atravessamento objeto × corpo | ✅ | `seat2` penaliza contato com barriga/peito; tampa do presente salta para longe do corpo |
+| Objeto aparece só com a mão já no lugar | ✅ | visível de `a+2` a `b-2` da ação (sem objeto flutuando na transição) |
+| Acabamento (bevel + relevo + rugosidade) | ✅ | `props.pmat`: metal riscado (halter), metal escovado (celular), vidro com verniz reflexivo (tela), gordura (pizza), papelão, papel, embrulho, couro, alumínio (salgadinho), borracha, madeira, cerâmica, folha; tudo com bevel |
+| Peças articuladas funcionais | 🟡 | tampa do presente, carteira, asas da mariposa, fio de queijo; ⏭️ caixa de pizza na mão |
+| Peso e gravidade (Z exato) | ✅ | `sets.settle()`: cada objeto solto do cenário desce/sobe até encostar na superfície embaixo (raios do fundo do objeto) |
+| QA da regra | ✅ | `qa_scene.py`: pegada por frame (erro se flutua > 6 mm), objeto do cenário flutuando > 4 mm ou afundando > 8 mm, corpo × objeto |
+
+## Pedido consolidado (TASK #33, versão final) — o que falta
+
+- Andar com foot locking, andar sorrateiro, corrida desesperada; idle com personalidade.
+- Transições pegar / arremessar / cair (tropeço).
+- Caixa de pizza na mão, megafone/lapela ligados ao roteiro.
+- SNAP points nos cenários, 3 climas de luz por cenário, whip pan.
+- Interior de carro / calçada e estúdio neutro.
+- Catálogo no Asset Browser (.blend com thumbnails).
+- Checagem de direitos autorais no QA antes de postar.
+- Rosto: o pedido fala em **shape keys exageradas**; hoje são decalques 2D desenhados por código (mesmo efeito visual). Pendente de decisão.
 
 ## Próximos passos (por impacto)
 
