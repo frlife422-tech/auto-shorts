@@ -27,7 +27,7 @@ def lin(h):
 SPEC = {
     'bix': dict(legLen=0.42, torsoH=0.56, torsoW=0.78, torsoD=0.5, head=0.52, armLen=0.52, armW=0.2, legW=0.26,
                 skin=0xf2c6a0, shirt=0xe0a232, shirt2=0xc98b22, pants=0x8f9298, shoes=0x8a6a4e, sole=0xf0ece4, hair=0x4a2c1c),
-    'brutus': dict(legLen=0.62, torsoH=0.82, torsoW=1.18, torsoD=0.62, head=0.4, armLen=0.8, armW=0.34, legW=0.34,
+    'brutus': dict(legLen=0.62, torsoH=0.82, torsoW=1.18, torsoD=0.62, head=0.4, armLen=0.95, armW=0.34, legW=0.34,
                    skin=0xe8b48c, shirt=0xd8322f, shirt2=0xb52825, pants=0x1f1f24, shoes=0xf4f4f4, sole=0xd8322f, hair=0xe3c46a),
 }
 SHOE_H = 0.1

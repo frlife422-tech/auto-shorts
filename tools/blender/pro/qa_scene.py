@@ -120,8 +120,8 @@ def check_floor(arms, frames, err, char_objs):
             for o in _parts(a):
                 _, vs = _bvh([o], dg)
                 if not vs: continue
-                lo = min(vs, key=lambda v: v.z)
-                fl = chars.floor_height(lo.x, lo.y, char_objs, top=lo.z + 0.5)
+                lo = min(vs, key=lambda v: v.z); r = a.matrix_world.translation
+                fl = chars.floor_height(r.x, r.y, char_objs, top=r.z + 0.3)   # the floor the character stands on
                 if lo.z - fl < worst[0]: worst = (lo.z - fl, o.name)
             if worst[0] < -0.02: err.append(f'frame {f}: {a.name} goes {-worst[0] * 100:.0f} cm through the floor ({worst[1]})')
 

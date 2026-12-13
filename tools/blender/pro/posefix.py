@@ -8,7 +8,7 @@ A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import blocky, acting, poseaudit
 from mathutils import Vector
-IK = ['angry', 'phone', 'phone_show', 'facepalm', 'hold', 'cross', 'think', 'slam', 'sign', 'sip']
+IK = ['angry', 'facepalm', 'phone', 'phone_show', 'hold', 'cross', 'think', 'slam', 'sign', 'sip']
 NAMES = A[0].split(',') if A and A[0] not in ('all', '') else IK
 CHARS = A[1].split(',') if len(A) > 1 else ['bix', 'brutus']
 OUT = os.path.join(os.path.dirname(__file__), 'posefix.json')
@@ -53,8 +53,9 @@ for w in CHARS:
                 sg = 1 if side == 'l' else -1
                 if score(bake(a, nm), side) <= 2: continue
                 best = None
-                for dy, dx, dz, pole, cf in itertools.product(DY, (0.0, 0.06 * sg, -0.06 * sg), DZ,
-                                                             (None, (sg * 0.3, -1, -0.5), (sg * 1, -0.3, -0.5), (sg * 0.6, -0.8, 0.2)), (0.0, 0.4, 0.8)):
+                CONTACT = nm in ('facepalm', 'think', 'sip') and side == 'r'
+                for dy, dx, dz, pole, cf in itertools.product((0.0, -0.03, -0.06) if CONTACT else DY, (0.0, 0.06 * sg, -0.06 * sg), DZ,
+                                                             (None, (sg * 0.3, -1, -0.5), (sg * 1, -0.3, -0.5), (sg * 0.6, -0.8, 0.2)), (0.0, 0.5, 1.0)):
                     FIX[w].setdefault(nm, {})[side] = dict(d=(dx, dy, dz), pole=pole, cf=cf)
                     r = bake(a, nm); sc = score(r, side)
                     cost = (sc, abs(dx) + abs(dy) + abs(dz) + 0.08 * cf + (0.05 if pole else 0))

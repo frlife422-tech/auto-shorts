@@ -10,19 +10,23 @@ import chars
 from mathutils import Vector, Quaternion, Matrix
 
 ORDER = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head',
-         'clavicle_l', 'upperarm_l', 'lowerarm_l', 'hand_l', 'clavicle_r', 'upperarm_r', 'lowerarm_r', 'hand_r']
+         'clavicle_l', 'upperarm_l', 'lowerarm_l', 'hand_l', 'clavicle_r', 'upperarm_r', 'lowerarm_r', 'hand_r',
+         'thigh_l', 'calf_l', 'foot_l', 'thigh_r', 'calf_r', 'foot_r']
 V = lambda *a: Vector(a).normalized()
 
 
-def solve(arm, dirs, twist=None):
-    """{bone: armature-space direction of the bone's Y axis} -> {bone: local rotation quaternion}. Parents that are
-    not given stay at rest; bones are solved parent first so children aim correctly."""
-    twist = twist or {}; M, out = {}, {}
+def solve(arm, dirs, twist=None, base=None):
+    """{bone: armature-space direction of the bone's Y axis} -> {bone: local rotation quaternion}. Bones not given
+    keep their rest LOCAL rotation but follow their posed parent (a leaning spine carries the neck and clavicles), so
+    every given direction is a true armature-space direction. Solved parent first."""
+    twist = twist or {}; M, out = dict(base or {}), {}
     for name in ORDER:
-        if name not in dirs: continue
         bone = arm.data.bones[name]; par = bone.parent
         Mp = M.get(par.name, par.matrix_local)
         C = Mp @ par.matrix_local.inverted() @ bone.matrix_local
+        if name not in dirs:
+            if par.name in M: M[name] = C
+            continue
         v = C.to_3x3().inverted() @ Vector(dirs[name]).normalized()
         q = Vector((0, 1, 0)).rotation_difference(v)
         if name in twist: q = q @ Quaternion((0, 1, 0), math.radians(twist[name]))
@@ -49,9 +53,10 @@ def reach(arm, side, target, pole=None, hand_extra=0.06, cf=0.0):
     B = arm.data.bones; sg = 1 if side == 'l' else -1
     S = B['upperarm_' + side].head_local; E0 = B['lowerarm_' + side].head_local; H0 = B['hand_' + side].head_local
     out = {}
-    if cf:
-        C = B['clavicle_' + side].head_local; cl = (S - C).length; cd = Vector((sg, -cf, 0)).normalized()
-        S = C + cd * cl; out['clavicle_' + side] = cd
+    if cf:   # swing the clavicle forward about the vertical axis by cf * 20 degrees (rest axis kept otherwise)
+        cb = B['clavicle_' + side]; C = cb.head_local
+        R = Quaternion((0, 0, 1), -sg * math.radians(20.0 * cf))
+        S = C + R @ (S - C); out['clavicle_' + side] = R @ (cb.tail_local - cb.head_local)
     a = (E0 - B['upperarm_' + side].head_local).length; b = (H0 - E0).length + hand_extra
     d = Vector(target) - S; L = min(d.length, a + b - 1e-3); dn = d.normalized()
     pole = Vector(pole) if pole is not None else Vector((0.45 * sg, 0.45, -0.75))
@@ -71,8 +76,9 @@ def chest(arm):
 
 
 # ---- the pose library: each returns ({bone: dir}, twist) for one character; t in 0..1 for cycles
-def P_phone(arm, t=0.0):
-    c = chest(arm); d = reach(arm, 'r', (-c['sh_x'] * 0.35, -0.42 - c['sh_x'] * 0.25, c['sh_z'] - 0.02), pole=(-0.6, 0.35, -0.7))
+def P_phone(arm, t=0.0):        # phone in front of the chest, looking down at it
+    c = chest(arm); b = body(arm)
+    d = reach(arm, 'r', (-b['hw'] * 0.3, b['front'] - b['aw'] * 0.6 - 0.1, c['sh_z'] - 0.06), pole=(-0.6, 0.35, -0.7))
     d['Head'] = V(0, -0.22, 1); return d, {'hand_r': -70}
 
 
@@ -98,6 +104,22 @@ def P_shrug(arm, t=0.0):
     return d, {'lowerarm_l': -60, 'lowerarm_r': 60}
 
 
+_BODY = {}
+
+
+def body(arm):
+    """Rest-pose surface landmarks in rig space (cached per build): torso front / half width / top / bottom, face
+    front, chin, head centre x, forearm thickness. Contact poses aim the hand at these, so a fist lands ON the chest,
+    chin or mouth instead of an estimate that ends inside the block."""
+    import blocky
+    key = (arm.name, round(arm.data.bones['hand_r'].head_local.x, 4))
+    if key not in _BODY:
+        m = _posed(arm, {}); tl, th, hl, hh = m['tor_lo'], m['tor_hi'], m['head_lo'], m['head_hi']
+        _BODY[key] = dict(front=tl.y, hw=th.x, top=th.z, bot=tl.z, face=hl.y, chin=hl.z, crown=hh.z, hx=(hl.x + hh.x) / 2,
+                          aw=blocky.SPEC[arm.name.split('.')[0]]['armW'] * blocky.K)
+    return _BODY[key]
+
+
 def _posed(arm, dirs, tw=None):
     """Apply a partial pose right now (other bones at rest), evaluate, return rig-space landmarks, restore."""
     rot = solve(arm, dirs, tw or {}); keep = {pb.name: pb.rotation_quaternion.copy() for pb in arm.pose.bones}
@@ -107,7 +129,10 @@ def _posed(arm, dirs, tw=None):
     bpy.context.view_layer.update(); Mi = arm.matrix_world.inverted()
     head = [Mi @ (o.matrix_world @ Vector(c)) for o in arm.children if o.type == 'MESH' and not o.get('prop')
             and o.parent_type == 'BONE' and o.parent_bone == 'Head' for c in o.bound_box]
+    tor = [Mi @ (o.matrix_world @ Vector(c)) for o in arm.children if o.type == 'MESH' and not o.get('prop')
+           and o.parent_type == 'BONE' and o.parent_bone == 'spine_02' for c in o.bound_box]
     out = dict(head_lo=Vector([min(v[i] for v in head) for i in range(3)]), head_hi=Vector([max(v[i] for v in head) for i in range(3)]),
+               tor_lo=Vector([min(v[i] for v in tor) for i in range(3)]), tor_hi=Vector([max(v[i] for v in tor) for i in range(3)]),
                sh_r=arm.pose.bones['upperarm_r'].head.copy(), sh_l=arm.pose.bones['upperarm_l'].head.copy())
     for pb in arm.pose.bones: pb.rotation_quaternion = keep[pb.name]
     if ad: ad.action = act
@@ -115,19 +140,13 @@ def _posed(arm, dirs, tw=None):
     return out
 
 
-FACEPALM = {   # measured fit (posefit): no arm in the head or chest, palm on the face. clavicle forward, head bowed
-    'brutus': dict(cf=0.7, hd=-0.55, dx=-0.15, dy=0.08, dz=0.12, pole=(0, -1, -0.6), tw=-100),
-    'bix': dict(cf=0.7, hd=-0.55, dx=-0.15, dy=0.08, dz=0.12, pole=(0, -1, -0.6), tw=-100)}
-
-
-def P_facepalm(arm, t=0.0, fit=None):
-    k = dict(FACEPALM.get(arm.name, FACEPALM['brutus'])); k.update(fit or {})
-    pre = {'Head': V(0, k['hd'], 1), 'spine_03': V(0, -0.15, 1), 'clavicle_r': V(-1, -k['cf'], 0)}
+def P_facepalm(arm, t=0.0):
+    """Palm flat over the face, head bowed into it. The face is measured with the head already bowed."""
+    b = body(arm); pre = {'Head': V(0, -0.3, 1), 'spine_03': V(0, -0.1, 1)}
     m = _posed(arm, pre); lo, hi = m['head_lo'], m['head_hi']
-    fc = Vector(((lo.x + hi.x) / 2 + k['dx'], lo.y - k['dy'], (lo.z + hi.z) / 2 + k['dz']))
-    tgt = fc - (m['sh_r'] - arm.data.bones['upperarm_r'].head_local)   # reach() works from the rest shoulder
-    d = reach(arm, 'r', tgt, pole=k['pole']); d.update(pre)
-    return d, {'hand_r': k['tw']}
+    tgt = Vector(((lo.x + hi.x) / 2 - 0.03, lo.y - b['aw'] * 0.5 - 0.01, (lo.z + hi.z) / 2 + 0.02))
+    d = reach(arm, 'r', tgt, pole=(-0.4, -1, -0.6)); d.update(pre)
+    return d, {'hand_r': -100}
 
 
 def P_point(arm, t=0.0, target=None):
@@ -158,9 +177,10 @@ def P_hands_up(arm, t=0.0):    # shocked
 
 
 def P_hold(arm, t=0.0, half=None):   # both hands in front holding a box; half = half the prop's width (palms on its sides)
-    c = chest(arm); y = -0.32 - c['sh_x'] * 0.35; z = c['sh_z'] - 0.28
+    c = chest(arm); b = body(arm); hb = half if half is not None else 0.18
+    y = b['front'] - hb - 0.05; z = c['sh_z'] - 0.28
     import blocky
-    hx = c['sh_x'] * 0.55 if half is None else half + blocky.SPEC[arm.name]['armW'] * blocky.K * 0.31
+    hx = c['sh_x'] * 0.55 if half is None else half + blocky.SPEC[arm.name.split('.')[0]]['armW'] * blocky.K * 0.31
     d = reach(arm, 'l', (hx, y, z), pole=(0.8, 0.3, -0.5))
     d.update(reach(arm, 'r', (-hx, y, z), pole=(-0.8, 0.3, -0.5)))
     d['Head'] = V(0, -0.25, 1)
@@ -176,27 +196,26 @@ def P_angry(arm, t=0.0):       # fists on the hips, elbows out, leaning in
     return d, {}
 
 
-def P_cross(arm, t=0.0):       # arms crossed over the chest (Brutus imposing, Bix sulking)
-    c = chest(arm); y = -0.2 - c['sh_x'] * 0.55; z = c['sh_z'] - 0.2
-    d = reach(arm, 'l', (-c['sh_x'] * 0.55, y, z), pole=(0.9, -0.2, -0.4))
-    d.update(reach(arm, 'r', (c['sh_x'] * 0.55, y - 0.04, z + 0.06), pole=(-0.9, -0.2, -0.4)))
+def P_cross(arm, t=0.0):       # arms folded in front of the chest: left forearm inner and low, right forearm outside it
+    b = body(arm); aw = b['aw']; zc = b['top'] - (b['top'] - b['bot']) * 0.38
+    d = reach(arm, 'l', (-b['hw'] * 0.5, b['front'] - aw * 0.6 - 0.05, zc - aw * 0.45), pole=(0.9, -0.5, -0.3))
+    d.update(reach(arm, 'r', (b['hw'] * 0.5, b['front'] - aw * 1.75 - 0.08, zc + aw * 0.2), pole=(-0.9, -0.5, -0.3)))
     d['Head'] = V(0, 0.1, 1); d['spine_03'] = V(0, 0.06, 1)
     return d, {'hand_l': 90, 'hand_r': -90}
 
-
-def P_think(arm, t=0.0):       # hand on the chin, other arm across the belly holding the elbow
-    c = chest(arm); f = c['face']
-    d = reach(arm, 'r', (f.x - 0.03, f.y - 0.06, c['head'].z + c['hs'] * 0.08), pole=(-0.5, -0.1, -0.9))
-    d.update(reach(arm, 'l', (-c['sh_x'] * 0.15, -0.22 - c['sh_x'] * 0.45, c['sh_z'] - 0.42), pole=(0.9, 0.1, -0.4)))
-    d['Head'] = V(-0.18, -0.08, 1)
-    return d, {'hand_r': -90, 'hand_l': 90, 'Head': 12}
+def P_think(arm, t=0.0):       # fist under the chin, other arm across the belly holding that elbow
+    b = body(arm); aw = b['aw']
+    d = reach(arm, 'r', (b['hx'] - 0.04, b['face'] - aw * 0.5 - 0.03, b['chin'] - aw * 0.3), pole=(-0.5, -0.6, -0.7))
+    d.update(reach(arm, 'l', (-b['hw'] * 0.3, b['front'] - aw * 0.55 - 0.02, b['bot'] + (b['top'] - b['bot']) * 0.3), pole=(0.9, -0.3, -0.4)))
+    d['Head'] = V(-0.12, -0.04, 1)
+    return d, {'hand_r': -90, 'hand_l': 90, 'Head': 10}
 
 
 def P_slam(arm, t=0.0):        # both fists hammered down in front (table slam)
-    c = chest(arm); y = -0.42 - c['sh_x'] * 0.4; z = c['sh_z'] - 0.62
-    d = reach(arm, 'l', (c['sh_x'] * 0.5, y, z), pole=(0.7, 0.4, 0.3))
-    d.update(reach(arm, 'r', (-c['sh_x'] * 0.5, y, z), pole=(-0.7, 0.4, 0.3)))
-    d['spine_03'] = V(0, -0.35, 1); d['Head'] = V(0, -0.15, 1)
+    b = body(arm); y = b['front'] - b['aw'] * 0.6 - 0.12; z = b['bot'] + 0.02
+    d = reach(arm, 'l', (b['hw'] * 0.45, y, z), pole=(0.7, 0.4, 0.3))
+    d.update(reach(arm, 'r', (-b['hw'] * 0.45, y, z), pole=(-0.7, 0.4, 0.3)))
+    d['spine_03'] = V(0, -0.3, 1); d['Head'] = V(0, -0.15, 1)
     return d, {}
 
 
@@ -205,9 +224,9 @@ def P_sign(arm, t=0.0):        # right hand up in front holding a placard stick
     d['Head'] = V(0, -0.05, 1); return d, {'hand_r': -90}
 
 
-def P_sip(arm, t=0.0):         # cup to the mouth
-    c = chest(arm); f = c['face']
-    d = reach(arm, 'r', (f.x - 0.05, f.y - 0.12, c['head'].z + c['hs'] * 0.05), pole=(-0.7, 0.2, -0.7))
+def P_sip(arm, t=0.0):         # cup at the mouth (the cup sits above the fist, rim at the lips)
+    b = body(arm)
+    d = reach(arm, 'r', (b['hx'] - 0.06, b['face'] - b['aw'] * 0.5 - 0.05, b['chin'] - 0.02), pole=(-0.7, -0.3, -0.6))
     d['Head'] = V(0, 0.12, 1); return d, {'hand_r': -90}
 
 
@@ -228,6 +247,58 @@ def P_double(arm, t=0.0, target=(1.0, -1.0, 0)):   # double take: glance, back t
         for s_, g in (('l', 1), ('r', -1)):
             d.update({'upperarm_' + s_: V(g * 0.22, 0.05, -1), 'lowerarm_' + s_: V(g * 0.12, -0.12, -1), 'hand_' + s_: V(g * 0.1, -0.1, -1)})
     return d, {'Head': yaw * k, 'spine_03': yaw * k * 0.25}
+
+
+def _two_bone(H, A, a, b, pole):
+    """Knee/elbow position for a chain of lengths a, b from H to A, bending toward `pole`."""
+    d = A - H; L = min(d.length, a + b - 1e-4); dn = d.normalized()
+    x = (a * a - b * b + L * L) / (2 * L); h = math.sqrt(max(0.0, a * a - x * x))
+    p = pole - dn * pole.dot(dn); p = p.normalized() if p.length > 1e-6 else Vector((0, -1, 0))
+    return H + dn * x + p * h
+
+
+def _ease(x):
+    x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
+
+
+def squat_action(arm, name, period=40, depth=1.0):
+    """One air-squat rep (loopable): hips back and down, knees forward over the planted feet (leg IK), chest leans
+    forward, arms rise straight out front for balance; pause at the bottom, drive up. Depth scales with leg length."""
+    B = arm.data.bones; P = B['pelvis']
+    act = bpy.data.actions.new(f'{arm.name}_{name}')
+    ad = arm.animation_data_create(); keep = ad.action; ad.action = act; _POSE[0] = 'squat'
+    lg = {s: ((B['calf_' + s].head_local - B['thigh_' + s].head_local).length, (B['foot_' + s].head_local - B['calf_' + s].head_local).length) for s in 'lr'}
+    Lg = sum(lg['l']); prev = {}
+    for f in range(0, period + 1, 2):
+        t = f / period
+        u = _ease(t / 0.42) if t < 0.42 else (1.0 if t < 0.54 else 1.0 - _ease((t - 0.54) / 0.46))
+        u *= depth
+        off = Vector((0, 0.24 * Lg * u, -0.4 * Lg * u))
+        base = {'pelvis': Matrix.Translation(off) @ P.matrix_local}
+        dirs = {}
+        for s_, g in (('l', 1), ('r', -1)):
+            H = B['thigh_' + s_].head_local + off; A = B['foot_' + s_].head_local
+            K = _two_bone(H, A, lg[s_][0], lg[s_][1], Vector((g * 0.12, -1, 0)))
+            dirs['thigh_' + s_] = K - H; dirs['calf_' + s_] = A - K
+            dirs['foot_' + s_] = B['foot_' + s_].tail_local - B['foot_' + s_].head_local
+            ua = Vector((g * 0.22, 0.05, -1)).normalized().lerp(Vector((g * 0.2, -1, 0.08)).normalized(), _ease(u * 1.15)).normalized()
+            dirs['upperarm_' + s_] = ua; dirs['lowerarm_' + s_] = ua; dirs['hand_' + s_] = ua
+        lean = math.radians(32) * u
+        dirs['spine_01'] = Vector((0, -math.sin(lean * 0.5), math.cos(lean * 0.5)))
+        dirs['spine_03'] = Vector((0, -math.sin(lean), math.cos(lean)))
+        dirs['Head'] = Vector((0, -0.05, 1))
+        rot = solve(arm, dirs, {}, base=base)
+        for lb in ('spine_02', 'neck_01', 'clavicle_l', 'clavicle_r'): rot.setdefault(lb, Quaternion())   # idle can't bend these
+        pb = arm.pose.bones['pelvis']; pb.location = P.matrix_local.to_3x3().inverted() @ off
+        pb.keyframe_insert('location', frame=f + 1)
+        for b, q in rot.items():
+            if (b in prev and prev[b].dot(q) < 0) or (b not in prev and q.w < 0): q = -q
+            prev[b] = q.copy()
+            pq = arm.pose.bones[b]; pq.rotation_mode = 'QUATERNION'; pq.rotation_quaternion = q
+            pq.keyframe_insert('rotation_quaternion', frame=f + 1)
+    ad.action = keep
+    for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
+    return act
 
 
 POSES = dict(phone=P_phone, phone_show=P_phone_show, flex=P_flex, shrug=P_shrug, facepalm=P_facepalm, point=P_point,
@@ -401,10 +472,10 @@ def perform(arm, clips, spans, other, prep, F1, kit):
             continue
         if act == 'flop':
             _strip(t_, f'flop{a}', a, prep(arm, clips['Death01'], loop=False), 58, blend=4, repeat=1.0, hold=True); continue
-        if act == 'squat':
-            c = prep(arm, clips['Crouch_Idle_Loop'])
-            for r in range(max(1, L // 34)):
-                _strip(t_, f'sq{a}_{r}', a + r * 34, c, 26, blend=11)
+        if act == 'squat':   # real air squats (leg IK, feet planted), whole reps over the line
+            per = 40; pa = squat_action(arm, f'squat{a}', period=per)
+            n = max(1, round((L - 4) / per))
+            _strip(t_, f'sq{a}', a, pa, n * per, blend=5, repeat=float(n))
             continue
         if act in ('hit', 'punch', 'dance'):
             nm = {'hit': 'Hit_Chest', 'punch': 'Punch_Jab', 'dance': 'Dance_Loop'}[act]

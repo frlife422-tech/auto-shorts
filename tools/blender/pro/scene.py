@@ -310,6 +310,41 @@ for who, a, b, act, n in _all:   # big whole-body actions first: the one jumping
         arm.delta_location = (0, 0, 0)
         if d: print('separate', who, act, a, b, 'by', d)
 
+# ---- floor lock: no body part ever goes below the floor under the character (a flop that sinks the head into the
+# floor, a jump crouch that pushes the soles down). Measured every frame; the character is raised exactly enough
+# (delta_location z, separate from the separation offsets in x/y), eased over 2 frames each side.
+def floor_lock(arms):
+    ign = set(o for a in arms for o in [a] + list(a.children_recursive))
+    ign |= set(o for o in sc.objects if o.get('prop'))
+    parts = {a: [o for o in a.children if o.type == 'MESH' and not o.get('prop')] for a in arms}
+    lift = {a: {} for a in arms}
+    for f in range(F0, F1 + 1):
+        sc.frame_set(f)
+        for a in arms:
+            r = a.matrix_world.translation
+            fl = chars.floor_height(r.x, r.y, ign, top=r.z + 0.3)
+            lo = min((o.matrix_world @ Vector(c)).z for o in parts[a] if not o.hide_render for c in o.bound_box)
+            d = fl - lo
+            if d > 0.008: lift[a][f] = d
+    for a in arms:
+        L = lift[a]
+        if not L: continue
+        sm = {f: max(L.get(g, 0.0) for g in range(f - 2, f + 3)) for f in range(F0, F1 + 1)}
+        need = sorted(f for f, v in sm.items() if v > 0)
+        fc = next((c for c in chars.fcurves(a.animation_data.action) if c.data_path == 'delta_location' and c.array_index == 2), None) \
+            if a.animation_data and a.animation_data.action else None
+        if fc:   # zero z keys of the separation pass inside a lifted stretch would pull it back down
+            for kp in [k for k in fc.keyframe_points if any(abs(k.co.x - f) <= 1 for f in need)]: fc.keyframe_points.remove(kp)
+        keys = set(need) | {f - 1 for f in need} | {f + 1 for f in need}
+        for f in sorted(keys):
+            a.delta_location[2] = sm.get(f, 0.0); a.keyframe_insert('delta_location', index=2, frame=f)
+        a.delta_location[2] = 0.0
+        print('floor lock', a.name, len(need), 'frames, max', round(max(sm.values()) * 100, 1), 'cm')
+
+
+from mathutils import Vector
+floor_lock([bix, bru])
+
 # ---- cameras: two-shot on the first line, speaker close-ups after, listener reaction at the end
 def head_at(arm, f):
     sc.frame_set(f); return arm.matrix_world @ arm.pose.bones['Head'].head
