@@ -20,7 +20,7 @@ def main():
         i = a.index('--key'); key = os.path.expanduser(a[i + 1]); del a[i:i + 2]
     job, out = a[0], a[1]; os.makedirs(out, exist_ok=True)
     git = lambda *c: subprocess.check_output(('git', '-C', ROOT) + c)
-    git('fetch', '-q', 'origin', 'renders')
+    git('fetch', '-q', 'origin', '+renders:refs/remotes/origin/renders')   # explicit refspec: single-branch clones; + because renders is force-pushed
     names = [n.decode() for n in git('ls-tree', '--name-only', 'origin/renders', f'renders/{job}/').split()]
     tmp = tempfile.mkdtemp(); got = 0
     for n in names:

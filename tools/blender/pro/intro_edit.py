@@ -105,6 +105,18 @@ def inset(img, small, t, label, xy=(48, 230), w=330):
     chip(img, label, (xy[0] + 20, xy[1] + h - 40), t - 0.15, col=(235, 40, 40), fg=(255, 255, 255), size=38)
 
 
+def top_shade(im, h=640, a=0.72):
+    """Darken the top of the frame (fades out by h px) so titles read over busy backgrounds."""
+    arr = np.asarray(im).astype(np.float32); k = np.clip(1 - np.arange(H) / h, 0, 1) ** 1.6 * a
+    arr *= (1 - k)[:, None, None]; return Image.fromarray(arr.astype(np.uint8))
+
+
+def old_portrait(im):
+    """Old-look frame for the BEFORE card: 9:16 crop around the character, burned-in caption band blurred."""
+    im = im.convert('RGB'); band = im.crop((0, 700, W, 920)).filter(ImageFilter.GaussianBlur(18)); im.paste(band, (0, 700))
+    return im.crop((157, 560, 922, 1920))
+
+
 def build():
     old12 = os.path.join(ROOT, 'out', '0012_en.mp4'); old11 = os.path.join(ROOT, 'out', '0011_en.mp4')
     S = lambda n: os.path.join(SHOTS, n + '.mp4')
@@ -122,10 +134,10 @@ def build():
     if have('fly_street'): segs.append(('street', 3.0, lambda: Clip(S('fly_street')), lambda im, t: (words_card(im, ['NEW WORLD'], t - 0.3, 260, 120, hl=('NEW',)), im)[1]))
     # 5) characters on the turntable with the old look inset
     if have('turn_brutus'):
-        oldb = Clip(old12, 12.0, 0.1).frame()
+        oldb = old_portrait(Clip(old12, 14.0, 0.1).frame())   # Brutus close-up
         segs.append(('tb', 4.0, lambda: Clip(S('turn_brutus')), lambda im, t, o=oldb: (inset(im, o, t - 0.4, 'BEFORE'), chip(im, 'BRUTUS', (W - 360, 1500), t - 0.6, size=64), chip(im, 'the coach', (W - 330, 1610), t - 0.8, col=(255, 255, 255), size=40), im)[-1]))
     if have('turn_bix'):
-        oldx = Clip(old12, 43.0, 0.1).frame()
+        oldx = old_portrait(Clip(old12, 44.0, 0.1).frame())   # Bix close-up
         segs.append(('tx', 4.0, lambda: Clip(S('turn_bix')), lambda im, t, o=oldx: (inset(im, o, t - 0.4, 'BEFORE'), chip(im, 'BIX', (W - 240, 1500), t - 0.6, size=64), chip(im, 'the excuse expert', (W - 450, 1610), t - 0.8, col=(255, 255, 255), size=40), im)[-1]))
     # 6) the sets
     for n, lab in (('fly_apartment', 'THE APARTMENT'), ('fly_gym', 'IRON TEMPLE GYM'), ('fly_pizzeria', "TONY'S PIZZA"), ('fly_supermarket', 'FRESH MART')):
@@ -135,9 +147,9 @@ def build():
         if have(n): segs.append((n, d, (lambda n=n: Clip(S(n))), lambda im, t: im))
     # 8) end card over the street scene
     if have('scene_street'):
-        segs.append(('end', 4.5, lambda: Clip(S('scene_street'), 0.0, 4.5), lambda im, t: (
+        segs.append(('end', 4.5, lambda: Clip(S('scene_street'), 0.0, 4.5), lambda im, t: (lambda im: (
             words_card(im, ['SAME CHAOS.'], t, 230, 118), words_card(im, ['NEW LOOK.'], t - 0.5, 370, 118, hl=('NEW',)),
-            words_card(im, ['OLD or NEW?'], t - 1.6, 1480, 96, hl=('NEW', 'OLD')), words_card(im, ['comment below'], t - 2.0, 1600, 60, box=False), im)[-1]))
+            words_card(im, ['OLD or NEW?'], t - 1.6, 1480, 96, hl=('NEW', 'OLD')), words_card(im, ['comment below'], t - 2.0, 1600, 60, box=False), im)[-1])(top_shade(im))))
 
     tot = sum(s[1] for s in segs); print('segments', [(s[0], s[1]) for s in segs], 'total', round(tot, 2))
     enc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
