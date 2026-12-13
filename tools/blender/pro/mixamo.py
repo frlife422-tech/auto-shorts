@@ -135,7 +135,7 @@ def _solve(arm, order, s, hips, damp):
     return P, out
 
 
-def bake_states(arm, clip, name, states, in_place=False, travel=1.0, damp=None, ground=True, lift=None):
+def bake_states(arm, clip, name, states, in_place=False, travel=1.0, damp=None, ground=True, lift=None, air=1.0):
     """Key a list of sampled states (one per frame). ground: the supporting joint (the one nearest the floor in the
     source: a foot, a toe or a hand) keeps the source's height above the floor, scaled to our legs, so a crouch
     doesn't sink the blocky shoes into the floor and an airborne frame stays airborne. lift: optional per-frame
@@ -158,9 +158,9 @@ def bake_states(arm, clip, name, states, in_place=False, travel=1.0, damp=None, 
         if ground and jr:
             gaps = {j: s['_j' + j].z - src_clear[j] for j in jr if '_j' + j in s}
             j = min(gaps, key=gaps.get)
-            corr = max(gaps[j], 0.0) * k + tgt_clear[j] - P[JOINTS[j]].translation.z
+            corr = max(gaps[j], 0.0) * k * air + tgt_clear[j] - P[JOINTS[j]].translation.z
             hips.z += corr
-            want_low.append(0.0 if gaps[j] < 0.04 else gaps[j] * k)
+            want_low.append(0.0 if gaps[j] < 0.04 else gaps[j] * k * air)
         else:
             want_low.append(None)
         if lift: hips.z += lift[f]
@@ -192,6 +192,21 @@ def lowest(arm):
         M = Mi @ o.matrix_world
         for c in o.bound_box: lo = min(lo, (M @ V(c)).z)
     return lo
+
+
+def highest(arm, act):
+    """Highest point (armature space z) of the character's blocks over the whole action."""
+    sc = bpy.context.scene; ad = arm.animation_data_create(); keep = ad.action; ad.action = act
+    if hasattr(ad, 'action_slot') and len(act.slots): ad.action_slot = act.slots[0]
+    Mi = arm.matrix_world.inverted(); hi = -1e9; f0 = sc.frame_current
+    for f in range(1, int(act.frame_range[1]) + 1, 2):
+        sc.frame_set(f); Mi = arm.matrix_world.inverted()
+        for o in arm.children:
+            if o.type != 'MESH' or o.get('prop'): continue
+            M = Mi @ o.matrix_world
+            for c in o.bound_box: hi = max(hi, (M @ Vector(c)).z)
+    ad.action = keep; sc.frame_set(f0)
+    return hi
 
 
 def ground_fit(arm, act, want_low, lift=None):
@@ -226,7 +241,7 @@ def _fcurves(act):
         return list(act.fcurves)
 
 
-def jump(arm, name='jump', fps=24, apex=0.45, hang=0.42, land_speed=1.35):
+def jump(arm, name='jump', fps=24, apex=0.45, hang=0.42, land_speed=1.35, ceiling=None, air=1.0):
     """A full cartoon jump from 'Jumping Up' (anticipation crouch + launch, which ends airborne): the launch is
     followed by a ballistic arc with `hang` seconds of air time and `apex` extra metres (scaled to the body), then
     the launch played backwards and faster as the landing (legs reach, touch down, absorb into a crouch, stand)."""
@@ -241,7 +256,17 @@ def jump(arm, name='jump', fps=24, apex=0.45, hang=0.42, land_speed=1.35):
     lift = [0.0] * len(up) + [4 * apex * sz * (i + 1) / (na + 1) * (1 - (i + 1) / (na + 1)) for i in range(na)] \
         + [0.0] * (len(down) + len(settle))
     damp = dict(DAMP); damp.update({'neck_01': 0.35, 'Head': 0.45})   # don't throw the big block head back
-    return bake_states(arm, clip, name, states, in_place=True, lift=lift, damp=damp)
+    act = bake_states(arm, clip, name, states, in_place=True, lift=lift, damp=damp, air=air)
+    if ceiling is not None:   # rig-space height of the ceiling (or the lowest thing hanging above): keep 12 cm clear
+        over = highest(arm, act) - (ceiling - 0.12)
+        if over > 0.005:
+            bpy.data.actions.remove(act)
+            if apex * sz > over: return jump(arm, name, fps, apex - over / sz, hang, land_speed, None, air)
+            # no hang height left: lower the launch itself (the source hips rise), never below a 25 % hop
+            up_h = max(1e-3, (clip['frames'][-1]['_hips'][2] - clip['frames'][0]['_hips'][2]) * B['pelvis'].head_local.z / clip['hips_h'])
+            na_ = max(0.25, air - (over - apex * sz) / up_h)
+            return jump(arm, name, fps, 0.0, hang * 0.6, land_speed, ceiling, na_) if na_ < air - 1e-3 else jump(arm, name, fps, 0.0, hang, land_speed, None, air)
+    return act
 
 
 def _order(arm):
@@ -258,7 +283,8 @@ def _order(arm):
 LIB = {
     'squat': ('Air Squat', None, None, dict(in_place=True)),
     'jump': ('Jumping Up', None, None, dict(in_place=True)),
-    'flop': ('Fall Flat', None, None, dict(travel=0.6)),
+    'flop': ('Stumble Backwards', None, None, dict(travel=0.25)),   # faints backwards: lands on the back, face up
+    'faceplant': ('Fall Flat', None, None, dict(travel=0.35)),
     'trip': ('Tripping', None, None, dict(travel=0.6)),
     'stumble_back': ('Stumble Backwards', None, None, dict(travel=0.6)),
     'throw': ('Throw Object', None, None, dict(in_place=True)),

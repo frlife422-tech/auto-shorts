@@ -307,6 +307,10 @@ POSES = dict(phone=P_phone, phone_show=P_phone_show, flex=P_flex, shrug=P_shrug,
 
 
 LOCK = {'hold', 'chips', 'spill', 'open', 'cross'}   # two-hand poses: clavicles keyed at rest so the idle can't pull the hands apart
+# contact poses (a hand on/near the face or chest): the whole torso chain is keyed as solved, so the idle and the talk
+# gestures underneath can't move the shoulder or bend the spine and push the arm into the head or the body
+TORSO = ('spine_01', 'spine_02', 'spine_03', 'neck_01', 'clavicle_l', 'clavicle_r')
+CONTACT = {'facepalm', 'think', 'sip', 'cross', 'phone', 'read', 'angry', 'slam', 'hold', 'open', 'chips', 'spill'}
 
 
 def pose_action(arm, name, fn, frames=1, period=24, lock=(), **kw):
@@ -362,7 +366,8 @@ def place(arm, act, kind, ob, toward=None, lift=0.0):
         W = ob.dimensions.y; H = ob.dimensions.x; T = min(ob.dimensions)
         # the fist covers the outer 4 cm of the sheet's edge (toward the holder's side), a little below the middle
         loc = hr + n * (front + 0.004 + T / 2) + yv * (W / 2 - 0.04) + u * (H * 0.12)
-        return props.attach_posed(ob, arm, 'hand_r', act, loc, n, up=(0, 0, 1), grip=False)
+        props.attach_posed(ob, arm, 'hand_r', act, loc, n, up=(0, 0, 1), grip=False); ob['grip'] = 'edge'
+        return ob
     if kind == 'hold':
         loc = (hr + hl) / 2 + Vector((0, -0.02, 0.1))
         props.attach_posed(ob, arm, 'hand_r', act, loc, (0, 0, -1), up=(1, 0, 0), grip=False)
@@ -379,6 +384,21 @@ def place(arm, act, kind, ob, toward=None, lift=0.0):
         loc = hr + Vector((0, 0.0, 0.42 * k / 2 + 0.3 * k))   # stick through the middle of the fist
         return props.attach_posed(ob, arm, 'hand_r', act, loc, Vector((0, -1, 0.05)), up=(0, 0, 1), grip=False)
     props.on_hand(ob, arm, 'r'); return ob
+
+
+def headroom(arm, f):
+    """Rig-space height of the first thing above the character at frame f (ceiling, fan, shelf), or None."""
+    sc = bpy.context.scene; sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
+    mine = {arm} | set(arm.children_recursive)
+    o = arm.matrix_world.translation.copy(); hits = []
+    for dx, dy in ((0, 0), (0.25, 0), (-0.25, 0), (0, 0.25), (0, -0.25)):   # the body is wide: look up from 5 spots
+        p = o + Vector((dx, dy, 0.3))
+        for _ in range(8):
+            hit, loc, nrm, idx, ob, mw = sc.ray_cast(dg, p, Vector((0, 0, 1)), distance=6.0)
+            if not hit: break
+            if ob in mine or ob.get('prop'): p = loc + Vector((0, 0, 1e-3)); continue
+            hits.append(loc.z); break
+    return (min(hits) - o.z) if hits else None
 
 
 def gift_rise(g, sh, f0):
@@ -417,7 +437,7 @@ def blocky_K():
 # ---- laying out a performance
 FULL_BODY = {'jump', 'flop', 'squat', 'hit', 'dance', 'punch', 'fright'}          # mocap, whole body
 # Mixamo clips (mixamo.py, files kept outside the repo): act -> (clip key, hold the last frame, loop over the line)
-MX_ACTS = {'trip': ('trip', True, False), 'stumble': ('stumble_back', True, False), 'throw': ('throw', False, False),
+MX_ACTS = {'trip': ('trip', True, False), 'faceplant': ('faceplant', True, False), 'stumble': ('stumble_back', True, False), 'throw': ('throw', False, False),
            'pickup': ('pickup', False, False), 'scared': ('terrified', False, True), 'victory': ('victory', False, False),
            'cheer': ('cheer', False, True), 'defeated': ('defeated', False, True), 'laugh': ('laugh', False, True),
            'no': ('head_no', False, True), 'jacks': ('jacks', False, True), 'pushup': ('pushup', False, True),
@@ -496,7 +516,7 @@ def perform(arm, clips, spans, other, prep, F1, kit):
         if act in SQUASH and not mx: squash(arm, [(a + o, z) for o, z in SQUASH[act]])
         if act == 'jump' and _mx_ok('jump'):   # Mixamo launch + ballistic hang + landing (mixamo.jump)
             import mixamo
-            pa = mixamo.jump(arm, f'jump{a}', apex=0.5, hang=0.42)
+            pa = mixamo.jump(arm, f'jump{a}', apex=0.5, hang=0.42, ceiling=headroom(arm, a))
             n = int(pa.frame_range[1]); to, ld = pa['takeoff'], pa['land']
             _strip(t_, f'jmx{a}', a, pa, n, blend=4, repeat=1.0)
             squash(arm, [(a, 1.0), (a + to - 5, 0.9), (a + to, 1.12), (a + to + 6, 1.0), (a + ld - 1, 1.0),
@@ -531,7 +551,7 @@ def perform(arm, clips, spans, other, prep, F1, kit):
             continue
         if act == 'flop' and mx:   # Mixamo fall flat on the face, small forward travel, stays down
             import mixamo
-            pa = mixamo.action(arm, 'flop', travel=0.35); pa.name = f'{arm.name}_flop{a}'
+            pa = mixamo.action(arm, 'flop', travel=0.25); pa.name = f'{arm.name}_flop{a}'
             _strip(t_, f'flop{a}', a, pa, int(pa.frame_range[1]), blend=4, repeat=1.0, hold=True)
             ld = pa.get('impact', 14)
             squash(arm, [(a, 1.0), (a + ld - 1, 1.0), (a + ld + 2, 0.88), (a + ld + 6, 1.02), (a + ld + 9, 1.0)])
@@ -582,7 +602,7 @@ def perform(arm, clips, spans, other, prep, F1, kit):
             continue
         if act in ('chips', 'spill'):   # bag held in both hands; 'spill' bursts it at the start
             bag = props.chips(f'{arm.name}{a}', kit['dir'], scale=0.9)
-            pa = pose_action(arm, f'{act}{a}', P_hold, lock=('clavicle_l', 'clavicle_r'), half=bag.dimensions.x / 2)
+            pa = pose_action(arm, f'{act}{a}', P_hold, lock=TORSO, half=bag.dimensions.x / 2)
             _strip(t_, f'{act}{a}', a - 4, pa, L + 8, blend=6, repeat=L + 8)
             place(arm, pa, 'upright2', bag); props.show(bag, [(a + 2, b - 2)])
             if act == 'spill':
@@ -597,11 +617,11 @@ def perform(arm, clips, spans, other, prep, F1, kit):
             pa = pose_action(arm, f'curl{a}', P_curl, frames=24, period=24)
         elif act in ('open', 'hold'):
             import blocky
-            pa = pose_action(arm, f'hold{a}', P_hold, lock=('clavicle_l', 'clavicle_r'), half=0.36 * blocky.K / 2)
+            pa = pose_action(arm, f'hold{a}', P_hold, lock=TORSO, half=0.36 * blocky.K / 2)
         elif act in ('read', 'give'):
-            pa = pose_action(arm, f'{act}{a}', P_phone if act == 'read' else P_phone_show)
+            pa = pose_action(arm, f'{act}{a}', P_phone if act == 'read' else P_phone_show, lock=TORSO if act == 'read' else ())
         elif act in POSES:
-            pa = pose_action(arm, f'{act}{a}', POSES[act], lock=('clavicle_l', 'clavicle_r') if act in LOCK else ())
+            pa = pose_action(arm, f'{act}{a}', POSES[act], lock=TORSO if act in CONTACT else (('clavicle_l', 'clavicle_r') if act in LOCK else ()))
         else:
             continue
         st = _strip(t_, f'{act}{a}', a - 4, pa, L + 8, blend=6, repeat=None if act == 'curl' else (L + 8) / 1.0)
