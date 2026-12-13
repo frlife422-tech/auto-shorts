@@ -6,6 +6,10 @@
 #   framing   : a head is out of frame, cut at the top, or hidden behind something
 #   grip      : a held prop floats off its hand, or goes into the body (head, torso) of whoever holds it
 #   resting   : set objects float above / sink into the surface under them
+#   self      : a character's arm / hand goes into its own head or body, arms or legs through each other
+#   floor     : any part of a body below the floor (a fall that sinks into the ground)
+#   props     : two props through each other (a sheet through the box it comes out of); a hand through a thin prop
+# Frames: every 3rd frame of the scene (a 13-frame sample missed most of these)
 # Usage from a shot script:  import qa_scene; rep = qa_scene.run([bix, bru], frames, out_json)   (errors -> rep['errors'])
 import bpy, json, math
 import chars
@@ -81,6 +85,77 @@ def check_grips(arms, frames, err, warn):
             elif n > 0: warn.append(f'frame {f}: {o.name} touches {a.name}\'s body ({n} face pairs)')
 
 
+def _grp(a, bones):
+    return [c for c in a.children if c.type == 'MESH' and not c.hide_render and not c.get('prop') and c.parent_type == 'BONE' and c.parent_bone in bones]
+
+
+def check_self(arms, frames, err, warn):
+    """Self-intersection: forearm/hand into the head (the arm through the face), any arm segment into the head,
+    forearm/hand through the torso, the two forearms through each other, the thighs through each other."""
+    sc = bpy.context.scene
+    for f in frames:
+        sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
+        for a in arms:
+            T = {k: _bvh(_grp(a, b), dg)[0] for k, b in (('head', ('Head',)), ('torso', ('spine_02', 'pelvis')),
+                 ('fa_l', ('lowerarm_l', 'hand_l')), ('fa_r', ('lowerarm_r', 'hand_r')), ('ua_l', ('upperarm_l',)), ('ua_r', ('upperarm_r',)),
+                 ('th_l', ('thigh_l', 'calf_l')), ('th_r', ('thigh_r', 'calf_r')))}
+            def n(x, y): return len(T[x].overlap(T[y])) if T[x] and T[y] else 0
+            for s_ in ('l', 'r'):
+                k = n('fa_' + s_, 'head') + n('ua_' + s_, 'head')
+                if k > 4: err.append(f"frame {f}: {a.name}'s {'left' if s_ == 'l' else 'right'} arm goes into his head ({k} face pairs)")
+                k = n('fa_' + s_, 'torso')
+                if k > 20: err.append(f"frame {f}: {a.name}'s {'left' if s_ == 'l' else 'right'} forearm goes through his body ({k} face pairs)")
+                elif k > 4: warn.append(f"frame {f}: {a.name}'s {'left' if s_ == 'l' else 'right'} forearm presses into his body ({k} face pairs)")
+            if n('fa_l', 'fa_r') > 10: err.append(f"frame {f}: {a.name}'s forearms pass through each other")
+            if n('th_l', 'th_r') > 10: err.append(f"frame {f}: {a.name}'s legs pass through each other")
+
+
+def check_floor(arms, frames, err, char_objs):
+    """No body part below the floor it stands / lies on (2 cm tolerance)."""
+    sc = bpy.context.scene
+    for f in frames:
+        sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
+        for a in arms:
+            worst = (0.0, None)
+            for o in _parts(a):
+                _, vs = _bvh([o], dg)
+                if not vs: continue
+                lo = min(vs, key=lambda v: v.z)
+                fl = chars.floor_height(lo.x, lo.y, char_objs, top=lo.z + 0.5)
+                if lo.z - fl < worst[0]: worst = (lo.z - fl, o.name)
+            if worst[0] < -0.02: err.append(f'frame {f}: {a.name} goes {-worst[0] * 100:.0f} cm through the floor ({worst[1]})')
+
+
+def check_props(frames, err, warn, arms):
+    """Props through each other (each prop with its parts is one solid), and a hand through a thin prop."""
+    sc = bpy.context.scene
+    roots = [o for o in sc.objects if o.type == 'MESH' and o.get('prop') and not o.get('debris') and not (o.parent and o.parent.type == 'MESH' and _is_prop(o.parent))]
+    byname = {a.name: a for a in arms}
+    for f in frames:
+        sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
+        vis = [o for o in roots if not o.hide_render]
+        trees = {}
+        for o in vis:
+            objs = [o] + [c for c in o.children_recursive if c.type == 'MESH' and not c.hide_render]
+            t, vs = _bvh(objs, dg)
+            if t: trees[o.name] = (t, _bbox(vs), o)
+        ks = list(trees)
+        for i in range(len(ks)):
+            for j in range(i + 1, len(ks)):
+                (ta, ba, oa), (tb, bb, ob) = trees[ks[i]], trees[ks[j]]
+                if not _hit(ba, bb): continue
+                m = len(ta.overlap(tb))
+                if m > 4: err.append(f'frame {f}: {ks[i]} and {ks[j]} pass through each other ({m} face pairs)')
+        for nm, (t, bb, o) in trees.items():   # thin things (paper, card, cash, sign): fingers may touch, never pass through
+            dims = sorted(o.dimensions)
+            if dims[0] > 0.03 or not o.get('held_by') or o['held_by'] not in byname: continue
+            a = byname[o['held_by']]
+            for hb in ('hand_l', 'hand_r'):
+                th, _ = _bvh(_grp(a, (hb,)), dg)
+                m = len(t.overlap(th)) if th else 0
+                if m > 6: err.append(f'frame {f}: {a.name}\'s {hb} goes through {nm} ({m} face pairs)')
+
+
 def check_resting(objs, err, warn, char_objs):
     """Loose set dressing must touch what it stands on: no hovering, no sinking (same rays as sets.settle)."""
     import sets
@@ -134,6 +209,7 @@ def run(arms, frames, out_json=None, cameras=None):
                 elif n > 3: warn.append(f'frame {f}: {nm} grazes "{o.name}" ({n} face pairs)')
     # --- held props and resting objects
     check_grips(arms, frames, err, warn)
+    check_self(arms, frames, err, warn); check_floor(arms, frames, err, char_objs); check_props(frames, err, warn, arms)
     sc.frame_set(frames[0]); check_resting(loose_objs, err, warn, char_objs)
     # --- cameras and framing
     marks = sorted(sc.timeline_markers, key=lambda m: m.frame)

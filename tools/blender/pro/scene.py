@@ -481,7 +481,7 @@ if os.environ.get('HEADDBG'):   # debug: world direction each head faces + camer
 
 if os.environ.get('QA'):
     import qa_scene
-    qa_scene.run([bix, bru], range(F0, F1 + 1, max(1, (F1 - F0) // 12)), os.path.join(OUT, 'qa.json'))
+    qa_scene.run([bix, bru], range(F0, F1 + 1, int(os.environ.get('QASTEP', '3'))), os.path.join(OUT, 'qa.json'))
     if os.environ['QA'] == 'only': sys.exit(0)
 
 sc.render.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True
