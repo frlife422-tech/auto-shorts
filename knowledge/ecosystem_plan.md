@@ -23,7 +23,7 @@ Nota honesta: os rostos são **decalques 2D desenhados por código** (não shape
 |---|---|---|
 | NLA limpo, nomes padronizados | ✅ | trilhas `base`, `talk`, `act<frame>` (uma por ação, nunca colidem) |
 | Idle com personalidade | 🟡 | idle de mocap + fala; ⏭️ variação Brutus imponente / Bix inquieto olhando em volta |
-| Andar com foot locking / sorrateiro / corrida desesperada | 🟡 | entrada correndo (`enter`) com deslocamento real; ⏭️ sneaky walk e corrida de pânico com trajetória |
+| Andar com foot locking / sorrateiro / corrida desesperada | ✅ | `locomotion.py`: walk, sneak (olhando para os lados), run (inclinado; Brutus pesado com impacto nos passos); velocidade medida da passada de cada personagem (pé plantado não desliza); no roteiro: `"move": {"to": ponto|"other"|"away"|[dx,dy], "style": ...}`, desvia de móveis, para antes da parede, câmera acompanha de lado |
 | Celular (luz da tela no rosto) | ✅ | `phone` / `phone_show`, tela emissiva gerada (chat ou vídeo) |
 | Flexionar, dar de ombros, facepalm, apontar, rosca, braços cruzados, mão no queixo | ✅ | `flex, shrug, facepalm, point, curl, cross, think` |
 | Double take | ✅ | `double`: olha, volta, vira de novo arregalado (ciclo de 36 frames) |
@@ -59,8 +59,8 @@ Todas as marcas são inventadas (BLOCK BANK, CRUNCHO), sem logotipos reais.
 | Academia (espelhos, rack, esteira, banco) | ✅ | `sets.gym`; ⏭️ bebedouro e rim light dedicado |
 | Sala & cozinha (sofá, TV, mesa de centro) | ✅ | `sets.apartment`; ⏭️ geladeira que abre com luz, tela da TV editável |
 | Rua | ✅ | `sets.street`; ⏭️ faixa de pedestre e banco de praça |
-| Interior de carro | ⏭️ | prioridade: cenário "podcast no carro" |
-| Estúdio infinito neutro | ⏭️ | |
+| Interior de carro | ⏭️ | em construção: sentados (mocap Sitting/Driving), Brutus dirigindo, paisagem passando |
+| Estúdio infinito neutro | ✅ | `sets.studio` (cor do fundo por `STUDIO_COLOR`) |
 | SNAP empties (`SNAP_Sentar_Cadeira_01`...) | ⏭️ | hoje o posicionamento é por SPOT + limpeza automática do corredor de câmera |
 
 ## 5. Luz e câmera
@@ -98,7 +98,7 @@ Todas as marcas são inventadas (BLOCK BANK, CRUNCHO), sem logotipos reais.
 
 ## Pedido consolidado (TASK #33, versão final) — o que falta
 
-- Andar com foot locking, andar sorrateiro, corrida desesperada; idle com personalidade.
+- Idle com personalidade.
 - Transições pegar / arremessar / cair (tropeço).
 - Caixa de pizza na mão, megafone/lapela ligados ao roteiro.
 - SNAP points nos cenários, 3 climas de luz por cenário, whip pan.

@@ -31,7 +31,8 @@ json.dump(dict(fps=FPS, frames=F1, duration=T, lines=[dict(who=l['who'], t0=l['t
           open(os.path.join(OUT, 'timeline.json'), 'w'), indent=1)
 
 # ---- characters
-SPOT = {'apartment': (0.3, 0.15), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25), 'pizzeria': (-0.6, 0.75), 'supermarket': (0.45, 0.3)}[SET]
+SPOT = {'apartment': (0.3, 0.15), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25), 'pizzeria': (-0.6, 0.75), 'supermarket': (0.45, 0.3),
+        'studio': (0.0, 0.0)}[SET]
 sx, sy = SPOT
 clips = chars.load_clips()
 bix = blocky.build('bix', x=sx + 0.95); bru = blocky.build('brutus', x=sx - 1.05)   # blocks are wide: 2 m apart
@@ -127,7 +128,7 @@ while True:   # whatever rested on a removed table / chair goes with it (pizza b
 print('cleared', gone)
 for a in (bix, bru): print('ground', a.name, round(chars.ground(a), 4))
 sc = bpy.context.scene; sc.render.fps = FPS
-K = {'apartment': 1.0, 'gym': 1.3, 'street': 0.8, 'pizzeria': 0.9, 'supermarket': 0.55}[SET]
+K = {'apartment': 1.0, 'gym': 1.3, 'street': 0.8, 'pizzeria': 0.9, 'supermarket': 0.55, 'studio': 1.1}[SET]
 FZ = chars.floor_height(sx, sy, set(bix.children) | set(bru.children) | {bix, bru})
 
 

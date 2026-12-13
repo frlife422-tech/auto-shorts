@@ -1092,3 +1092,33 @@ def supermarket():
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.05, 0.05, 0.05, 1)
     return {'center': (0.0, 0.3), 'aisle': (0.0, 0.3), 'freezer': (0.0, 3.6), 'checkout': (-3.0, -3.7), 'produce': (X0 + 2.2, 0.4),
             'bounds': (X0, X1, Y0, Y1, H)}
+
+
+def studio():
+    """Neutral infinite studio (cyclorama): seamless floor curving up into the back wall, nothing to dodge.
+    For quick reaction / trend videos. Backdrop colour: env STUDIO_COLOR="r,g,b" (default slate blue)."""
+    M = chars.mat; sc = bpy.context.scene
+    col = tuple(float(v) for v in os.environ.get('STUDIO_COLOR', '0.3,0.36,0.48').split(','))
+    X0, X1, Y0, Y1, H = -9.0, 9.0, -8.0, 5.0, 7.0
+    R, yb = 2.2, 2.6   # curve radius, where the floor starts to bend up
+    prof = [(y, 0.0) for y in (Y0, -4.0, 0.0, yb)]
+    for k in range(1, 13):   # quarter circle up into the wall
+        a = k / 12 * math.pi / 2; prof.append((yb + R * math.sin(a), R - R * math.cos(a)))
+    prof += [(yb + R, 4.0), (yb + R, H)]
+    xs = [X0 + (X1 - X0) * i / 8 for i in range(9)]
+    verts = [(x, y, z) for x in xs for (y, z) in prof]; n = len(prof)
+    faces = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(8) for j in range(n - 1)]
+    m = M('cyc', col, rough=0.55)
+    _obj('floor_cyc', verts, faces, (0, 0, 0), (0, 0, 0), m)
+    # side flats + ceiling so wide shots and bounces stay clean (dark, out of focus)
+    flat = M('flat', (0.05, 0.05, 0.06), rough=0.9)
+    box('wall_w', (X0 - 0.1, (Y0 + Y1) / 2, H / 2), (0.2, Y1 - Y0, H), flat, bevel=0)
+    box('wall_e', (X1 + 0.1, (Y0 + Y1) / 2, H / 2), (0.2, Y1 - Y0, H), flat, bevel=0)
+    box('wall_s', (0, Y0 - 0.1, H / 2), (X1 - X0, 0.2, H), flat, bevel=0)
+    box('ceiling', (0, (Y0 + Y1) / 2, H + 0.1), (X1 - X0, Y1 - Y0, 0.2), flat, bevel=0)
+    # backdrop wash: soft gradient light on the curve behind the actors (separates them from the background)
+    light('AREA', 'cyc_wash', (0, yb - 0.5, 3.8), 900, (1.0, 0.95, 0.9), 6.0, aim=(0, yb + R, 1.2))
+    light('AREA', 'cyc_top', (0, 0, H - 0.3), 300, (0.95, 0.97, 1.0), 6.0, aim=(0, 0, 0))
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.02, 0.02, 0.025, 1)
+    return {'center': (0.0, 0.0), 'left': (-2.5, 0.0), 'right': (2.5, 0.0), 'front': (0.0, -2.5), 'back': (0.0, 1.8),
+            'bounds': (X0, X1, Y0, Y1, H)}
