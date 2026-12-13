@@ -28,6 +28,16 @@ Status checked 2026-12-12; platform rules change, so re-check the links each qua
 | Render-farm chunk failing | Each 12-frame chunk is its own runner; a failed chunk can be re-run alone. Asset cache key = hash of `fetch_assets.py`. |
 | Hair glTF placeholder spheres, quaternion rotation silently ignored, UV-seam cracks under subdivision | Fixed in `chars.build()` / `attach()`; QA catches regressions. |
 
+## Render cost (measured 2026-12-12)
+
+- Intro run on GitHub (4-core runners, 100% res, 32 spp): 30–60 min per 12-frame chunk, i.e. 150–300 s per frame; supermarket is the heaviest set.
+  The 83-chunk intro took ~3 h with 20 runners in parallel (the free concurrency limit).
+- Locally (4 cores) one pizzeria frame: 145 s at 32 spp, 76 s with `PERF=fast` at 16 spp, ~11 s of it scene sync per frame.
+  Side-by-side the 16-spp frame looks the same after the denoiser; flicker proxy (pixel difference between two noise seeds) 1.01 vs 0.87.
+- A 75 s episode (1,800 frames) with `PERF=fast` 16 spp ≈ 40–70 runner-hours ≈ 2–3.5 h on 20 runners, per language
+  (PT needs its own lip sync, so its frames differ). Public repo = Actions minutes are free; the limit is time, not money.
+  Render the next day's episode overnight, and keep `PERF=fast` + 16 spp as the production setting.
+
 ## Still open
 
 - Caption/UI safe zones for the new Blender episodes: keep text out of the bottom ~20% and right ~12% (TikTok/Reels/Shorts buttons). Add to `qa_video` once the episode compositor exists.
