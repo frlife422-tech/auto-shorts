@@ -54,7 +54,7 @@ for w in CHARS:
                 if score(bake(a, nm), side) <= 2: continue
                 best = None
                 CONTACT = nm in ('facepalm', 'think', 'sip') and side == 'r'
-                for dy, dx, dz, pole, cf in itertools.product((0.0, -0.03, -0.06) if CONTACT else DY, (0.0, 0.06 * sg, -0.06 * sg), DZ,
+                for dy, dx, dz, pole, cf in itertools.product((0.0, -0.03, -0.06, -0.09) if CONTACT else DY, (0.0, 0.06 * sg, -0.06 * sg), DZ,
                                                              (None, (sg * 0.3, -1, -0.5), (sg * 1, -0.3, -0.5), (sg * 0.6, -0.8, 0.2)), (0.0, 0.5, 1.0)):
                     FIX[w].setdefault(nm, {})[side] = dict(d=(dx, dy, dz), pole=pole, cf=cf)
                     r = bake(a, nm); sc = score(r, side)
