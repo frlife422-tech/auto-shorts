@@ -349,6 +349,20 @@ def place(arm, act, kind, ob, toward=None, lift=0.0):
         n = Vector(toward) if toward is not None else Vector((0, -1, 0.1))
         loc = hr + n.normalized() * 0.07 + Vector((0, 0, 0.06 + lift))   # lift: small props sit above the fist
         return props.attach_posed(ob, arm, 'hand_r', act, loc, n, up=(0, 0, 1))
+    if kind == 'edge':   # thin sheet held by its side edge: the paper lies 4 mm in front of the fist, fist behind its edge
+        n = (Vector(toward) if toward is not None else Vector((0, -1, 0.1))).normalized()
+        u = Vector((0, 0, 1)); u = (u - n * u.dot(n)).normalized(); yv = (-n).cross(u)   # sheet's local +Y (across)
+        def fit():
+            hp = props.hand_parts(arm, 'hand_r'); Mi = arm.matrix_world.inverted()
+            vs = [Mi @ o.matrix_world @ Vector(c) for o in hp for c in o.bound_box]
+            front = max((v - hr).dot(n) for v in vs)
+            side = max((v - hr).dot(-yv) for v in vs) if lift >= 0 else 0
+            return front, side
+        front, _ = _with_pose(arm, act, fit)
+        W = ob.dimensions.y; H = ob.dimensions.x; T = min(ob.dimensions)
+        # the fist covers the outer 4 cm of the sheet's edge (toward the holder's side), a little below the middle
+        loc = hr + n * (front + 0.004 + T / 2) + yv * (W / 2 - 0.04) + u * (H * 0.12)
+        return props.attach_posed(ob, arm, 'hand_r', act, loc, n, up=(0, 0, 1), grip=False)
     if kind == 'hold':
         loc = (hr + hl) / 2 + Vector((0, -0.02, 0.1))
         props.attach_posed(ob, arm, 'hand_r', act, loc, (0, 0, -1), up=(1, 0, 0), grip=False)
@@ -367,6 +381,28 @@ def place(arm, act, kind, ob, toward=None, lift=0.0):
     props.on_hand(ob, arm, 'r'); return ob
 
 
+def gift_rise(g, sh, f0):
+    """The plan comes out of the open gift: folded in half (fits inside the box with 1.5 cm to spare on every side),
+    upright with the print toward the front (-Y of the box), it rises until its bottom clears the rim, then unfolds
+    to full height. Sizes are measured from the meshes, so a bigger sheet or box still fits."""
+    import math as _m
+    gd = g.dimensions; inner_h = gd.z - 0.03; inner_w = min(gd.x, gd.y) - 0.03
+    H, W = sh.dimensions.x, sh.dimensions.y
+    fold = min(0.55, (inner_h - 0.01) / H); sw = min(1.0, inner_w / W)
+    sh.parent = g; sh.matrix_parent_inverse.identity()
+    # local X (top of the print) -> +Z, printed -Z face -> -Y (front), tilted 12 degrees back toward the camera
+    x = Vector((0, 0.21, 0.98)).normalized(); z = Vector((0, 1, -0.21)).normalized(); y = z.cross(x)
+    sh.rotation_mode = 'XYZ'; sh.rotation_euler = Matrix((x, y, z)).transposed().to_euler()
+    sh.scale = (fold, sw, 1.0)
+    z_in = -gd.z / 2 + 0.015 + H * fold / 2          # resting on the bottom, inside
+    z_clear = gd.z / 2 + H * fold / 2 + 0.01          # bottom just above the rim
+    z_out = gd.z / 2 + H / 2 + 0.02                   # unfolded, bottom 2 cm above the rim
+    for f, zz, sx in ((f0, z_in, fold), (f0 + 9, z_clear, fold), (f0 + 13, z_out, 1.0)):
+        sh.location = (0, 0, zz); sh.scale = (sx, sw if sx < 1 else 1.0, 1.0)
+        sh.keyframe_insert('location', frame=f); sh.keyframe_insert('scale', frame=f)
+    return sh
+
+
 def _with_pose(arm, act, fn):
     ad = arm.animation_data_create(); keep = ad.action; ad.action = act
     bpy.context.scene.frame_set(1); bpy.context.view_layer.update()
@@ -380,12 +416,26 @@ def blocky_K():
 
 # ---- laying out a performance
 FULL_BODY = {'jump', 'flop', 'squat', 'hit', 'dance', 'punch', 'fright'}          # mocap, whole body
+# Mixamo clips (mixamo.py, files kept outside the repo): act -> (clip key, hold the last frame, loop over the line)
+MX_ACTS = {'trip': ('trip', True, False), 'stumble': ('stumble_back', True, False), 'throw': ('throw', False, False),
+           'pickup': ('pickup', False, False), 'scared': ('terrified', False, True), 'victory': ('victory', False, False),
+           'cheer': ('cheer', False, True), 'defeated': ('defeated', False, True), 'laugh': ('laugh', False, True),
+           'no': ('head_no', False, True), 'jacks': ('jacks', False, True), 'pushup': ('pushup', False, True),
+           'burpee': ('burpee', False, True), 'sad': ('sad', False, True)}
+FULL_BODY |= set(MX_ACTS)
 POSE_ACTS = set(POSES) | {'open', 'read', 'give'}
 WIDE = {'jump', 'flop', 'squat', 'flex', 'curl', 'angry', 'shocked', 'point', 'hold', 'open', 'hit', 'dance', 'punch', 'give', 'fright', 'slam', 'cross', 'double', 'think'}
 PROP_OF = {'phone': 'phone', 'phone_show': 'phone', 'curl': 'dumbbell', 'hold': 'gift', 'open': 'gift'}
 SHOW_ACTS = {'card': 'card', 'cash': 'cash', 'wallet': 'wallet'}   # held out toward the camera with P_phone_show
 POSE_ACTS |= set(SHOW_ACTS) | {'rain', 'chips', 'spill'}
-WIDE |= {'rain', 'spill', 'sign'}
+WIDE |= {'rain', 'spill', 'sign'} | set(MX_ACTS) - {'no', 'sad', 'laugh'}
+
+
+def _mx_ok(key):
+    try:
+        import mixamo; return mixamo.available(key)
+    except Exception as e:
+        print('mixamo unavailable', key, e); return False
 
 
 def to_rig(arm, world_vec):
@@ -442,7 +492,16 @@ def perform(arm, clips, spans, other, prep, F1, kit):
     for k, (a, b, act) in enumerate(spans):
         if act in (None, 'talk', 'idle'): continue
         L = b - a; t_ = ad.nla_tracks.new(); t_.name = f'act{a}'   # one track per span: strips never collide
-        if act in SQUASH: squash(arm, [(a + o, z) for o, z in SQUASH[act]])
+        mx = (act in ('jump', 'flop', 'squat') or act in MX_ACTS) and _mx_ok({'jump': 'jump', 'flop': 'flop', 'squat': 'squat'}.get(act) or MX_ACTS[act][0])
+        if act in SQUASH and not mx: squash(arm, [(a + o, z) for o, z in SQUASH[act]])
+        if act == 'jump' and _mx_ok('jump'):   # Mixamo launch + ballistic hang + landing (mixamo.jump)
+            import mixamo
+            pa = mixamo.jump(arm, f'jump{a}', apex=0.5, hang=0.42)
+            n = int(pa.frame_range[1]); to, ld = pa['takeoff'], pa['land']
+            _strip(t_, f'jmx{a}', a, pa, n, blend=4, repeat=1.0)
+            squash(arm, [(a, 1.0), (a + to - 5, 0.9), (a + to, 1.12), (a + to + 6, 1.0), (a + ld - 1, 1.0),
+                         (a + ld + 2, 0.84), (a + ld + 7, 1.04), (a + ld + 11, 1.0)])
+            continue
         if act == 'jump':   # anticipation, airborne arc on the object, landing
             s1 = _strip(t_, f'js{a}', a, prep(arm, clips['Jump_Start'], loop=False), 18, blend=4, repeat=18 / 32)
             s2 = _strip(t_, f'jl{a}', a + 18, prep(arm, clips['Jump_Loop']), 12, blend=2)
@@ -470,10 +529,28 @@ def perform(arm, clips, spans, other, prep, F1, kit):
                 ph = pose_action(arm, f'double_end{a}', lambda arm_, t, **k: P_double(arm_, 0.9, target=tgt))
                 _strip(t_, f'double_h{a}', a + 37, ph, L - 37, blend=2, repeat=L - 37)
             continue
+        if act == 'flop' and mx:   # Mixamo fall flat on the face, small forward travel, stays down
+            import mixamo
+            pa = mixamo.action(arm, 'flop', travel=0.35); pa.name = f'{arm.name}_flop{a}'
+            _strip(t_, f'flop{a}', a, pa, int(pa.frame_range[1]), blend=4, repeat=1.0, hold=True)
+            ld = pa.get('impact', 14)
+            squash(arm, [(a, 1.0), (a + ld - 1, 1.0), (a + ld + 2, 0.88), (a + ld + 6, 1.02), (a + ld + 9, 1.0)])
+            continue
+        if act in MX_ACTS and mx:
+            import mixamo
+            key, hold, loop = MX_ACTS[act]
+            pa = mixamo.action(arm, key); pa.name = f'{arm.name}_{act}{a}'; n = max(1, int(pa.frame_range[1]) - 1)
+            if loop: _strip(t_, f'{act}{a}', a - 2, pa, L + 4, blend=6, repeat=max(1.0, (L + 4) / n))
+            else: _strip(t_, f'{act}{a}', a - 2, pa, n, blend=5, repeat=1.0, hold=hold)
+            continue
         if act == 'flop':
             _strip(t_, f'flop{a}', a, prep(arm, clips['Death01'], loop=False), 58, blend=4, repeat=1.0, hold=True); continue
-        if act == 'squat':   # real air squats (leg IK, feet planted), whole reps over the line
-            per = 40; pa = squat_action(arm, f'squat{a}', period=per)
+        if act == 'squat':   # real air squats, whole reps over the line (Mixamo if present, else leg-IK squat)
+            if mx:
+                import mixamo
+                pa = mixamo.action(arm, 'squat'); pa.name = f'{arm.name}_squat{a}'; per = int(pa.frame_range[1]) - 1
+            else:
+                per = 40; pa = squat_action(arm, f'squat{a}', period=per)
             n = max(1, round((L - 4) / per))
             _strip(t_, f'sq{a}', a, pa, n * per, blend=5, repeat=float(n))
             continue
@@ -542,10 +619,10 @@ def perform(arm, clips, spans, other, prep, F1, kit):
         elif act in ('read', 'give'):
             ob = props.sheet(f'{arm.name}{a}', kit['plan'])
             if act == 'read':   # printed side half toward the camera, half toward his eyes, so the viewer reads it
-                place(arm, pa, 'show', ob, toward=Vector((0.15, -1.0, 0.45))); ev.append(('screen', a, b, ob))
+                place(arm, pa, 'edge', ob, toward=Vector((0.15, -1.0, 0.45))); ev.append(('screen', a, b, ob))
             else:
                 tgt = to_rig(arm, other.matrix_world.translation - arm.matrix_world.translation); tgt.z = 0
-                place(arm, pa, 'show', ob, toward=(tgt.normalized() + Vector((0, -0.6, 0))).normalized())
+                place(arm, pa, 'edge', ob, toward=(tgt.normalized() + Vector((0, -0.6, 0))).normalized())
             props.show(ob, [(a + 2, b - 2)])
         elif act == 'sign':
             ob = props.sign(f'{arm.name}{a}', kit['sign'](k)); place(arm, pa, 'sign', ob); props.show(ob, [(a + 2, b - 2)])
@@ -559,9 +636,7 @@ def perform(arm, clips, spans, other, prep, F1, kit):
             if act == 'open':
                 props.open_lid(lid, a + 8)
                 sh = props.sheet(f'{arm.name}{a}', kit['plan'], scale=0.9)
-                # the plan rises out of the box
-                sh.parent = g; sh.matrix_parent_inverse.identity(); sh.location = (0, 0, -0.05); sh.rotation_euler = (0, -1.4, 0)
-                sh.keyframe_insert('location', frame=a + 10); sh.location = (0, -0.03, 0.3); sh.keyframe_insert('location', frame=a + 22)
+                gift_rise(g, sh, a + 9)
                 props.show(sh, [(a + 8, b - 2)]); ev.append(('gift_open', a, b, g))
             props.show(g, [(a + 2, b - 2)])
     return ev

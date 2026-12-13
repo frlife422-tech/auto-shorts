@@ -334,7 +334,8 @@ def floor_lock(arms):
         fc = next((c for c in chars.fcurves(a.animation_data.action) if c.data_path == 'delta_location' and c.array_index == 2), None) \
             if a.animation_data and a.animation_data.action else None
         if fc:   # zero z keys of the separation pass inside a lifted stretch would pull it back down
-            for kp in [k for k in fc.keyframe_points if any(abs(k.co.x - f) <= 1 for f in need)]: fc.keyframe_points.remove(kp)
+            for i in reversed([i for i, k in enumerate(fc.keyframe_points) if any(abs(k.co.x - f) <= 1 for f in need)]):
+                fc.keyframe_points.remove(fc.keyframe_points[i])
         keys = set(need) | {f - 1 for f in need} | {f + 1 for f in need}
         for f in sorted(keys):
             a.delta_location[2] = sm.get(f, 0.0); a.keyframe_insert('delta_location', index=2, frame=f)
