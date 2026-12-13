@@ -22,7 +22,7 @@ for i in IDX:
     wav = os.path.join(vd, f'{i:03d}.wav')
     if not os.path.exists(wav): wav = os.path.join(vd, f'{i:03d}.mp3')
     lines.append(dict(i=i, who=L['who'], emo=L.get('emo', 'neutral'), react=L.get('react', 'neutral'), text=L[LANG],
-                      act=L.get('act'), then=L.get('then'), react_act=L.get('react_act'), screen=L.get('screen'), enter=L.get('enter'),
+                      act=L.get('act'), then=L.get('then'), react_act=L.get('react_act'), screen=L.get('screen'), enter=L.get('enter'), move=L.get('move'),
                       t0=t, t1=t + meta['duration'], words=meta['words'], wav=wav))
     t += meta['duration'] + GAP
 T = t - GAP + TAIL; F0, F1 = 1, int(math.ceil(T * FPS))
@@ -95,7 +95,7 @@ for who, arm in ARM.items():
     blocky.face_track(arm, st, os.path.join(OUT, 'faces'), list(fr_list))
 
 # ---- set, grounding, light rig
-getattr(sets, SET)(); sets.settle()   # loose items drop onto the surfaces under them
+SETSP = getattr(sets, SET)(); sets.settle()   # loose items drop onto the surfaces under them
 # clear loose furniture between the cameras and the actors (a chair in front of Bix in the two-shot); walls, floor,
 # counters, hanging lamps stay: only meshes that are small, low and inside the staging corridor go
 from mathutils import Vector
@@ -117,6 +117,13 @@ for o in list(bpy.data.objects):
     if (floor_item and (in_corridor or near)) or (hanging and near):
         for c in list(o.children_recursive): bpy.data.objects.remove(c)   # grouped parts (box logo, pizza toppings) go too
         bpy.data.objects.remove(o); gone += 1
+while True:   # whatever rested on a removed table / chair goes with it (pizza boxes would float in mid-air)
+    names = set(o.name for o in bpy.data.objects)
+    orphan = [o for o in bpy.data.objects if o.get('loose') and o.get('on') and o['on'] not in names]
+    if not orphan: break
+    for o in orphan:
+        for c in list(o.children_recursive): bpy.data.objects.remove(c)
+        bpy.data.objects.remove(o); gone += 1
 print('cleared', gone)
 for a in (bix, bru): print('ground', a.name, round(chars.ground(a), 4))
 sc = bpy.context.scene; sc.render.fps = FPS
@@ -132,6 +139,7 @@ SPANS = {'bix': [], 'brutus': []}; LINE_ACT = {}
 for n, l in enumerate(lines):
     a, b = fr(l['t0']), fr(l['t1'])
     act, then = l['act'] or 'talk', l['then']
+    if l['move'] and l['move'].get('who', l['who']) == l['who']: act, then = 'talk', None   # walking and talking
     if act == 'phone' and not then: then = 'phone_show'
     if then and b - a > 30:
         m = a + (b - a) * 11 // 20
@@ -190,6 +198,61 @@ for n, l in enumerate(lines):
     t_ = arm.animation_data.nla_tracks.new(); t_.name = 'enter'
     acting._strip(t_, f'jog{a}', max(F0, a - dur) - 2, blocky.prep(arm, clips['Jog_Fwd_Loop']), dur + 4, blend=4)
     print('enter', l['who'], 'from', tuple(round(v, 2) for v in start), dur, 'frames')
+
+
+# ---- moves: "move": {"to": spot | [dx, dy] | "other" | "away", "style": walk|sneak|run|jog, "who": speaker by default}
+# the character travels with its feet locked to the floor (locomotion.py) around furniture, and arrives facing the other
+import locomotion
+MOVES = {}
+def _blocked(p0, p1):
+    dg = bpy.context.evaluated_depsgraph_get(); mine = set(bix.children) | set(bru.children) | {bix, bru}
+    d = p1 - p0; L = d.length
+    if L < 1e-3: return False
+    for zz in (0.25, 0.7, 1.1):
+        for off in (-0.35, 0.35):   # the body is ~0.7 m wide: both shoulders' lines
+            side = Vector((-d.y, d.x, 0)).normalized() * off
+            o_ = Vector((p0.x, p0.y, FZ + zz)) + side
+            hit, loc, _, _, ob, _ = sc.ray_cast(dg, o_, d.normalized(), distance=L)
+            if hit and ob not in mine and not ob.get('prop'): return True
+    return False
+def _reach(p0, p1, margin=0.6):
+    """How far toward p1 the body can go before a wall / furniture (keeps `margin` m of air in front)."""
+    dg = bpy.context.evaluated_depsgraph_get(); mine = set(bix.children) | set(bru.children) | {bix, bru}
+    d = p1 - p0; L = d.length; best = L
+    if L < 1e-3: return p1
+    for zz in (0.25, 0.7, 1.1):
+        for off in (-0.35, 0.0, 0.35):
+            o_ = Vector((p0.x, p0.y, FZ + zz)) + Vector((-d.y, d.x, 0)).normalized() * off
+            hit, loc, _, _, ob, _ = sc.ray_cast(dg, o_, d.normalized(), distance=L + margin)
+            if hit and ob not in mine and not ob.get('prop'): best = min(best, (loc - o_).length - margin)
+    return p0 + d.normalized() * max(0.0, best)
+def _route(p0, p1):
+    if not _blocked(p0, p1): return [p1]
+    d = p1 - p0; n = Vector((-d.y, d.x, 0)).normalized()
+    for k in (0.8, -0.8, 1.6, -1.6, 2.4, -2.4):   # one detour point beside the middle of the path
+        m = (p0 + p1) / 2 + n * k
+        if not _blocked(p0, m) and not _blocked(m, p1): return [m, p1]
+    return [p1]
+for n, l in enumerate(lines):
+    mv = l['move']
+    if not mv: continue
+    who = mv.get('who', l['who']); arm = ARM[who]; other = ARM['bix' if who == 'brutus' else 'brutus']
+    a = fr(l['t0']); b = fr(l['t1'])
+    arm.location = acting._loc_at(arm, a)
+    p0 = arm.location.copy(); po = acting._loc_at(other, a); to = mv.get('to', 'other')
+    if to == 'other': t_ = po + (p0 - po).normalized() * 1.35   # right up in the other's face
+    elif to == 'away': t_ = p0 + (p0 - po).normalized() * 2.6
+    elif isinstance(to, (list, tuple)): t_ = p0 + Vector((to[0], to[1], 0))
+    else: t_ = Vector((SETSP[to][0], SETSP[to][1], p0.z))
+    t_.z = p0.z
+    X0_, X1_, Y0_, Y1_ = SETSP['bounds'][:4]   # stay inside the room, clear of the walls
+    t_.x = min(max(t_.x, X0_ + 0.7), X1_ - 0.7); t_.y = min(max(t_.y, Y0_ + 0.7), Y1_ - 0.7)
+    if to in ('away',) or isinstance(to, (list, tuple)): t_ = _reach(p0, t_)
+    pts = _route(p0, t_); face = po - t_
+    f_end = locomotion.travel(arm, clips, [(p.x, p.y) for p in pts], a, mv.get('style', 'walk'),
+                              end_yaw=locomotion._face(face) if to != 'away' else None, max_frames=(b - a) + 30)
+    MOVES[n] = (who, a, f_end)
+    print('move', who, mv.get('style', 'walk'), 'to', to, tuple(round(v, 2) for v in t_), 'frames', a, f_end, 'via', len(pts) - 1)
 
 
 def light(name, loc, energy, color, size, aim):
@@ -309,6 +372,41 @@ def insert_gift(who, a, b, name):
     return shot(name, a, b, c, tgt + fwd * 1.1 + Vector((0, 0, 0.3)), tgt, 35, 2.8)
 
 
+def track_shot(who, a, b, f_end, name):
+    """Walk-and-talk: the camera travels beside the moving character, a little ahead of it, so the face reads."""
+    arm = ARM[who]; P = []
+    for f in range(a, max(a + 1, min(b, f_end + 18)) + 1, 4):
+        sc.frame_set(f); P.append((f, arm.matrix_world.translation.copy()))
+    d = P[-1][1] - P[0][1]; d.z = 0
+    d = d.normalized() if d.length > 0.2 else Vector((1, 0, 0))
+    side = Vector((-d.y, d.x, 0))
+    if side.y > 0: side = -side   # the open side of the stage is toward -Y
+    dg = bpy.context.evaluated_depsgraph_get(); mine = set(bix.children) | set(bru.children) | {bix, bru}
+    def room(aim, want):   # fraction of `want` that is free of walls / furniture (0.3 m margin); the actors don't count
+        o_ = aim.copy(); dn = want.normalized()
+        for _ in range(12):
+            hit, loc, _, _, ob, _ = sc.ray_cast(dg, o_, dn, distance=want.length + 0.3 - (o_ - aim).length)
+            if not hit: return 1.0
+            if ob in mine or ob.get('prop'): o_ = loc + dn * 0.01; continue
+            return max(0.0, ((loc - aim).length - 0.3) / want.length)
+        return 1.0
+    up = Vector((0, 0, 0.45)); best = None
+    for w in (side * 2.7 + d * 1.1, side * 2.7, side * 2.7 - d * 1.1, side * 2.0 + d * 0.6, side * 2.0 - d * 0.8):
+        k = min(room(p + Vector((0, 0, 0.85)) + d * 0.25, w + up) for f, p in P)   # one framing for the whole move
+        if best is None or k > best[0] + 0.05: best = (k, w)
+        if k >= 1.0: break
+    k, w = best; want = (w + up) * min(1.0, max(0.4, k))
+    print('track', name, 'room', round(k, 2), 'offset', tuple(round(v, 2) for v in w))
+    c = None
+    for f, p in P:
+        aim = p + Vector((0, 0, 0.85)) + d * 0.25; cl = aim + want
+        if c is None:
+            c = shot(name, a, b, tuple(cl), tuple(cl), tuple(aim), max(16.0, 26.0 * min(1.0, k)), 3.0); tg = c.constraints[0].target
+        c.location = cl; c.keyframe_insert('location', frame=f)
+        tg.location = aim; tg.keyframe_insert('location', frame=f)
+    return c
+
+
 def close(who, a, b, name):
     arm = ARM[who]; h = head_at(arm, (a + b) // 2); hs = blocky.SPEC[who]['head'] * blocky.K
     sgn = 1 if who == 'brutus' else -1           # camera on the side the character turns to
@@ -341,7 +439,8 @@ for n, l in enumerate(lines):
         c0 = Vector((cx, sy, FZ + 1.25)) + dv * dist; c1 = Vector((cx, sy, FZ + 1.2)) + dv * (dist - push)
         cam = shot('two', a, b, tuple(c0), tuple(c1), (cx, sy + 0.1, FZ + 0.95), lens, 4.0)
     else:
-        if LINE_ACT[n] == 'flop': cam = flop_shot(l['who'], a, b, f'cu_{n}_{l["who"]}')
+        if n in MOVES: cam = track_shot(MOVES[n][0], a, b, MOVES[n][2], f'mv_{n}_{MOVES[n][0]}')
+        elif LINE_ACT[n] == 'flop': cam = flop_shot(l['who'], a, b, f'cu_{n}_{l["who"]}')
         else: cam = (mid_shot if LINE_ACT[n] in acting.WIDE else close)(l['who'], a, b, f'cu_{n}_{l["who"]}')
     # inserts: a screen turned toward the camera, a gift being opened; then back to the line's camera
     for who, kind, ea, eb, ob in EVENTS:

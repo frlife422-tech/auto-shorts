@@ -190,6 +190,7 @@ def settle(reach_down=0.3, reach_up=0.06):
     low = lambda o: min((o.matrix_world @ Vector(c)).z for c in o.bound_box)
     for o in sorted(loose, key=low):
         r = support_gap(o, reach_down, reach_up)
+        if r is not None: o['on'] = r[1]   # what it rests on (if that goes, this goes too: nothing floats)
         if r is None or abs(r[0]) < 0.0005: continue
         o.location.z -= r[0]; bpy.context.view_layer.update(); moved += 1
     print('settled', moved, 'of', len(loose))

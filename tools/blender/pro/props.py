@@ -102,11 +102,14 @@ def on_hand(ob, arm, side='r', offset=(0, 0, 0), grip=True):
     sg = 1 if side == 'l' else -1
     c = arm.data.bones['hand_' + side].head_local + Vector((sg * 0.07 * blocky.K, 0, 0)) + Vector(offset)
     ad = arm.animation_data_create(); keep = ad.action; ad.action = None   # parent against the rest pose
+    muted = [t.mute for t in ad.nla_tracks]
+    for t in ad.nla_tracks: t.mute = True   # the NLA would pose the hand: the offset must be taken in the rest pose
     for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
     blocky.parent(ob, arm, 'hand_' + side, Matrix.Translation(c))
+    for t, m in zip(ad.nla_tracks, muted): t.mute = m
+    ad.action = keep; bpy.context.scene.frame_set(bpy.context.scene.frame_current)
     if grip: seat(ob, arm, 'hand_' + side)
     else: ob['held_by'] = arm.name; ob['hand'] = 'hand_' + side; ob['grip'] = 'through'   # bar / stick runs through the fist
-    ad.action = keep; bpy.context.scene.frame_set(bpy.context.scene.frame_current)
     return ob
 
 

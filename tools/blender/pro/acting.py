@@ -95,8 +95,10 @@ def P_point(arm, t=0.0, target=None):
 
 def P_curl(arm, t=0.0):
     up = 0.5 - 0.5 * math.cos(2 * math.pi * t)                 # 0 down .. 1 up
-    lo = Vector((-0.06, -0.25, -0.97)).lerp(Vector((-0.06, -0.55, 0.83)), up).normalized()
-    return {'upperarm_r': V(-0.12, 0.05, -1), 'lowerarm_r': lo, 'hand_r': lo}, {'lowerarm_r': 80}
+    # measured fit (zero dumbbell-body contact over the whole rep, both characters): hand out from the hip at the
+    # bottom, curls up and forward (not into the shoulder), wrist turned -40 deg so the inner plate clears the chest
+    lo = Vector((-0.22, -0.3, -0.93)).lerp(Vector((-0.35, -0.8, 0.45)), up).normalized()
+    return {'upperarm_r': V(-0.22, 0.05, -1), 'lowerarm_r': lo, 'hand_r': lo}, {'lowerarm_r': -40}
 
 
 def P_hands_up(arm, t=0.0):    # shocked
