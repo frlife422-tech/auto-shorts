@@ -92,6 +92,7 @@ else:
     raise SystemExit('unknown shot ' + SHOT)
 
 sc.render.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True
+import render_cfg; render_cfg.apply(sc)
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1080, 1920, PCT
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = -0.1
 sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.4
