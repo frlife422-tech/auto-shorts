@@ -95,13 +95,16 @@ for who, arm in ARM.items():
     blocky.face_track(arm, st, os.path.join(OUT, 'faces'), list(fr_list))
 
 # ---- set, grounding, light rig
-getattr(sets, SET)()
+getattr(sets, SET)(); sets.settle()   # loose items drop onto the surfaces under them
 # clear loose furniture between the cameras and the actors (a chair in front of Bix in the two-shot); walls, floor,
 # counters, hanging lamps stay: only meshes that are small, low and inside the staging corridor go
 from mathutils import Vector
 STRUCT = ('wall', 'room', 'floor', 'ceil', 'beam', 'wains', 'cap_', 'counter')
 gone = 0
 for o in list(bpy.data.objects):
+    try: o.name
+    except ReferenceError: continue   # removed with its parent above
+    if o.parent is not None and o.parent.type == 'MESH' and o.parent not in (bix, bru): continue   # goes with its parent
     if o.type != 'MESH' or o in (bix, bru) or o.parent in (bix, bru) or o.name.lower().startswith(STRUCT): continue
     bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
     lo = Vector([min(v[i] for v in bb) for i in range(3)]); hi = Vector([max(v[i] for v in bb) for i in range(3)])
@@ -112,6 +115,7 @@ for o in list(bpy.data.objects):
     in_corridor = hi.x > sx - 2.4 and lo.x < sx + 2.0 and hi.y > sy - 3.9 and lo.y < sy + 0.45
     near = any(hi.x > a.location.x - 1.7 and lo.x < a.location.x + 1.7 and hi.y > a.location.y - 1.7 and lo.y < a.location.y + 1.7 for a in (bix, bru))
     if (floor_item and (in_corridor or near)) or (hanging and near):
+        for c in list(o.children_recursive): bpy.data.objects.remove(c)   # grouped parts (box logo, pizza toppings) go too
         bpy.data.objects.remove(o); gone += 1
 print('cleared', gone)
 for a in (bix, bru): print('ground', a.name, round(chars.ground(a), 4))
@@ -199,6 +203,48 @@ light('key', (sx + 1.8, sy - 2.2, FZ + 2.6), 170 * K, (1.0, 0.84, 0.7), 1.2, (sx
 light('rim', (sx + 0.4, sy + 1.6, FZ + 2.7), 120 * K, (0.6, 0.72, 1.0), 0.8, (sx, sy + 0.1, FZ + 1.4))
 light('fill', (sx - 2.0, sy - 2.6, FZ + 1.4), 26 * K, (0.7, 0.75, 1.0), 3.0, (sx, sy, FZ + 1.0))
 
+
+# ---- zero interpenetration between the two characters: during each action, if the bodies cross (an arm swing in a
+# jump, a reach), the one acting moves away from the other just enough (delta_location, eased in over the action's
+# anticipation, kept until the end of the line, eased back over the next 12 frames)
+import props as _P
+def _overlap(f, names=False):
+    sc.frame_set(f)
+    oa = [o for o in bix.children if o.type == 'MESH' and not o.get('prop') and not o.hide_render]
+    ob_ = [o for o in bru.children if o.type == 'MESH' and not o.get('prop') and not o.hide_render]
+    ta, _ = _P._bvh(oa); tb, _ = _P._bvh(ob_)
+    pairs = ta.overlap(tb) if ta and tb else []
+    if names and pairs:
+        def owner(objs, i):
+            for o in objs:
+                n = len(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.polygons)
+                if i < n: return o.name
+                i -= n
+        print('OVLPAIRS', f, sorted({(owner(oa, i), owner(ob_, j)) for i, j in pairs})[:12])
+    return len(pairs)
+if os.environ.get('SEPDBG'):
+    for f in map(int, os.environ["SEPDBG"].split(",")): print("OVLN", f, _overlap(f, True))
+    sys.exit(0)
+_all = sorted(((who,) + sp for who in ('bix', 'brutus') for sp in SPANS[who]), key=lambda x: (x[3] not in acting.FULL_BODY, x[1]))
+for who, a, b, act, n in _all:   # big whole-body actions first: the one jumping makes room, not the one standing
+    arm = ARM[who]; other = ARM['bix' if who == 'brutus' else 'brutus']
+    if True:
+        if act in (None, 'talk', 'idle', 'phone'): continue
+        # only the frames where the offset is fully in (a+4..b) are judged here; a touch outside them belongs to the
+        # neighbouring line and is caught by its own pass or by the QA interpenetration check
+        fs = list(range(max(F0, a + 4), min(F1, b), 3))
+        if not fs or max(_overlap(f) for f in fs) <= 8: continue
+        away = arm.matrix_world.translation - other.matrix_world.translation; away.z = 0; away.normalize()
+        keys = ((max(F0, a - 6), 0.0), (a + 4, 1.0), (b, 1.0), (min(F1, b + 12), 0.0))
+        for d in (0.12, 0.2, 0.3, 0.4, 0.55):
+            for f, k in keys:
+                arm.delta_location = away * d * k; arm.keyframe_insert('delta_location', frame=f)
+            if max(_overlap(f) for f in fs) <= 8: break
+        else:   # moving away does not fix it (e.g. a reach toward the other): undo, leave it to QA to flag
+            for f, k in keys: arm.keyframe_delete('delta_location', frame=f)
+            print('separate FAILED', who, act, a, b); d = 0
+        arm.delta_location = (0, 0, 0)
+        if d: print('separate', who, act, a, b, 'by', d)
 
 # ---- cameras: two-shot on the first line, speaker close-ups after, listener reaction at the end
 def head_at(arm, f):
@@ -314,11 +360,22 @@ sc.camera = sorted(sc.timeline_markers, key=lambda m: m.frame)[0].camera
 
 if os.environ.get('HEADDBG'):   # debug: world direction each head faces + camera position, at the given frames
     for f in map(int, os.environ['HEADDBG'].split(',')):
+        sc.frame_set(f)
+        ta_, va_ = _P._bvh([o for o in bix.children if o.type == 'MESH' and not o.get('prop') and not o.hide_render])
+        tb_, vb_ = _P._bvh([o for o in bru.children if o.type == 'MESH' and not o.get('prop') and not o.hide_render])
+        pairs = ta_.overlap(tb_)
+        print('OVL', f, len(pairs), 'bix x', round(min(v.x for v in va_), 2), round(max(v.x for v in va_), 2), 'bru x', round(min(v.x for v in vb_), 2), round(max(v.x for v in vb_), 2))
+        names_a = [o.name for o in bix.children if o.type == 'MESH' and not o.get('prop') and not o.hide_render]
+        print('   bix parts', len(names_a), [o.name for o in bix.children if o.type == 'MESH' and o.get('prop')][:5])
         sc.frame_set(f); cam_ = [m.camera for m in sorted(sc.timeline_markers, key=lambda m: m.frame) if m.frame <= f][-1]
         for a_ in (bix, bru):
             pb = a_.pose.bones['Head']; B_ = a_.data.bones['Head']
             fd = (a_.matrix_world @ pb.matrix @ B_.matrix_local.inverted()).to_3x3() @ Vector((0, -1, 0))
             tr = [(t.name, [(s_.name, round(s_.influence, 2)) for s_ in t.strips if s_.frame_start <= f <= s_.frame_end]) for t in a_.animation_data.nla_tracks]
+            import props as P_
+            for o_ in [o_ for o_ in bpy.data.objects if o_.get('held_by') == a_.name and not o_.hide_render]:
+                print('GRIP', f, o_.name, [(h_, [(hp.name, round(P_.signed_gap(P_.tree_of(o_), [hp]) * 1000, 1)) for hp in P_.hand_parts(a_, h_)]) for h_ in ('hand_l', 'hand_r')])
+                for c_ in P_.tree_of(o_): print('   part', c_.name, round(P_.signed_gap([c_], P_.hand_parts(a_, 'hand_l')) * 1000, 1))
             print('HEAD', f, a_.name, tuple(round(v, 2) for v in fd.normalized()), 'cam', tuple(round(v, 2) for v in cam_.matrix_world.translation), [x for x in tr if x[1]])
     sys.exit(0)
 

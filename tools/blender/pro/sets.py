@@ -138,12 +138,62 @@ def _load(name):
     return src
 
 
-def prop(name, loc, rz=0.0, s=1.0, rx=0.0, ry=0.0):
-    """Place a Poly Haven model (front faces -Y). rz in degrees turns it; s scales it."""
+def prop(name, loc, rz=0.0, s=1.0, rx=0.0, ry=0.0, loose=None):
+    """Place a Poly Haven model (front faces -Y). rz in degrees turns it; s scales it. Upright loose items are
+    settled onto the surface under them by settle() (gravity); tilted ones (leaning on something) stay put."""
     src = _load(name)
     o = src.copy(); o.name = name; bpy.context.scene.collection.objects.link(o)
     o.location = loc; o.rotation_euler = (math.radians(rx), math.radians(ry), math.radians(rz)); o.scale = (s,) * 3
+    if loose is None:   # fruit heaps overlap on purpose; clamp lamps grip the desk edge
+        loose = rx == 0 and ry == 0 and not name.startswith(('food_', 'desk_lamp_arm', 'wicker_basket'))   # nested baskets too
+    if loose: o['loose'] = 1
     return o
+
+
+def group(main, parts):
+    """Parent parts to main keeping their place, so settle() moves the whole item."""
+    bpy.context.view_layer.update()
+    for p in parts:
+        mw = p.matrix_world.copy(); p.parent = main; p.matrix_world = mw
+    return main
+
+
+def support_gap(o, reach_down=0.3, reach_up=0.06):
+    """(gap, support name) between the lowest point of `o` and the highest upward surface under its footprint
+    (5 rays starting inside the object, skipping its own faces); None when nothing is in reach (hung)."""
+    sc = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get()
+    cs = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    for ch in o.children_recursive:
+        if ch.type == 'MESH': cs += [ch.matrix_world @ Vector(c) for c in ch.bound_box]
+    mn = Vector([min(c[i] for c in cs) for i in range(3)]); mx = Vector([max(c[i] for c in cs) for i in range(3)])
+    own = {o} | set(o.children_recursive); tops = []
+    for fx, fy in ((0.5, 0.5), (0.25, 0.25), (0.75, 0.75), (0.25, 0.75), (0.75, 0.25)):
+        p0 = Vector((mn.x + (mx.x - mn.x) * fx, mn.y + (mx.y - mn.y) * fy, mn.z + min(reach_up, (mx.z - mn.z) * 0.5)))
+        hit = False
+        for _ in range(10):
+            hit, loc, nrm, idx, ob, _ = sc.ray_cast(dg, p0, Vector((0, 0, -1)), distance=reach_down + reach_up)
+            if not hit or ob not in own: break
+            p0 = loc - Vector((0, 0, 0.0002))
+        if hit and ob not in own and nrm.z > 0.5: tops.append((loc.z, ob.name))
+    if not tops: return None
+    top, name = max(tops)
+    return mn.z - top, name
+
+
+def settle(reach_down=0.3, reach_up=0.06):
+    """Gravity for set dressing: every object tagged 'loose' drops (or rises) so its lowest point touches the
+    highest surface under its footprint (3 rays, starting inside the object, skipping its own faces). Lower items
+    first, so stacks (pizza boxes) settle in order. Items with nothing under them in reach (hung) stay."""
+    sc = bpy.context.scene; moved = 0
+    loose = [o for o in sc.objects if o.get('loose') and o.type == 'MESH']
+    bpy.context.view_layer.update()
+    low = lambda o: min((o.matrix_world @ Vector(c)).z for c in o.bound_box)
+    for o in sorted(loose, key=low):
+        r = support_gap(o, reach_down, reach_up)
+        if r is None or abs(r[0]) < 0.0005: continue
+        o.location.z -= r[0]; bpy.context.view_layer.update(); moved += 1
+    print('settled', moved, 'of', len(loose))
+    return moved
 
 
 def text(body, loc, size, m, rz=0.0, extrude=0.01, align='CENTER', rx=90.0, font_bold=False):
@@ -218,7 +268,8 @@ def pizza_box(loc, rz=0.0, open_=False):
     m = bpy.data.materials['pizzabox']
     o = box('pizza', (loc[0], loc[1], loc[2] + 0.02), (0.4, 0.4, 0.04), m, bevel=0.08, rot=(0, 0, math.radians(rz)))
     red = bpy.data.materials.get('pizzalogo') or M('pizzalogo', (0.7, 0.06, 0.04), rough=0.6)
-    cyl('logo', (loc[0], loc[1], loc[2] + 0.0405), 0.09, 0.002, red)
+    lg = cyl('logo', (loc[0], loc[1], loc[2] + 0.0405), 0.09, 0.002, red)
+    group(o, [lg]); o['loose'] = 1
     return o
 
 
@@ -270,7 +321,7 @@ def apartment():
     rug = texmat('rug', 'dirty_carpet', scale=0.8, tint=(0.75, 0.5, 0.45))
     box('rug', (0.3, 1.0, 0.006), (3.2, 2.2, 0.012), rug, bevel=0.3)
     prop('modern_coffee_table_01', (0.3, 1.25, 0), 90)
-    pizza_box((0.15, 1.3, 0.39), 12); pizza_box((0.5, 1.15, 0.39), -20); pizza_box((0.5, 1.15, 0.43), -5)
+    pizza_box((0.3, 0.98, 0.39), 12); pizza_box((0.3, 1.5, 0.39), -20); pizza_box((0.3, 1.5, 0.43), -5)   # along the long table
     prop('ArmChair_01', (2.35, 1.2, 0), -110)
     prop('side_table_01', (-1.65, Y1 - 0.45, 0), 0)
     prop('alarm_clock_01', (-1.6, Y1 - 0.45, 0.55), 20)
@@ -763,11 +814,13 @@ def pizza_pie(loc, r=0.2, rz=0.0):
     pep = bpy.data.materials.get('pep') or M('pep', (0.62, 0.1, 0.06), rough=0.5)
     bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=0.018, location=(loc[0], loc[1], loc[2] + 0.014)); t = bpy.context.object
     t.scale = (1, 1, 0.8); t.data.materials.append(crust); [setattr(p, 'use_smooth', True) for p in t.data.polygons]
-    cyl('cheese', (loc[0], loc[1], loc[2] + 0.012), r - 0.004, 0.014, cheese, verts=40)
-    rnd = random.Random(int(loc[0] * 100 + loc[1] * 10))
+    ch = cyl('cheese', (loc[0], loc[1], loc[2] + 0.012), r - 0.004, 0.014, cheese, verts=40)
+    rnd = random.Random(int(loc[0] * 100 + loc[1] * 10)); parts = [ch]
     for k in range(9):
         a = rnd.uniform(0, 6.28); d = rnd.uniform(0.0, r - 0.05)
-        cyl('pep', (loc[0] + d * math.cos(a), loc[1] + d * math.sin(a), loc[2] + 0.02), 0.022, 0.004, pep, verts=16)
+        parts.append(cyl('pep', (loc[0] + d * math.cos(a), loc[1] + d * math.sin(a), loc[2] + 0.0195), 0.022, 0.004, pep, verts=16))
+    group(t, parts); t['loose'] = 1
+    return t
 
 
 def pizzeria():

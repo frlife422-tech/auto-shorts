@@ -4,6 +4,8 @@
 #   set       : a character stands inside furniture / walls
 #   camera    : the camera sits inside or right against geometry
 #   framing   : a head is out of frame, cut at the top, or hidden behind something
+#   grip      : a held prop floats off its hand, or goes into the body (head, torso) of whoever holds it
+#   resting   : set objects float above / sink into the surface under them
 # Usage from a shot script:  import qa_scene; rep = qa_scene.run([bix, bru], frames, out_json)   (errors -> rep['errors'])
 import bpy, json, math
 import chars
@@ -15,7 +17,7 @@ FLOORISH = ('floor', 'rug', 'puddle', 'damp', 'cyc', 'Plane', 'tube_glow', 'road
 
 
 def _parts(arm):
-    return [o for o in arm.children if o.type == 'MESH' and not o.hide_render]
+    return [o for o in arm.children if o.type == 'MESH' and not o.hide_render and not o.get('prop')]
 
 
 def _bvh(objs, dg):
@@ -40,10 +42,64 @@ def _hit(a, b):
     return all(a[0][i] <= b[1][i] and b[0][i] <= a[1][i] for i in range(3))
 
 
+def _is_prop(o):
+    while o is not None:
+        if o.get('prop'): return True
+        o = o.parent if o.parent and o.parent.type == 'MESH' else None
+    return False
+
+
+def _gap(tp, vp, th, vh):
+    import props
+    return props.gap_between(tp, vp, th, vh)
+
+
+def check_grips(arms, frames, err, warn):
+    sc = bpy.context.scene
+    held = [o for o in sc.objects if o.get('held_by')]
+    byname = {a.name: a for a in arms}
+    for f in frames:
+        sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
+        for o in held:
+            a = byname.get(o['held_by'])
+            if a is None or o.hide_render: continue
+            objs = [o] + [c for c in o.children_recursive if c.type == 'MESH' and not c.hide_render]
+            tp, vp = _bvh(objs, dg)
+            if not tp: continue
+            hands = ('hand_l', 'hand_r') if o.get('grip') == 'both' else (o['hand'],)
+            for hb in hands:
+                th, vh = _bvh([c for c in a.children if c.parent_type == 'BONE' and c.parent_bone == hb and c.type == 'MESH' and not c.get('prop')], dg)
+                if not th: continue
+                g = _gap(tp, vp, th, vh)
+                if o.get('grip') == 'through' and g > 0: err.append(f'frame {f}: {o.name} slipped out of {a.name} {hb} ({g * 1000:.0f} mm)')
+                elif o.get('grip') != 'through' and g > 0.006: err.append(f'frame {f}: {o.name} floats {g * 1000:.0f} mm off {a.name} {hb}')
+                elif o.get('grip') != 'through' and g < -0.03: warn.append(f'frame {f}: {o.name} sunk {-g * 1000:.0f} mm into {a.name} {hb}')
+            body = [c for c in a.children if c.type == 'MESH' and not c.hide_render and not c.get('prop') and not (c.parent_type == 'BONE' and c.parent_bone.startswith(('hand_', 'lowerarm_')))]
+            tb, _ = _bvh(body, dg)
+            n = len(tp.overlap(tb)) if tb else 0
+            if n > 20: err.append(f'frame {f}: {o.name} goes into {a.name}\'s body ({n} face pairs)')
+            elif n > 0: warn.append(f'frame {f}: {o.name} touches {a.name}\'s body ({n} face pairs)')
+
+
+def check_resting(objs, err, warn, char_objs):
+    """Loose set dressing must touch what it stands on: no hovering, no sinking (same rays as sets.settle)."""
+    import sets
+    out = []
+    for o in objs:
+        r = sets.support_gap(o)
+        if r is None: continue
+        gap, sup = r
+        if gap > 0.004: out.append(f'{o.name} floats {gap * 1000:.0f} mm above "{sup}"')
+        elif gap < -0.008: out.append(f'{o.name} sinks {-gap * 1000:.0f} mm into "{sup}"')
+    warn += out
+    return out
+
+
 def run(arms, frames, out_json=None, cameras=None):
     sc = bpy.context.scene; cur = sc.frame_current; err, warn = [], []
     char_objs = {o for a in arms for o in [a] + list(a.children)}
-    set_objs = [o for o in sc.objects if o.type == 'MESH' and o not in char_objs and not o.hide_render and not o.name.startswith(FLOORISH) and not o.get('debris')]
+    set_objs = [o for o in sc.objects if o.type == 'MESH' and o not in char_objs and not o.hide_render and not o.name.startswith(FLOORISH) and not o.get('debris') and not _is_prop(o)]
+    loose_objs = [o for o in sc.objects if o.type == 'MESH' and o.get('loose') and not o.hide_render]
     frames = list(frames)
     # --- feet
     for a in arms:
@@ -76,6 +132,9 @@ def run(arms, frames, out_json=None, cameras=None):
                 n = len(tree.overlap(t2)) if t2 else 0
                 if n > 25: err.append(f'frame {f}: {nm} is inside "{o.name}" ({n} face pairs)')
                 elif n > 3: warn.append(f'frame {f}: {nm} grazes "{o.name}" ({n} face pairs)')
+    # --- held props and resting objects
+    check_grips(arms, frames, err, warn)
+    sc.frame_set(frames[0]); check_resting(loose_objs, err, warn, char_objs)
     # --- cameras and framing
     marks = sorted(sc.timeline_markers, key=lambda m: m.frame)
     for f in frames:
@@ -94,6 +153,7 @@ def run(arms, frames, out_json=None, cameras=None):
             p = world_to_camera_view(sc, cam, head); pt = world_to_camera_view(sc, cam, top)
             if p.z <= 0 or not (0 < p.x < 1 and 0 < p.y < 1): continue
             seen += 1
+            if cam.name.startswith(('ins_', 'gift_')): continue   # inserts frame a prop, faces may be cut
             if pt.y > 1.0: warn.append(f'frame {f}: {a.name} head cut at the top ({cam.name})')
             if p.x < 0.08 or p.x > 0.92: warn.append(f'frame {f}: {a.name} face at the frame edge ({cam.name})')
             v = head - cp; hit, loc, nrm, idx, ob, _ = sc.ray_cast(dg, cp, v.normalized(), distance=v.length - 0.15)

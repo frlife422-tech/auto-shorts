@@ -107,10 +107,12 @@ def P_hands_up(arm, t=0.0):    # shocked
     return d, {}
 
 
-def P_hold(arm, t=0.0):        # both hands in front holding a box
+def P_hold(arm, t=0.0, half=None):   # both hands in front holding a box; half = half the prop's width (palms on its sides)
     c = chest(arm); y = -0.32 - c['sh_x'] * 0.35; z = c['sh_z'] - 0.28
-    d = reach(arm, 'l', (c['sh_x'] * 0.55, y, z), pole=(0.8, 0.3, -0.5))
-    d.update(reach(arm, 'r', (-c['sh_x'] * 0.55, y, z), pole=(-0.8, 0.3, -0.5)))
+    import blocky
+    hx = c['sh_x'] * 0.55 if half is None else half + blocky.SPEC[arm.name]['armW'] * blocky.K * 0.31
+    d = reach(arm, 'l', (hx, y, z), pole=(0.8, 0.3, -0.5))
+    d.update(reach(arm, 'r', (-hx, y, z), pole=(-0.8, 0.3, -0.5)))
     d['Head'] = V(0, -0.25, 1)
     return d, {'hand_l': 90, 'hand_r': -90}
 
@@ -182,7 +184,10 @@ POSES = dict(phone=P_phone, phone_show=P_phone_show, flex=P_flex, shrug=P_shrug,
              slam=P_slam, double=P_double, sign=P_sign, sip=P_sip)
 
 
-def pose_action(arm, name, fn, frames=1, period=24, **kw):
+LOCK = {'hold', 'chips', 'spill', 'open', 'cross'}   # two-hand poses: clavicles keyed at rest so the idle can't pull the hands apart
+
+
+def pose_action(arm, name, fn, frames=1, period=24, lock=(), **kw):
     """Bake a pose (or a cycle when frames > 1, t = frame/period) into a new Action keyed on the posed bones only."""
     act = bpy.data.actions.new(f'{arm.name}_{name}')
     ad = arm.animation_data_create(); keep = ad.action; ad.action = act
@@ -190,7 +195,9 @@ def pose_action(arm, name, fn, frames=1, period=24, **kw):
     for f in range(0, max(1, frames), 1 if frames > 1 else 1):
         if frames > 1 and f % 3: continue
         dirs, tw = fn(arm, (f / period) if frames > 1 else 0.0, **kw)
-        for b, q in solve(arm, dirs, tw).items():
+        rot = solve(arm, dirs, tw)
+        for lb in lock: rot.setdefault(lb, Quaternion())
+        for b, q in rot.items():
             # keep keys in one hemisphere: q and -q are the same rotation, but the curves interpolate per component
             # and a sign flip between two keys spins the bone through a wild path (back of the head to camera)
             if (b in prev and prev[b].dot(q) < 0) or (b not in prev and q.w < 0): q = -q
@@ -221,18 +228,27 @@ def place(arm, act, kind, ob, toward=None, lift=0.0):
         return props.attach_posed(ob, arm, 'hand_r', act, loc, n, up=(0, 0, 1))
     if kind == 'hold':
         loc = (hr + hl) / 2 + Vector((0, -0.02, 0.1))
-        return props.attach_posed(ob, arm, 'hand_r', act, loc, (0, 0, -1), up=(1, 0, 0))
+        props.attach_posed(ob, arm, 'hand_r', act, loc, (0, 0, -1), up=(1, 0, 0), grip=False)
+        _with_pose(arm, act, lambda: props.seat2(ob, arm)); return ob
     if kind == 'upright':   # cup / bag standing up in the right hand (or between both for 'upright2')
         loc = hr + Vector((0, -0.03, 0.06))
         return props.attach_posed(ob, arm, 'hand_r', act, loc, (0, 0, -1), up=(1, 0, 0))
-    if kind == 'upright2':
-        loc = (hr + hl) / 2 + Vector((0, -0.04, 0.12))
-        return props.attach_posed(ob, arm, 'hand_r', act, loc, (0, 0, -1), up=(1, 0, 0))
+    if kind == 'upright2':   # bag held low in both hands: its top stays under the chin
+        loc = (hr + hl) / 2 + Vector((0, -0.05, 0.0))
+        props.attach_posed(ob, arm, 'hand_r', act, loc, (0, 0, -1), up=(1, 0, 0), grip=False)
+        _with_pose(arm, act, lambda: props.seat2(ob, arm)); return ob
     if kind == 'sign':      # the hand grips the stick; the board sits above, print facing forward
         k = blocky_K()
-        loc = hr + Vector((0, -0.04, 0.42 * k / 2 + 0.3 * k))
-        return props.attach_posed(ob, arm, 'hand_r', act, loc, Vector((0, -1, 0.05)), up=(0, 0, 1))
+        loc = hr + Vector((0, 0.0, 0.42 * k / 2 + 0.3 * k))   # stick through the middle of the fist
+        return props.attach_posed(ob, arm, 'hand_r', act, loc, Vector((0, -1, 0.05)), up=(0, 0, 1), grip=False)
     props.on_hand(ob, arm, 'r'); return ob
+
+
+def _with_pose(arm, act, fn):
+    ad = arm.animation_data_create(); keep = ad.action; ad.action = act
+    bpy.context.scene.frame_set(1); bpy.context.view_layer.update()
+    try: return fn()
+    finally: ad.action = keep; bpy.context.scene.frame_set(1)
 
 
 def blocky_K():
@@ -267,7 +283,7 @@ def squash(arm, keys):
     (x = y = 1/sqrt(z)). Big for impacts and jumps, never on a held pose."""
     s0 = arm.scale.copy()
     for f, z in keys:
-        xy = 1.0 / math.sqrt(z); arm.scale = (s0.x * xy, s0.y * xy, s0.z * z)
+        xy = z ** -0.35; arm.scale = (s0.x * xy, s0.y * xy, s0.z * z)   # mostly-kept volume, less widening (no bumping)
         arm.keyframe_insert('scale', frame=int(f))
     arm.scale = s0
 
@@ -349,7 +365,7 @@ def perform(arm, clips, spans, other, prep, F1, kit):
             elif act == 'cash': ob = props.cash(f'{arm.name}{a}', kit['dir'], scale=1.2)
             else: ob = props.wallet(f'{arm.name}{a}', scale=1.25)
             n = (Vector((0, -1, 0)) * 1.6 + Vector((0, 0, 0.35))).normalized()
-            place(arm, pa, 'show', ob, toward=n, lift=max(ob.dimensions) * 0.42); props.show(ob, [(a - 2, b + 2)]); ev.append(('screen', a, b, ob))
+            place(arm, pa, 'show', ob, toward=n, lift=max(ob.dimensions) * 0.42); props.show(ob, [(a + 2, b - 2)]); ev.append(('screen', a, b, ob))
             if act == 'wallet':   # the moth crawls out toward the camera, flutters in the insert, then flies off
                 bpy.context.scene.frame_set(a + 8); Mw = ob.matrix_world; c0 = Mw.translation.copy()
                 nv = -(Mw.to_3x3() @ Vector((0, 0, 1))).normalized(); up = Vector((0, 0, 1)); sd = nv.cross(up).normalized()
@@ -365,9 +381,10 @@ def perform(arm, clips, spans, other, prep, F1, kit):
                 props.burst(f'{arm.name}{a}_{j}', top, f0, kit['dir'], 'bills', n=18, up=1.2, spread=1.1, seed=a + j)
             continue
         if act in ('chips', 'spill'):   # bag held in both hands; 'spill' bursts it at the start
-            pa = pose_action(arm, f'{act}{a}', P_hold)
+            bag = props.chips(f'{arm.name}{a}', kit['dir'], scale=0.9)
+            pa = pose_action(arm, f'{act}{a}', P_hold, lock=('clavicle_l', 'clavicle_r'), half=bag.dimensions.x / 2)
             _strip(t_, f'{act}{a}', a - 4, pa, L + 8, blend=6, repeat=L + 8)
-            bag = props.chips(f'{arm.name}{a}', kit['dir'], scale=1.1); place(arm, pa, 'upright2', bag); props.show(bag, [(a - 2, b + 2)])
+            place(arm, pa, 'upright2', bag); props.show(bag, [(a + 2, b - 2)])
             if act == 'spill':
                 bpy.context.scene.frame_set(a + 8)
                 props.burst(f'{arm.name}{a}_chips', bag.matrix_world.translation + Vector((0, 0, 0.15)), a + 8, kind='chips', n=26, up=1.8, spread=1.2, seed=a)
@@ -378,12 +395,13 @@ def perform(arm, clips, spans, other, prep, F1, kit):
             pa = pose_action(arm, f'point{a}', P_point, target=tgt)
         elif act == 'curl':
             pa = pose_action(arm, f'curl{a}', P_curl, frames=24, period=24)
-        elif act == 'open':
-            pa = pose_action(arm, f'hold{a}', P_hold)
+        elif act in ('open', 'hold'):
+            import blocky
+            pa = pose_action(arm, f'hold{a}', P_hold, lock=('clavicle_l', 'clavicle_r'), half=0.36 * blocky.K / 2)
         elif act in ('read', 'give'):
             pa = pose_action(arm, f'{act}{a}', P_phone if act == 'read' else P_phone_show)
         elif act in POSES:
-            pa = pose_action(arm, f'{act}{a}', POSES[act])
+            pa = pose_action(arm, f'{act}{a}', POSES[act], lock=('clavicle_l', 'clavicle_r') if act in LOCK else ())
         else:
             continue
         st = _strip(t_, f'{act}{a}', a - 4, pa, L + 8, blend=6, repeat=None if act == 'curl' else (L + 8) / 1.0)
@@ -397,7 +415,7 @@ def perform(arm, clips, spans, other, prep, F1, kit):
                 tgt = to_rig(arm, other.matrix_world.translation - arm.matrix_world.translation); tgt.z = 0
                 fwd = Vector((0, -1, 0)); n = (fwd * 1.4 + tgt.normalized()).normalized(); n.z = 0.12
                 place(arm, pa, 'show', ob, toward=n); ev.append(('screen', a, b, ob))
-            props.show(ob, [(a - 2, b + 2)])
+            props.show(ob, [(a + 2, b - 2)])
         elif act in ('read', 'give'):
             ob = props.sheet(f'{arm.name}{a}', kit['plan'])
             if act == 'read':   # printed side half toward the camera, half toward his eyes, so the viewer reads it
@@ -405,14 +423,14 @@ def perform(arm, clips, spans, other, prep, F1, kit):
             else:
                 tgt = to_rig(arm, other.matrix_world.translation - arm.matrix_world.translation); tgt.z = 0
                 place(arm, pa, 'show', ob, toward=(tgt.normalized() + Vector((0, -0.6, 0))).normalized())
-            props.show(ob, [(a - 2, b + 2)])
+            props.show(ob, [(a + 2, b - 2)])
         elif act == 'sign':
-            ob = props.sign(f'{arm.name}{a}', kit['sign'](k)); place(arm, pa, 'sign', ob); props.show(ob, [(a - 2, b + 2)])
+            ob = props.sign(f'{arm.name}{a}', kit['sign'](k)); place(arm, pa, 'sign', ob); props.show(ob, [(a + 2, b - 2)])
             ev.append(('screen', a, b, ob))
         elif act == 'sip':
-            ob = props.soda(f'{arm.name}{a}', scale=1.2); place(arm, pa, 'upright', ob); props.show(ob, [(a - 2, b + 2)])
+            ob = props.soda(f'{arm.name}{a}', scale=1.2); place(arm, pa, 'upright', ob); props.show(ob, [(a + 2, b - 2)])
         elif pk == 'dumbbell':
-            ob = props.dumbbell(arm); props.show(ob, [(a - 4, b + 4)])
+            ob = props.dumbbell(arm); props.show(ob, [(a + 2, b - 2)])
         elif pk == 'gift':
             g, lid = props.gift(); place(arm, pa, 'hold', g)
             if act == 'open':
@@ -420,7 +438,7 @@ def perform(arm, clips, spans, other, prep, F1, kit):
                 sh = props.sheet(f'{arm.name}{a}', kit['plan'], scale=0.9)
                 # the plan rises out of the box
                 sh.parent = g; sh.matrix_parent_inverse.identity(); sh.location = (0, 0, -0.05); sh.rotation_euler = (0, -1.4, 0)
-                sh.keyframe_insert('location', frame=a + 10); sh.location = (0, 0.02, 0.32); sh.keyframe_insert('location', frame=a + 22)
-                props.show(sh, [(a + 8, b + 4)]); ev.append(('gift_open', a, b, g))
-            props.show(g, [(a - 4, b + 4)])
+                sh.keyframe_insert('location', frame=a + 10); sh.location = (0, -0.03, 0.3); sh.keyframe_insert('location', frame=a + 22)
+                props.show(sh, [(a + 8, b - 2)]); ev.append(('gift_open', a, b, g))
+            props.show(g, [(a + 2, b - 2)])
     return ev
