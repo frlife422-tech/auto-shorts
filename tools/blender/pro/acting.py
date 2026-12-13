@@ -147,6 +147,17 @@ def P_slam(arm, t=0.0):        # both fists hammered down in front (table slam)
     return d, {}
 
 
+def P_sign(arm, t=0.0):        # right hand up in front holding a placard stick
+    c = chest(arm); d = reach(arm, 'r', (-c['sh_x'] * 0.45, -0.38 - c['sh_x'] * 0.2, c['sh_z'] + 0.12), pole=(-0.8, 0.2, -0.5))
+    d['Head'] = V(0, -0.05, 1); return d, {'hand_r': -90}
+
+
+def P_sip(arm, t=0.0):         # cup to the mouth
+    c = chest(arm); f = c['face']
+    d = reach(arm, 'r', (f.x - 0.05, f.y - 0.12, c['head'].z + c['hs'] * 0.05), pole=(-0.7, 0.2, -0.7))
+    d['Head'] = V(0, 0.12, 1); return d, {'hand_r': -90}
+
+
 def head_yaw(target, lim=60.0):
     """Degrees to turn the head (twist about the up axis) toward a rig-space direction, clamped to +-lim."""
     tg = Vector(target); return max(-lim, min(lim, math.degrees(math.atan2(tg.x, -tg.y))))
@@ -168,7 +179,7 @@ def P_double(arm, t=0.0, target=(1.0, -1.0, 0)):   # double take: glance, back t
 
 POSES = dict(phone=P_phone, phone_show=P_phone_show, flex=P_flex, shrug=P_shrug, facepalm=P_facepalm, point=P_point,
              curl=P_curl, shocked=P_hands_up, hold=P_hold, angry=P_angry, cross=P_cross, think=P_think,
-             slam=P_slam, double=P_double)
+             slam=P_slam, double=P_double, sign=P_sign, sip=P_sip)
 
 
 def pose_action(arm, name, fn, frames=1, period=24, **kw):
@@ -192,7 +203,7 @@ def pose_action(arm, name, fn, frames=1, period=24, **kw):
 
 
 # ---- where a held prop sits in a pose (armature space, evaluated in that pose)
-def place(arm, act, kind, ob, toward=None):
+def place(arm, act, kind, ob, toward=None, lift=0.0):
     """Attach prop `ob` for pose action `act`. kind: 'look' (screen toward own face), 'show' (screen toward
     `toward`, a rig-space direction, default forward), 'hold' (between both hands), 'grip' (rest-pose grip, cycles)."""
     import props
@@ -206,12 +217,26 @@ def place(arm, act, kind, ob, toward=None):
         return props.attach_posed(ob, arm, 'hand_r', act, loc, face - loc, up=(0, 0, 1))
     if kind == 'show':
         n = Vector(toward) if toward is not None else Vector((0, -1, 0.1))
-        loc = hr + n.normalized() * 0.07 + Vector((0, 0, 0.06))
+        loc = hr + n.normalized() * 0.07 + Vector((0, 0, 0.06 + lift))   # lift: small props sit above the fist
         return props.attach_posed(ob, arm, 'hand_r', act, loc, n, up=(0, 0, 1))
     if kind == 'hold':
         loc = (hr + hl) / 2 + Vector((0, -0.02, 0.1))
         return props.attach_posed(ob, arm, 'hand_r', act, loc, (0, 0, -1), up=(1, 0, 0))
+    if kind == 'upright':   # cup / bag standing up in the right hand (or between both for 'upright2')
+        loc = hr + Vector((0, -0.03, 0.06))
+        return props.attach_posed(ob, arm, 'hand_r', act, loc, (0, 0, -1), up=(1, 0, 0))
+    if kind == 'upright2':
+        loc = (hr + hl) / 2 + Vector((0, -0.04, 0.12))
+        return props.attach_posed(ob, arm, 'hand_r', act, loc, (0, 0, -1), up=(1, 0, 0))
+    if kind == 'sign':      # the hand grips the stick; the board sits above, print facing forward
+        k = blocky_K()
+        loc = hr + Vector((0, -0.04, 0.42 * k / 2 + 0.3 * k))
+        return props.attach_posed(ob, arm, 'hand_r', act, loc, Vector((0, -1, 0.05)), up=(0, 0, 1))
     props.on_hand(ob, arm, 'r'); return ob
+
+
+def blocky_K():
+    import blocky; return blocky.K
 
 
 # ---- laying out a performance
@@ -219,6 +244,9 @@ FULL_BODY = {'jump', 'flop', 'squat', 'hit', 'dance', 'punch', 'fright'}        
 POSE_ACTS = set(POSES) | {'open', 'read', 'give'}
 WIDE = {'jump', 'flop', 'squat', 'flex', 'curl', 'angry', 'shocked', 'point', 'hold', 'open', 'hit', 'dance', 'punch', 'give', 'fright', 'slam', 'cross', 'double', 'think'}
 PROP_OF = {'phone': 'phone', 'phone_show': 'phone', 'curl': 'dumbbell', 'hold': 'gift', 'open': 'gift'}
+SHOW_ACTS = {'card': 'card', 'cash': 'cash', 'wallet': 'wallet'}   # held out toward the camera with P_phone_show
+POSE_ACTS |= set(SHOW_ACTS) | {'rain', 'chips', 'spill'}
+WIDE |= {'rain', 'spill', 'sign'}
 
 
 def to_rig(arm, world_vec):
@@ -314,6 +342,36 @@ def perform(arm, clips, spans, other, prep, F1, kit):
             nm = {'hit': 'Hit_Chest', 'punch': 'Punch_Jab', 'dance': 'Dance_Loop'}[act]
             _strip(t_, f'{act}{a}', a, prep(arm, clips[nm], loop=act == 'dance'), L if act == 'dance' else None, blend=3,
                    repeat=None if act == 'dance' else 1.0); continue
+        if act in SHOW_ACTS:   # card / cash / empty wallet held out toward the camera, with an insert
+            pa = pose_action(arm, f'{act}{a}', P_phone_show)
+            _strip(t_, f'{act}{a}', a - 4, pa, L + 8, blend=6, repeat=L + 8)
+            if act == 'card': ob = props.card(f'{arm.name}{a}', kit['card'](k), scale=1.3)
+            elif act == 'cash': ob = props.cash(f'{arm.name}{a}', kit['dir'], scale=1.2)
+            else: ob = props.wallet(f'{arm.name}{a}', scale=1.25)
+            n = (Vector((0, -1, 0)) * 1.6 + Vector((0, 0, 0.35))).normalized()
+            place(arm, pa, 'show', ob, toward=n, lift=max(ob.dimensions) * 0.42); props.show(ob, [(a - 2, b + 2)]); ev.append(('screen', a, b, ob))
+            if act == 'wallet':   # the moth crawls out toward the camera, flutters in the insert, then flies off
+                bpy.context.scene.frame_set(a + 8); Mw = ob.matrix_world; c0 = Mw.translation.copy()
+                nv = -(Mw.to_3x3() @ Vector((0, 0, 1))).normalized(); up = Vector((0, 0, 1)); sd = nv.cross(up).normalized()
+                path = [nv * 0.01, nv * 0.06 + up * 0.03, nv * 0.1 + up * 0.07 + sd * 0.04, nv * 0.13 + up * 0.1 - sd * 0.03,
+                        nv * 0.16 + up * 0.16 + sd * 0.03, nv * 0.3 + up * 0.6 + sd * 0.4]
+                props.moth(f'{arm.name}{a}', c0, a + 8, path=[tuple(p_) for p_ in path], life=44, scale=2.2)
+            continue
+        if act == 'rain':      # make it rain: hands up, bills burst from above the hands twice
+            pa = pose_action(arm, f'rain{a}', P_hands_up)
+            _strip(t_, f'rain{a}', a - 3, pa, L + 6, blend=4, repeat=L + 6)
+            top = arm.matrix_world @ (arm.data.bones['Head'].tail_local + Vector((0, -0.1, 0.25)))
+            for j, f0 in enumerate((a + 4, a + max(14, L // 2))):
+                props.burst(f'{arm.name}{a}_{j}', top, f0, kit['dir'], 'bills', n=18, up=1.2, spread=1.1, seed=a + j)
+            continue
+        if act in ('chips', 'spill'):   # bag held in both hands; 'spill' bursts it at the start
+            pa = pose_action(arm, f'{act}{a}', P_hold)
+            _strip(t_, f'{act}{a}', a - 4, pa, L + 8, blend=6, repeat=L + 8)
+            bag = props.chips(f'{arm.name}{a}', kit['dir'], scale=1.1); place(arm, pa, 'upright2', bag); props.show(bag, [(a - 2, b + 2)])
+            if act == 'spill':
+                bpy.context.scene.frame_set(a + 8)
+                props.burst(f'{arm.name}{a}_chips', bag.matrix_world.translation + Vector((0, 0, 0.15)), a + 8, kind='chips', n=26, up=1.8, spread=1.2, seed=a)
+            continue
         # authored poses (+ props)
         if act == 'point':
             tgt = to_rig(arm, other.matrix_world.translation - arm.matrix_world.translation)
@@ -348,6 +406,11 @@ def perform(arm, clips, spans, other, prep, F1, kit):
                 tgt = to_rig(arm, other.matrix_world.translation - arm.matrix_world.translation); tgt.z = 0
                 place(arm, pa, 'show', ob, toward=(tgt.normalized() + Vector((0, -0.6, 0))).normalized())
             props.show(ob, [(a - 2, b + 2)])
+        elif act == 'sign':
+            ob = props.sign(f'{arm.name}{a}', kit['sign'](k)); place(arm, pa, 'sign', ob); props.show(ob, [(a - 2, b + 2)])
+            ev.append(('screen', a, b, ob))
+        elif act == 'sip':
+            ob = props.soda(f'{arm.name}{a}', scale=1.2); place(arm, pa, 'upright', ob); props.show(ob, [(a - 2, b + 2)])
         elif pk == 'dumbbell':
             ob = props.dumbbell(arm); props.show(ob, [(a - 4, b + 4)])
         elif pk == 'gift':

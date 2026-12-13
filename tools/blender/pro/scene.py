@@ -145,12 +145,24 @@ def screen_png(k, who):
     return props.phone_screen(path, sc_.get('title', 'Grandma'), sc_.get('msgs', [lines[n]['text']]), kind=sc_.get('kind', 'chat'))
 
 
+def card_png(k, who):
+    n = SPANS[who][k][3]; sc_ = lines[n]['screen'] or {}
+    return props.card_png(os.path.join(KIT_DIR, f'card_{who}_{k}.png'), sc_.get('kind', 'declined'), 'pt' if LANG == 'pt' else 'en',
+                          holder=sc_.get('title', who.upper()))
+
+
+def sign_png(k, who):
+    n = SPANS[who][k][3]; sc_ = lines[n]['screen'] or {}
+    return props.sign_png(os.path.join(KIT_DIR, f'sign_{who}_{k}.png'), sc_.get('title', '$0.00'), (sc_.get('msgs') or [''])[0])
+
+
 EVENTS = []
 for who, arm in ARM.items():
     sp = sorted(SPANS[who])
     SPANS[who] = sp
     ev = acting.perform(arm, clips, [(a, b, act) for a, b, act, _ in sp], ARM['bix' if who == 'brutus' else 'brutus'], blocky.prep, F1,
-                        dict(screen=lambda k, w=who: screen_png(k, w), plan=PLAN))
+                        dict(screen=lambda k, w=who: screen_png(k, w), plan=PLAN, dir=KIT_DIR,
+                             card=lambda k, w=who: card_png(k, w), sign=lambda k, w=who: sign_png(k, w)))
     EVENTS += [(who,) + e for e in ev]
 print('acting', {w: [(a, b, x) for a, b, x, _ in SPANS[w]] for w in SPANS}, 'events', [(e[0], e[1], e[2]) for e in EVENTS])
 
@@ -238,8 +250,9 @@ def insert_screen(ob, a, b, name):
     """Close insert on a phone / sheet held toward the camera: in front of its printed face."""
     sc.frame_set((a + b) // 2); Mw = ob.matrix_world; loc = Mw.translation.copy()
     nrm = -(Mw.to_3x3() @ Vector((0, 0, 1))).normalized()
-    c = loc + nrm * 0.62 + Vector((0, 0, 0.03))
-    return shot(name, a, b, c, loc + nrm * 0.5 + Vector((0, 0, 0.03)), loc, 40, 2.8)
+    D = max(0.62, 1.3 * (max(ob.dimensions) / 2) / (20.25 / 2 / 40))   # whole board fits the (narrow) frame width
+    c = loc + nrm * D + Vector((0, 0, 0.03))
+    return shot(name, a, b, c, loc + nrm * D * 0.8 + Vector((0, 0, 0.03)), loc, 40, 2.8)
 
 
 def insert_gift(who, a, b, name):

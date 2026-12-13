@@ -194,3 +194,160 @@ def socks(arm, side='r'):
     box('sock_foot', (0.06 * k, 0.15 * k, 0.07 * k), (0, -0.05 * k, -0.11 * k), M('sock', (0.9, 0.15, 0.15)), bevel=0.02, parent=s)
     box('sock_band', (0.065 * k, 0.075 * k, 0.05 * k), (0, 0, 0.1 * k), M('sockw', (0.95, 0.95, 0.95), rough=0.9), bevel=0.01, parent=s)
     return on_hand(s, arm, side, (sg * 0.03, 0, -aw * 0.4 - 0.13 * k))
+
+
+# ---- money, card, wallet, sign, snacks (all original designs, no real brands)
+def card_png(path, status='declined', lang='en', holder='BIX'):
+    """Credit card face 640x400 with a big stamp: status 'approved' / 'declined' (EN) or APROVADO / RECUSADO (PT)."""
+    W, H = 640, 400; im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im)
+    for y in range(H):   # deep blue to purple gradient
+        t = y / H; d.line([(0, y), (W, y)], fill=(int(40 + 70 * t), int(50 + 10 * t), int(140 + 40 * t)))
+    d.rounded_rectangle((60, 130, 150, 200), 12, fill=(222, 186, 92)); d.line([(60, 165), (150, 165)], fill=(170, 135, 60), width=3)
+    d.text((60, 40), 'BLOCK BANK', font=_font(44), fill=(255, 255, 255))
+    d.text((60, 230), '4242  0000  0000  0420', font=_font(38), fill=(235, 235, 245))
+    d.text((60, 310), holder, font=_font(34), fill=(235, 235, 245))
+    ok = status == 'approved'
+    word = {('en', True): 'APPROVED', ('en', False): 'DECLINED', ('pt', True): 'APROVADO', ('pt', False): 'RECUSADO'}[(lang, ok)]
+    col = (40, 200, 90) if ok else (230, 40, 40)
+    st = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ds = ImageDraw.Draw(st)
+    f = _font(92); w = ds.textlength(word, font=f)
+    ds.rounded_rectangle(((W - w) / 2 - 24, 120, (W + w) / 2 + 24, 250), 18, outline=col + (255,), width=12)
+    ds.text(((W - w) / 2, 130), word, font=f, fill=col + (255,))
+    im.paste(st.rotate(-12, resample=Image.BICUBIC), (0, 0), st.rotate(-12, resample=Image.BICUBIC))
+    im.save(path); return path
+
+
+def card(name, png, scale=1.0):
+    """Free card: long axis X (top of the print toward +X), printed on the -Z face. Oversized for the blocky world."""
+    k = blocky.K * scale; L, Wd = 0.2 * k, 0.125 * k
+    c = box(f'{name}_card', (L, Wd, 0.008), (0, 0, 0), M('card_edge', (0.2, 0.22, 0.5), rough=0.3), bevel=0.003)
+    plane(f'{name}_card_print', Wd * 0.98, L * 0.98, (0, 0, -0.0045), (math.pi, 0, math.pi / 2),
+          img_mat('card_' + os.path.basename(png), png, emit=0.35, rough=0.25), parent=c)
+    return c
+
+
+def bill_png(path):
+    W, H = 512, 230; im = Image.new('RGB', (W, H), (120, 180, 110)); d = ImageDraw.Draw(im)
+    d.rectangle((10, 10, W - 10, H - 10), outline=(40, 100, 50), width=8)
+    d.ellipse((W / 2 - 70, H / 2 - 80, W / 2 + 70, H / 2 + 80), fill=(150, 205, 140), outline=(40, 100, 50), width=6)
+    d.rectangle((W / 2 - 30, H / 2 - 40, W / 2 + 30, H / 2 + 30), fill=(60, 120, 70))   # a blocky head portrait
+    for x, y in ((30, 25), (W - 120, 25), (30, H - 80), (W - 120, H - 80)): d.text((x, y), '100', font=_font(48), fill=(30, 85, 40))
+    im.save(path); return path
+
+
+def _bill_mat(kit_dir):
+    p = os.path.join(kit_dir, 'bill.png')
+    if not os.path.exists(p): bill_png(p)
+    return img_mat('bill', p, rough=0.7)
+
+
+def cash(name, kit_dir, scale=1.0):
+    """Stack of bills with a paper band: long axis X, top bill printed on -Z."""
+    k = blocky.K * scale; L, Wd, T = 0.26 * k, 0.12 * k, 0.07 * k
+    st = box(f'{name}_cash', (L, Wd, T), (0, 0, 0), M('cash_side', (0.55, 0.72, 0.5), rough=0.8), bevel=0.006)
+    box(f'{name}_cash_band', (0.05 * k, Wd * 1.02, T * 1.04), (0, 0, 0), M('cash_band', (0.95, 0.9, 0.7), rough=0.7), bevel=0.003, parent=st)
+    plane(f'{name}_cash_top', L * 0.98, Wd * 0.98, (0, 0, -T / 2 - 0.002), (math.pi, 0, 0), _bill_mat(kit_dir), parent=st)
+    return st
+
+
+def burst(name, center, frame, kit_dir=None, kind='bills', n=22, up=1.6, spread=1.4, life=46, floor=0.0, seed=3):
+    """Things flying out of `center` (world) at `frame`: bills fluttering (money rain), chips, sparks of paper.
+    Each piece follows a keyed arc, tumbles, and rests on the floor; hidden before `frame`."""
+    import random
+    r = random.Random(seed); k = blocky.K; out = []
+    if kind == 'bills': mat = _bill_mat(kit_dir); size = (0.16 * k, 0.07 * k)
+    else: mat = M('chip', (0.98, 0.78, 0.25), rough=0.6); size = (0.05 * k, 0.04 * k)
+    for i in range(n):
+        if kind == 'bills': ob = plane(f'{name}_b{i}', size[0], size[1], center, (0, 0, 0), mat)
+        else: ob = box(f'{name}_c{i}', (size[0], size[1], 0.008), center, mat, bevel=0.004)
+        ob['prop'] = 1; ob['debris'] = 1   # loose pieces: QA ignores them for body interpenetration
+        ang = r.uniform(0, 2 * math.pi); sp = r.uniform(0.3, 1.0) * spread; v_up = r.uniform(0.6, 1.0) * up
+        rot0 = Vector((r.uniform(-3, 3), r.uniform(-3, 3), r.uniform(-3, 3)))
+        g = 9.8 * (0.18 if kind == 'bills' else 0.6)   # bills float down (air drag), chips drop
+        steps = 8
+        for s_ in range(steps + 1):
+            t = s_ / steps * life / 24.0
+            x = center[0] + math.cos(ang) * sp * t * 0.9; y = center[1] + math.sin(ang) * sp * t * 0.9
+            z = max(floor + 0.005, center[2] + v_up * t - 0.5 * g * t * t)
+            ob.location = (x, y, z); ob.rotation_euler = rot0 * (t * (2.5 if kind == 'bills' else 4)) if z > floor + 0.01 else (0, 0, ang)
+            ob.keyframe_insert('location', frame=frame + int(s_ / steps * life)); ob.keyframe_insert('rotation_euler', frame=frame + int(s_ / steps * life))
+        show(ob, [(frame, frame + 100000)]); out.append(ob)
+    return out
+
+
+def wallet(name, scale=1.0):
+    """Open, EMPTY wallet: flat leather block, the dark inside printed with stitching on -Z (long axis X)."""
+    k = blocky.K * scale; L, Wd = 0.24 * k, 0.12 * k
+    w = box(f'{name}_wallet', (L, Wd, 0.022 * k), (0, 0, 0), M('leather', (0.33, 0.18, 0.09), rough=0.6), bevel=0.008)
+    box(f'{name}_wallet_in', (L * 0.92, Wd * 0.85, 0.004), (0, 0, -0.011 * k), M('leather_in', (0.12, 0.07, 0.04), rough=0.8), bevel=0.002, parent=w)
+    box(f'{name}_wallet_fold', (0.012 * k, Wd * 0.9, 0.006), (0, 0, -0.0135 * k), M('stitch', (0.75, 0.6, 0.35), rough=0.7), bevel=0.002, parent=w)
+    for side in (-1, 1):   # empty card slots on both halves
+        for j in range(3):
+            box(f'{name}_wallet_slot', (L * 0.36, 0.006, 0.003), (side * L * 0.24, Wd * (0.3 - j * 0.22), -0.0145 * k),
+                M('slot', (0.22, 0.13, 0.07), rough=0.7), bevel=0.001, parent=w)
+    return w
+
+
+def moth(name, start, frame, path=((0.0, 0.0, 0.0), (0.15, -0.2, 0.35), (-0.1, -0.4, 0.7), (0.3, -0.6, 1.1)), life=40, scale=1.0):
+    """A little moth flutters out of an empty wallet (world start), flapping its wings, then flies off."""
+    k = blocky.K * scale; gm = M('moth', (0.55, 0.52, 0.48), rough=0.9)
+    body = box(f'{name}_moth', (0.05 * k, 0.018 * k, 0.018 * k), start, gm, bevel=0.006)
+    wings = []
+    for s in (-1, 1):
+        box(f'{name}_eye', (0.008 * k, 0.008 * k, 0.008 * k), (0.026 * k, s * 0.006 * k, 0.004 * k), M('moth_eye', (0.02, 0.02, 0.02), rough=0.3), bevel=0.002, parent=body)
+        wg = box(f'{name}_wing', (0.035 * k, 0.05 * k, 0.003), (0, s * 0.03 * k, 0), gm, bevel=0.002, parent=body); wings.append((wg, s))
+    for i, p in enumerate(path):
+        f = frame + int(i / (len(path) - 1) * life)
+        body.location = Vector(start) + Vector(p); body.keyframe_insert('location', frame=f)
+    for f in range(frame, frame + life + 1, 2):   # flapping
+        for wg, s in wings:
+            wg.rotation_euler.x = s * (0.9 if (f // 2) % 2 else -0.4); wg.keyframe_insert('rotation_euler', index=0, frame=f)
+    show(body, [(frame, frame + life)])
+    return body
+
+
+def sign_png(path, text='$0.00', sub='', bg=(255, 214, 10), fg=(20, 20, 20)):
+    W, H = 900, 600; im = Image.new('RGB', (W, H), bg); d = ImageDraw.Draw(im)
+    d.rectangle((14, 14, W - 14, H - 14), outline=fg, width=14)
+    size = 220
+    while size > 40 and d.textlength(text, font=_font(size)) > W - 90: size -= 8
+    f = _font(size); w = d.textlength(text, font=f)
+    d.text(((W - w) / 2, (H - size) / 2 - (50 if sub else 0)), text, font=f, fill=fg)
+    if sub:
+        fs = _font(70); ws = d.textlength(sub, font=fs); d.text(((W - ws) / 2, H - 150), sub, font=fs, fill=fg)
+    im.save(path); return path
+
+
+def sign(name, png, scale=1.0):
+    """Placard on a stick: board printed on -Z (top toward +X), the stick runs from the board's bottom edge along -X."""
+    k = blocky.K * scale; L, Wd = 0.42 * k, 0.6 * k
+    b = box(f'{name}_sign', (L, Wd, 0.02), (0, 0, 0), M('sign_board', (0.95, 0.93, 0.88), rough=0.7), bevel=0.006)
+    plane(f'{name}_sign_print', Wd * 0.97, L * 0.97, (0, 0, -0.0115), (math.pi, 0, math.pi / 2), img_mat('sign_' + os.path.basename(png), png, emit=0.2), parent=b)
+    box(f'{name}_sign_stick', (0.55 * k, 0.035 * k, 0.035 * k), (-L / 2 - 0.2 * k, 0, 0.02), M('stick', (0.6, 0.42, 0.25), rough=0.8), bevel=0.006, parent=b)
+    return b
+
+
+def soda(name, scale=1.0):
+    """Upright cup with lid and straw (+Z up), a stripe band on the front."""
+    k = blocky.K * scale
+    c = box(f'{name}_cup', (0.1 * k, 0.1 * k, 0.17 * k), (0, 0, 0), M('cup', (0.95, 0.95, 0.95), rough=0.4), bevel=0.012)
+    box(f'{name}_cup_band', (0.103 * k, 0.103 * k, 0.05 * k), (0, 0, 0.0), M('cup_band', (0.9, 0.15, 0.2), rough=0.4), bevel=0.01, parent=c)
+    box(f'{name}_cup_lid', (0.11 * k, 0.11 * k, 0.02 * k), (0, 0, 0.09 * k), M('cup_lid', (0.85, 0.85, 0.88), rough=0.3), bevel=0.006, parent=c)
+    s = box(f'{name}_straw', (0.016 * k, 0.016 * k, 0.16 * k), (0.015 * k, 0, 0.16 * k), M('straw', (0.95, 0.85, 0.1), rough=0.4), bevel=0.004, parent=c)
+    s.rotation_euler.y = 0.25
+    return c
+
+
+def chips(name, kit_dir, scale=1.0, label='CRUNCHO'):
+    """Upright chips bag (+Z up) with crimped seals; the print faces -Y (front)."""
+    k = blocky.K * scale; W, D, H = 0.22 * k, 0.08 * k, 0.3 * k
+    p = os.path.join(kit_dir, f'chips_{label}.png')
+    if not os.path.exists(p):
+        im = Image.new('RGB', (440, 600), (230, 60, 40)); d = ImageDraw.Draw(im)
+        d.ellipse((60, 230, 380, 520), fill=(255, 200, 60)); d.text((40, 70), label, font=_font(84), fill=(255, 255, 255))
+        d.text((120, 340), 'XL', font=_font(110), fill=(200, 40, 30)); im.save(p)
+    bag = box(f'{name}_chips', (W, D, H), (0, 0, 0), M('chips_bag', (0.9, 0.24, 0.16), rough=0.35), bevel=0.02)
+    for z in (H / 2, -H / 2):
+        box(f'{name}_chips_seal', (W * 1.04, D * 0.4, 0.035 * k), (0, 0, z), M('chips_seal', (0.85, 0.85, 0.88), rough=0.3), bevel=0.004, parent=bag)
+    plane(f'{name}_chips_print', W * 0.9, H * 0.8, (0, -D / 2 - 0.004, 0), (math.pi / 2, 0, 0), img_mat('chips_' + label, p, emit=0.1, rough=0.35), parent=bag)
+    return bag

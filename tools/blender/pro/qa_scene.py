@@ -43,7 +43,7 @@ def _hit(a, b):
 def run(arms, frames, out_json=None, cameras=None):
     sc = bpy.context.scene; cur = sc.frame_current; err, warn = [], []
     char_objs = {o for a in arms for o in [a] + list(a.children)}
-    set_objs = [o for o in sc.objects if o.type == 'MESH' and o not in char_objs and not o.hide_render and not o.name.startswith(FLOORISH)]
+    set_objs = [o for o in sc.objects if o.type == 'MESH' and o not in char_objs and not o.hide_render and not o.name.startswith(FLOORISH) and not o.get('debris')]
     frames = list(frames)
     # --- feet
     for a in arms:
@@ -98,7 +98,7 @@ def run(arms, frames, out_json=None, cameras=None):
             if p.x < 0.08 or p.x > 0.92: warn.append(f'frame {f}: {a.name} face at the frame edge ({cam.name})')
             v = head - cp; hit, loc, nrm, idx, ob, _ = sc.ray_cast(dg, cp, v.normalized(), distance=v.length - 0.15)
             if hit and ob not in char_objs: warn.append(f'frame {f}: {a.name} face hidden behind "{ob.name}" ({cam.name})')
-        if seen == 0: err.append(f'frame {f}: no face in frame ({cam.name})')
+        if seen == 0 and not cam.name.startswith(('ins_', 'gift_')): err.append(f'frame {f}: no face in frame ({cam.name})')   # inserts show props
     sc.frame_set(cur)
     # collapse repeats ("frame 12: X" ... "frame 40: X" -> one line with the frames)
     def collapse(lines):
