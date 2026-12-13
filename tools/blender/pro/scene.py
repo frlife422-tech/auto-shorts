@@ -446,12 +446,38 @@ def shot(name, start, end, loc0, loc1, aim, lens, fstop):
     return c
 
 
+def fit(c, who, a, b, margin=0.05):
+    """Widen the lens (and if that is not enough lift the aim) until the head, with room above it, and the hips stay
+    inside the frame for the whole shot: a jump apex or a fall must not cut the head at the top."""
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    arm = ARM[who]; aim = c.constraints[0].target; fs = list(range(a, b + 1, 3)) or [a]
+    def pts(f):
+        sc.frame_set(f); M = arm.matrix_world; hb = arm.pose.bones['Head']
+        return [M @ hb.tail + Vector((0, 0, 0.12)), M @ hb.head, M @ arm.pose.bones['pelvis'].head]
+    P = {f: pts(f) for f in fs}
+    def ok():
+        for f in fs:
+            sc.frame_set(f)
+            for p in P[f]:
+                v = w2c(sc, c, p)
+                if v.z <= 0 or not (margin < v.x < 1 - margin and margin < v.y < 1 - margin): return False
+        return True
+    for _ in range(12):
+        if ok(): return c
+        if c.data.lens > 15.0: c.data.lens = max(14.0, c.data.lens * 0.9)
+        else:   # the aim is keyed (handheld noise rides on its curves): move the key
+            for fc in chars.fcurves(aim.animation_data.action):
+                if fc.data_path == 'location' and fc.array_index == 2:
+                    for kp in fc.keyframe_points: kp.co.y += 0.08; kp.handle_left.y += 0.08; kp.handle_right.y += 0.08
+    print('fit: could not frame', c.name); return c
+
+
 def mid_shot(who, a, b, name):
     """Full-body shot of a character doing something physical (the other partly in frame)."""
     arm = ARM[who]; h = head_at(arm, (a + b) // 2); sgn = 1 if who == 'brutus' else -1
     d = room_back(h.x + sgn * 0.8, h.y, FZ + 1.05, 3.1); lens = max(14.0, 24.0 * d / 3.1)
     c = (h.x + sgn * 0.8 * d / 3.1, h.y - d, FZ + 1.1)
-    return shot(name, a, b, c, (c[0] - sgn * 0.06, c[1] + min(0.3, d * 0.08), c[2]), (h.x, h.y, FZ + 0.9), lens, 3.2)
+    return fit(shot(name, a, b, c, (c[0] - sgn * 0.06, c[1] + min(0.3, d * 0.08), c[2]), (h.x, h.y, FZ + 0.9), lens, 3.2), who, a, b)
 
 
 def flop_shot(who, a, b, name):
@@ -459,7 +485,7 @@ def flop_shot(who, a, b, name):
     arm = ARM[who]; land = arm.matrix_world @ Vector((0, 0.75, 0)); land.z = FZ + 0.22
     fwd = (arm.matrix_world.to_3x3() @ Vector((0, -1, 0))); fwd.z = 0; fwd.normalize()
     c = land + fwd * 1.5 + Vector((0, 0, 1.55))
-    return shot(name, a, b, tuple(c), tuple(land + fwd * 1.3 + Vector((0, 0, 1.35))), tuple(land), 26, 3.0)
+    return fit(shot(name, a, b, tuple(c), tuple(land + fwd * 1.3 + Vector((0, 0, 1.35))), tuple(land), 26, 3.0), who, a, b)
 
 
 def room_back(x, y, z, want):

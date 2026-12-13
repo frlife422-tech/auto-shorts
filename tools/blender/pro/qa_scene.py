@@ -153,6 +153,7 @@ def check_props(frames, err, warn, arms):
             if dims[0] > 0.03 or not o.get('held_by') or o['held_by'] not in byname: continue
             a = byname[o['held_by']]
             for hb in ('hand_l', 'hand_r'):
+                if o.get('grip') == 'through' and hb == o.get('hand'): continue   # pinched in that fist on purpose
                 th, _ = _bvh(_grp(a, (hb,)), dg)
                 m = len(t.overlap(th)) if th else 0
                 if m > 6: err.append(f'frame {f}: {a.name}\'s {hb} goes through {nm} ({m} face pairs)')

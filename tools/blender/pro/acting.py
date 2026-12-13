@@ -400,6 +400,17 @@ def headroom(arm, f):
             if not hit: break
             if ob in mine or ob.get('prop'): p = loc + Vector((0, 0, 1e-3)); continue
             hits.append(loc.z); break
+    # rays slip between fan blades and miss what sits over the raised arms: also take the bottom of every set object
+    # whose box hangs over a 0.75 m radius around the character and starts above its standing head
+    top = max((o_.matrix_world @ Vector(c)).z for o_ in arm.children if o_.type == 'MESH' and not o_.get('prop') for c in o_.bound_box)
+    for ob in sc.objects:
+        if ob.type != 'MESH' or ob in mine or ob.get('prop') or ob.hide_render or (ob.parent and ob.parent.get('prop')): continue
+        cs = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+        lo = min(c.z for c in cs)
+        if lo < top + 0.02: continue
+        if min(c.x for c in cs) > o.x + 0.75 or max(c.x for c in cs) < o.x - 0.75: continue
+        if min(c.y for c in cs) > o.y + 0.75 or max(c.y for c in cs) < o.y - 0.75: continue
+        hits.append(lo)
     return (min(hits) - o.z) if hits else None
 
 
@@ -451,6 +462,18 @@ PROP_OF = {'phone': 'phone', 'phone_show': 'phone', 'curl': 'dumbbell', 'hold': 
 SHOW_ACTS = {'card': 'card', 'cash': 'cash', 'wallet': 'wallet'}   # held out toward the camera with P_phone_show
 POSE_ACTS |= set(SHOW_ACTS) | {'rain', 'chips', 'spill'}
 WIDE |= {'rain', 'spill', 'sign'} | set(MX_ACTS) - {'no', 'sad', 'laugh'}
+
+
+MX_FALLBACK = {'scared': 'fright', 'faceplant': 'flop'}   # if declip can't clear the clip for this body
+_MXC = {}
+
+
+def _mx_clean(arm, key):
+    """Bake the clip once for this character: False if an arm still goes through the body or head somewhere."""
+    if (arm.name, key) not in _MXC:
+        import mixamo
+        a = mixamo.action(arm, key); _MXC[(arm.name, key)] = not a.get('unresolved', 0); bpy.data.actions.remove(a)
+    return _MXC[(arm.name, key)]
 
 
 def _mx_ok(key):
@@ -514,6 +537,8 @@ def perform(arm, clips, spans, other, prep, F1, kit):
     for k, (a, b, act) in enumerate(spans):
         if act in (None, 'talk', 'idle'): continue
         L = b - a; t_ = ad.nla_tracks.new(); t_.name = f'act{a}'   # one track per span: strips never collide
+        if act in MX_FALLBACK and _mx_ok(MX_ACTS[act][0]) and not _mx_clean(arm, MX_ACTS[act][0]):
+            print('mocap', act, 'still clips this body: using', MX_FALLBACK[act]); act = MX_FALLBACK[act]
         mx = (act in ('jump', 'flop', 'squat') or act in MX_ACTS) and _mx_ok({'jump': 'jump', 'flop': 'flop', 'squat': 'squat'}.get(act) or MX_ACTS[act][0])
         if act in SQUASH and not mx: squash(arm, [(a + o, z) for o, z in SQUASH[act]])
         if act == 'jump' and _mx_ok('jump'):   # Mixamo launch + ballistic hang + landing (mixamo.jump)

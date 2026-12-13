@@ -174,6 +174,7 @@ def bake_states(arm, clip, name, states, in_place=False, travel=1.0, damp=None, 
             if b.name == 'pelvis':
                 pb.location = loc[b.name].translation; pb.keyframe_insert('location', frame=f + 1)
     if ground and jr: ground_fit(arm, act, want_low, lift)
+    declip(arm, act, len(states))
     air = [f for f, w in enumerate(want_low) if w] + [f for f, v in enumerate(lift or []) if v > 0.01]
     if air: act['takeoff'] = min(air) + 1; act['land'] = max(air) + 2
     z = [st['_hips'].z for st in states]; zm = min(z)
@@ -181,6 +182,62 @@ def bake_states(arm, clip, name, states, in_place=False, travel=1.0, damp=None, 
     ad.action = keep
     for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
     return act
+
+
+def _arm_hits(arm, side):
+    """Face pairs: this side's forearm + hand into the torso, and the whole arm into the head (evaluated pose)."""
+    import props
+    def grp(bones): return [o for o in arm.children if o.type == 'MESH' and not o.get('prop') and not o.hide_render
+                           and o.parent_type == 'BONE' and o.parent_bone in bones]
+    fa = props._bvh(grp(('lowerarm_' + side, 'hand_' + side)))[0]; ua = props._bvh(grp(('upperarm_' + side,)))[0]
+    to = props._bvh(grp(('spine_02', 'pelvis')))[0]; he = props._bvh(grp(('Head',)))[0]
+    n = lambda x, y: len(x.overlap(y)) if x and y else 0
+    return n(fa, to) + n(fa, he) + n(ua, he)
+
+
+def declip(arm, act, nframes, step=4, top=60):
+    """Mocap made for slimmer bodies puts a blocky forearm through the belly or a hand through the head (a fall,
+    a stumble, hands on the head). Per side, try swinging the upper arm about the shoulder out+forward, forward or
+    back+up; per frame take the smallest angle that clears it, keep the axis that clears the most with the least
+    total swing, spread it over neighbouring frames (eases in/out) and re-key the upper arm."""
+    from mathutils import Matrix, Vector as V
+    sc = bpy.context.scene; ad = arm.animation_data; nla = ad.use_nla; ad.use_nla = False
+    for side, sg in (('l', 1), ('r', -1)):
+        pb = arm.pose.bones['upperarm_' + side]
+        def swing(th, axis):
+            S = pb.head.copy()
+            pb.matrix = Matrix.Translation(S) @ Matrix.Rotation(math.radians(th), 4, axis) @ Matrix.Translation(-S) @ pb.matrix
+            bpy.context.view_layer.update()
+        bad = []
+        for f in range(1, nframes + 1):
+            sc.frame_set(f)
+            if _arm_hits(arm, side) > 4: bad.append(f)
+        if not bad: continue
+        best = None
+        for axis in ((V((0, -sg, 0)) + V((-0.6, 0, 0))).normalized(), V((-1, 0, 0)), V((1, 0, 0))):
+            need = [0.0] * (nframes + 2); miss = 0
+            for f in bad:
+                th = step
+                while th <= top:
+                    sc.frame_set(f); swing(th, axis)
+                    if _arm_hits(arm, side) <= 4: break
+                    th += step
+                if th > top: miss += 1
+                need[f] = min(th, top)
+            cost = (miss, sum(need))
+            if best is None or cost < best[0]: best = (cost, axis, need)
+            if miss == 0 and max(need) <= 12: break
+        (miss, tot), axis, need = best
+        act['unresolved'] = act.get('unresolved', 0) + miss
+        ease = [max(need[g] * max(0.0, 1 - abs(f - g) / 5) for g in range(len(need))) for f in range(len(need))]
+        prev = None
+        for f in range(1, nframes + 1):
+            if ease[f] <= 0: prev = None; continue
+            sc.frame_set(f); swing(ease[f], axis); q = pb.rotation_quaternion.copy()
+            if prev is not None and prev.dot(q) < 0: q = -q
+            pb.rotation_quaternion = q; pb.keyframe_insert('rotation_quaternion', frame=f); prev = q
+        print('declip', act.name, side, 'axis', tuple(round(x, 2) for x in axis), 'max', max(need), 'deg on', len(bad), 'frames, unresolved', miss)
+    ad.use_nla = nla
 
 
 def lowest(arm):
