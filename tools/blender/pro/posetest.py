@@ -26,12 +26,13 @@ sc.render.resolution_x = 1920; sc.render.resolution_y = 1500
 import props
 PROPS = os.environ.get('PROPS')
 for n in NAMES:
+    n, _, tt = n.partition('@'); tt = float(tt or 0)
     if PROPS:   # props of the previous pose go
         for o in [o for o in bpy.data.objects if o.get('prop')]: bpy.data.objects.remove(o)
     for a in (bix, bru):
-        kw = dict(target=(-1.6, 0, 0)) if (n == 'point' and a is bix) else (dict(target=(1.6, 0, 0)) if n == 'point' else {})
+        kw = dict(target=(-1.6, 0, 0)) if (n in ('point', 'double') and a is bix) else (dict(target=(1.6, 0, 0)) if n in ('point', 'double') else {})
         def fn(arm, t, _f=acting.POSES[n], **k):   # arms the pose leaves alone hang down (the idle does this in scenes)
-            d, tw = _f(arm, t, **k)
+            d, tw = _f(arm, t or tt, **k)
             for s_, g in (('l', 1), ('r', -1)):
                 if 'upperarm_' + s_ not in d:
                     d.update({'upperarm_' + s_: acting.V(g * 0.22, 0.05, -1), 'lowerarm_' + s_: acting.V(g * 0.12, -0.12, -1), 'hand_' + s_: acting.V(g * 0.1, -0.1, -1)})
@@ -45,5 +46,5 @@ for n in NAMES:
             if n == 'hold': acting.place(a, act, 'hold', props.gift()[0])
             if n == 'curl': props.dumbbell(a)
             a.animation_data.action = act
-    sc.frame_set(1); sc.render.filepath = os.path.join(OUT, f'{n}.png'); bpy.ops.render.render(write_still=True)
+    sc.frame_set(1); sc.render.filepath = os.path.join(OUT, f'{n}{tt or ""}.png'); bpy.ops.render.render(write_still=True)
     print('pose', n)

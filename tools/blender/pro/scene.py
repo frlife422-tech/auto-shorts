@@ -10,9 +10,9 @@ PCT = int(A[4]) if len(A) > 4 else 100; SPP = int(A[5]) if len(A) > 5 else 16
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 FPS = 24; LEAD, GAP, TAIL = 0.4, 0.22, 0.9
 bpy.ops.wm.read_factory_settings(use_empty=True)
-import chars, blocky, lipsync, sets
+import chars, blocky, lipsync, sets, faces
 os.makedirs(OUT, exist_ok=True)
-ep = json.load(open(os.path.join(ROOT, 'episodes', f'{EP}.json')))
+ep = json.load(open(os.environ.get('EPFILE') or os.path.join(ROOT, 'episodes', f'{EP}.json')))   # EPFILE: test variant of the script
 SET = os.environ.get('SET', ep.get('set', 'apartment'))
 
 # ---- timeline from the recorded lines
@@ -87,6 +87,11 @@ for who, arm in ARM.items():
         f += rnd.randint(48, 96)
     rng = os.environ.get('RANGE'); fr_list = range(*(lambda a, b: (a, b + 1))(*map(int, rng.split(',')))) if rng else range(F0, F1 + 1)
     if os.environ.get('STILL'): fr_list = [int(x) for x in os.environ['STILL'].split(',')]
+    keys = sorted(st); shake = {}
+    for f in fr_list:   # comic tremor: the face decal jitters on rage / panic frames
+        base = st[max([k for k in keys if k <= f] or keys[:1])]; amp = faces.TREMBLE.get(base['emo'])
+        if amp: shake[f] = dict(base, jit=(round(amp * math.sin(f * 2.7), 4), round(amp * math.cos(f * 3.9), 4)))
+    st.update(shake)
     blocky.face_track(arm, st, os.path.join(OUT, 'faces'), list(fr_list))
 
 # ---- set, grounding, light rig
@@ -293,6 +298,16 @@ for n, l in enumerate(lines):
 last = lines[-1]; other = 'bix' if last['who'] == 'brutus' else 'brutus'
 close(other, fr(last['t1']) + 2, F1, 'react')
 sc.camera = sorted(sc.timeline_markers, key=lambda m: m.frame)[0].camera
+
+if os.environ.get('HEADDBG'):   # debug: world direction each head faces + camera position, at the given frames
+    for f in map(int, os.environ['HEADDBG'].split(',')):
+        sc.frame_set(f); cam_ = [m.camera for m in sorted(sc.timeline_markers, key=lambda m: m.frame) if m.frame <= f][-1]
+        for a_ in (bix, bru):
+            pb = a_.pose.bones['Head']; B_ = a_.data.bones['Head']
+            fd = (a_.matrix_world @ pb.matrix @ B_.matrix_local.inverted()).to_3x3() @ Vector((0, -1, 0))
+            tr = [(t.name, [(s_.name, round(s_.influence, 2)) for s_ in t.strips if s_.frame_start <= f <= s_.frame_end]) for t in a_.animation_data.nla_tracks]
+            print('HEAD', f, a_.name, tuple(round(v, 2) for v in fd.normalized()), 'cam', tuple(round(v, 2) for v in cam_.matrix_world.translation), [x for x in tr if x[1]])
+    sys.exit(0)
 
 if os.environ.get('QA'):
     import qa_scene

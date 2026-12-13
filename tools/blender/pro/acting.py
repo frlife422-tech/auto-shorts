@@ -6,6 +6,7 @@ Pose strips key only the bones they move (arms, head...), so the idle keeps brea
 (jump, flop, sit...) replace the whole body. Every strip blends in and out.
 """
 import math, bpy
+import chars
 from mathutils import Vector, Quaternion, Matrix
 
 ORDER = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head',
@@ -122,18 +123,67 @@ def P_angry(arm, t=0.0):       # fists at the hips, leaning in
     return d, {}
 
 
+def P_cross(arm, t=0.0):       # arms crossed over the chest (Brutus imposing, Bix sulking)
+    c = chest(arm); y = -0.2 - c['sh_x'] * 0.55; z = c['sh_z'] - 0.2
+    d = reach(arm, 'l', (-c['sh_x'] * 0.55, y, z), pole=(0.9, -0.2, -0.4))
+    d.update(reach(arm, 'r', (c['sh_x'] * 0.55, y - 0.04, z + 0.06), pole=(-0.9, -0.2, -0.4)))
+    d['Head'] = V(0, 0.1, 1); d['spine_03'] = V(0, 0.06, 1)
+    return d, {'hand_l': 90, 'hand_r': -90}
+
+
+def P_think(arm, t=0.0):       # hand on the chin, other arm across the belly holding the elbow
+    c = chest(arm); f = c['face']
+    d = reach(arm, 'r', (f.x - 0.03, f.y - 0.06, c['head'].z + c['hs'] * 0.08), pole=(-0.5, -0.1, -0.9))
+    d.update(reach(arm, 'l', (-c['sh_x'] * 0.15, -0.22 - c['sh_x'] * 0.45, c['sh_z'] - 0.42), pole=(0.9, 0.1, -0.4)))
+    d['Head'] = V(-0.18, -0.08, 1)
+    return d, {'hand_r': -90, 'hand_l': 90, 'Head': 12}
+
+
+def P_slam(arm, t=0.0):        # both fists hammered down in front (table slam)
+    c = chest(arm); y = -0.42 - c['sh_x'] * 0.4; z = c['sh_z'] - 0.62
+    d = reach(arm, 'l', (c['sh_x'] * 0.5, y, z), pole=(0.7, 0.4, 0.3))
+    d.update(reach(arm, 'r', (-c['sh_x'] * 0.5, y, z), pole=(-0.7, 0.4, 0.3)))
+    d['spine_03'] = V(0, -0.35, 1); d['Head'] = V(0, -0.15, 1)
+    return d, {}
+
+
+def head_yaw(target, lim=60.0):
+    """Degrees to turn the head (twist about the up axis) toward a rig-space direction, clamped to +-lim."""
+    tg = Vector(target); return max(-lim, min(lim, math.degrees(math.atan2(tg.x, -tg.y))))
+
+
+def P_double(arm, t=0.0, target=(1.0, -1.0, 0)):   # double take: glance, back to front, then whip round wide-eyed
+    yaw = head_yaw(target, 32.0)   # the camera faces the speaker: a full turn to the other shows the back of the head
+    if t < 0.22: k = t / 0.22 * 0.8
+    elif t < 0.42: k = 0.8 * (1 - (t - 0.22) / 0.2)
+    elif t < 0.52: k = (t - 0.42) / 0.1 * 1.1
+    else: k = 1.0
+    d = {'Head': V(0, 0.1 if t > 0.45 else -0.05, 1), 'spine_03': V(0, 0.12 if t > 0.45 else 0, 1)}
+    if t > 0.45: d.update(P_hands_up(arm)[0]); d['Head'] = V(0, 0.1, 1)
+    else:   # arms keyed relaxed during the glance (an unkeyed bone would hold the first key: hands already up)
+        for s_, g in (('l', 1), ('r', -1)):
+            d.update({'upperarm_' + s_: V(g * 0.22, 0.05, -1), 'lowerarm_' + s_: V(g * 0.12, -0.12, -1), 'hand_' + s_: V(g * 0.1, -0.1, -1)})
+    return d, {'Head': yaw * k, 'spine_03': yaw * k * 0.25}
+
+
 POSES = dict(phone=P_phone, phone_show=P_phone_show, flex=P_flex, shrug=P_shrug, facepalm=P_facepalm, point=P_point,
-             curl=P_curl, shocked=P_hands_up, hold=P_hold, angry=P_angry)
+             curl=P_curl, shocked=P_hands_up, hold=P_hold, angry=P_angry, cross=P_cross, think=P_think,
+             slam=P_slam, double=P_double)
 
 
 def pose_action(arm, name, fn, frames=1, period=24, **kw):
     """Bake a pose (or a cycle when frames > 1, t = frame/period) into a new Action keyed on the posed bones only."""
     act = bpy.data.actions.new(f'{arm.name}_{name}')
     ad = arm.animation_data_create(); keep = ad.action; ad.action = act
+    prev = {}
     for f in range(0, max(1, frames), 1 if frames > 1 else 1):
         if frames > 1 and f % 3: continue
         dirs, tw = fn(arm, (f / period) if frames > 1 else 0.0, **kw)
         for b, q in solve(arm, dirs, tw).items():
+            # keep keys in one hemisphere: q and -q are the same rotation, but the curves interpolate per component
+            # and a sign flip between two keys spins the bone through a wild path (back of the head to camera)
+            if (b in prev and prev[b].dot(q) < 0) or (b not in prev and q.w < 0): q = -q
+            prev[b] = q.copy()
             pb = arm.pose.bones[b]; pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = q
             pb.keyframe_insert('rotation_quaternion', frame=f + 1)
     ad.action = keep
@@ -165,9 +215,9 @@ def place(arm, act, kind, ob, toward=None):
 
 
 # ---- laying out a performance
-FULL_BODY = {'jump', 'flop', 'squat', 'hit', 'dance', 'punch'}          # mocap, whole body
+FULL_BODY = {'jump', 'flop', 'squat', 'hit', 'dance', 'punch', 'fright'}          # mocap, whole body
 POSE_ACTS = set(POSES) | {'open', 'read', 'give'}
-WIDE = {'jump', 'flop', 'squat', 'flex', 'curl', 'angry', 'shocked', 'point', 'hold', 'open', 'hit', 'dance', 'punch', 'give'}
+WIDE = {'jump', 'flop', 'squat', 'flex', 'curl', 'angry', 'shocked', 'point', 'hold', 'open', 'hit', 'dance', 'punch', 'give', 'fright', 'slam', 'cross', 'double', 'think'}
 PROP_OF = {'phone': 'phone', 'phone_show': 'phone', 'curl': 'dumbbell', 'hold': 'gift', 'open': 'gift'}
 
 
@@ -184,6 +234,37 @@ def _strip(track, name, start, act, length, blend=5, repeat=None, hold=False):
     return s
 
 
+def squash(arm, keys):
+    """Squash & stretch on the whole character (pivot at the soles): keys = [(frame, z_scale)], volume kept
+    (x = y = 1/sqrt(z)). Big for impacts and jumps, never on a held pose."""
+    s0 = arm.scale.copy()
+    for f, z in keys:
+        xy = 1.0 / math.sqrt(z); arm.scale = (s0.x * xy, s0.y * xy, s0.z * z)
+        arm.keyframe_insert('scale', frame=int(f))
+    arm.scale = s0
+
+
+SQUASH = {   # (offset from the span start, z scale)
+    'jump': [(0, 1.0), (10, 0.86), (15, 1.14), (22, 1.0), (30, 1.0), (32, 0.82), (36, 1.05), (41, 1.0)],
+    'shocked': [(0, 1.0), (3, 1.12), (7, 0.95), (11, 1.0)],
+    'hit': [(0, 1.0), (4, 0.88), (8, 1.04), (12, 1.0)],
+    'flop': [(0, 1.0), (30, 1.0), (34, 0.86), (38, 1.03), (42, 1.0)],
+    'angry': [(0, 1.0), (4, 1.07), (9, 0.97), (13, 1.0)],
+    'slam': [(0, 1.0), (5, 0.86), (9, 1.05), (13, 1.0)],
+    'double': [(0, 1.0), (16, 1.0), (18, 1.13), (23, 0.95), (27, 1.0)],
+    'fright': [(0, 1.0), (2, 0.85), (5, 1.16), (11, 0.86), (15, 1.04), (19, 1.0)],
+}
+
+
+def _loc_at(arm, f):
+    """Object location at frame f from its keys (scene-time), or the static location."""
+    out = arm.location.copy(); ad = arm.animation_data
+    if ad and ad.action:
+        for fc in chars.fcurves(ad.action):
+            if fc.data_path == 'location': out[fc.array_index] = fc.evaluate(f)
+    return out
+
+
 def perform(arm, clips, spans, other, prep, F1, kit):
     """spans: [(a, b, act)] for this character (frames). other: the other armature (point / show target).
     prep: blocky.prep. kit: dict with 'screen' -> png path per span index, 'plan' png, returns list of events:
@@ -194,6 +275,7 @@ def perform(arm, clips, spans, other, prep, F1, kit):
     for k, (a, b, act) in enumerate(spans):
         if act in (None, 'talk', 'idle'): continue
         L = b - a; t_ = ad.nla_tracks.new(); t_.name = f'act{a}'   # one track per span: strips never collide
+        if act in SQUASH: squash(arm, [(a + o, z) for o, z in SQUASH[act]])
         if act == 'jump':   # anticipation, airborne arc on the object, landing
             s1 = _strip(t_, f'js{a}', a, prep(arm, clips['Jump_Start'], loop=False), 18, blend=4, repeat=18 / 32)
             s2 = _strip(t_, f'jl{a}', a + 18, prep(arm, clips['Jump_Loop']), 12, blend=2)
@@ -202,6 +284,24 @@ def perform(arm, clips, spans, other, prep, F1, kit):
             for f, dz in ((a + 14, 0.0), (a + 21, 0.42), (a + 25, 0.46), (a + 32, 0.0)):
                 arm.location.z = z0 + dz; arm.keyframe_insert('location', index=2, frame=f)
             arm.location.z = z0
+            continue
+        if act == 'fright':   # startled hop backwards, away from the other character, hands up
+            pa = pose_action(arm, f'fright{a}', P_hands_up)
+            _strip(t_, f'fright{a}', a - 2, pa, L + 4, blend=3, repeat=L + 4)
+            p0 = _loc_at(arm, a); away = (p0 - other.matrix_world.translation); away.z = 0
+            away = away.normalized() * 0.38 if away.length > 1e-3 else Vector((0, 0.38, 0))
+            for f, k, dz in ((a, 0.0, 0.0), (a + 5, 0.55, 0.16), (a + 11, 1.0, 0.0)):
+                arm.location = p0 + away * k + Vector((0, 0, dz))
+                arm.keyframe_insert('location', frame=f)
+            arm.location = p0
+            continue
+        if act == 'double':   # glance, back, whip round: a 36-frame head/torso cycle, played once
+            tgt = to_rig(arm, other.matrix_world.translation - arm.matrix_world.translation)
+            pa = pose_action(arm, f'double{a}', P_double, frames=37, period=36, target=tgt)
+            st_ = _strip(t_, f'double{a}', a, pa, 36, blend=3, repeat=1.0)
+            if L > 40:   # hold the shocked end pose for the rest of the line
+                ph = pose_action(arm, f'double_end{a}', lambda arm_, t, **k: P_double(arm_, 0.9, target=tgt))
+                _strip(t_, f'double_h{a}', a + 37, ph, L - 37, blend=2, repeat=L - 37)
             continue
         if act == 'flop':
             _strip(t_, f'flop{a}', a, prep(arm, clips['Death01'], loop=False), 58, blend=4, repeat=1.0, hold=True); continue

@@ -31,15 +31,34 @@ EMO = {   # brow angle (deg, + = inner end down = angry), brow lift, mouth corne
     'angry': (22, -0.025, -0.22, 0.95, 1.0, 0.18), 'sad': (-18, 0.015, -0.3, 1.0, 1.0, 0.12),
     'shocked': (-8, 0.06, -0.05, 1.22, 0.62, -1.0), 'smug': (8, 0.0, 0.18, 1.0, 1.0, 0.22),
     'tired': (-4, -0.01, -0.08, 1.0, 1.0, 0.25),
+    # exaggerated set (comedy library)
+    'suspicious': (8, 0.0, -0.04, 0.96, 0.85, 0.22), 'panic': (-24, 0.075, -0.3, 1.3, 0.34, -1.0),
+    'scheming': (14, -0.012, 0.28, 1.0, 0.8, 0.32), 'rage': (34, -0.04, -0.38, 0.9, 0.7, 0.24),
+    'shock_x': (-12, 0.095, -0.1, 1.42, 0.28, -1.0),
 }
+
+# per-emotion extras: brow/lid per side (side +1 = image right), forced gaze, mouth when not speaking, overlays
+EXTRA = {
+    'suspicious': dict(brow={1: (-16, 0.06), -1: (16, -0.02)}, lid={1: 0.0, -1: 0.3}, lidrest=0.3, look=(0.7, 0.05), mouth='flat_side'),
+    'smug': dict(brow={1: (-10, 0.04)}),
+    'panic': dict(mouth='scream', sweat=True),
+    'scheming': dict(look=(0.85, 0.12), mouth='side_smile', lidrest=0.3),
+    'rage': dict(mouth='grit', flush=True, vein=True, lidrest=0.25),
+    'shock_x': dict(mouth='drop', sweat=True),
+}
+# mouths that only show while the character is not speaking (open shapes use the VIS tuple layout)
+MOUTH = {'scream': (1.0, 1.45, 1, 0, 1, 1), 'drop': (0.62, 1.5, 0, 0, 1, 1)}
+TREMBLE = {'rage': 0.006, 'panic': 0.004}   # decal jitter amplitude (fraction of the face) used by scene.py
 
 
 def _p(v):
     return v * S * SS
 
 
-def _eye(big, L, cx, cy, emo, blink, look, side):
+def _eye(big, L, cx, cy, emo, blink, look, side, pupil=1.0):
     ang, lift, corner, esc, psc, xlid = EMO[emo]
+    psc *= pupil; xlid = EXTRA.get(emo, {}).get('lid', {}).get(side, xlid)
+    if 'brow' in EXTRA.get(emo, {}) and side in EXTRA[emo]['brow']: ang = EXTRA[emo]['brow'][side][0]
     r = _p(L['eye_r']) * esc; ry = r * 1.08
     box = (cx - r, cy - ry, cx + r, cy + ry)
     if blink >= 0.95:   # fully closed: one curved lid line with a lash flick, no eye outline (read as empty circles)
@@ -58,7 +77,7 @@ def _eye(big, L, cx, cy, emo, blink, look, side):
     pr = ir * 0.52; d.ellipse((ix - pr, iy - pr, ix + pr, iy + pr), fill=(14, 10, 10, 255))
     hr = ir * 0.32; d.ellipse((ix + ir * 0.18, iy - ir * 0.62, ix + ir * 0.18 + hr * 1.3, iy - ir * 0.62 + hr * 1.3), fill=(255, 255, 255, 255))
     d.ellipse((ix - ir * 0.55, iy + ir * 0.25, ix - ir * 0.55 + hr * 0.6, iy + ir * 0.25 + hr * 0.6), fill=(255, 255, 255, 200))
-    lid = 0.0 if xlid < 0 else min(1.0, L['lid_rest'] + xlid)
+    lid = 0.0 if xlid < 0 else min(1.0, L['lid_rest'] * EXTRA.get(emo, {}).get('lidrest', 1.0) + xlid)
     lid = lid + (1 - lid) * blink
     if lid > 0.01:   # upper lid, clipped to the eye; angry tilts it down toward the nose
         top = cy - ry * 1.3; edge = cy - ry + 2 * ry * min(lid, 0.98)
@@ -75,7 +94,8 @@ def _eye(big, L, cx, cy, emo, blink, look, side):
 
 def _brow(d, L, cx, emo, side, talk):
     ang, lift, *_ = EMO[emo]
-    if emo == 'smug' and side > 0: ang, lift = -10, lift + 0.04
+    bs = EXTRA.get(emo, {}).get('brow', {})
+    if side in bs: ang, lift = bs[side][0], lift + bs[side][1]
     y = _p(L['brow_y'] - lift - 0.012 * talk)
     w, h = _p(L['brow_w']), _p(L['brow_h'])
     a = -math.radians(ang) * side
@@ -93,12 +113,36 @@ def _brow(d, L, cx, emo, side, talk):
 
 
 def _mouth(img, L, emo, vis, who):
-    w0, h0, tt, tb, tongue, rnd = VIS[vis]
+    over = EXTRA.get(emo, {}).get('mouth') if vis in ('rest', 'M') else None
+    w0, h0, tt, tb, tongue, rnd = MOUTH.get(over) or VIS[vis]
     corner = EMO[emo][2]
     cx, cy = _p(0.5), _p(L['mouth_y'])
     w = _p(L['mouth_w']) * w0; h = _p(L['mouth_w']) * h0
     lift = _p(L['mouth_w']) * corner * 0.55
     d = ImageDraw.Draw(img)
+    if over == 'grit':   # clenched teeth: wide flat box, teeth rows, tooth gaps, corners pulled down
+        ww, hh = w * 1.1, _p(L['mouth_w']) * 0.36; y0 = cy - hh * 0.5 + _p(0.01)
+        box = [(cx - ww, y0 + hh * 0.25), (cx - ww * 0.8, y0), (cx + ww * 0.8, y0), (cx + ww, y0 + hh * 0.25),
+               (cx + ww, y0 + hh * 0.85), (cx + ww * 0.8, y0 + hh), (cx - ww * 0.8, y0 + hh), (cx - ww, y0 + hh * 0.85)]
+        d.polygon(box, fill=(250, 250, 244, 255))
+        lw = int(_p(0.006)); d.line([(cx - ww, y0 + hh * 0.52), (cx + ww, y0 + hh * 0.52)], fill=(*INK[:3], 200), width=lw)
+        for k in range(-3, 4):
+            x = cx + k * ww / 3.6; d.line([(x, y0 + 2), (x, y0 + hh - 2)], fill=(*INK[:3], 150), width=lw)
+        d.line(box + [box[0]], fill=INK, width=int(_p(0.011)), joint='curve')
+        return
+    if over in ('side_smile', 'flat_side'):   # one-sided: a closed line hooked up (smile) or tilted (doubt) on one side
+        pts = []
+        for i in range(25):
+            t = -1 + 2 * i / 24
+            if over == 'side_smile': y = cy - _p(L['mouth_w']) * 0.32 * max(0, t) ** 2.2 + _p(0.004) * t
+            else: y = cy + _p(L['mouth_w']) * 0.06 * t
+            pts.append((cx + w * 0.8 * t + (w * 0.18 if over == 'side_smile' else w * 0.12), y))
+        d.line(pts, fill=INK, width=int(_p(0.014)), joint='curve')
+        r = _p(0.0075)
+        for x, y in (pts[0], pts[-1]): d.ellipse((x - r, y - r, x + r, y + r), fill=INK)
+        if over == 'side_smile':   # dimple on the raised corner
+            x, y = pts[-1]; d.arc((x - r * 3, y - r * 3.5, x + r * 2, y + r * 2.5), 300, 60, fill=INK, width=int(r))
+        return
     if h < 1:   # closed: a curved line (pressed for M)
         pts = []
         for i in range(25):
@@ -129,8 +173,28 @@ def _mouth(img, L, emo, vis, who):
     d.line(poly + [poly[0]], fill=INK, width=int(_p(0.011)), joint='curve')
 
 
-def draw(who, emo='neutral', vis='rest', blink=0.0, look=(0.0, 0.0), talk=0.0):
+def _overlays(big, emo):
+    ex = EXTRA.get(emo, {})
+    d = ImageDraw.Draw(big)
+    if ex.get('vein'):    # comic anger mark at the temple
+        x, y, r, w = _p(0.84), _p(0.12), _p(0.05), int(_p(0.013))
+        for a in (45, 135, 225, 315):
+            c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+            d.arc((x + c * r * 0.9 - r * 0.6, y + s_ * r * 0.9 - r * 0.6, x + c * r * 0.9 + r * 0.6, y + s_ * r * 0.9 + r * 0.6),
+                  a + 90, a + 270, fill=(200, 30, 30, 255), width=w)
+    if ex.get('sweat'):   # sweat drop at the side of the forehead
+        x, y, r = _p(0.13), _p(0.2), _p(0.032)
+        d.polygon([(x, y - r * 2.4), (x - r, y), (x + r, y)], fill=(150, 205, 245, 255))
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(150, 205, 245, 255))
+        d.ellipse((x - r * 0.4, y - r * 0.6, x - r * 0.05, y - r * 0.1), fill=(240, 250, 255, 255))
+        d.line([(x, y - r * 2.4), (x - r, y - r * 0.1)], fill=(*INK[:3], 160), width=int(_p(0.004)))
+
+
+def draw(who, emo='neutral', vis='rest', blink=0.0, look=(0.0, 0.0), talk=0.0, pupil=1.0, jit=(0.0, 0.0)):
+    """pupil: extra pupil scale (dilate > 1 > contract); jit: whole-face offset (fraction of S) for tremors."""
     L = LOOK[who]
+    if 'look' in EXTRA.get(emo, {}):   # forced gaze keeps the side of the partner
+        fx, fy = EXTRA[emo]['look']; look = (fx * (1 if look[0] >= 0 else -1), fy)
     big = Image.new('RGBA', (S * SS, S * SS), (0, 0, 0, 0))
     if L['blush']:
         bl = Image.new('RGBA', big.size, (0, 0, 0, 0)); db = ImageDraw.Draw(bl)
@@ -138,16 +202,22 @@ def draw(who, emo='neutral', vis='rest', blink=0.0, look=(0.0, 0.0), talk=0.0):
             r = _p(0.075); x, y = _p(sx), _p(0.63)
             db.ellipse((x - r * 1.2, y - r * 0.75, x + r * 1.2, y + r * 0.75), fill=(236, 110, 110, int(255 * 0.4 * L['blush'])))
         big = Image.alpha_composite(big, bl.filter(ImageFilter.GaussianBlur(_p(0.02))))
+    if EXTRA.get(emo, {}).get('flush'):   # red rage flush on the skin, under eyes and brows
+        fl = Image.new('RGBA', big.size, (0, 0, 0, 0)); ImageDraw.Draw(fl).ellipse((_p(0.05), _p(0.0), _p(0.95), _p(0.6)), fill=(220, 40, 30, 110))
+        big.alpha_composite(fl.filter(ImageFilter.GaussianBlur(_p(0.06))))
     d = ImageDraw.Draw(big)
     for side in (-1, 1):
         cx = _p(0.5 + side * (0.5 - L['eye_x'])); cy = _p(L['eye_y'])
-        _eye(big, L, cx, cy, emo, blink, look, side)
+        _eye(big, L, cx, cy, emo, blink, look, side, pupil)
         d = ImageDraw.Draw(big); _brow(d, L, cx, emo, side, talk)
     if who == 'brutus':   # nose bridge shadow + chin cleft hint: a tougher face
         d.line([(_p(0.5), _p(0.56)), (_p(0.5), _p(0.62))], fill=(*INK[:3], 70), width=int(_p(0.01)))
     else:
         d.arc((_p(0.47), _p(0.55), _p(0.53), _p(0.62)), 200, 340, fill=(*INK[:3], 90), width=int(_p(0.008)))
     _mouth(big, L, emo, vis, who)
+    _overlays(big, emo)
+    if jit != (0.0, 0.0):
+        big = big.transform(big.size, Image.AFFINE, (1, 0, -_p(jit[0]), 0, 1, -_p(jit[1])), resample=Image.BILINEAR)
     return big.resize((S, S), Image.LANCZOS)
 
 
