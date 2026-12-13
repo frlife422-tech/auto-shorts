@@ -334,11 +334,11 @@ for r0, r1 in runs:
     who = _mover((r0 + r1) // 2); arm = ARM[who]; other = ARM['bix' if who == 'brutus' else 'brutus']
     sc.frame_set((r0 + r1) // 2)
     away = arm.matrix_world.translation - other.matrix_world.translation; away.z = 0; away.normalize()
-    fr = [max(F0, r0 - 6), r0, r1, min(F1, r1 + 6)]
-    base = {f: _dl_eval(arm, f) for f in fr}
+    kf = [max(F0, r0 - 6), r0, r1, min(F1, r1 + 6)]
+    base = {f: _dl_eval(arm, f) for f in kf}
     fs = list(range(r0, r1 + 1))
     for d in (0.06, 0.12, 0.2, 0.3, 0.42):
-        for f, k in zip(fr, (0.0, 1.0, 1.0, 0.0)):
+        for f, k in zip(kf, (0.0, 1.0, 1.0, 0.0)):
             arm.delta_location = base[f] + away * d * k; arm.keyframe_insert('delta_location', frame=f)
         if max(_overlap(f) for f in fs) <= 8: break
     else:

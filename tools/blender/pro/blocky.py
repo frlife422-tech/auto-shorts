@@ -265,7 +265,43 @@ def prep(arm, act, offset=0, leg_scale=None, loop=True):
         if offset:
             for p in fc.keyframe_points: p.co.x += offset; p.handle_left.x += offset; p.handle_right.x += offset
     damp(a, DAMP)
+    if any(k in act.name for k in LOCO): ground_loop(arm, a, offset)
     return a
+
+
+LOCO = ('Walk', 'Jog', 'Sprint', 'Crouch_Fwd', 'Run', 'Idle')   # loops with a foot always on (or just off) the floor
+_GL = {}
+
+
+def ground_loop(arm, a, offset=0):
+    """The mocap pelvis height doesn't match the block legs (the soles sank 5-14 cm into the floor every step):
+    per key, raise/lower the pelvis so the lowest block of the character sits exactly on the floor.
+    Cached per character + source clip (same correction for every copy)."""
+    import mixamo
+    from mathutils import Vector as V
+    path = 'pose.bones["pelvis"].location'
+    fcs = {fc.array_index: fc for fc in chars.fcurves(a) if fc.data_path == path}
+    if len(fcs) != 3: return
+    key = (arm.name, a.name.split('_', 1)[1] if '_' in a.name else a.name, round(fcs[2].keyframe_points[0].co.y, 5))
+    P = arm.data.bones['pelvis']; root = P.parent
+    base = (root.matrix_local.inverted() @ P.matrix_local) if root else P.matrix_local
+    Pp = root.matrix_local if root else Matrix()
+    toloc = (base.inverted() @ Pp.inverted()).to_3x3()
+    xs = sorted({round(kp.co.x, 3) for kp in fcs[0].keyframe_points})
+    if key not in _GL:
+        ad = arm.animation_data_create(); keep = ad.action; nla = ad.use_nla; ad.use_nla = False
+        ad.action = a
+        if hasattr(ad, 'action_slot') and len(a.slots): ad.action_slot = a.slots[0]
+        sc = bpy.context.scene; f0 = sc.frame_current; corr = {}
+        for x in xs:
+            sc.frame_set(int(x), subframe=x - int(x)); corr[round(x - offset, 3)] = -mixamo.lowest(arm)
+        ad.action = keep; ad.use_nla = nla; sc.frame_set(f0)
+        _GL[key] = corr
+    corr = _GL[key]
+    for i, fc in fcs.items():
+        for kp in fc.keyframe_points:
+            d = (toloc @ V((0, 0, corr.get(round(kp.co.x - offset, 3), 0.0))))[i]
+            kp.co.y += d; kp.handle_left.y += d; kp.handle_right.y += d
 
 
 def play(arm, act, offset=0, leg_scale=None):
