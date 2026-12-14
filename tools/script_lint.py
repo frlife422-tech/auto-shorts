@@ -50,6 +50,10 @@ def lint(path, strict=False):
         sfx = l.get('drop_sfx')
         if sfx and not os.path.exists(os.path.join(ROOT, 'assets', 'sfx', sfx + '.mp3')) and not glob.glob(os.path.join(ROOT, 'assets', 'sfx', sfx + '.*')):
             fail(f'drop_sfx "{sfx}" is not in assets/sfx')
+    for lg in ('en', 'pt'):   # the cover title: big text over the thumb close-up, readable at a glance
+        cv = (ep.get('cover') or {}).get(lg)
+        if not cv: fail(f'no "cover" title ({lg}): 2-5 words over the cover close-up')
+        elif len(cv.split()) > 5: fail(f'cover title ({lg}) has {len(cv.split())} words (max 5)')
     # --- retention rules
     l0 = L[0]; mv0 = (l0.get('move') or {}).get('style') == 'run'
     if l0.get('act') not in OPEN_ACTS and l0.get('emo') not in OPEN_EMOS and not mv0:

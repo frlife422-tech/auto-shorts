@@ -220,6 +220,13 @@ def P_slam(arm, t=0.0):        # both fists hammered down in front (table slam)
     return d, {}
 
 
+def P_drive(arm, t=0.0):       # both hands on the wheel at ten-and-two (car scenes; the wheel is placed on the hands)
+    b = body(arm); c = chest(arm); r = 0.2 + b['hw'] * 0.15; y = b['front'] - 0.36; z = c['sh_z'] - 0.3
+    d = reach(arm, 'l', (r * 0.87, y, z + r * 0.5), pole=(0.8, 0.3, -0.6))
+    d.update(reach(arm, 'r', (-r * 0.87, y, z + r * 0.5), pole=(-0.8, 0.3, -0.6)))
+    return d, {}
+
+
 def P_sign(arm, t=0.0):        # right hand up in front holding a placard stick
     c = chest(arm); d = reach(arm, 'r', (-c['sh_x'] * 0.45, -0.38 - c['sh_x'] * 0.2, c['sh_z'] + 0.12), pole=(-0.8, 0.2, -0.5))
     d['Head'] = V(0, -0.05, 1); return d, {'hand_r': -90}
@@ -304,7 +311,7 @@ def squat_action(arm, name, period=40, depth=1.0):
 
 POSES = dict(phone=P_phone, phone_show=P_phone_show, flex=P_flex, shrug=P_shrug, facepalm=P_facepalm, point=P_point,
              curl=P_curl, shocked=P_hands_up, hold=P_hold, angry=P_angry, cross=P_cross, think=P_think,
-             slam=P_slam, double=P_double, sign=P_sign, sip=P_sip)
+             slam=P_slam, double=P_double, sign=P_sign, sip=P_sip, drive=P_drive)
 
 
 LOCK = {'hold', 'chips', 'spill', 'open', 'cross'}   # two-hand poses: clavicles keyed at rest so the idle can't pull the hands apart

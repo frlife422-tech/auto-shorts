@@ -1122,3 +1122,193 @@ def studio():
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.02, 0.02, 0.025, 1)
     return {'center': (0.0, 0.0), 'left': (-2.5, 0.0), 'right': (2.5, 0.0), 'front': (0.0, -2.5), 'back': (0.0, 1.8),
             'bounds': (X0, X1, Y0, Y1, H)}
+
+
+# ---- car interior --------------------------------------------------------------------------------------------------
+# Cabin coordinates: the car drives toward -Y (the camera side), cabin floor at z = 0. The driver sits on the car's
+# left (+X, US), the passenger at -X. Seats are not built here: scene.py fits one to each occupant (car_seat) once the
+# characters are posed, and puts the wheel on the driver's hands (car_wheel). The road, lamps and buildings outside are
+# parented to 'car_world', which scene.py slides along +Y so the car is moving.
+CAR = dict(x=2.2, y0=-1.0, y1=1.75, roof=2.35, sill=1.0, dash_y=-0.98, dash_z=1.02, seat_x=0.98)
+
+
+def glass(name, tint=(0.92, 0.96, 1.0), rough=0.02):
+    m = bpy.data.materials.new(name); m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value = (*tint, 1); p.inputs['Roughness'].default_value = rough
+    p.inputs['Transmission Weight'].default_value = 1.0; p.inputs['IOR'].default_value = 1.45
+    m.blend_method = 'BLEND' if hasattr(m, 'blend_method') else None
+    return m
+
+
+def quad(name, pts, m, solid=0.0):
+    """Planar quad from 4 points (counter-clockwise seen from the normal side); solid > 0 adds thickness."""
+    o = _obj(name, [tuple(p) for p in pts], [(0, 1, 2, 3)], (0, 0, 0), (0, 0, 0), m, smooth=False)
+    if solid:
+        s = o.modifiers.new('sol', 'SOLIDIFY'); s.thickness = solid
+    return o
+
+
+def car(night=None):
+    """Cartoon sedan cabin built around the two blocky actors (360 deg: dashboard with gauges, vents, radio screen,
+    glove box, wheel column, rear-view mirror, doors with handles and armrests, side and rear glass, roof liner and
+    dome light, rear bench, seat belts), the hood seen through the windshield, and a moving night street outside."""
+    M = chars.mat; sc = bpy.context.scene; C = CAR; X, Y0, Y1, R = C['x'], C['y0'], C['y1'], C['roof']
+    night = (os.environ.get('CAR_TIME', 'night') == 'night') if night is None else night
+    paint = M('car_paint', (0.62, 0.05, 0.04), rough=0.25); paint.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = 1.0
+    trim = M('car_trim', (0.035, 0.035, 0.04), rough=0.55)
+    dash_m = texmat('car_dash', 'fabric_leather_02', scale=1.2, tint=(0.22, 0.2, 0.2), rough_mul=0.9)
+    plast = M('car_plastic', (0.09, 0.09, 0.1), rough=0.45, bump=0.15)
+    liner = M('car_liner', (0.55, 0.52, 0.48), rough=0.9, bump=0.4)
+    carpet = M('car_carpet', (0.08, 0.08, 0.09), rough=0.95, bump=0.8)
+    chrome = M('car_chrome', (0.85, 0.85, 0.88), rough=0.12); chrome.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 1.0
+    door_m = texmat('car_door', 'fabric_leather_02', scale=1.5, tint=(0.5, 0.2, 0.17), rough_mul=0.8)
+    gl = glass('car_glass')
+    # floor, firewall, roof liner
+    box('car_floor', (0, (Y0 + Y1) / 2 - 0.4, -0.06), (2 * X, Y1 - Y0 + 0.8, 0.12), carpet, bevel=0)
+    box('car_tunnel', (0, -0.2, 0.1), (0.42, 1.6, 0.2), carpet, bevel=0.2)
+    box('car_roof', (0, (Y0 + Y1) / 2, R + 0.05), (2 * X + 0.2, Y1 - Y0 + 0.3, 0.1), liner, bevel=0.1)
+    box('car_roof_out', (0, (Y0 + Y1) / 2, R + 0.13), (2 * X + 0.3, Y1 - Y0 + 0.4, 0.06), paint, bevel=0.3)
+    dome = emis('car_dome', (1.0, 0.85, 0.6), 2.0 if night else 0.3)
+    box('car_dome', (0, 0.35, R - 0.01), (0.35, 0.18, 0.03), dome, bevel=0.3)
+    # dashboard: main block, top pad sloping to the windshield, binnacle over the driver's gauges
+    dy, dz = C['dash_y'], C['dash_z']
+    box('car_dash', (0, dy - 0.35, dz - 0.3), (2 * X, 0.7, 0.6), dash_m, bevel=0.12)
+    box('car_dash_low', (0, dy - 0.15, 0.4), (2 * X, 0.35, 0.5), plast, bevel=0.1)
+    quad('car_dash_top', [(-X, dy, dz), (X, dy, dz), (X, dy - 0.75, dz + 0.08), (-X, dy - 0.75, dz + 0.08)], dash_m, solid=0.03)
+    sx_ = C['seat_x']
+    box('car_binnacle', (sx_, dy - 0.12, dz + 0.1), (0.75, 0.32, 0.2), dash_m, bevel=0.3)
+    face = M('car_gaugeface', (0.02, 0.02, 0.025), rough=0.3)
+    ring = emis('car_gaugering', (1.0, 0.45, 0.1), 3.0 if night else 1.0)
+    needle = emis('car_needle', (1.0, 0.15, 0.05), 6.0)
+    for k, gx in enumerate((-0.17, 0.17)):
+        cyl('car_gauge', (sx_ + gx, dy + 0.025, dz + 0.08), 0.12, 0.02, face, rot=(math.radians(90), 0, 0))
+        cyl('car_gauge_ring', (sx_ + gx, dy + 0.03, dz + 0.08), 0.125, 0.012, ring, rot=(math.radians(90), 0, 0))
+        n_ = box('car_needle', (sx_ + gx, dy + 0.045, dz + 0.1), (0.012, 0.01, 0.09), needle, bevel=0, rot=(0, math.radians(35 - 70 * k), 0))
+    # centre stack: radio screen, vents, hazard button, gear lever
+    scr = emis('car_screen', (0.15, 0.55, 1.0), 2.5 if night else 1.2)
+    box('car_stack', (0, dy + 0.02, dz - 0.35), (0.6, 0.08, 0.6), plast, bevel=0.15)
+    box('car_screen', (0, dy + 0.065, dz - 0.25), (0.42, 0.01, 0.24), scr, bevel=0)
+    for vx in (-0.75 * X, -0.18, 0.18, 0.75 * X):
+        box('car_vent', (vx, dy + 0.02, dz - 0.08), (0.26, 0.05, 0.12), trim, bevel=0.2)
+        for k in range(4): box('car_vent_slat', (vx, dy + 0.05, dz - 0.12 + k * 0.027), (0.24, 0.012, 0.008), chrome, bevel=0)
+    box('car_hazard', (0, dy + 0.07, dz - 0.5), (0.07, 0.02, 0.05), emis('car_hazard', (1, 0.1, 0.05), 1.5), bevel=0.3)
+    box('car_glovebox', (-sx_, dy + 0.02, dz - 0.4), (0.8, 0.05, 0.28), dash_m, bevel=0.2)
+    box('car_glove_handle', (-sx_, dy + 0.055, dz - 0.3), (0.16, 0.02, 0.03), chrome, bevel=0.3)
+    cyl('car_gear', (0, -0.35, 0.45), 0.025, 0.3, chrome); sph = cyl('car_gear_knob', (0, -0.35, 0.62), 0.06, 0.08, trim)
+    # windshield (raked), A-pillars, hood + front of the car seen through the glass
+    wy0, wz0, wy1 = dy - 0.75, dz + 0.08, Y0 + 0.35
+    ws = glass('car_windshield_glass'); ws.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = 1.12   # faint reflection: faces stay readable
+    quad('car_windshield', [(-X, wy0, wz0), (X, wy0, wz0), (X, wy1, R), (-X, wy1, R)], ws)
+    for s in (-1, 1):
+        quad('car_apillar', [(s * X, wy0, wz0), (s * (X - 0.16), wy0, wz0), (s * (X - 0.16), wy1, R), (s * X, wy1, R)], trim, solid=0.08)
+    box('car_hood', (0, wy0 - 1.1, wz0 - 0.12), (2 * X + 0.2, 2.2, 0.16), paint, bevel=0.25)
+    box('car_cowl', (0, wy0 - 0.05, wz0 - 0.02), (2 * X, 0.12, 0.06), trim, bevel=0.2)
+    for s in (-1, 1):
+        box('car_wiper', (s * 0.6, wy0 - 0.08, wz0 + 0.02), (0.9, 0.03, 0.02), trim, bevel=0.2, rot=(0, 0, math.radians(s * 8)))
+        box('car_fender', (s * (X + 0.05), wy0 - 1.1, wz0 - 0.35), (0.25, 2.2, 0.6), paint, bevel=0.3)
+    # rear-view mirror hanging from the windshield top (with an air freshener: a tiny pizza)
+    my = wy1 + 0.12
+    box('car_mirror_stem', (0, my, R - 0.12), (0.04, 0.04, 0.2), trim, bevel=0.2)
+    box('car_mirror', (0, my - 0.02, R - 0.26), (0.5, 0.06, 0.15), trim, bevel=0.3)
+    box('car_mirror_glass', (0, my - 0.052, R - 0.26), (0.45, 0.005, 0.11), chrome, bevel=0)
+    cyl('car_fresh_cord', (0.12, my - 0.02, R - 0.42), 0.004, 0.2, trim)
+    _obj('car_freshener', [(0.06, my - 0.02, R - 0.52), (0.18, my - 0.02, R - 0.52), (0.12, my - 0.02, R - 0.66)], [(0, 1, 2)], (0, 0, 0), (0, 0, 0),
+         M('car_fresh', (0.95, 0.75, 0.2), rough=0.6), smooth=False)
+    # doors: panel, armrest, handle, window sill, side glass, B-pillar
+    sill = C['sill']
+    for s in (-1, 1):
+        box('car_door', (s * (X + 0.05), (Y0 + Y1) / 2, sill / 2), (0.1, Y1 - Y0, sill), door_m, bevel=0.1)
+        box('car_door_out', (s * (X + 0.13), (Y0 + Y1) / 2, sill / 2 + 0.05), (0.06, Y1 - Y0 + 0.2, sill + 0.1), paint, bevel=0.3)
+        box('car_armrest', (s * (X - 0.05), -0.1, sill * 0.62), (0.14, 0.9, 0.09), plast, bevel=0.3)
+        box('car_handle', (s * (X - 0.02), -0.6, sill * 0.78), (0.03, 0.18, 0.05), chrome, bevel=0.3)
+        box('car_sill', (s * (X - 0.01), (Y0 + Y1) / 2, sill), (0.14, Y1 - Y0, 0.06), trim, bevel=0.2)
+        quad('car_sideglass', [(s * (X + 0.02), Y0, sill), (s * (X + 0.02), Y1, sill), (s * (X + 0.02), Y1, R), (s * (X + 0.02), Y0, R)], gl, solid=0.01)
+        box('car_bpillar', (s * (X + 0.02), 0.75, (sill + R) / 2), (0.1, 0.16, R - sill), trim, bevel=0.2)
+        box('car_belt', (s * (X - 0.12), 0.62, (sill + R) / 2 + 0.1), (0.02, 0.07, 0.9), M('car_belt', (0.12, 0.12, 0.13), rough=0.7, bump=0.6),
+            bevel=0, rot=(0, math.radians(-s * 8), 0))
+    # rear bench + rear window + parcel shelf
+    rear = texmat('car_seatfab', 'fabric_leather_02', scale=2.0, tint=(0.32, 0.28, 0.26), rough_mul=0.9)
+    box('car_rear_bench', (0, Y1 - 0.45, 0.25), (2 * X, 0.7, 0.5), rear, bevel=0.15)
+    box('car_rear_back', (0, Y1 - 0.12, 0.95), (2 * X, 0.2, 0.9), rear, bevel=0.15, rot=(math.radians(-8), 0, 0))
+    box('car_shelf', (0, Y1 + 0.1, 1.42), (2 * X, 0.3, 0.04), plast, bevel=0.2)
+    quad('car_rearglass', [(X, Y1 + 0.25, 1.45), (-X, Y1 + 0.25, 1.45), (-X, Y1 - 0.05, R), (X, Y1 - 0.05, R)], gl, solid=0.01)
+    box('car_trunk', (0, Y1 + 0.9, 0.9), (2 * X + 0.2, 1.3, 0.3), paint, bevel=0.25)
+    # ---- outside: the street slides past (parented to car_world, animated by scene.py)
+    W = bpy.data.objects.new('car_world', None); sc.collection.objects.link(W)
+    kids = []
+    asphalt = texmat('car_asphalt', 'asphalt_02', scale=0.25, tint=(0.55, 0.55, 0.58), rough_mul=0.5)
+    Lr = 520.0
+    kids.append(box('road', (0, -Lr / 2 + 60, -0.62), (14.0, Lr, 0.1), asphalt, bevel=0))
+    lanes = M('car_lane', (0.9, 0.85, 0.6), rough=0.5)
+    for k in range(int(Lr / 6)):
+        kids.append(box('lane', (-3.4, 60 - k * 6.0, -0.565), (0.14, 3.0, 0.01), lanes, bevel=0))
+    walk = texmat('car_walk', 'concrete_pavement', scale=0.35, tint=(0.7, 0.7, 0.68)) if os.path.exists(os.path.join(TEXDIR, 'concrete_pavement_diff_1k.jpg')) else M('car_walk', (0.4, 0.4, 0.4), rough=0.8)
+    for s in (-1, 1): kids.append(box('walk', (s * 9.5, -Lr / 2 + 60, -0.5), (5.0, Lr, 0.3), walk, bevel=0))
+    rnd = __import__('random').Random(5)
+    pole_m = M('car_pole', (0.15, 0.15, 0.16), rough=0.4)
+    lamp_e = emis('car_lamp', (1.0, 0.75, 0.4), 30.0)
+    for k in range(int(Lr / 18)):
+        yk = 40 - k * 18.0
+        for s in (-1, 1):
+            if (k + (s > 0)) % 2: continue   # staggered sides
+            kids.append(cyl('pole', (s * 7.6, yk, 2.6), 0.08, 6.2, pole_m))
+            kids.append(box('arm', (s * 6.6, yk, 5.6), (2.0, 0.12, 0.1), pole_m, bevel=0))
+            kids.append(box('lamp', (s * 5.7, yk, 5.5), (0.6, 0.3, 0.1), lamp_e, bevel=0))
+            if night:
+                l = light('SPOT', 'streetlamp', (s * 5.7, yk, 5.35), 2600, (1.0, 0.72, 0.42), 0.25, spot=100); l.rotation_euler = (0, 0, 0)
+                kids.append(l)
+    win_on = emis('car_win', (1.0, 0.8, 0.5), 4.0 if night else 0.0); facade = M('car_facade', (0.3, 0.3, 0.33), rough=0.8)
+    y = 60.0
+    while y > 60 - Lr:
+        w_ = rnd.uniform(6, 12); h_ = rnd.uniform(8, 26)
+        for s in (-1, 1):
+            xb = s * (16 + rnd.uniform(0, 3)); kids.append(box('bldg', (xb, y - w_ / 2, h_ / 2 - 0.6), (8.0, w_ - 0.6, h_), facade, bevel=0))
+            for fz in range(2, int(h_ / 3)):
+                for fy in range(int(w_ / 2.2)):
+                    if rnd.random() < 0.45:
+                        kids.append(box('bwin', (xb - s * 4.01, y - 1.0 - fy * 2.2, fz * 3.0 - 0.6), (0.02, 1.0, 1.3), win_on, bevel=0))
+        y -= w_
+    bpy.context.view_layer.update()
+    for o in kids:
+        mw = o.matrix_world.copy(); o.parent = W; o.matrix_world = mw
+    if night:
+        hdri_world('modern_buildings_night', 0.35)
+        for l_ in (light('AREA', 'car_cabin_fill', (0, -0.4, R - 0.15), 60, (0.7, 0.8, 1.0), 2.0, aim=(0, 0, 0.8)),
+                   light('AREA', 'car_dash_glow', (0, dy + 0.3, dz - 0.15), 25, (0.3, 0.6, 1.0), 1.2, aim=(0, 0.6, 1.4))):
+            l_.visible_glossy = False; l_.visible_camera = False   # no white rectangles in the paint and glass
+    else:
+        hdri_world('shanghai_bund', 1.0)
+        light('SUN', 'car_sun', (0, 0, 20), 3.0, (1.0, 0.95, 0.88), 0.02).rotation_euler = (math.radians(40), 0, math.radians(-30))
+    return {'center': (0.0, 0.0), 'driver': (sx_, 0.0), 'passenger': (-sx_, 0.0), 'bounds': (-X, X, Y0, Y1, R), 'car': True}
+
+
+def car_seat(name, x, y_back, z_top, width, m=None):
+    """Bucket seat fitted to its occupant: cushion top at z_top, backrest front at y_back, headrest above."""
+    m = m or bpy.data.materials.get('car_seatfab') or chars.mat('car_seatfab', (0.3, 0.27, 0.25), rough=0.85, bump=0.6)
+    side = bpy.data.materials.get('car_plastic')
+    cu = box(name, (x, y_back - 0.42, z_top - 0.14), (width, 0.95, 0.28), m, bevel=0.25)
+    box(name + '_base', (x, y_back - 0.42, (z_top - 0.28) / 2), (width * 0.8, 0.8, max(0.05, z_top - 0.28)), side or m, bevel=0.1)
+    bk = box(name + '_back', (x, y_back + 0.12, z_top + 0.55), (width, 0.24, 1.1), m, bevel=0.2, rot=(math.radians(-7), 0, 0))
+    box(name + '_head', (x, y_back + 0.2, z_top + 1.3), (width * 0.55, 0.2, 0.3), m, bevel=0.35, rot=(math.radians(-7), 0, 0))
+    for s in (-1, 1): box(name + '_bolster', (x + s * (width / 2 - 0.06), y_back - 0.42, z_top + 0.02), (0.14, 0.9, 0.12), m, bevel=0.4)
+    return cu
+
+
+def car_wheel(center, normal, r=0.3):
+    """Steering wheel (rim, three spokes, hub with a horn logo) centred on the driver's hands, facing `normal`, and
+    its column down into the dashboard."""
+    M = chars.mat; rim = M('car_rim', (0.05, 0.05, 0.055), rough=0.5, bump=0.3); hub = M('car_hub', (0.09, 0.09, 0.1), rough=0.35)
+    from mathutils import Vector
+    n = Vector(normal).normalized(); rot = n.to_track_quat('Z', 'Y').to_euler()
+    bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=0.035, major_segments=48, minor_segments=12, location=center, rotation=rot)
+    w = bpy.context.active_object; w.name = 'car_wheel'; w.data.materials.append(rim)
+    parts = [cyl('car_hub', tuple(Vector(center) + n * 0.02), 0.09, 0.06, hub, rot=tuple(rot))]
+    for a in (90, 210, 330):
+        sp = box('car_spoke', center, (r * 2 * 0.95 / 2, 0.05, 0.025), hub, bevel=0.2)
+        sp.rotation_euler = rot; sp.rotation_euler.rotate_axis('Z', math.radians(a)); bpy.context.view_layer.update()
+        sp.location = Vector(center) + (sp.matrix_world.to_3x3() @ Vector((r * 0.47, 0, 0)))
+        parts.append(sp)
+    col_end = Vector(center) + n * -0.55 + Vector((0, 0, -0.1))
+    mid = (Vector(center) + col_end) / 2; d = (col_end - Vector(center))
+    cc = cyl('car_column', tuple(mid), 0.06, d.length, hub); cc.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); parts.append(cc)
+    group(w, parts); return w

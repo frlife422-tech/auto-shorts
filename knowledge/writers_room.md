@@ -71,7 +71,7 @@ repetido dos 2 últimos episódios.
 | `bet` | Desafio/aposta com regra rígida ("quem sentar/piscar/soltar primeiro perde") que escala para caos físico | multi-cena com passagem de tempo e luz | `P003.json` |
 | `role-flip` | Brutus gigante em tarefa delicada/intelectual (cozinhar, objeto minúsculo); Bix chefe exigente | props pequenos, close de mão | próximo lote |
 | `mystery` | Mistério absurdo com luz de suspense investigando algo banal | preset `suspense`, flashback solo | `P002.json` |
-| `transit` | Diálogo rápido no carro ou na rua, cortes ágeis, reações exageradas | interior de carro (em construção) | próximo lote |
+| `transit` | Diálogo rápido no carro ou na rua, cortes ágeis, reações exageradas | cena `"set": "car"` (pronta; `"driver"`: brutus ou bix) ou `street` | próximo lote |
 
 ### Regras de retenção (também no linter)
 - **Frame 1 em movimento:** a 1ª fala tem ação física (susto, pulo, tapa na mesa, objeto voando...) ou rosto
@@ -119,6 +119,18 @@ Cada formato muda a **forma** do vídeo, não só o assunto. Marque no JSON com 
 - **Callback de série:** uma referência a um episódio anterior (a vó, a mariposa, o US$ 4,12) — no máximo 1.
 - **Final:** entrega o resultado deste episódio, depois abre uma pergunta nova. O final volta ao começo quando dá
   (loop).
+
+### No carro (`"set": "car"`)
+- Os dois ficam sentados o tempo todo: nada de `move`/`enter`, e ações de corpo inteiro viram gestos sentados
+  (pulo → susto, deitar → facepalm, tropeço → double take). Ações boas aqui: `slam` (no painel), `point`, `double`,
+  `facepalm`, `phone`, `chips`, `sip`, `cross`, `think`, `shocked`.
+- Câmeras: plano dos dois pelo para-brisa (abre e a cada 4 falas ou num gesto grande) e plano de cada um a partir
+  do painel. A rua passa lá fora (noite por padrão; `CAR_TIME=day` para dia).
+- Quem dirige muda a piada: Brutus dirigindo = treino no trânsito; Bix dirigindo = carro emprestado da vó.
+
+### Ouvinte com personalidade (automático)
+- Em falas longas, quem escuta faz algo do seu jeito: Brutus cruza os braços ou flexiona; Bix come salgadinho,
+  toma um gole ou coça o queixo. Para uma reação específica, use `react_act` na fala.
 
 ## 5. Regras anti-repetição (checadas pelo `tools/script_lint.py`)
 1. Formato diferente dos 2 episódios anteriores; tipo de abertura (`"open"`) diferente dos 3 anteriores; tipo de

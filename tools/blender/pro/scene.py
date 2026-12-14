@@ -48,7 +48,9 @@ json.dump(dict(fps=FPS, frames=F1, duration=T, lines=[dict(i=l['i'], who=l['who'
 if os.environ.get('TL') == 'only': sys.exit(0)   # episode.py: just the scene's length
 
 # ---- characters
-SPOT = {'apartment': (0.3, 0.15), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25), 'pizzeria': (-0.6, 0.75), 'supermarket': (0.45, 0.3),
+def acting_pose_acts():   # acts that are poses on the bones they move (they layer on a seated body)
+    import acting as _a; return _a.POSE_ACTS
+SPOT = {'car': (0.0, 0.0), 'apartment': (0.3, 0.15), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25), 'pizzeria': (-0.6, 0.75), 'supermarket': (0.45, 0.3),
         'studio': (0.0, 0.0)}[SET]
 sx, sy = SPOT
 clips = chars.load_clips()
@@ -64,6 +66,20 @@ if SOLO:
     ARM[SOLO].location.x = sx; ARM[SOLO].rotation_euler.z = 0.0
     _gone.location.x += 80.0
     for o in [_gone] + list(_gone.children): o.hide_render = True
+# car scenes: both seated facing the road (-Y); the driver (scene/episode "driver", default Brutus) on the car's left
+CARSET = SET == 'car'
+if CARSET:
+    DRIVER = (SCN or {}).get('driver') or ep.get('driver') or 'brutus'; RIDER = 'bix' if DRIVER == 'brutus' else 'brutus'
+    for w_, x_ in ((DRIVER, sets.CAR['seat_x']), (RIDER, -sets.CAR['seat_x'])):
+        ARM[w_].location = (x_, 0.0, 0.0); ARM[w_].rotation_euler.z = 0.0
+    CAR_MAP = {'jump': 'shocked', 'flop': 'facepalm', 'squat': 'flex', 'trip': 'double', 'stumble': 'double', 'fright': 'shocked', 'faceplant': 'facepalm',
+               'scared': 'shocked', 'throw': 'point', 'pickup': 'think', 'pushup': 'flex', 'burpee': 'flex', 'jacks': 'shocked',
+               'victory': 'flex', 'cheer': 'shocked', 'defeated': 'facepalm', 'dance': 'shocked', 'punch': 'angry', 'hit': 'angry'}
+    for l in lines:   # seated: no walking, no full-body clips (poses layer on the seated body)
+        l['move'] = None; l['enter'] = None
+        for k_ in ('act', 'then', 'react_act'):
+            v_ = l.get(k_)
+            if v_ and v_ != 'talk' and v_ not in acting_pose_acts(): l[k_] = CAR_MAP.get(v_, 'shocked')
 
 
 def nla(arm, base, talk, spans, blend=6):
@@ -85,7 +101,7 @@ def nla(arm, base, talk, spans, blend=6):
 
 for who, arm in ARM.items():
     spans = [(fr(l['t0']), fr(l['t1'])) for l in lines if l['who'] == who]
-    nla(arm, 'Idle_Loop', 'Idle_Talking_Loop', spans)
+    nla(arm, *(('Sitting_Idle_Loop', 'Sitting_Talking_Loop') if CARSET else ('Idle_Loop', 'Idle_Talking_Loop')), spans)
 
 # ---- faces: lip sync while speaking, emotion of the line / reaction while listening, blinks, look at the other
 rnd = random.Random(11)
@@ -127,7 +143,7 @@ SETSP = getattr(sets, SET)(); sets.settle()   # loose items drop onto the surfac
 from mathutils import Vector
 STRUCT = ('wall', 'room', 'floor', 'ceil', 'beam', 'wains', 'cap_', 'counter')
 gone = 0
-for o in list(bpy.data.objects):
+for o in ([] if CARSET else list(bpy.data.objects)):
     try: o.name
     except ReferenceError: continue   # removed with its parent above
     if o.parent is not None and o.parent.type == 'MESH' and o.parent not in (bix, bru): continue   # goes with its parent
@@ -153,12 +169,43 @@ while True:   # whatever rested on a removed table / chair goes with it (pizza b
 print('cleared', gone)
 for a in (bix, bru): print('ground', a.name, round(chars.ground(a), 4))
 sc = bpy.context.scene; sc.render.fps = FPS
-K = {'apartment': 1.0, 'gym': 1.3, 'street': 0.8, 'pizzeria': 0.9, 'supermarket': 0.55, 'studio': 1.1}[SET]
-FZ = chars.floor_height(sx, sy, set(bix.children) | set(bru.children) | {bix, bru})
+K = {'car': 0.8, 'apartment': 1.0, 'gym': 1.3, 'street': 0.8, 'pizzeria': 0.9, 'supermarket': 0.55, 'studio': 1.1}[SET]
+FZ = 0.0 if CARSET else chars.floor_height(sx, sy, set(bix.children) | set(bru.children) | {bix, bru})
 
 
 # ---- acting: every line carries an action (and a second beat), props appear when used, inserts on screens
 import acting, props
+if CARSET:
+    # hands on the wheel for the whole scene (above the talk loop, under the line actions)
+    _dr = ARM[DRIVER]; t_ = _dr.animation_data.nla_tracks.new(); t_.name = 'drive'
+    acting._strip(t_, 'drive', F0 - 30, acting.pose_action(_dr, 'drive', acting.P_drive), F1 - F0 + 60, blend=0, hold=True)
+    dg = bpy.context.evaluated_depsgraph_get()
+    def _box(objs, f):
+        sc.frame_set(f); dg_ = bpy.context.evaluated_depsgraph_get(); P_ = []
+        for o in objs:
+            oe = o.evaluated_get(dg_); P_ += [oe.matrix_world @ Vector(c) for c in oe.bound_box]
+        return P_
+    for w_, arm_ in ARM.items():   # a seat fitted to each occupant: cushion under the hips, backrest on the back
+        hips = [o for o in arm_.children if o.type == 'MESH' and o.parent_bone in ('pelvis', 'thigh_l', 'thigh_r')]
+        back = [o for o in arm_.children if o.type == 'MESH' and o.parent_bone in ('pelvis', 'spine_01', 'spine_02', 'spine_03')]
+        zc = min(min(p.z for p in _box(hips, f)) for f in range(F0, min(F1, F0 + 96), 12))
+        yb = max(max(p.y for p in _box(back, f)) for f in range(F0, min(F1, F0 + 96), 12))
+        sets.car_seat(f'car_seat_{w_}', arm_.location.x, yb + 0.03, zc - 0.005, blocky.SPEC[w_]['torsoW'] * blocky.K + 0.3)
+        print('car seat', w_, 'top', round(zc, 2), 'back', round(yb, 2))
+    hc = lambda bn: (lambda P_: sum(P_, Vector()) / len(P_))(_box(props.hand_parts(_dr, bn), F0 + 6))
+    hl_, hr_ = hc('hand_l'), hc('hand_r'); mid_ = (hl_ + hr_) / 2; r_ = max(0.22, (hl_ - hr_).length / 2 / 0.87)
+    nw_ = Vector((0, 0.9, 0.42)).normalized(); up_ = (Vector((0, 0, 1)) - nw_ * nw_.z).normalized()
+    WHEEL = sets.car_wheel(tuple(mid_ - up_ * r_ * 0.5), nw_, r_)
+    for o in [WHEEL] + list(WHEEL.children): o['prop'] = 1
+    print('car wheel r', round(r_, 2), 'at', tuple(round(v, 2) for v in mid_))
+    W_ = bpy.data.objects['car_world']; spd = float(os.environ.get('CAR_SPEED', '9'))
+    W_.location.y = 0.0; W_.keyframe_insert('location', index=1, frame=F0)
+    W_.location.y = spd * (F1 - F0) / FPS; W_.keyframe_insert('location', index=1, frame=F1)
+    W_.keyframe_insert('location', index=2, frame=F0)
+    for fc in chars.fcurves(W_.animation_data.action):
+        for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+        if fc.array_index == 2:   # road bumps: the street bobs a little (reads as the car riding on it)
+            m_ = fc.modifiers.new('NOISE'); m_.scale = 7; m_.strength = 0.02
 KIT_DIR = os.path.join(OUT, 'kit'); os.makedirs(KIT_DIR, exist_ok=True)
 PLAN = props.plan_sheet(os.path.join(KIT_DIR, 'plan.png'))
 SPANS = {'bix': [], 'brutus': []}; LINE_ACT = {}
@@ -175,6 +222,11 @@ for n, l in enumerate(lines):
     LINE_ACT[n] = act
     other_who = 'bix' if l['who'] == 'brutus' else 'brutus'
     if l['react_act']: SPANS[other_who].append((a + 6, b, l['react_act'], n))
+    elif not os.environ.get('NOIDLE') and not SOLO and not l['move'] and b - a > 60 and n % 2 == 1:
+        # idle personality while listening (every other line, long lines only): Brutus imposing (arms crossed, a
+        # casual flex), Bix restless (snacking, sipping, scratching his chin)
+        pick = ('cross', 'flex', 'cross') if other_who == 'brutus' else ('chips', 'think', 'sip')
+        SPANS[other_who].append((a + 12, b - 4, pick[(n // 2) % 3], n))
 
 
 def screen_png(k, who):
@@ -208,7 +260,7 @@ print('acting', {w: [(a, b, x) for a, b, x, _ in SPANS[w]] for w in SPANS}, 'eve
 # the whole scene so it is already there in the establishing frames
 import sets as _S
 from mathutils import Matrix
-for who, sp in SPANS.items():
+for who, sp in ([] if CARSET else SPANS.items()):
     for a, b, act, n in sp:
         if act != 'slam': continue
         arm = ARM[who]; sc.frame_set(a + min(10, (b - a) // 2))
@@ -220,15 +272,16 @@ for who, sp in SPANS.items():
         ztop = min(p.z for p in pts) - 0.005; cx = sum(p.x for p in pts) / len(pts); cy = sum(p.y for p in pts) / len(pts)
         rz = arm.rotation_euler.z; fw = (max(p.x for p in pts) - min(p.x for p in pts)) + 0.75
         M = chars.mat; wood = bpy.data.materials.get('slamtable') or M('slamtable', (0.42, 0.26, 0.15), rough=0.7, bump=0.3)
-        top = _S.box('slam_table', (cx, cy, ztop - 0.03), (max(0.7, fw), 0.55, 0.06), wood, bevel=0.1, rot=(0, 0, rz))
+        fwd_ = Matrix.Rotation(rz, 3, 'Z') @ Vector((0, -1, 0)); cx += fwd_.x * 0.15; cy += fwd_.y * 0.15   # deeper toward the lens
+        top = _S.box('slam_table', (cx, cy, ztop - 0.03), (max(0.7, fw), 0.85, 0.06), wood, bevel=0.1, rot=(0, 0, rz))
         legs = []
         for dx in (-1, 1):
             for dy in (-1, 1):
-                off = Matrix.Rotation(rz, 3, 'Z') @ Vector((dx * (max(0.7, fw) / 2 - 0.06), dy * 0.21, 0))
+                off = Matrix.Rotation(rz, 3, 'Z') @ Vector((dx * (max(0.7, fw) / 2 - 0.06), dy * 0.36, 0))
                 h_ = ztop - 0.06 - FZ
                 legs.append(_S.box('slam_leg', (cx + off.x, cy + off.y, FZ + h_ / 2), (0.06, 0.06, h_), wood, bevel=0.1, rot=(0, 0, rz)))
         _S.group(top, legs)
-        off = Matrix.Rotation(rz, 3, 'Z') @ Vector((max(0.7, fw) / 2 - 0.24, 0.02, 0))
+        off = Matrix.Rotation(rz, 3, 'Z') @ Vector((0.0, -0.2, 0))   # the box in front of the fists, facing the lens
         _S.pizza_box((cx + off.x, cy + off.y, ztop), math.degrees(rz) + 8)
         print('slam table', who, 'line', n, 'top z', round(ztop - FZ, 2))
         break
@@ -481,6 +534,69 @@ def floor_lock(arms):
 from mathutils import Vector
 floor_lock([bix, bru])
 
+# ---- pickup / throw (Mixamo clips) handle a real object: "obj" on the line (soda | wallet | pizza), default a pizza box to
+# pick up and a soda cup to throw. Pickup: the object waits on the floor where the hand reaches lowest, then rides in
+# the hand. Throw: in the hand until the hand is fastest (release), then a ballistic arc with spin; if the arc meets
+# the other character it bonks off them and drops. All baked per frame, after every pose fix, so the hand is final.
+def _mk_obj(kind, nm):
+    if kind == 'wallet': return props.wallet(nm), 0.02
+    if kind == 'pizza': return sets.pizza_box((0, 0, 0)), 0.03
+    return props.soda(nm), 0.09 * blocky.K
+def _hand(arm, f):
+    sc.frame_set(f); return arm.matrix_world @ props.hand_center(arm, 'r')
+def _bbox(arm, f):
+    sc.frame_set(f); dg_ = bpy.context.evaluated_depsgraph_get(); P_ = []
+    for o in arm.children:
+        if o.type == 'MESH' and not o.hide_render and not o.get('prop'):
+            oe = o.evaluated_get(dg_); P_ += [oe.matrix_world @ Vector(c) for c in oe.bound_box]
+    return Vector([min(p[i] for p in P_) for i in range(3)]), Vector([max(p[i] for p in P_) for i in range(3)])
+for who, sp in SPANS.items():
+    arm = ARM[who]; oth = ARM['bix' if who == 'brutus' else 'brutus']
+    for a, b, act, n in sp:
+        if act not in ('pickup', 'throw'): continue
+        kind = lines[n].get('obj') or ep['lines'][lines[n]['i']].get('obj') or ('pizza' if act == 'pickup' else 'soda')
+        ob, hh = _mk_obj(kind, f'{act}{a}'); ob['prop'] = 1
+        H = {f: _hand(arm, f) for f in range(a, b + 1)}
+        keys = {}
+        if act == 'pickup':
+            # skip the blend-in at the span start (the hand can dip there before the clip's own bend)
+            fs = list(range(a + int((b - a) * 0.2), a + int((b - a) * 0.75) + 1)); fg = min(fs, key=lambda f: H[f].z)
+            rest = H[fg] - Vector((0, 0, hh * 0.6))
+            if rest.z - FZ > hh + 0.15:   # the bend doesn't reach the floor: the object waits on a stool at hand height
+                top = rest.z - hh; m_ = bpy.data.materials.get('stoolwood') or chars.mat('stoolwood', (0.42, 0.26, 0.14), rough=0.7, bump=0.3)
+                st = sets.box('stool', (rest.x, rest.y, (FZ + top) / 2), (0.42, 0.42, top - FZ), m_, bevel=0.03)
+                print('pickup stool top', round(top - FZ, 2))
+            else: rest = Vector((rest.x, rest.y, FZ + hh))
+            for f in range(F0, b + 1): keys[f] = rest if f < fg else H[f] - Vector((0, 0, hh * 0.6))
+            show_from = F0; print('pickup', who, kind, 'grab at', fg, 'hand z', [round(H[f].z - FZ, 2) for f in range(a, b + 1, 8)])
+        else:
+            fs = list(range(a + 4, b)); spd = {f: (H[f] - H[f - 1]).length for f in fs}; fr_ = max(fs, key=lambda f: spd[f])
+            for f in range(a, fr_ + 1): keys[f] = H[f]
+            p = H[fr_].copy(); v = (H[fr_] - H[fr_ - 1]) * FPS * 1.15 + Vector((0, 0, 1.2)); g = Vector((0, 0, -9.8)); f = fr_
+            lo, hi = _bbox(oth, fr_); bonked = False
+            if (ep['lines'][lines[n]['i']].get('at') or 'other') == 'other':   # aimed at the other one's chest (the comic beat)
+                tgt = (lo + hi) / 2 + Vector((0, 0, (hi.z - lo.z) * 0.15)); dh = Vector((tgt.x - p.x, tgt.y - p.y, 0))
+                T_ = max(0.25, dh.length / 6.0); v = dh / T_ + Vector((0, 0, (tgt.z - p.z) / T_ + 4.9 * T_))
+            dg_ = bpy.context.evaluated_depsgraph_get(); mine_ = set(arm.children) | set(oth.children) | {arm, oth, ob} | set(ob.children_recursive)
+            while f < b + 30:
+                f += 1; v += g / FPS; q = p + v / FPS
+                d_ = q - p; hit, loc, nrm, *_r = sc.ray_cast(dg_, p, d_.normalized(), distance=d_.length + hh) if d_.length > 1e-6 else (False,) * 6
+                if hit and _r[1] not in mine_ and not _r[1].get('prop') and v.length > 0.6:   # wall / furniture: bounce off it
+                    q = loc - d_.normalized() * hh; v = (v - 2 * v.dot(nrm) * nrm) * 0.35
+                    if nrm.z < 0.7: print('throw hits', _r[1].name, 'frame', f)
+                p = q
+                if not bonked and all(lo[i] - 0.05 <= p[i] <= hi[i] + 0.05 for i in range(3)):
+                    v = Vector((-v.x * 0.25, -v.y * 0.25, 1.0)); bonked = True; print('throw bonk', who, '->', oth.name, 'frame', f)
+                if p.z <= FZ + hh: p.z = FZ + hh; v = Vector((v.x * 0.3, v.y * 0.3, -v.z * 0.25 if abs(v.z) > 1.0 else 0.0))
+                keys[f] = p.copy()
+            show_from = a; print('throw', who, kind, 'release', fr_)
+        spin = 0.0
+        for f in sorted(keys):
+            ob.location = keys[f]; ob.keyframe_insert('location', frame=f)
+            if act == 'throw' and f > fr_ and keys[f].z > FZ + hh + 0.01:
+                spin += 0.45; ob.rotation_euler = (spin, spin * 0.6, 0); ob.keyframe_insert('rotation_euler', frame=f)
+        props.show(ob, [(show_from, max(keys))])
+
 # ---- cameras: two-shot on the first line, speaker close-ups after, listener reaction at the end
 def head_at(arm, f):
     sc.frame_set(f); return arm.matrix_world @ arm.pose.bones['Head'].head
@@ -663,6 +779,31 @@ def hook_shot(who, a, b, name):
     return c
 
 
+def car_two(a, b, name, crash=False):
+    """Car: from outside, above the hood, through the windshield (glass reflections, the street sliding behind)."""
+    # a 3/4 angle from the passenger's front corner: the two stagger in depth, so they fit a vertical frame (straight
+    # on, side by side, they make a thin strip between the hood and the roof)
+    hd, hr = head_at(ARM[DRIVER], a), head_at(ARM[RIDER], a); hz = (hd.z + hr.z) / 2; C = sets.CAR
+    sg = 1 if hr.x > 0 else -1; mid = (hd + hr) / 2
+    c0 = Vector((sg * 1.75, C['dash_y'] - 1.55, hz + 0.12)); c1 = c0 + (mid - c0).normalized() * 0.25
+    c = shot(name, a, b, tuple(c0), tuple(c1), (mid.x - sg * 0.15, mid.y, hz - 0.18), 17.0, 8.0)
+    if crash:
+        L = c.data.lens; c.data.lens = L * 0.55; c.data.keyframe_insert('lens', frame=a); c.data.lens = L; c.data.keyframe_insert('lens', frame=a + 8)
+        for f in chars.fcurves(c.data.animation_data.action):
+            for kp in f.keyframe_points: kp.interpolation = 'EXPO'; kp.easing = 'EASE_OUT'
+    return c
+
+
+def car_single(who, a, b, name):
+    """Car: inside, from the dashboard corner on the other occupant's side: 3/4 front of `who` as they turn to talk."""
+    h = head_at(ARM[who], (a + b) // 2); sg = 1 if ARM[who].location.x > 0 else -1; C = sets.CAR
+    if who == 'brutus':   # too big for a camera on the dash: through the windshield, on the side he turns to
+        c0 = Vector((h.x - sg * 0.95, C['dash_y'] - 1.25, h.z + 0.05)); c1 = c0 + (h - c0).normalized() * 0.12
+        return shot(name, a, b, tuple(c0), tuple(c1), (h.x - sg * 0.1, h.y, h.z - 0.25), 26.0, 5.6)
+    c0 = Vector((-sg * 0.5, C['dash_y'] + 0.06, h.z - 0.02)); c1 = c0 + (h - c0).normalized() * 0.1
+    return shot(name, a, b, tuple(c0), tuple(c1), (h.x, h.y, h.z - 0.18), 24.0, 2.8)
+
+
 def solo_shot(who, a, b, name, wide=False):
     """Talking to the lens (confessional / narration): frontal, chest-up (or knees-up when wide), slow push-in."""
     arm = ARM[who]; h = head_at(arm, (a + b) // 2); hs = blocky.SPEC[who]['head'] * blocky.K
@@ -671,7 +812,10 @@ def solo_shot(who, a, b, name, wide=False):
     return fit(shot(name, a, b, c, (c[0], c[1] + min(0.25, d * 0.08), c[2]), (h.x, h.y, h.z - (0.35 if wide else 0.0)), max(16.0, lens), 2.8), who, a, b)
 for n, l in enumerate(lines):
     a = F0 if n == 0 else fr(l['t0']) - 3; b = (fr(lines[n + 1]['t0']) - 4) if n + 1 < len(lines) else F1
-    if SOLO:
+    if CARSET:   # two-shot through the windshield to open and on every 4th line / big gesture, singles from the dash
+        cam = car_two(a, b, f'car2_{n}', crash=n == 0 and not os.environ.get('NOHOOK')) if (n % 4 == 0 or LINE_ACT[n] in ('slam', 'shocked', 'double')) \
+            else car_single(l['who'], a, b, f'cu_{n}_{l["who"]}')
+    elif SOLO:
         cam = solo_shot(SOLO, a, b, f'solo_{n}', wide=n == 0 or LINE_ACT[n] in acting.WIDE)
     elif n == 0 and not os.environ.get('NOHOOK'):
         cam = hook_shot(l['who'], a, b, 'hook')
@@ -714,6 +858,7 @@ for n, l in enumerate(lines):
         if i1 < b - 6: sc.timeline_markers.new(f'back_{n}', frame=i1).camera = cam
 last = lines[-1]; other = 'bix' if last['who'] == 'brutus' else 'brutus'
 if SOLO: solo_shot(SOLO, fr(last['t1']) + 2, F1, 'react')
+elif CARSET: car_single(other, fr(last['t1']) + 2, F1, 'react')
 else: close(other, fr(last['t1']) + 2, F1, 'react')
 sc.camera = sorted(sc.timeline_markers, key=lambda m: m.frame)[0].camera
 
@@ -749,7 +894,7 @@ if not SOLO:
         _aim_shift(A, m.frame - 4, m.frame - 1, ra * sgn * da * 0.9)                     # swing out toward the next subject
         _aim_shift(B, m.frame + 4, m.frame, rb * -sgn * db * 0.9)                         # land from the other side
         WHIPS.append(m.frame); last = m.frame
-    if WHIPS: sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5
+    if WHIPS: sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.35
 print('whips', WHIPS)
 
 # ---- thumbnail camera: extreme close-up of the speaker on the "thumb" line (never cut into the edit), at the peak of
@@ -760,12 +905,18 @@ for n, l in enumerate(lines):
     arm = ARM[l['who']]; a = fr(l['t0']); b = fr(l['t1']); fpk = min(b, a + 14)
     h = head_at(arm, fpk); hand = arm.matrix_world @ arm.pose.bones['hand_r'].head
     aim = h * 0.75 + hand * 0.25 if (l['screen'] or LINE_ACT.get(n) in acting.PROP_OF or LINE_ACT.get(n) in ('spill', 'chips', 'sign', 'card', 'cash')) else h
-    sgn = 1 if l['who'] == 'brutus' else -1; dist = 1.25 if aim is not h else 0.95
-    cpos = aim + Vector((sgn * 0.3, -dist, 0.05))
-    cd = bpy.data.cameras.new('thumb'); cd.lens = 42; cd.dof.use_dof = True; cd.dof.aperture_fstop = 2.0
+    # the cover title covers the top ~40 % of the image: aim above the head so the face sits in the lower half, the
+    # camera in front of the FACE (head yaw at that frame), focus on the face surface, not the head centre
+    pb = arm.pose.bones['Head']; B_ = arm.data.bones['Head']
+    fwd = ((arm.matrix_world @ pb.matrix @ B_.matrix_local.inverted()).to_3x3() @ Vector((0, -1, 0))); fwd.z = 0; fwd.normalize()
+    if CARSET: fwd = Vector((-(1 if arm.location.x > 0 else -1) * 0.5, sets.CAR['dash_y'] + 0.06, 0)) - Vector((h.x, h.y, 0)); fwd.normalize()
+    side = Vector((-fwd.y, fwd.x, 0)); hs = blocky.SPEC[l['who']]['head'] * blocky.K
+    dist = 1.55 if aim is not h else 1.3
+    cpos = aim + fwd * dist + side * 0.22 + Vector((0, 0, 0.1))
+    cd = bpy.data.cameras.new('thumb'); cd.lens = 38; cd.dof.use_dof = True; cd.dof.aperture_fstop = 4.0
     THUMB = bpy.data.objects.new('thumb', cd); sc.collection.objects.link(THUMB); THUMB.location = cpos
-    tg = bpy.data.objects.new('thumb_aim', None); sc.collection.objects.link(tg); tg.location = aim
-    THUMB.constraints.new('TRACK_TO').target = tg; cd.dof.focus_object = tg; THUMB['frame'] = fpk
+    tg = bpy.data.objects.new('thumb_aim', None); sc.collection.objects.link(tg); tg.location = aim + Vector((0, 0, hs * 0.55))
+    THUMB.constraints.new('TRACK_TO').target = tg; cd.dof.focus_distance = max(0.3, dist - hs * 0.5); THUMB['frame'] = fpk
     print('thumb', l['who'], 'frame', fpk); break
 
 if os.environ.get('HEADDBG'):   # debug: world direction each head faces + camera position, at the given frames
@@ -813,13 +964,24 @@ if os.environ.get('THUMB') == 'only':
     if THUMB is None: print('no thumb line'); sys.exit(0)
     # camera-bound timeline markers override sc.camera at render time: drop them for the cover still
     for m in list(sc.timeline_markers): sc.timeline_markers.remove(m)
+    sc.render.use_motion_blur = False   # the cover is a crisp still
     sc.frame_set(THUMB['frame']); sc.camera = THUMB; sc.render.filepath = os.path.join(OUT, 'thumb.png')
     bpy.ops.render.render(write_still=True)
     import shutil; shutil.copy(os.path.join(OUT, 'thumb.png'), os.path.join(OUT, 'f_0001.png')); sys.exit(0)   # CI encodes f_*.png
+DBGS = []
+if os.environ.get('DBGCAM'):   # debug: fixed cameras "x,y,z,tx,ty,tz[,lens]" (offsets from the staging spot), ';' between several
+    for k_, spec_ in enumerate(os.environ['DBGCAM'].split(';')):
+        v_ = [float(x) for x in spec_.split(',')]
+        cd_ = bpy.data.cameras.new(f'dbg{k_}'); cd_.lens = v_[6] if len(v_) > 6 else 18; DBG = bpy.data.objects.new(f'dbg{k_}', cd_); sc.collection.objects.link(DBG)
+        DBG.location = (sx + v_[0], sy + v_[1], FZ + v_[2]); tg_ = bpy.data.objects.new(f'dbg_aim{k_}', None); sc.collection.objects.link(tg_)
+        tg_.location = (sx + v_[3], sy + v_[4], FZ + v_[5]); DBG.constraints.new('TRACK_TO').target = tg_; DBGS.append(DBG)
+    for m in list(sc.timeline_markers): sc.timeline_markers.remove(m)
 if os.environ.get('STILL'):
     for f in map(int, os.environ['STILL'].split(',')):
-        sc.frame_set(f); sc.camera = [m.camera for m in sorted(sc.timeline_markers, key=lambda m: m.frame) if m.frame <= f][-1]
-        sc.render.filepath = os.path.join(OUT, f'still_{f}.png'); bpy.ops.render.render(write_still=True)
+        sc.frame_set(f)
+        for k_, cam_ in enumerate(DBGS or [[m.camera for m in sorted(sc.timeline_markers, key=lambda m: m.frame) if m.frame <= f][-1]]):
+            sc.camera = cam_; sc.render.filepath = os.path.join(OUT, f'still_{f}' + (f'_{k_}' if len(DBGS) > 1 else '') + '.png')
+            bpy.ops.render.render(write_still=True)
 else:
     bpy.ops.render.render(animation=True)
 print('frames', F1)
