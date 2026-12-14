@@ -480,6 +480,23 @@ def mid_shot(who, a, b, name):
     return fit(shot(name, a, b, c, (c[0] - sgn * 0.06, c[1] + min(0.3, d * 0.08), c[2]), (h.x, h.y, FZ + 0.9), lens, 3.2), who, a, b)
 
 
+def side_shot(who, a, b, name):
+    """Three-quarter side view for a body action that reads in profile (a squat: hips back, knees forward):
+    from the side that has room, 55 degrees off the front, at hip height."""
+    arm = ARM[who]; sc.frame_set(a); p = arm.matrix_world.translation.copy()
+    fwd = arm.matrix_world.to_3x3() @ Vector((0, -1, 0)); fwd.z = 0; fwd.normalize(); side = Vector((-fwd.y, fwd.x, 0))
+    best = None
+    for sg in (1, -1):
+        d = (fwd * math.cos(math.radians(55)) + side * sg * math.sin(math.radians(55))).normalized()
+        free = _reach(p, p + d * 3.0, margin=0.35); room = (free - p).length
+        if best is None or room > best[0]: best = (room, d)
+    room, d = best
+    if room < 1.6: return mid_shot(who, a, b, name)
+    dist = min(2.8, room); c = p + d * dist + Vector((0, 0, FZ - p.z + 0.85))
+    aim = Vector((p.x, p.y, FZ + 0.55)); lens = max(16.0, 26.0 * dist / 2.8)
+    return fit(shot(name, a, b, tuple(c), tuple(c + (aim - c).normalized() * 0.08), tuple(aim), lens, 3.2), who, a, b)
+
+
 def flop_shot(who, a, b, name):
     """The character falls on its back: look down from the front at where the body lands."""
     arm = ARM[who]; land = arm.matrix_world @ Vector((0, 0.75, 0)); land.z = FZ + 0.22
@@ -585,6 +602,7 @@ for n, l in enumerate(lines):
     else:
         if n in MOVES: cam = track_shot(MOVES[n][0], a, b, MOVES[n][2], f'mv_{n}_{MOVES[n][0]}')
         elif LINE_ACT[n] == 'flop': cam = flop_shot(l['who'], a, b, f'cu_{n}_{l["who"]}')
+        elif LINE_ACT[n] == 'squat': cam = side_shot(l['who'], a, b, f'cu_{n}_{l["who"]}')
         else: cam = (mid_shot if LINE_ACT[n] in acting.WIDE else close)(l['who'], a, b, f'cu_{n}_{l["who"]}')
     # inserts: a screen turned toward the camera, a gift being opened; then back to the line's camera
     for who, kind, ea, eb, ob in EVENTS:
