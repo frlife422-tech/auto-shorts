@@ -5,6 +5,9 @@ Writes build/draft_voices/<EP>/<lang>/NNN.{mp3,wav,json} in the same format as v
 Render with VOICES=build/draft_voices to use them. Drafts are only for blocking, timing and stills: never published.
 """
 import asyncio, json, os, subprocess, sys
+import certifi
+if os.environ.get('SSL_CERT_FILE'):   # behind a TLS-inspecting proxy edge_tts must trust its CA (it pins certifi's bundle)
+    certifi.where = lambda: os.environ['SSL_CERT_FILE']
 import edge_tts
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 VOICE = {'en': {'bix': ('en-US-AndrewNeural', '+8%', '-2Hz'), 'brutus': ('en-US-GuyNeural', '+4%', '-12Hz')},
@@ -22,7 +25,9 @@ async def one(text, voice, rate, pitch, mp3):
 
 
 def main(ep_id, langs):
-    ep = json.load(open(os.path.join(ROOT, 'episodes', f'{ep_id}.json')))
+    p = os.path.join(ROOT, 'episodes', f'{ep_id}.json')
+    if not os.path.exists(p): p = os.path.join(ROOT, 'episodes', 'pilots', f'{ep_id}.json')
+    ep = json.load(open(p))
     for lang in langs:
         d = os.path.join(ROOT, 'build', 'draft_voices', ep_id, lang); os.makedirs(d, exist_ok=True)
         for i, l in enumerate(ep['lines']):

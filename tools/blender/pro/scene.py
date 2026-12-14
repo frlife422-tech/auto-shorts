@@ -12,7 +12,9 @@ FPS = 24; LEAD, GAP, TAIL = 0.4, 0.22, 0.9
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import chars, blocky, lipsync, sets, faces
 os.makedirs(OUT, exist_ok=True)
-ep = json.load(open(os.environ.get('EPFILE') or os.path.join(ROOT, 'episodes', f'{EP}.json')))   # EPFILE: test variant of the script
+_epf = os.environ.get('EPFILE') or os.path.join(ROOT, 'episodes', f'{EP}.json')
+if not os.path.exists(_epf): _epf = os.path.join(ROOT, 'episodes', 'pilots', f'{EP}.json')
+ep = json.load(open(_epf))   # EPFILE: test variant of the script
 # multi-scene episodes: "scenes": [{"set": ..., "lines": [i, ...], "card": {"en": ..., "pt": ...}}]; SCENE=k renders scene k
 SCN = ep['scenes'][int(os.environ['SCENE'])] if os.environ.get('SCENE') and ep.get('scenes') else None
 if SCN: IDX = list(SCN['lines'])
@@ -687,6 +689,8 @@ sc.render.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoising = 
 import render_cfg; render_cfg.apply(sc)
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1080, 1920, PCT
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = -0.1
+import moods; MOOD = moods.apply(sc, os.environ.get('MOOD') or (SCN or {}).get('light') or ep.get('light'), sx, sy, FZ, K,
+                                    [tuple(ARM[w].matrix_world.translation)[:2] for w in CAST])
 sc.frame_start, sc.frame_end = F0, F1
 if os.environ.get('RANGE'): sc.frame_start, sc.frame_end = map(int, os.environ['RANGE'].split(','))
 sc.render.filepath = os.path.join(OUT, 'f_'); sc.render.image_settings.file_format = 'PNG'
