@@ -457,7 +457,7 @@ MX_ACTS = {'trip': ('trip', True, False), 'faceplant': ('faceplant', True, False
            'burpee': ('burpee', False, True), 'sad': ('sad', False, True)}
 FULL_BODY |= set(MX_ACTS)
 POSE_ACTS = set(POSES) | {'open', 'read', 'give'}
-WIDE = {'jump', 'flop', 'squat', 'flex', 'curl', 'angry', 'shocked', 'point', 'hold', 'open', 'hit', 'dance', 'punch', 'give', 'fright', 'slam', 'cross', 'double', 'think'}
+WIDE = {'jump', 'flop', 'squat', 'flex', 'curl', 'angry', 'shocked', 'point', 'hold', 'open', 'hit', 'dance', 'punch', 'give', 'fright', 'slam', 'cross', 'double', 'think', 'facepalm'}
 PROP_OF = {'phone': 'phone', 'phone_show': 'phone', 'curl': 'dumbbell', 'hold': 'gift', 'open': 'gift'}
 SHOW_ACTS = {'card': 'card', 'cash': 'cash', 'wallet': 'wallet'}   # held out toward the camera with P_phone_show
 POSE_ACTS |= set(SHOW_ACTS) | {'rain', 'chips', 'spill'}

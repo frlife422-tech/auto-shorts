@@ -333,8 +333,10 @@ def _jump_once(arm, name, fps, apex, hang, land_speed, air, arms, sz):
     lift = [0.0] * len(up) + [4 * apex * sz * (i + 1) / (na + 1) * (1 - (i + 1) / (na + 1)) for i in range(na)] \
         + [0.0] * (len(down) + len(settle))
     damp = dict(DAMP); damp.update({'neck_01': 0.35, 'Head': 0.45})   # don't throw the big block head back
-    if arms < 1.0:
-        for sd in 'lr': damp.update({f'clavicle_{sd}': arms, f'upperarm_{sd}': arms, f'lowerarm_{sd}': arms})
+    if arms < 1.0:   # arms stay nearer their start pose (down by the sides), never toward the rig's T-pose rest
+        s0 = up[0]; AB = ('Shoulder', 'Arm', 'ForeArm', 'Hand')
+        states = [{k: (s0[k].slerp(v, arms) if not k.startswith('_') and any(x in k for x in AB) and k in s0 else v)
+                   for k, v in st.items()} for st in states]
     return bake_states(arm, clip, name, states, in_place=True, lift=lift, damp=damp, air=air)
 
 

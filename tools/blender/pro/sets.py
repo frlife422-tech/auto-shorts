@@ -408,8 +408,8 @@ def apartment():
     for x_, y_, z_, rz in ((1.8, Y0 + 0.01, 1.1, 0), (X1 - 0.01, 1.2, 0.3, 90), (-2.0, Y1 - 0.01, 0.3, 0), (X0 + 0.01, -1.0, 1.1, 90)):
         box('plate', (x_, y_, z_), (0.08, 0.012, 0.12) if rz == 0 else (0.012, 0.08, 0.12), trim, bevel=0.2)
     # --- ceiling: fan with light in the middle, recessed spots
-    prop('ceiling_fan', (0.3, 0.6, H), 0, 0.9)
-    light('POINT', 'fanlight', (0.3, 0.6, H - 0.55), 60, (1.0, 0.78, 0.55), 0.15)
+    prop('ceiling_fan', (0.3, 1.8, H), 0, 0.9)   # behind the actors' marks: room for a jump with arms overhead
+    light('POINT', 'fanlight', (0.3, 1.8, H - 0.55), 60, (1.0, 0.78, 0.55), 0.15)
     spot_m = emis('spot', (1.0, 0.85, 0.65), 6.0)
     for x_, y_ in ((-2.2, -1.8), (2.2, -1.8), (-2.2, 1.6)):
         cyl('spot', (x_, y_, H - 0.003), 0.05, 0.006, spot_m)
