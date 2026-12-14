@@ -22,12 +22,12 @@ Nota honesta: os rostos são **decalques 2D desenhados por código** (não shape
 | Item | Status | Como está |
 |---|---|---|
 | NLA limpo, nomes padronizados | ✅ | trilhas `base`, `talk`, `act<frame>` (uma por ação, nunca colidem) |
-| Idle com personalidade | 🟡 | idle de mocap + fala; ⏭️ variação Brutus imponente / Bix inquieto olhando em volta |
+| Idle com personalidade | ✅ | quem escuta uma fala longa ganha um gesto próprio: Brutus cruza os braços / flexiona; Bix come salgadinho / pensa / toma refri (`NOIDLE=1` desliga) |
 | Andar com foot locking / sorrateiro / corrida desesperada | ✅ | `locomotion.py`: walk, sneak (olhando para os lados), run (inclinado; Brutus pesado com impacto nos passos); velocidade medida da passada de cada personagem (pé plantado não desliza); no roteiro: `"move": {"to": ponto|"other"|"away"|[dx,dy], "style": ...}`, desvia de móveis, para antes da parede, câmera acompanha de lado |
 | Celular (luz da tela no rosto) | ✅ | `phone` / `phone_show`, tela emissiva gerada (chat ou vídeo) |
 | Flexionar, dar de ombros, facepalm, apontar, rosca, braços cruzados, mão no queixo | ✅ | `flex, shrug, facepalm, point, curl, cross, think` |
 | Double take | ✅ | `double`: olha, volta, vira de novo arregalado (ciclo de 36 frames) |
-| Pegar da mesa / entregar / jogar / tropeçar e cair / bater na mesa / pular de susto | 🟡 | ✅ `slam`, `fright` (pula pra trás), `flop` (cai), `give` (entrega); ⏭️ `throw` (objeto em arco), `pickup` com objeto da mesa, tropeço |
+| Pegar da mesa / entregar / jogar / tropeçar e cair / bater na mesa / pular de susto | 🟡 | ✅ `slam`, `fright` (pula pra trás), `flop` (cai), `give` (entrega); ✅ Mixamo: `throw` (objeto solto no pico de velocidade da mão, arco mirando o peito do outro, quica em parede/móvel, bate no outro e cai), `pickup` (objeto espera no chão ou num banquinho na altura da mão), `trip` / `stumble`; objeto do roteiro: `"obj": "soda|wallet|pizza"` |
 | Pulo, agachamento, golpe, soco, dança | ✅ | mocap (Quaternius UAL, CC0) + arco de altura no objeto |
 
 ## 3. Props
@@ -59,9 +59,9 @@ Todas as marcas são inventadas (BLOCK BANK, CRUNCHO), sem logotipos reais.
 | Academia (espelhos, rack, esteira, banco) | ✅ | `sets.gym`; ⏭️ bebedouro e rim light dedicado |
 | Sala & cozinha (sofá, TV, mesa de centro) | ✅ | `sets.apartment`; ⏭️ geladeira que abre com luz, tela da TV editável |
 | Rua | ✅ | `sets.street`; ⏭️ faixa de pedestre e banco de praça |
-| Interior de carro | ⏭️ | em construção: sentados (mocap Sitting/Driving), Brutus dirigindo, paisagem passando |
+| Interior de carro | ✅ | `sets.car`: painel com relógios, tela, saídas de ar, porta-luvas, para-brisa, retrovisor com aromatizador de pizza, portas, banco traseiro; rua com postes e prédios passando (dia/noite: `CAR_TIME`); bancos e volante encaixados medindo o corpo; câmeras próprias (dois em 3/4, individual pelo para-brisa / canto do painel); ações em pé viram gestos sentados |
 | Estúdio infinito neutro | ✅ | `sets.studio` (cor do fundo por `STUDIO_COLOR`) |
-| SNAP empties (`SNAP_Sentar_Cadeira_01`...) | ⏭️ | hoje o posicionamento é por SPOT + limpeza automática do corredor de câmera |
+| SNAP empties (`SNAP_<cenário>_<ponto>`) | ✅ | `asset_library.py` cria um empty seta em cada ponto de marcação de cada cenário |
 
 ## 5. Luz e câmera
 
@@ -71,7 +71,7 @@ Todas as marcas são inventadas (BLOCK BANK, CRUNCHO), sem logotipos reais.
 | Câmera na mão (noise) | ✅ | ruído no ponto de mira de toda câmera |
 | Troca de plano a cada 2–3 s (aberto, médio, close, insert) | ✅ | plano por fala + plano médio nas ações + inserts de objeto |
 | Whip pan | ⏭️ | |
-| 3 climas de luz por cenário (comédia / suspense / épico) | ⏭️ | hoje: um rig de comédia por cenário |
+| 3 climas de luz por cenário (comédia / suspense / épico) | ✅ | `moods.py`, `"light"` por cena ou `MOOD=` |
 
 ## 6. Organização e QA
 
@@ -80,7 +80,7 @@ Todas as marcas são inventadas (BLOCK BANK, CRUNCHO), sem logotipos reais.
 | Pre-flight QA | ✅ | `qa_scene.py`: interpenetração, pés flutuando, câmera dentro de objeto, rosto fora do quadro/cortado; `qa_video`: frames pretos, loudness |
 | OIDN, sem fireflies | ✅ | denoiser OIDN, clamp indireto (`render_cfg.py`) |
 | 100% CC0 / original | ✅ | Quaternius CC0, Poly Haven CC0, resto gerado por código |
-| Asset Browser com thumbnails | 💤 | o pipeline é por código; uma biblioteca .blend só ajuda edição manual |
+| Asset Browser | ✅ | `asset_library.py` → `build/asset_library/*.blend` (personagens, props, 7 cenários marcados como asset) |
 | Intro "antes → depois" (5–8 s) | ✅ | `intro_edit.py` / jobs `intro` |
 
 ## 7. Regra de ouro: acabamento e física (dez/2026)
@@ -92,25 +92,19 @@ Todas as marcas são inventadas (BLOCK BANK, CRUNCHO), sem logotipos reais.
 | Zero atravessamento objeto × corpo | ✅ | `seat2` penaliza contato com barriga/peito; tampa do presente salta para longe do corpo |
 | Objeto aparece só com a mão já no lugar | ✅ | visível de `a+2` a `b-2` da ação (sem objeto flutuando na transição) |
 | Acabamento (bevel + relevo + rugosidade) | ✅ | `props.pmat`: metal riscado (halter), metal escovado (celular), vidro com verniz reflexivo (tela), gordura (pizza), papelão, papel, embrulho, couro, alumínio (salgadinho), borracha, madeira, cerâmica, folha; tudo com bevel |
-| Peças articuladas funcionais | 🟡 | tampa do presente, carteira, asas da mariposa, fio de queijo; ⏭️ caixa de pizza na mão |
+| Peças articuladas funcionais | 🟡 | tampa do presente, carteira, asas da mariposa, fio de queijo; caixa de pizza que é pega do chão/banquinho |
 | Peso e gravidade (Z exato) | ✅ | `sets.settle()`: cada objeto solto do cenário desce/sobe até encostar na superfície embaixo (raios do fundo do objeto) |
 | QA da regra | ✅ | `qa_scene.py`: pegada por frame (erro se flutua > 6 mm), objeto do cenário flutuando > 4 mm ou afundando > 8 mm, corpo × objeto |
 
-## Pedido consolidado (TASK #33, versão final) — o que falta
+## Pedido consolidado — status (14/dez/2026)
 
-- Idle com personalidade.
-- Transições pegar / arremessar / cair (tropeço).
-- Caixa de pizza na mão, megafone/lapela ligados ao roteiro.
-- SNAP points nos cenários, 3 climas de luz por cenário, whip pan.
-- Interior de carro / calçada e estúdio neutro.
-- Catálogo no Asset Browser (.blend com thumbnails).
-- Checagem de direitos autorais no QA antes de postar.
-- Rosto: o pedido fala em **shape keys exageradas**; hoje são decalques 2D desenhados por código (mesmo efeito visual). Pendente de decisão.
+- ✅ Idle com personalidade; pegar / arremessar / tropeçar (Mixamo); SNAP points; 3 climas de luz; whip pan (`"cut": "whip"`); carro; estúdio; Asset Browser.
+- ✅ Retenção: crash zoom no frame 1, silêncio antes da punchline (`drop`), capa com close automático (`THUMB=only`) + título (`cover`), cartão de cena no editor multi-cena (`episode.py`).
+- ⏭️ Checagem de direitos autorais no QA antes de postar.
+- Rosto: decalques 2D por código (mesmo efeito de shape keys exageradas). Pendente de decisão.
 
 ## Próximos passos (por impacto)
 
-1. Episódios com **vários cenários** e ~12 cenas (estrutura viral) + temas virais.
-2. Interior de carro + estúdio neutro; geladeira que abre; TV com tela editável.
-3. `throw` (objeto em arco), sneaky walk, corrida de pânico.
-4. Climas de luz (suspense e épico) e whip pan.
-5. Idles com personalidade.
+1. Portões antes de voltar a postar: validação visual do ep15 → aprovação dos 3 roteiros-piloto → 1 episódio completo passando 100% no QA (precisa de vozes reais: autorização do ElevenLabs).
+2. Geladeira que abre; TV com tela editável.
+3. Checagem de direitos no QA.

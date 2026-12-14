@@ -556,6 +556,7 @@ for who, sp in SPANS.items():
         if act not in ('pickup', 'throw'): continue
         kind = lines[n].get('obj') or ep['lines'][lines[n]['i']].get('obj') or ('pizza' if act == 'pickup' else 'soda')
         ob, hh = _mk_obj(kind, f'{act}{a}'); ob['prop'] = 1
+        if act == 'throw': ob.scale = (1.5, 1.5, 1.5); hh *= 1.5   # a cartoon-size cup: it has to read in a wide shot
         H = {f: _hand(arm, f) for f in range(a, b + 1)}
         keys = {}
         if act == 'pickup':
@@ -785,8 +786,10 @@ def car_two(a, b, name, crash=False):
     # on, side by side, they make a thin strip between the hood and the roof)
     hd, hr = head_at(ARM[DRIVER], a), head_at(ARM[RIDER], a); hz = (hd.z + hr.z) / 2; C = sets.CAR
     sg = 1 if hr.x > 0 else -1; mid = (hd + hr) / 2
-    c0 = Vector((sg * 1.75, C['dash_y'] - 1.55, hz + 0.12)); c1 = c0 + (mid - c0).normalized() * 0.25
-    c = shot(name, a, b, tuple(c0), tuple(c1), (mid.x - sg * 0.15, mid.y, hz - 0.18), 17.0, 8.0)
+    # tested (stills car4-car7): low or level angles from outside leave the hood on half the frame; high over the hood,
+    # looking down through the windshield, the hood drops out: roof edge + street on top, both faces, dash below
+    c0 = Vector((sg * 0.8, C['dash_y'] - 2.0, hz + 1.25)); c1 = c0 + (mid - c0).normalized() * 0.3
+    c = shot(name, a, b, tuple(c0), tuple(c1), (mid.x, mid.y, hz - 0.15), 22.0, 8.0)
     if crash:
         L = c.data.lens; c.data.lens = L * 0.55; c.data.keyframe_insert('lens', frame=a); c.data.lens = L; c.data.keyframe_insert('lens', frame=a + 8)
         for f in chars.fcurves(c.data.animation_data.action):
