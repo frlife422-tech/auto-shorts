@@ -1,0 +1,333 @@
+{
+ "id": "P002",
+ "pilot": true,
+ "tags": [
+  "format:mystery",
+  "theme:last-slice",
+  "set:apartment"
+ ],
+ "open": "action",
+ "end": "chase",
+ "hook": {
+  "en": "Someone ate the last slice. Brutus is on the case.",
+  "pt": "Alguém comeu a última fatia. O Brutus tá no caso."
+ },
+ "title": {
+  "en": "Who ate the last slice? 🕵️ #shorts",
+  "pt": "Quem comeu a última fatia? 🕵️ #shorts"
+ },
+ "description": {
+  "en": "8 slices in. 7 out. One suspect. Or two. #pizza #mystery #funny #animation",
+  "pt": "8 fatias entraram. 7 saíram. Um suspeito. Ou dois. #pizza #mistério #humor #animação"
+ },
+ "cta": {
+  "en": "WHO'S GUILTIER? COMMENT!",
+  "pt": "QUEM É MAIS CULPADO? COMENTA!"
+ },
+ "music": "suspense.mp3",
+ "music_volume": 0.1,
+ "scenes": [
+  {
+   "set": "apartment",
+   "light": "suspense",
+   "lines": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "set": "apartment",
+   "light": "suspense",
+   "lines": [
+    4
+   ],
+   "cast": [
+    "bix"
+   ],
+   "card": {
+    "en": "FLASHBACK — 3:00 AM",
+    "pt": "FLASHBACK — 3H DA MANHÃ"
+   }
+  },
+  {
+   "set": "apartment",
+   "light": "suspense",
+   "lines": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "who": "brutus",
+   "emo": "rage",
+   "react": "suspicious",
+   "act": "slam",
+   "en": "Eight slices went into this box. Seven came out.",
+   "pt": "Entraram oito fatias nessa caixa. Saíram sete.",
+   "react_act": "cross"
+  },
+  {
+   "who": "bix",
+   "emo": "smug",
+   "react": "angry",
+   "act": "cross",
+   "en": "Sounds like a math problem. I don't do math.",
+   "pt": "Parece problema de matemática. Eu não faço matemática.",
+   "punch": true,
+   "mech": "redefine"
+  },
+  {
+   "who": "brutus",
+   "emo": "suspicious",
+   "react": "neutral",
+   "act": "point",
+   "en": "Where were you last night at three a.m.?",
+   "pt": "Onde você tava ontem às três da manhã?"
+  },
+  {
+   "who": "bix",
+   "emo": "smug",
+   "react": "suspicious",
+   "act": "shrug",
+   "en": "Asleep. Like an honest man.",
+   "pt": "Dormindo. Como um homem honesto."
+  },
+  {
+   "who": "bix",
+   "emo": "scheming",
+   "react": "neutral",
+   "act": "phone",
+   "en": "Hello, Tony? One large pizza. Brutus is paying. He doesn't know yet.",
+   "pt": "Alô, Tony? Uma pizza grande. Quem paga é o Brutus. Ele ainda não sabe.",
+   "screen": {
+    "title": "Order confirmed",
+    "kind": "chat",
+    "msgs": [
+     "1 large pizza",
+     "Paid with: BRUTUS' CARD 💳"
+    ]
+   },
+   "punch": true,
+   "mech": "reveal"
+  },
+  {
+   "who": "brutus",
+   "emo": "shock_x",
+   "react": "smug",
+   "act": "double",
+   "en": "You ordered pizza with MY card?!",
+   "pt": "Você pediu pizza com o MEU cartão?!"
+  },
+  {
+   "who": "bix",
+   "emo": "smug",
+   "react": "angry",
+   "act": "cross",
+   "en": "Different crime. Stay on the case.",
+   "pt": "Isso é outro crime. Foco no caso.",
+   "punch": true,
+   "mech": "understatement"
+  },
+  {
+   "who": "brutus",
+   "emo": "suspicious",
+   "react": "tired",
+   "act": "sign",
+   "en": "Exhibit A. A crumb. Found on your pillow.",
+   "pt": "Prova A. Um farelo. Achado no seu travesseiro.",
+   "screen": {
+    "title": "EXHIBIT A",
+    "msgs": [
+     "1 crumb (pillow)"
+    ]
+   }
+  },
+  {
+   "who": "bix",
+   "emo": "neutral",
+   "react": "angry",
+   "act": "think",
+   "en": "Crumbs travel. They're very independent.",
+   "pt": "Farelo viaja. Farelo é muito independente.",
+   "punch": true,
+   "mech": "misdirect"
+  },
+  {
+   "who": "brutus",
+   "emo": "angry",
+   "react": "neutral",
+   "act": "angry",
+   "en": "It has teeth marks. Lazy teeth marks.",
+   "pt": "Tem marca de dente. Marca de dente preguiçoso.",
+   "punch": true,
+   "mech": "brutus-lens"
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "react": "neutral",
+   "act": "shrug",
+   "en": "Everybody has teeth.",
+   "pt": "Todo mundo tem dente."
+  },
+  {
+   "who": "brutus",
+   "emo": "suspicious",
+   "react": "neutral",
+   "act": "no",
+   "en": "Not like those.",
+   "pt": "Não desse jeito."
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "react": "smug",
+   "act": "facepalm",
+   "en": "Rude.",
+   "pt": "Grosso.",
+   "punch": true,
+   "mech": "understatement"
+  },
+  {
+   "who": "brutus",
+   "emo": "smug",
+   "react": "suspicious",
+   "act": "phone_show",
+   "en": "Then explain THIS. The kitchen camera. Three-oh-seven a.m.",
+   "pt": "Então explica ISSO. Câmera da cozinha. Três e sete da manhã.",
+   "screen": {
+    "title": "KITCHEN CAM 3:07 AM",
+    "kind": "video",
+    "msgs": [
+     "motion detected"
+    ]
+   }
+  },
+  {
+   "who": "bix",
+   "emo": "suspicious",
+   "react": "neutral",
+   "act": "think",
+   "en": "Huge shoulders. Tiny headband. Eating in his sleep.",
+   "pt": "Ombro gigante. Faixinha na testa. Comendo dormindo.",
+   "drop": true,
+   "punch": true,
+   "mech": "visual"
+  },
+  {
+   "who": "brutus",
+   "emo": "smug",
+   "react": "tired",
+   "act": "double",
+   "en": "That's a very handsome criminal.",
+   "pt": "Que criminoso bonito.",
+   "punch": true,
+   "mech": "misdirect"
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "react": "shock_x",
+   "act": "point",
+   "en": "That's you.",
+   "pt": "É você."
+  },
+  {
+   "who": "brutus",
+   "emo": "shock_x",
+   "react": "smug",
+   "act": "fright",
+   "en": "I sleep-ate it?! I don't even cheat on my diet when I'm AWAKE!",
+   "pt": "Eu comi dormindo?! Eu não furo a dieta nem acordado!",
+   "thumb": true,
+   "punch": true,
+   "mech": "brutus-lens"
+  },
+  {
+   "who": "bix",
+   "emo": "smug",
+   "react": "neutral",
+   "act": "cross",
+   "en": "Case closed. Somebody owes me a slice.",
+   "pt": "Caso encerrado. Alguém me deve uma fatia.",
+   "punch": true,
+   "mech": "status-flip"
+  },
+  {
+   "who": "brutus",
+   "emo": "sad",
+   "react": "happy",
+   "act": "pushup",
+   "en": "Arrest me. I'll do the time. One hundred push-ups per slice!",
+   "pt": "Pode me prender. Eu pago a pena. Cem flexões por fatia!",
+   "punch": true,
+   "mech": "physical"
+  },
+  {
+   "who": "bix",
+   "emo": "scheming",
+   "react": "neutral",
+   "act": "phone",
+   "en": "Good. Now nobody asks about the second box.",
+   "pt": "Ótimo. Agora ninguém pergunta da segunda caixa.",
+   "drop": true,
+   "punch": true,
+   "mech": "callback"
+  },
+  {
+   "who": "brutus",
+   "emo": "rage",
+   "react": "panic",
+   "act": "double",
+   "en": "What second box?! There was a SECOND box?!",
+   "pt": "Que segunda caixa?! Tinha uma SEGUNDA caixa?!"
+  },
+  {
+   "who": "bix",
+   "emo": "panic",
+   "react": "neutral",
+   "act": "talk",
+   "en": "Case closed! No questions!",
+   "pt": "Caso encerrado! Sem perguntas!",
+   "move": {
+    "to": "away",
+    "style": "run"
+   }
+  },
+  {
+   "who": "brutus",
+   "emo": "rage",
+   "react": "neutral",
+   "act": "talk",
+   "en": "Exhibit B is RUNNING!",
+   "pt": "A prova B tá FUGINDO!",
+   "move": {
+    "to": "other",
+    "style": "run"
+   },
+   "punch": true,
+   "mech": "literal"
+  }
+ ]
+}

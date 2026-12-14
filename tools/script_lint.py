@@ -13,6 +13,13 @@ BANNED_PT = [r"não é assim que .* funciona", r"\bnotícia bomba\b", r"\blitera
              r"\bteu\b", r"\btua\b", r"\btu\b"]
 MECHS = {'redefine', 'literal', 'tiny-number', 'status-flip', 'physical', 'rule-of-three', 'callback', 'understatement',
          'brutus-lens', 'reveal', 'misdirect', 'visual'}
+# the owner's 5 mandatory formats (2026-12-14), rotated between episodes
+FORMATS = {'work-chaos', 'bet', 'role-flip', 'mystery', 'transit'}
+# frame 1 must already be moving: a physical act or an extreme face (no static characters, no static wide shot)
+OPEN_ACTS = {'fright', 'jump', 'slam', 'shocked', 'double', 'spill', 'throw', 'trip', 'stumble', 'cheer', 'angry', 'punch',
+             'hit', 'flop', 'scared', 'squat', 'faceplant', 'rain', 'victory'}
+OPEN_EMOS = {'shock_x', 'rage', 'panic'}
+GYMWORDS = re.compile(r"\b(gym|workout|reps?|leg day|squats?|push-?ups?|protein|gains|bench|dumbbell|planks?)\b", re.I)
 CRUTCH = re.compile(r"^(okay|ok|fine|so|well|wait)\b", re.I)
 
 
@@ -26,7 +33,7 @@ def words(s):
 
 def lint(path, strict=False):
     ep = json.load(open(path)); eid = ep['id']; L = ep['lines']; out = []
-    prev = sorted((json.load(open(p)) for p in glob.glob(os.path.join(ROOT, 'episodes', '*.json'))
+    prev = sorted((json.load(open(p)) for p in glob.glob(os.path.join(ROOT, 'episodes', '*.json')) + glob.glob(os.path.join(ROOT, 'episodes', 'pilots', '*.json'))
                    if os.path.basename(p)[:-5] < eid), key=lambda e: e['id'])
     def fail(m): out.append(('FAIL', m))
     def warn(m): out.append(('WARN', m))
@@ -34,7 +41,18 @@ def lint(path, strict=False):
     # --- variety against the series
     fmt = tag(ep, 'format')
     if not fmt: fail('no format:<id> tag (see writers_room.md section 3)')
+    elif fmt not in FORMATS: fail(f'format "{fmt}" is not one of the 5 mandatory formats {sorted(FORMATS)}')
     elif fmt in [tag(e, 'format') for e in prev[-2:]]: fail(f'format "{fmt}" was used in one of the last 2 episodes')
+    # --- retention rules
+    l0 = L[0]; mv0 = (l0.get('move') or {}).get('style') == 'run'
+    if l0.get('act') not in OPEN_ACTS and l0.get('emo') not in OPEN_EMOS and not mv0:
+        fail(f'line 0 starts static (act {l0.get("act")}, emo {l0.get("emo")}): frame 1 must be mid-action or an extreme face')
+    if len(ep.get('scenes', [])) < 2: fail('single scene: use micro-scenes (a cut in time/place, a flashback, a cold open)')
+    if not any(l.get('drop') for l in L): fail('no "drop" (music cut to silence before a punchline, then the SFX hit)')
+    nt = sum(bool(l.get('thumb')) for l in L)
+    if nt != 1: fail(f'{nt} lines marked "thumb" (exactly 1: the peak emotion, shot in an extreme close-up for the cover)')
+    gw = sum(len(GYMWORDS.findall(l['en'])) for l in L)
+    if gw > 6: warn(f'{gw} gym words: the gym is one universe among many, not the centre of every episode')
     op, en = ep.get('open'), ep.get('end')
     if not op: fail('no "open" type (how the episode starts: action, claim, question, chaos, reveal, pov...)')
     elif op in [e.get('open') for e in prev[-3:]]: fail(f'opening type "{op}" repeats one of the last 3 episodes')

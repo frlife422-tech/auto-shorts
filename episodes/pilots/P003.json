@@ -1,0 +1,341 @@
+{
+ "id": "P003",
+ "pilot": true,
+ "tags": [
+  "format:bet",
+  "theme:first-to-sit",
+  "set:multi"
+ ],
+ "open": "mid-action",
+ "end": "status-flip",
+ "hook": {
+  "en": "First one to sit loses. The prize: the couch.",
+  "pt": "Quem sentar primeiro perde. O prêmio: o sofá."
+ },
+ "title": {
+  "en": "First one to sit loses 🛋️ #shorts",
+  "pt": "Quem sentar primeiro perde 🛋️ #shorts"
+ },
+ "description": {
+  "en": "10 hours standing. One couch. One grandma. #challenge #bet #funny #animation",
+  "pt": "10 horas em pé. Um sofá. Uma vó. #desafio #aposta #humor #animação"
+ },
+ "cta": {
+  "en": "WHO WINS NEXT? FOLLOW!",
+  "pt": "QUEM GANHA A PRÓXIMA? SEGUE!"
+ },
+ "music": "money.mp3",
+ "music_volume": 0.1,
+ "scenes": [
+  {
+   "set": "apartment",
+   "light": "comedy",
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "set": "supermarket",
+   "light": "comedy",
+   "lines": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "card": {
+    "en": "HOUR 3",
+    "pt": "HORA 3"
+   }
+  },
+  {
+   "set": "street",
+   "light": "night",
+   "lines": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ],
+   "card": {
+    "en": "HOUR 9",
+    "pt": "HORA 9"
+   }
+  },
+  {
+   "set": "apartment",
+   "light": "comedy",
+   "lines": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "card": {
+    "en": "HOUR 10",
+    "pt": "HORA 10"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "brutus",
+   "emo": "shock_x",
+   "react": "panic",
+   "act": "jump",
+   "en": "Don't sit! The bet started!",
+   "pt": "Não senta! A aposta começou!",
+   "react_act": "squat"
+  },
+  {
+   "who": "bix",
+   "emo": "panic",
+   "react": "angry",
+   "act": "squat",
+   "en": "I was halfway down. Does halfway count?",
+   "pt": "Eu tava no meio do caminho. Meio caminho conta?"
+  },
+  {
+   "who": "brutus",
+   "emo": "smug",
+   "react": "neutral",
+   "act": "point",
+   "en": "First one to sit loses. Winner gets Sofia.",
+   "pt": "Quem sentar primeiro perde. Quem ganhar fica com a Sofia."
+  },
+  {
+   "who": "bix",
+   "emo": "sad",
+   "react": "suspicious",
+   "act": "cross",
+   "en": "Sofia and I have been together for six years.",
+   "pt": "Eu e a Sofia estamos juntos há seis anos.",
+   "punch": true,
+   "mech": "misdirect"
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "react": "tired",
+   "act": "flex",
+   "en": "Then fight for her. Standing.",
+   "pt": "Então luta por ela. De pé.",
+   "punch": true,
+   "mech": "brutus-lens"
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "react": "happy",
+   "act": "defeated",
+   "en": "Hour three. My legs filed a complaint.",
+   "pt": "Hora três. Minhas pernas abriram uma reclamação.",
+   "react_act": "jacks",
+   "punch": true,
+   "mech": "literal"
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "react": "tired",
+   "act": "jacks",
+   "en": "Mine asked for MORE. Jumping jacks keep the blood happy!",
+   "pt": "As minhas pediram MAIS. Polichinelo deixa o sangue feliz!"
+  },
+  {
+   "who": "bix",
+   "emo": "scheming",
+   "react": "suspicious",
+   "act": "point",
+   "en": "Brutus, look. Chairs. Fifty percent off.",
+   "pt": "Brutus, olha. Cadeira. Cinquenta por cento de desconto."
+  },
+  {
+   "who": "brutus",
+   "emo": "smug",
+   "react": "angry",
+   "act": "no",
+   "en": "Nice try. Half a chair is still a chair.",
+   "pt": "Boa tentativa. Meia cadeira ainda é cadeira.",
+   "punch": true,
+   "mech": "redefine"
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "react": "suspicious",
+   "act": "stumble",
+   "en": "Hour nine. I can see sounds.",
+   "pt": "Hora nove. Eu tô enxergando som.",
+   "punch": true,
+   "mech": "physical"
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "react": "shock_x",
+   "act": "squat",
+   "en": "Squats keep me fresh!",
+   "pt": "Agachamento me deixa novinho!"
+  },
+  {
+   "who": "bix",
+   "emo": "shock_x",
+   "react": "shocked",
+   "act": "point",
+   "en": "You squatted! That's a sit with ambition!",
+   "pt": "Agachou! Isso é sentar com ambição!",
+   "punch": true,
+   "mech": "redefine"
+  },
+  {
+   "who": "brutus",
+   "emo": "angry",
+   "react": "neutral",
+   "act": "angry",
+   "en": "That's a squat!",
+   "pt": "Isso é agachamento!"
+  },
+  {
+   "who": "bix",
+   "emo": "smug",
+   "react": "neutral",
+   "act": "point",
+   "en": "Your butt went down.",
+   "pt": "Sua bunda desceu."
+  },
+  {
+   "who": "brutus",
+   "emo": "rage",
+   "react": "tired",
+   "act": "flex",
+   "en": "With honor!",
+   "pt": "Com honra!",
+   "punch": true,
+   "mech": "brutus-lens"
+  },
+  {
+   "who": "bix",
+   "emo": "smug",
+   "react": "shock_x",
+   "act": "phone_show",
+   "en": "I asked the internet. Ninety-four percent say you sat.",
+   "pt": "Perguntei pra internet. Noventa e quatro por cento disseram que você sentou.",
+   "screen": {
+    "title": "POLL: is a squat a sit?",
+    "kind": "chat",
+    "msgs": [
+     "YES 94%",
+     "NO 6%"
+    ]
+   },
+   "punch": true,
+   "mech": "visual"
+  },
+  {
+   "who": "brutus",
+   "emo": "rage",
+   "react": "tired",
+   "act": "angry",
+   "en": "The internet has never squatted in its LIFE!",
+   "pt": "A internet nunca agachou na VIDA!",
+   "punch": true,
+   "mech": "brutus-lens"
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "react": "shock_x",
+   "act": "flop",
+   "en": "I'm not sitting. I'm lying down. Different sport.",
+   "pt": "Eu não tô sentado. Tô deitado. É outro esporte.",
+   "punch": true,
+   "mech": "redefine"
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "react": "angry",
+   "act": "talk",
+   "en": "Lying down is a real sport. Ask any cat.",
+   "pt": "Deitar é esporte de verdade. Pergunta pra qualquer gato."
+  },
+  {
+   "who": "brutus",
+   "emo": "sad",
+   "react": "neutral",
+   "act": "defeated",
+   "en": "Fine. It's a tie. Nobody gets Sofia. We shake on it.",
+   "pt": "Tá bom. Empate. Ninguém fica com a Sofia. Aperta aqui."
+  },
+  {
+   "who": "bix",
+   "emo": "panic",
+   "react": "suspicious",
+   "act": "phone_show",
+   "en": "Bad news. Grandma came by.",
+   "pt": "Má notícia. A vó passou aqui.",
+   "screen": {
+    "title": "Grandma",
+    "kind": "chat",
+    "msgs": [
+     "Came by to visit!",
+     "Sat on your couch. So soft!",
+     "Taking her home 💕"
+    ]
+   }
+  },
+  {
+   "who": "brutus",
+   "emo": "suspicious",
+   "react": "neutral",
+   "act": "double",
+   "en": "And?",
+   "pt": "E aí?"
+  },
+  {
+   "who": "bix",
+   "emo": "sad",
+   "react": "shock_x",
+   "act": "sad",
+   "en": "She sat on Sofia. She won.",
+   "pt": "Ela sentou na Sofia. Ela ganhou.",
+   "drop": true,
+   "thumb": true,
+   "punch": true,
+   "mech": "status-flip"
+  },
+  {
+   "who": "brutus",
+   "emo": "panic",
+   "react": "tired",
+   "act": "scared",
+   "en": "That woman did leg day twice AND won the couch. I'm scared, Bix.",
+   "pt": "Essa mulher fez treino de perna duas vezes E ganhou o sofá. Tô com medo, Bix.",
+   "punch": true,
+   "mech": "callback"
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "react": "sad",
+   "act": "flop",
+   "en": "The floor's free. I live here now.",
+   "pt": "O chão tá livre. Agora eu moro aqui.",
+   "punch": true,
+   "mech": "understatement"
+  }
+ ]
+}

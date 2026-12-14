@@ -1,0 +1,366 @@
+{
+ "id": "P001",
+ "pilot": true,
+ "tags": [
+  "format:work-chaos",
+  "theme:boss-away",
+  "set:pizzeria"
+ ],
+ "open": "chaos",
+ "end": "flip",
+ "hook": {
+  "en": "The boss left them alone for 10 minutes",
+  "pt": "O chefe deixou os dois sozinhos por 10 minutos"
+ },
+ "title": {
+  "en": "Never leave these two in charge 🍕 #shorts",
+  "pt": "Nunca deixe esses dois cuidando da pizzaria 🍕 #shorts"
+ },
+ "description": {
+  "en": "Tony left for 10 minutes. 900 orders. 0 pizzas. #pizza #work #funny #animation",
+  "pt": "O Tony saiu por 10 minutos. 900 pedidos. 0 pizza. #pizza #trabalho #humor #animação"
+ },
+ "cta": {
+  "en": "WHO WOULD YOU FIRE? COMMENT!",
+  "pt": "QUEM VOCÊ DEMITIRIA? COMENTA!"
+ },
+ "music": "money.mp3",
+ "music_volume": 0.1,
+ "scenes": [
+  {
+   "set": "pizzeria",
+   "light": "epic",
+   "lines": [
+    0,
+    1
+   ]
+  },
+  {
+   "set": "pizzeria",
+   "light": "comedy",
+   "lines": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "card": {
+    "en": "10 MINUTES EARLIER",
+    "pt": "10 MINUTOS ANTES"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "bix",
+   "emo": "shock_x",
+   "react": "happy",
+   "act": "fright",
+   "en": "Nine hundred orders?! We have ONE oven!",
+   "pt": "Novecentos pedidos?! A gente tem UM forno!",
+   "react_act": "cheer"
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "react": "panic",
+   "act": "cheer",
+   "en": "Nine hundred reps! Best day of my life!",
+   "pt": "Novecentas repetições! Melhor dia da minha vida!"
+  },
+  {
+   "who": "bix",
+   "emo": "neutral",
+   "react": "happy",
+   "act": "phone_show",
+   "en": "Tony left us in charge. He sent rules.",
+   "pt": "O Tony deixou a gente cuidando. Mandou regras.",
+   "screen": {
+    "title": "Tony",
+    "kind": "chat",
+    "msgs": [
+     "Back in 10 min.",
+     "Rule 1: don't touch the app.",
+     "Rule 2: keep Brutus AWAY from the dough."
+    ]
+   }
+  },
+  {
+   "who": "brutus",
+   "emo": "smug",
+   "react": "neutral",
+   "act": "flex",
+   "en": "Rules are just a warm-up with paperwork.",
+   "pt": "Regra é só aquecimento com papelada.",
+   "punch": true,
+   "mech": "brutus-lens"
+  },
+  {
+   "who": "bix",
+   "emo": "neutral",
+   "react": "suspicious",
+   "act": "phone",
+   "en": "First order. Pizza. No dough, no sauce, no cheese.",
+   "pt": "Primeiro pedido. Pizza sem massa, sem molho e sem queijo.",
+   "screen": {
+    "title": "New order #1",
+    "kind": "chat",
+    "msgs": [
+     "1 pizza",
+     "No dough. No sauce. No cheese."
+    ]
+   }
+  },
+  {
+   "who": "brutus",
+   "emo": "suspicious",
+   "react": "neutral",
+   "act": "think",
+   "en": "So... a plate.",
+   "pt": "Então... um prato."
+  },
+  {
+   "who": "bix",
+   "emo": "neutral",
+   "react": "angry",
+   "act": "shrug",
+   "en": "A plate with a delivery fee.",
+   "pt": "Um prato com taxa de entrega.",
+   "punch": true,
+   "mech": "understatement"
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "react": "panic",
+   "act": "pickup",
+   "en": "Fine. I'll make the dough myself. Rule two is more of a suggestion.",
+   "pt": "Tranquilo. Eu mesmo faço a massa. A regra dois é mais uma sugestão.",
+   "react_act": "no"
+  },
+  {
+   "who": "brutus",
+   "emo": "rage",
+   "react": "shock_x",
+   "act": "spill",
+   "en": "Three, two, one... KNEAD!",
+   "pt": "Três, dois, um... SOVA!",
+   "react_act": "fright",
+   "label": {
+    "en": "FLOUR",
+    "pt": "FARINHA"
+   },
+   "drop": true,
+   "thumb": true,
+   "punch": true,
+   "mech": "physical"
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "react": "sad",
+   "act": "facepalm",
+   "en": "That was the last bag.",
+   "pt": "Era o último saco."
+  },
+  {
+   "who": "brutus",
+   "emo": "sad",
+   "react": "tired",
+   "act": "sad",
+   "en": "The flour went to a better place. The ceiling.",
+   "pt": "A farinha foi pra um lugar melhor. O teto.",
+   "punch": true,
+   "mech": "misdirect"
+  },
+  {
+   "who": "bix",
+   "emo": "scheming",
+   "react": "suspicious",
+   "act": "phone",
+   "en": "No dough, no pizza. So I'm selling something we have a lot of.",
+   "pt": "Sem massa, sem pizza. Então vou vender o que a gente tem de sobra.",
+   "screen": {
+    "title": "Tony's Pizza — new post",
+    "kind": "chat",
+    "msgs": [
+     "Every order comes with BRUTUS",
+     "He carries you home after 💪"
+    ]
+   }
+  },
+  {
+   "who": "brutus",
+   "emo": "suspicious",
+   "react": "neutral",
+   "act": "double",
+   "en": "Napkins?",
+   "pt": "Guardanapo?"
+  },
+  {
+   "who": "bix",
+   "emo": "smug",
+   "react": "shocked",
+   "act": "phone_show",
+   "en": "You. Every order comes with Brutus. You carry the customer home.",
+   "pt": "Você. Todo pedido vem com o Brutus. Você leva o cliente pra casa no colo.",
+   "screen": {
+    "title": "Tony's Pizza",
+    "kind": "chat",
+    "msgs": [
+     "Every order comes with BRUTUS",
+     "He carries you home after 💪"
+    ]
+   },
+   "punch": true,
+   "mech": "reveal"
+  },
+  {
+   "who": "brutus",
+   "emo": "shock_x",
+   "react": "neutral",
+   "act": "shocked",
+   "en": "I'm a topping?!",
+   "pt": "Eu virei cobertura?!",
+   "punch": true,
+   "mech": "literal"
+  },
+  {
+   "who": "bix",
+   "emo": "neutral",
+   "react": "shocked",
+   "act": "phone_show",
+   "en": "Forty.",
+   "pt": "Quarenta.",
+   "screen": {
+    "title": "Orders",
+    "kind": "chat",
+    "msgs": [
+     "40 new orders"
+    ]
+   }
+  },
+  {
+   "who": "brutus",
+   "emo": "shocked",
+   "react": "neutral",
+   "act": "fright",
+   "en": "Forty?!",
+   "pt": "Quarenta?!"
+  },
+  {
+   "who": "bix",
+   "emo": "panic",
+   "react": "shock_x",
+   "act": "phone_show",
+   "en": "Nine hundred.",
+   "pt": "Novecentos.",
+   "screen": {
+    "title": "Orders",
+    "kind": "chat",
+    "msgs": [
+     "900 new orders 🔥"
+    ]
+   },
+   "drop": true,
+   "punch": true,
+   "mech": "callback"
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "react": "tired",
+   "act": "jump",
+   "en": "Nine hundred people. Two per arm. That's leg day for a MONTH!",
+   "pt": "Novecentas pessoas. Duas em cada braço. É treino de perna pro MÊS inteiro!",
+   "punch": true,
+   "mech": "brutus-lens"
+  },
+  {
+   "who": "bix",
+   "emo": "panic",
+   "react": "neutral",
+   "act": "phone",
+   "en": "Tony's back. He's asking about the line around the block.",
+   "pt": "O Tony voltou. Tá perguntando da fila que dá a volta no quarteirão.",
+   "screen": {
+    "title": "Tony",
+    "kind": "chat",
+    "msgs": [
+     "I'm back.",
+     "Why is there a line around the block??"
+    ]
+   }
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "react": "neutral",
+   "act": "point",
+   "en": "Tell him the truth. Nine hundred happy customers.",
+   "pt": "Fala a verdade. Novecentos clientes felizes."
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "react": "shocked",
+   "act": "sign",
+   "en": "We sold nine hundred pizzas. We made zero.",
+   "pt": "Vendemos novecentas pizzas. Fizemos zero.",
+   "screen": {
+    "title": "SOLD: 900",
+    "msgs": [
+     "MADE: 0"
+    ]
+   },
+   "punch": true,
+   "mech": "visual"
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "react": "tired",
+   "act": "jacks",
+   "en": "Zero pizzas. Nine hundred piggyback rides. Huss! Huss! Huss!",
+   "pt": "Zero pizza. Novecentos cavalinhos. Huss! Huss! Huss!",
+   "punch": true,
+   "mech": "callback"
+  },
+  {
+   "who": "bix",
+   "emo": "smug",
+   "react": "shocked",
+   "act": "phone_show",
+   "en": "Tony fired me. Finally. A day off.",
+   "pt": "O Tony me demitiu. Finalmente. Uma folga.",
+   "screen": {
+    "title": "Tony",
+    "kind": "chat",
+    "msgs": [
+     "Bix.",
+     "You're FIRED."
+    ]
+   },
+   "punch": true,
+   "mech": "redefine"
+  }
+ ]
+}

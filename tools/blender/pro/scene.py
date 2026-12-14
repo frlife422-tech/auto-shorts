@@ -13,12 +13,15 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 import chars, blocky, lipsync, sets, faces
 os.makedirs(OUT, exist_ok=True)
 ep = json.load(open(os.environ.get('EPFILE') or os.path.join(ROOT, 'episodes', f'{EP}.json')))   # EPFILE: test variant of the script
-SET = os.environ.get('SET', ep.get('set', 'apartment'))
+# multi-scene episodes: "scenes": [{"set": ..., "lines": [i, ...], "card": {"en": ..., "pt": ...}}]; SCENE=k renders scene k
+SCN = ep['scenes'][int(os.environ['SCENE'])] if os.environ.get('SCENE') and ep.get('scenes') else None
+if SCN: IDX = list(SCN['lines'])
+SET = os.environ.get('SET') or (SCN or {}).get('set') or ep.get('set', 'apartment')
 
 # ---- timeline from the recorded lines
 lines, t = [], LEAD
 for i in IDX:
-    L = ep['lines'][i]; vd = os.path.join(ROOT, 'voices', EP, LANG); meta = json.load(open(os.path.join(vd, f'{i:03d}.json')))
+    L = ep['lines'][i]; vd = os.path.join(ROOT, os.environ.get('VOICES', 'voices'), EP, LANG); meta = json.load(open(os.path.join(vd, f'{i:03d}.json')))
     wav = os.path.join(vd, f'{i:03d}.wav')
     if not os.path.exists(wav): wav = os.path.join(vd, f'{i:03d}.mp3')
     lines.append(dict(i=i, who=L['who'], emo=L.get('emo', 'neutral'), react=L.get('react', 'neutral'), text=L[LANG],
@@ -39,6 +42,14 @@ bix = blocky.build('bix', x=sx + 0.95); bru = blocky.build('brutus', x=sx - 1.05
 for a in (bix, bru): a.location.y = sy
 bix.rotation_euler.z = math.radians(-32); bru.rotation_euler.z = math.radians(28)
 ARM = {'bix': bix, 'brutus': bru}
+# a scene's "cast": one name = a solo scene (confessional, narration...): that character centred, facing the lens,
+# the other parked far away and hidden
+CAST = list((SCN or {}).get('cast', ['bix', 'brutus'])); SOLO = CAST[0] if len(CAST) == 1 else None
+if SOLO:
+    _gone = ARM['bix' if SOLO == 'brutus' else 'brutus']
+    ARM[SOLO].location.x = sx; ARM[SOLO].rotation_euler.z = 0.0
+    _gone.location.x += 80.0
+    for o in [_gone] + list(_gone.children): o.hide_render = True
 
 
 def nla(arm, base, talk, spans, blend=6):
@@ -65,7 +76,7 @@ for who, arm in ARM.items():
 # ---- faces: lip sync while speaking, emotion of the line / reaction while listening, blinks, look at the other
 rnd = random.Random(11)
 for who, arm in ARM.items():
-    look = (-0.55, 0.0) if who == 'bix' else (0.55, 0.0)
+    look = (0.0, 0.0) if SOLO else (-0.55, 0.0) if who == 'bix' else (0.55, 0.0)
     rest = 'tired' if who == 'bix' else 'neutral'
     st = {F0: dict(emo=rest, vis='rest', look=look)}
     cur = rest
@@ -584,9 +595,19 @@ def close(who, a, b, name):
 
 
 mid = (head_at(bix, F0) + head_at(bru, F0)) / 2
+
+
+def solo_shot(who, a, b, name, wide=False):
+    """Talking to the lens (confessional / narration): frontal, chest-up (or knees-up when wide), slow push-in."""
+    arm = ARM[who]; h = head_at(arm, (a + b) // 2); hs = blocky.SPEC[who]['head'] * blocky.K
+    d = room_back(h.x, h.y, h.z, 3.4 if wide else 2.4); lens = (24.0 if wide else 38.0) * d / (3.4 if wide else 2.4)
+    c = (h.x, h.y - d, h.z + hs * (0.05 if wide else 0.2))
+    return fit(shot(name, a, b, c, (c[0], c[1] + min(0.25, d * 0.08), c[2]), (h.x, h.y, h.z - (0.35 if wide else 0.0)), max(16.0, lens), 2.8), who, a, b)
 for n, l in enumerate(lines):
     a = F0 if n == 0 else fr(l['t0']) - 3; b = (fr(lines[n + 1]['t0']) - 4) if n + 1 < len(lines) else F1
-    if n == 0:
+    if SOLO:
+        cam = solo_shot(SOLO, a, b, f'solo_{n}', wide=n == 0 or LINE_ACT[n] in acting.WIDE)
+    elif n == 0:
         cx = sx - 0.35   # visual centre: Brutus is much wider than Bix
         # back off up to 4 m, but stay 0.35 m in front of whatever is behind the camera (small rooms), and keep the
         # framed width (4.26 m at the actors) by widening the lens; 14 mm is the widest we allow
@@ -624,7 +645,8 @@ for n, l in enumerate(lines):
         else: continue
         if i1 < b - 6: sc.timeline_markers.new(f'back_{n}', frame=i1).camera = cam
 last = lines[-1]; other = 'bix' if last['who'] == 'brutus' else 'brutus'
-close(other, fr(last['t1']) + 2, F1, 'react')
+if SOLO: solo_shot(SOLO, fr(last['t1']) + 2, F1, 'react')
+else: close(other, fr(last['t1']) + 2, F1, 'react')
 sc.camera = sorted(sc.timeline_markers, key=lambda m: m.frame)[0].camera
 
 if os.environ.get('HEADDBG'):   # debug: world direction each head faces + camera position, at the given frames
@@ -654,7 +676,7 @@ if os.environ.get('HEADDBG'):   # debug: world direction each head faces + camer
 
 if os.environ.get('QA'):
     import qa_scene
-    qa_scene.run([bix, bru], range(F0, F1 + 1, int(os.environ.get('QASTEP', '3'))), os.path.join(OUT, 'qa.json'))
+    qa_scene.run([ARM[w] for w in CAST], range(F0, F1 + 1, int(os.environ.get('QASTEP', '3'))), os.path.join(OUT, 'qa.json'))
     if os.environ['QA'] == 'only': sys.exit(0)
 
 sc.render.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True

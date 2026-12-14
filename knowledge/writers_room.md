@@ -60,6 +60,32 @@ camadas que surpreendem.
 Os dois precisam um do outro e nenhum admite. O Brutus é o único que acredita no Bix; o Bix é o único que
 aguenta o Brutus. Todo episódio pode ter **um** segundo de carinho verdadeiro — e o próximo segundo estraga ele.
 
+## 3a. Os 5 formatos obrigatórios (brief do dono, 14/12/2026) — alternar entre episódios
+
+A academia vira só **um** universo entre vários. O `script_lint.py` reprova formato fora desta lista e formato
+repetido dos 2 últimos episódios.
+
+| id | Formato | Motor | Piloto |
+|---|---|---|---|
+| `work-chaos` | Caos no atendimento/trabalho: pizzaria do Tony ou supermercado, clientes impossíveis, esconder um erro grave | pizzaria, supermercado, telas de pedido | `episodes/pilots/P001.json` |
+| `bet` | Desafio/aposta com regra rígida ("quem sentar/piscar/soltar primeiro perde") que escala para caos físico | multi-cena com passagem de tempo e luz | `P003.json` |
+| `role-flip` | Brutus gigante em tarefa delicada/intelectual (cozinhar, objeto minúsculo); Bix chefe exigente | props pequenos, close de mão | próximo lote |
+| `mystery` | Mistério absurdo com luz de suspense investigando algo banal | preset `suspense`, flashback solo | `P002.json` |
+| `transit` | Diálogo rápido no carro ou na rua, cortes ágeis, reações exageradas | interior de carro (em construção) | próximo lote |
+
+### Regras de retenção (também no linter)
+- **Frame 1 em movimento:** a 1ª fala tem ação física (susto, pulo, tapa na mesa, objeto voando...) ou rosto
+  extremo (`shock_x`, `rage`, `panic`). Nunca personagens parados nem plano aberto estático.
+- **Micro-cenas:** ≥ 2 cenas (cold open, flashback, passagem de tempo/lugar) e troca de ângulo/insert a cada 2–3 s.
+- **Corte seco de música:** `"drop": true` na fala do punchline — a trilha some por 0,3–0,5 s antes dela e volta
+  com um SFX exagerado.
+- **Capa:** `"thumb": true` em exatamente 1 fala (pico de emoção); o motor faz uma câmera dedicada de close extremo
+  nesse momento, com o rosto e o objeto principal.
+- **Referência do dono (vídeo de bonequinho de 60 s):** começa num rosto extremo dentro do carro, ~10 lugares em
+  60 s, cada consequência maior que a anterior (estrada → batida → casa → dinheiro voando → polícia à noite → chuva),
+  a luz muda com a história (dia → pôr do sol → noite → chuva). Só 7 cortes secos em 60 s: o resto é câmera em
+  movimento. Nossos roteiros seguem a mesma escada: situação banal → cada tentativa de resolver piora → caos.
+
 ## 3. Catálogo de formatos (nunca repetir o mesmo formato em 3 episódios seguidos)
 
 Cada formato muda a **forma** do vídeo, não só o assunto. Marque no JSON com `"tags": ["format:<id>"]`.
