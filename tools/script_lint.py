@@ -43,6 +43,13 @@ def lint(path, strict=False):
     if not fmt: fail('no format:<id> tag (see writers_room.md section 3)')
     elif fmt not in FORMATS: fail(f'format "{fmt}" is not one of the 5 mandatory formats {sorted(FORMATS)}')
     elif fmt in [tag(e, 'format') for e in prev[-2:]]: fail(f'format "{fmt}" was used in one of the last 2 episodes')
+    # --- assets the render will look for
+    mu = ep.get('music')
+    if mu and not os.path.exists(os.path.join(ROOT, 'assets', 'music', mu)): fail(f'music "{mu}" is not in assets/music')
+    for l in L:
+        sfx = l.get('drop_sfx')
+        if sfx and not os.path.exists(os.path.join(ROOT, 'assets', 'sfx', sfx + '.mp3')) and not glob.glob(os.path.join(ROOT, 'assets', 'sfx', sfx + '.*')):
+            fail(f'drop_sfx "{sfx}" is not in assets/sfx')
     # --- retention rules
     l0 = L[0]; mv0 = (l0.get('move') or {}).get('style') == 'run'
     if l0.get('act') not in OPEN_ACTS and l0.get('emo') not in OPEN_EMOS and not mv0:

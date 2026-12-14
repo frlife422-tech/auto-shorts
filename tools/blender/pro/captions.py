@@ -87,7 +87,9 @@ def ease(x):
 def main(tl, vin, vout, ep=None, lang=None):
     T = json.load(open(tl)); fps = T['fps']; N = T['frames']
     lines = words_of(T); chunks = chunks_of(lines); last_end = lines[-1][-1]['end']
-    E = json.load(open(os.path.join(ROOT, 'episodes', ep + '.json'))) if ep else {}
+    ef = os.path.join(ROOT, 'episodes', f'{ep}.json') if ep else None
+    if ef and not os.path.exists(ef): ef = os.path.join(ROOT, 'episodes', 'pilots', f'{ep}.json')
+    E = json.load(open(ef)) if ef else {}
     hook = E.get('hook', {}).get(lang) if ep else None
     cta = (E.get('cta') or CTA).get(lang) if ep else None
     tmp = tempfile.mkdtemp(prefix='cap_'); cache = {}

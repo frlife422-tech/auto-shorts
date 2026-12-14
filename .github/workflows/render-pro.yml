@@ -75,14 +75,20 @@ jobs:
           CMD=$(awk -v s="$SHOT" '$1==s { $1=""; print; exit }' "tools/blender/pro/jobs/$JOBS.txt")
           cd tools/blender/pro
           echo "+ $CMD"; start=$(date +%s)
-          eval "$CMD" 2>&1 | grep -E "Saved|Error|rror:|Traceback|  File" | tail -400
+          set +e; eval "$CMD" > "$RUNNER_TEMP/render.log" 2>&1; rc=$?; set -e
+          grep -E "Saved|Error|rror:|Traceback|  File|QA " "$RUNNER_TEMP/render.log" | tail -400 || true
           echo "render seconds: $(( $(date +%s) - start ))"
+          # QA jobs (QA=only QA_STRICT=1) exit 3 when the frame-by-frame check finds errors: the run shows red
+          if [ -f "$OUT/qa.json" ]; then python3 -c "import json,sys; r=json.load(open(sys.argv[1])); [print('QA ERROR', e) for e in r['errors'][:60]]" "$OUT/qa.json"; fi
+          if [ $rc -ne 0 ]; then echo "command failed ($rc)"; exit $rc; fi
           ls "$OUT" | head; ls "$OUT" | wc -l
       - name: Encode
         env:
           SHOT: ${{ matrix.shot }}
         run: |
           mkdir -p enc
+          if [ -f "out/$SHOT/qa.json" ]; then cp "out/$SHOT/qa.json" "enc/$SHOT.qa.json"; fi
+          if ! ls out/$SHOT/f_*.png > /dev/null 2>&1; then echo "no frames (QA-only job)"; exit 0; fi
           first=$(ls out/$SHOT/f_*.png | head -1 | sed -E 's/.*f_0*([0-9]+)\.png/\1/')
           ffmpeg -loglevel error -framerate 24 -start_number "$first" -i "out/$SHOT/f_%04d.png" -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p "enc/$SHOT.mp4"
           ls -la enc

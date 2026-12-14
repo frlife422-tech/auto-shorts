@@ -25,19 +25,27 @@ def _loc_screen(sc_):
     """Phone screens / signs / cards in the episode's language: "screen": {..., "pt": {"title": ..., "msgs": [...]}}."""
     if not sc_: return sc_
     base = {k: v for k, v in sc_.items() if k not in ('en', 'pt')}; base.update(sc_.get(LANG) or {}); return base
-lines, t = [], LEAD
+OPEN_ACTS = {'fright', 'jump', 'slam', 'shocked', 'double', 'spill', 'throw', 'trip', 'stumble', 'cheer', 'angry', 'punch',
+             'hit', 'flop', 'scared', 'squat', 'faceplant', 'rain', 'victory'}
+DROP = 0.45   # s of total silence (music cut too) before a "drop" punchline
+_l0 = ep['lines'][IDX[0]]
+lines, t = [], (0.12 if (_l0.get('act') in OPEN_ACTS or _l0.get('emo') in ('shock_x', 'rage', 'panic')) else LEAD)
 for i in IDX:
-    L = ep['lines'][i]; vd = os.path.join(ROOT, os.environ.get('VOICES', 'voices'), EP, LANG); meta = json.load(open(os.path.join(vd, f'{i:03d}.json')))
+    L = ep['lines'][i]
+    if L.get('drop') and lines: t += DROP
+    vd = os.path.join(ROOT, os.environ.get('VOICES', 'voices'), EP, LANG); meta = json.load(open(os.path.join(vd, f'{i:03d}.json')))
     wav = os.path.join(vd, f'{i:03d}.wav')
     if not os.path.exists(wav): wav = os.path.join(vd, f'{i:03d}.mp3')
     lines.append(dict(i=i, who=L['who'], emo=L.get('emo', 'neutral'), react=L.get('react', 'neutral'), text=L[LANG],
                       act=L.get('act'), then=L.get('then'), react_act=L.get('react_act'), screen=_loc_screen(L.get('screen')), enter=L.get('enter'), move=L.get('move'),
-                      t0=t, t1=t + meta['duration'], words=meta['words'], wav=wav))
+                      t0=t, t1=t + meta['duration'], words=meta['words'], wav=wav, drop=bool(L.get('drop')), thumb=bool(L.get('thumb')),
+                      cut=L.get('cut')))
     t += meta['duration'] + GAP
 T = t - GAP + TAIL; F0, F1 = 1, int(math.ceil(T * FPS))
 fr = lambda sec: int(round(sec * FPS)) + 1
-json.dump(dict(fps=FPS, frames=F1, duration=T, lines=[dict(who=l['who'], t0=l['t0'], wav=l['wav'], text=l['text']) for l in lines]),
+json.dump(dict(fps=FPS, frames=F1, duration=T, lines=[dict(i=l['i'], who=l['who'], t0=l['t0'], t1=l['t1'], wav=l['wav'], text=l['text'], drop=l['drop'], sfx=ep['lines'][l['i']].get('drop_sfx', 'hit') if l['drop'] else None) for l in lines]),
           open(os.path.join(OUT, 'timeline.json'), 'w'), indent=1)
+if os.environ.get('TL') == 'only': sys.exit(0)   # episode.py: just the scene's length
 
 # ---- characters
 SPOT = {'apartment': (0.3, 0.15), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25), 'pizzeria': (-0.6, 0.75), 'supermarket': (0.45, 0.3),
@@ -195,6 +203,35 @@ for who, arm in ARM.items():
                              card=lambda k, w=who: card_png(k, w), sign=lambda k, w=who: sign_png(k, w)))
     EVENTS += [(who,) + e for e in ev]
 print('acting', {w: [(a, b, x) for a, b, x, _ in SPANS[w]] for w in SPANS}, 'events', [(e[0], e[1], e[2]) for e in EVENTS])
+
+# a slam needs something to land on: a small side table (with the pizza box on it) right under the fists, built for
+# the whole scene so it is already there in the establishing frames
+import sets as _S
+from mathutils import Matrix
+for who, sp in SPANS.items():
+    for a, b, act, n in sp:
+        if act != 'slam': continue
+        arm = ARM[who]; sc.frame_set(a + min(10, (b - a) // 2))
+        dg = bpy.context.evaluated_depsgraph_get(); pts = []
+        for hb in ('hand_l', 'hand_r'):
+            for o in props.hand_parts(arm, hb):
+                oe = o.evaluated_get(dg); pts += [oe.matrix_world @ Vector(c) for c in oe.bound_box]
+        if not pts: continue
+        ztop = min(p.z for p in pts) - 0.005; cx = sum(p.x for p in pts) / len(pts); cy = sum(p.y for p in pts) / len(pts)
+        rz = arm.rotation_euler.z; fw = (max(p.x for p in pts) - min(p.x for p in pts)) + 0.75
+        M = chars.mat; wood = bpy.data.materials.get('slamtable') or M('slamtable', (0.42, 0.26, 0.15), rough=0.7, bump=0.3)
+        top = _S.box('slam_table', (cx, cy, ztop - 0.03), (max(0.7, fw), 0.55, 0.06), wood, bevel=0.1, rot=(0, 0, rz))
+        legs = []
+        for dx in (-1, 1):
+            for dy in (-1, 1):
+                off = Matrix.Rotation(rz, 3, 'Z') @ Vector((dx * (max(0.7, fw) / 2 - 0.06), dy * 0.21, 0))
+                h_ = ztop - 0.06 - FZ
+                legs.append(_S.box('slam_leg', (cx + off.x, cy + off.y, FZ + h_ / 2), (0.06, 0.06, h_), wood, bevel=0.1, rot=(0, 0, rz)))
+        _S.group(top, legs)
+        off = Matrix.Rotation(rz, 3, 'Z') @ Vector((max(0.7, fw) / 2 - 0.24, 0.02, 0))
+        _S.pizza_box((cx + off.x, cy + off.y, ztop), math.degrees(rz) + 8)
+        print('slam table', who, 'line', n, 'top z', round(ztop - FZ, 2))
+        break
 
 # entrances: a speaker with "enter" jogs in from the side that has room (ray cast), facing the path, then turns
 for n, l in enumerate(lines):
@@ -603,6 +640,29 @@ def close(who, a, b, name):
 mid = (head_at(bix, F0) + head_at(bru, F0)) / 2
 
 
+def hook_shot(who, a, b, name):
+    """Frame 1 is already moving: a crash zoom (fast push-in that brakes in ~9 frames) onto the speaker of line 0,
+    ending chest-up (or full body for a physical act), then a slow drift in."""
+    arm = ARM[who]; h = head_at(arm, min(b, a + 8)); sgn = 1 if who == 'brutus' else -1
+    wide = LINE_ACT.get(0) in acting.WIDE
+    far = Vector((sgn * 1.0, -3.6, -0.15)); near = Vector((sgn * 0.45, -(2.3 if wide else 1.55), -0.05 if not wide else -0.3))
+    d = room_back(h.x + sgn * 0.6, h.y, h.z, 3.6) / 3.6; far *= max(0.55, d)
+    c0 = h + far; c1 = h + near; aim = h + Vector((0, 0, -0.45 if wide else -0.05))
+    c = shot(name, a, b, tuple(c0), tuple(c1 + (c1 - aim).normalized() * -0.12), tuple(aim), 28.0 if wide else 34.0, 2.6)
+    fc = [f for f in chars.fcurves(c.animation_data.action) if f.data_path == 'location']
+    for i, f in enumerate(fc):   # brake: most of the travel happens in the first 9 frames
+        f.keyframe_points.insert(a + 9, c1[i]); 
+        for kp in f.keyframe_points: kp.interpolation = 'SINE'; kp.easing = 'EASE_OUT'
+    c = fit(c, who, a, b) if wide else c
+    # the dolly alone barely reads in small rooms (no space behind the camera): the zoom does the crash. Lens opens at
+    # ~half the final focal length on frame 1 and slams to it in 8 frames (wider is always safe for framing)
+    L = c.data.lens; c.data.lens = max(12.0, L * 0.5); c.data.keyframe_insert('lens', frame=a)
+    c.data.lens = L; c.data.keyframe_insert('lens', frame=a + 8)
+    for f in chars.fcurves(c.data.animation_data.action):
+        for kp in f.keyframe_points: kp.interpolation = 'EXPO'; kp.easing = 'EASE_OUT'
+    return c
+
+
 def solo_shot(who, a, b, name, wide=False):
     """Talking to the lens (confessional / narration): frontal, chest-up (or knees-up when wide), slow push-in."""
     arm = ARM[who]; h = head_at(arm, (a + b) // 2); hs = blocky.SPEC[who]['head'] * blocky.K
@@ -613,6 +673,8 @@ for n, l in enumerate(lines):
     a = F0 if n == 0 else fr(l['t0']) - 3; b = (fr(lines[n + 1]['t0']) - 4) if n + 1 < len(lines) else F1
     if SOLO:
         cam = solo_shot(SOLO, a, b, f'solo_{n}', wide=n == 0 or LINE_ACT[n] in acting.WIDE)
+    elif n == 0 and not os.environ.get('NOHOOK'):
+        cam = hook_shot(l['who'], a, b, 'hook')
     elif n == 0:
         cx = sx - 0.35   # visual centre: Brutus is much wider than Bix
         # back off up to 4 m, but stay 0.35 m in front of whatever is behind the camera (small rooms), and keep the
@@ -655,6 +717,57 @@ if SOLO: solo_shot(SOLO, fr(last['t1']) + 2, F1, 'react')
 else: close(other, fr(last['t1']) + 2, F1, 'react')
 sc.camera = sorted(sc.timeline_markers, key=lambda m: m.frame)[0].camera
 
+# ---- whip pans: on chosen cuts the outgoing shot whips sideways in its last 4 frames and the incoming one lands from
+# the other side in its first 4 (motion blur on), like a fast camera swing between the two. Chosen by "cut": "whip"
+# on a line, and automatically on double takes / frights / shock reactions, at most one every 6 s.
+def _aim_shift(cam, f0, f1, off):
+    """Key the aim target so it is at its normal place at f0 and shifted by `off` at f1 (noise kept on top)."""
+    tg = cam.constraints[0].target; fcs = [f for f in chars.fcurves(tg.animation_data.action) if f.data_path == 'location']
+    base = {}
+    for f in fcs:
+        for m in f.modifiers: m.mute = True
+        base[f.array_index] = (f.evaluate(f0), f.evaluate(f1))
+        for m in f.modifiers: m.mute = False
+    for f in fcs:
+        b0, b1 = base[f.array_index]
+        f.keyframe_points.insert(f0, b0); kp = f.keyframe_points.insert(f1, b1 + off[f.array_index])
+        for k in f.keyframe_points:
+            if k.co.x in (f0, f1): k.interpolation = 'SINE'; k.easing = 'EASE_IN' if k.co.x == f0 and off.length else 'EASE_OUT'
+WHIPS = []
+if not SOLO:
+    mk = sorted([m for m in sc.timeline_markers if m.camera and not m.name.startswith(('ins_', 'gift_', 'back_'))], key=lambda m: m.frame)
+    last = -999
+    for prev_m, m in zip(mk, mk[1:]):
+        n_ = next((k for k, l in enumerate(lines) if abs(fr(l['t0']) - 3 - m.frame) <= 1), None)
+        if n_ is None: continue
+        l_ = lines[n_]; auto = LINE_ACT.get(n_) in ('double', 'fright') or l_['react_act'] in ('double', 'fright')
+        if not (l_['cut'] == 'whip' or auto) or m.frame - last < 6 * FPS or m.frame - prev_m.frame < 16: continue
+        A, B = prev_m.camera, m.camera
+        ra = A.matrix_world.to_3x3() @ Vector((1, 0, 0)); rb = B.matrix_world.to_3x3() @ Vector((1, 0, 0))
+        d = (B.constraints[0].target.location - A.constraints[0].target.location); sgn = 1 if d.dot(ra) >= 0 else -1
+        da = (A.constraints[0].target.location - A.location).length; db = (B.constraints[0].target.location - B.location).length
+        _aim_shift(A, m.frame - 4, m.frame - 1, ra * sgn * da * 0.9)                     # swing out toward the next subject
+        _aim_shift(B, m.frame + 4, m.frame, rb * -sgn * db * 0.9)                         # land from the other side
+        WHIPS.append(m.frame); last = m.frame
+    if WHIPS: sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5
+print('whips', WHIPS)
+
+# ---- thumbnail camera: extreme close-up of the speaker on the "thumb" line (never cut into the edit), at the peak of
+# the line's action, framing the face and the hand that holds the line's object
+THUMB = None
+for n, l in enumerate(lines):
+    if not l['thumb']: continue
+    arm = ARM[l['who']]; a = fr(l['t0']); b = fr(l['t1']); fpk = min(b, a + 14)
+    h = head_at(arm, fpk); hand = arm.matrix_world @ arm.pose.bones['hand_r'].head
+    aim = h * 0.75 + hand * 0.25 if (l['screen'] or LINE_ACT.get(n) in acting.PROP_OF or LINE_ACT.get(n) in ('spill', 'chips', 'sign', 'card', 'cash')) else h
+    sgn = 1 if l['who'] == 'brutus' else -1; dist = 1.25 if aim is not h else 0.95
+    cpos = aim + Vector((sgn * 0.3, -dist, 0.05))
+    cd = bpy.data.cameras.new('thumb'); cd.lens = 42; cd.dof.use_dof = True; cd.dof.aperture_fstop = 2.0
+    THUMB = bpy.data.objects.new('thumb', cd); sc.collection.objects.link(THUMB); THUMB.location = cpos
+    tg = bpy.data.objects.new('thumb_aim', None); sc.collection.objects.link(tg); tg.location = aim
+    THUMB.constraints.new('TRACK_TO').target = tg; cd.dof.focus_object = tg; THUMB['frame'] = fpk
+    print('thumb', l['who'], 'frame', fpk); break
+
 if os.environ.get('HEADDBG'):   # debug: world direction each head faces + camera position, at the given frames
     for f in map(int, os.environ['HEADDBG'].split(',')):
         sc.frame_set(f)
@@ -682,7 +795,9 @@ if os.environ.get('HEADDBG'):   # debug: world direction each head faces + camer
 
 if os.environ.get('QA'):
     import qa_scene
-    qa_scene.run([ARM[w] for w in CAST], range(F0, F1 + 1, int(os.environ.get('QASTEP', '3'))), os.path.join(OUT, 'qa.json'))
+    _qa = qa_scene.run([ARM[w] for w in CAST], range(F0, F1 + 1, int(os.environ.get('QASTEP', '3'))), os.path.join(OUT, 'qa.json'))
+    _bad = json.load(open(os.path.join(OUT, 'qa.json')))['errors']
+    if _bad and os.environ.get('QA_STRICT'): print('QA gate: FAILED,', len(_bad), 'errors'); sys.exit(3)   # CI: the run fails
     if os.environ['QA'] == 'only': sys.exit(0)
 
 sc.render.engine = 'CYCLES'; sc.cycles.samples = SPP; sc.cycles.use_denoising = True
@@ -694,6 +809,13 @@ import moods; MOOD = moods.apply(sc, os.environ.get('MOOD') or (SCN or {}).get('
 sc.frame_start, sc.frame_end = F0, F1
 if os.environ.get('RANGE'): sc.frame_start, sc.frame_end = map(int, os.environ['RANGE'].split(','))
 sc.render.filepath = os.path.join(OUT, 'f_'); sc.render.image_settings.file_format = 'PNG'
+if os.environ.get('THUMB') == 'only':
+    if THUMB is None: print('no thumb line'); sys.exit(0)
+    # camera-bound timeline markers override sc.camera at render time: drop them for the cover still
+    for m in list(sc.timeline_markers): sc.timeline_markers.remove(m)
+    sc.frame_set(THUMB['frame']); sc.camera = THUMB; sc.render.filepath = os.path.join(OUT, 'thumb.png')
+    bpy.ops.render.render(write_still=True)
+    import shutil; shutil.copy(os.path.join(OUT, 'thumb.png'), os.path.join(OUT, 'f_0001.png')); sys.exit(0)   # CI encodes f_*.png
 if os.environ.get('STILL'):
     for f in map(int, os.environ['STILL'].split(',')):
         sc.frame_set(f); sc.camera = [m.camera for m in sorted(sc.timeline_markers, key=lambda m: m.frame) if m.frame <= f][-1]
