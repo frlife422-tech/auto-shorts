@@ -485,13 +485,21 @@ def side_shot(who, a, b, name):
     from the side that has room, 55 degrees off the front, at hip height."""
     arm = ARM[who]; sc.frame_set(a); p = arm.matrix_world.translation.copy()
     fwd = arm.matrix_world.to_3x3() @ Vector((0, -1, 0)); fwd.z = 0; fwd.normalize(); side = Vector((-fwd.y, fwd.x, 0))
+    oth = ARM['bix' if who == 'brutus' else 'brutus']; po = oth.matrix_world.translation.copy(); po.z = 0
+    rad = 0.75 if oth is bru else 0.55   # the other body's half-width plus air: it must not stand in the sight line
+    def clear(dv, L):
+        q = Vector((p.x, p.y, 0)); e = q + dv * L; e.z = 0; u = e - q
+        t = max(0.0, min(1.0, (po - q).dot(u) / u.length_squared)); return (q + u * t - po).length > rad
     best = None
-    for sg in (1, -1):
-        d = (fwd * math.cos(math.radians(55)) + side * sg * math.sin(math.radians(55))).normalized()
-        free = _reach(p, p + d * 3.0, margin=0.35); room = (free - p).length
-        if best is None or room > best[0]: best = (room, d)
-    room, d = best
-    if room < 1.6: return mid_shot(who, a, b, name)
+    for ang in (55, 70, 40, 85):
+        for sg in (1, -1):
+            d = (fwd * math.cos(math.radians(ang)) + side * sg * math.sin(math.radians(ang))).normalized()
+            free = _reach(p, p + d * 3.0, margin=0.35); room = min(2.8, (free - p).length)
+            if room < 1.6 or not clear(d, room): continue
+            if best is None or room > best[0] + 0.05: best = (room, d)
+        if best: break
+    if best is None: return mid_shot(who, a, b, name)
+    room, d = best; print('side_shot', who, a, b, 'room', round(room, 2), 'dir', tuple(round(x, 2) for x in d))
     dist = min(2.8, room); c = p + d * dist + Vector((0, 0, FZ - p.z + 0.85))
     aim = Vector((p.x, p.y, FZ + 0.55)); lens = max(16.0, 26.0 * dist / 2.8)
     return fit(shot(name, a, b, tuple(c), tuple(c + (aim - c).normalized() * 0.08), tuple(aim), lens, 3.2), who, a, b)
