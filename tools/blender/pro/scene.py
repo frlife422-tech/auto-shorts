@@ -19,13 +19,17 @@ if SCN: IDX = list(SCN['lines'])
 SET = os.environ.get('SET') or (SCN or {}).get('set') or ep.get('set', 'apartment')
 
 # ---- timeline from the recorded lines
+def _loc_screen(sc_):
+    """Phone screens / signs / cards in the episode's language: "screen": {..., "pt": {"title": ..., "msgs": [...]}}."""
+    if not sc_: return sc_
+    base = {k: v for k, v in sc_.items() if k not in ('en', 'pt')}; base.update(sc_.get(LANG) or {}); return base
 lines, t = [], LEAD
 for i in IDX:
     L = ep['lines'][i]; vd = os.path.join(ROOT, os.environ.get('VOICES', 'voices'), EP, LANG); meta = json.load(open(os.path.join(vd, f'{i:03d}.json')))
     wav = os.path.join(vd, f'{i:03d}.wav')
     if not os.path.exists(wav): wav = os.path.join(vd, f'{i:03d}.mp3')
     lines.append(dict(i=i, who=L['who'], emo=L.get('emo', 'neutral'), react=L.get('react', 'neutral'), text=L[LANG],
-                      act=L.get('act'), then=L.get('then'), react_act=L.get('react_act'), screen=L.get('screen'), enter=L.get('enter'), move=L.get('move'),
+                      act=L.get('act'), then=L.get('then'), react_act=L.get('react_act'), screen=_loc_screen(L.get('screen')), enter=L.get('enter'), move=L.get('move'),
                       t0=t, t1=t + meta['duration'], words=meta['words'], wav=wav))
     t += meta['duration'] + GAP
 T = t - GAP + TAIL; F0, F1 = 1, int(math.ceil(T * FPS))

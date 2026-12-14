@@ -100,7 +100,15 @@
      "Back in 10 min.",
      "Rule 1: don't touch the app.",
      "Rule 2: keep Brutus AWAY from the dough."
-    ]
+    ],
+    "pt": {
+     "title": "Tony",
+     "msgs": [
+      "Volto em 10 min.",
+      "Regra 1: não mexe no app.",
+      "Regra 2: Brutus LONGE da massa."
+     ]
+    }
    }
   },
   {
@@ -126,7 +134,14 @@
     "msgs": [
      "1 pizza",
      "No dough. No sauce. No cheese."
-    ]
+    ],
+    "pt": {
+     "title": "Pedido novo #1",
+     "msgs": [
+      "1 pizza",
+      "Sem massa. Sem molho. Sem queijo."
+     ]
+    }
    }
   },
   {
@@ -204,7 +219,14 @@
     "msgs": [
      "Every order comes with BRUTUS",
      "He carries you home after 💪"
-    ]
+    ],
+    "pt": {
+     "title": "Pizzaria do Tony — post novo",
+     "msgs": [
+      "Todo pedido vem com o BRUTUS",
+      "Ele te leva pra casa no colo 💪"
+     ]
+    }
    }
   },
   {
@@ -228,7 +250,14 @@
     "msgs": [
      "Every order comes with BRUTUS",
      "He carries you home after 💪"
-    ]
+    ],
+    "pt": {
+     "title": "Pizzaria do Tony",
+     "msgs": [
+      "Todo pedido vem com o BRUTUS",
+      "Ele te leva pra casa no colo 💪"
+     ]
+    }
    },
    "punch": true,
    "mech": "reveal"
@@ -255,7 +284,13 @@
     "kind": "chat",
     "msgs": [
      "40 new orders"
-    ]
+    ],
+    "pt": {
+     "title": "Pedidos",
+     "msgs": [
+      "40 pedidos novos"
+     ]
+    }
    }
   },
   {
@@ -278,7 +313,13 @@
     "kind": "chat",
     "msgs": [
      "900 new orders 🔥"
-    ]
+    ],
+    "pt": {
+     "title": "Pedidos",
+     "msgs": [
+      "900 pedidos novos 🔥"
+     ]
+    }
    },
    "drop": true,
    "punch": true,
@@ -307,7 +348,14 @@
     "msgs": [
      "I'm back.",
      "Why is there a line around the block??"
-    ]
+    ],
+    "pt": {
+     "title": "Tony",
+     "msgs": [
+      "Voltei.",
+      "Por que tem fila dando a volta no quarteirão??"
+     ]
+    }
    }
   },
   {
@@ -329,7 +377,13 @@
     "title": "SOLD: 900",
     "msgs": [
      "MADE: 0"
-    ]
+    ],
+    "pt": {
+     "title": "VENDIDAS: 900",
+     "msgs": [
+      "FEITAS: 0"
+     ]
+    }
    },
    "punch": true,
    "mech": "visual"
@@ -357,7 +411,14 @@
     "msgs": [
      "Bix.",
      "You're FIRED."
-    ]
+    ],
+    "pt": {
+     "title": "Tony",
+     "msgs": [
+      "Bix.",
+      "Você tá DEMITIDO."
+     ]
+    }
    },
    "punch": true,
    "mech": "redefine"

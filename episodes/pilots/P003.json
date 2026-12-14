@@ -239,7 +239,14 @@
     "msgs": [
      "YES 94%",
      "NO 6%"
-    ]
+    ],
+    "pt": {
+     "title": "ENQUETE: agachar é sentar?",
+     "msgs": [
+      "SIM 94%",
+      "NÃO 6%"
+     ]
+    }
    },
    "punch": true,
    "mech": "visual"
@@ -294,7 +301,15 @@
      "Came by to visit!",
      "Sat on your couch. So soft!",
      "Taking her home 💕"
-    ]
+    ],
+    "pt": {
+     "title": "Vó",
+     "msgs": [
+      "Passei aí pra visitar!",
+      "Sentei no seu sofá. Que macio!",
+      "Vou levar ele pra casa 💕"
+     ]
+    }
    }
   },
   {

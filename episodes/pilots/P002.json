@@ -126,7 +126,14 @@
     "msgs": [
      "1 large pizza",
      "Paid with: BRUTUS' CARD 💳"
-    ]
+    ],
+    "pt": {
+     "title": "Pedido confirmado",
+     "msgs": [
+      "1 pizza grande",
+      "Pago com: CARTÃO DO BRUTUS 💳"
+     ]
+    }
    },
    "punch": true,
    "mech": "reveal"
@@ -160,7 +167,13 @@
     "title": "EXHIBIT A",
     "msgs": [
      "1 crumb (pillow)"
-    ]
+    ],
+    "pt": {
+     "title": "PROVA A",
+     "msgs": [
+      "1 farelo (travesseiro)"
+     ]
+    }
    }
   },
   {
@@ -221,7 +234,13 @@
     "kind": "video",
     "msgs": [
      "motion detected"
-    ]
+    ],
+    "pt": {
+     "title": "CÂMERA DA COZINHA 3:07",
+     "msgs": [
+      "movimento detectado"
+     ]
+    }
    }
   },
   {
