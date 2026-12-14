@@ -236,8 +236,23 @@ def run(arms, frames, out_json=None, cameras=None):
             if pt.y > 1.0: warn.append(f'frame {f}: {a.name} head cut at the top ({cam.name})')
             if p.x < 0.08 or p.x > 0.92: warn.append(f'frame {f}: {a.name} face at the frame edge ({cam.name})')
             v = head - cp; hit, loc, nrm, idx, ob, _ = sc.ray_cast(dg, cp, v.normalized(), distance=v.length - 0.15)
-            if hit and ob not in char_objs: warn.append(f'frame {f}: {a.name} face hidden behind "{ob.name}" ({cam.name})')
-        if seen == 0 and not cam.name.startswith(('ins_', 'gift_')): err.append(f'frame {f}: no face in frame ({cam.name})')   # inserts show props
+            if hit and ob not in char_objs: warn.append(f'frame {f}: {a.name} face hidden behind "{ob.name}" ({cam.name})'); seen -= 1
+            elif hit and ob is not a and ob.parent is not a:   # the other character stands between the lens and this face
+                seen -= 1
+        # a body right in front of the lens: sample the frame, flag a shot where one character covers most of it up close
+        if not cam.name.startswith(('ins_', 'gift_')):
+            from bpy_extras.object_utils import world_to_camera_view as _w2c
+            fr_ = cam.data.view_frame(scene=sc); M = cam.matrix_world; near = {}
+            for i in range(5):
+                for j in range(5):
+                    u, w = (i + 0.5) / 5, (j + 0.5) / 5
+                    p_ = fr_[2].lerp(fr_[1], u).lerp(fr_[3].lerp(fr_[0], u), w)   # corner order: TR, BR, BL, TL
+                    dv = (M @ p_ - cp).normalized(); hit, loc, _, _, ob, _ = sc.ray_cast(dg, cp, dv, distance=1.2)
+                    if hit and ob in char_objs:
+                        own = ob if ob in arms else ob.parent; near[own.name] = near.get(own.name, 0) + 1
+            for nm, k in near.items():
+                if k >= 15: err.append(f'frame {f}: {nm} fills the frame from less than 1.2 m ({k}/25 samples, {cam.name})')
+        if seen == 0 and not cam.name.startswith(('ins_', 'gift_')): err.append(f'frame {f}: no unobstructed face in frame ({cam.name})')   # inserts show props
     sc.frame_set(cur)
     # collapse repeats ("frame 12: X" ... "frame 40: X" -> one line with the frames)
     def collapse(lines):
