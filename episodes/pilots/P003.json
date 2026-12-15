@@ -90,7 +90,10 @@
    "card": {
     "en": "HOUR 10",
     "pt": "HORA 10"
-   }
+   },
+   "hide": [
+    "sofa"
+   ]
   }
  ],
  "lines": [
@@ -117,7 +120,11 @@
    "react": "neutral",
    "act": "point",
    "en": "First one to sit loses. Winner gets Sofia.",
-   "pt": "Quem sentar primeiro perde. Quem ganhar fica com a Sofia."
+   "pt": "Quem sentar primeiro perde. Quem ganhar fica com a Sofia.",
+   "insert": {
+    "obj": "sofa",
+    "word": "Sofia"
+   }
   },
   {
    "who": "bix",

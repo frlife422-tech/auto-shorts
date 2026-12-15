@@ -635,13 +635,27 @@ def perform(arm, clips, spans, other, prep, F1, kit):
                 props.burst(f'{arm.name}{a}_{j}', top, f0, kit['dir'], 'bills', n=18, up=1.2, spread=1.1, seed=a + j)
             continue
         if act in ('chips', 'spill'):   # bag held in both hands; 'spill' bursts it at the start
-            bag = props.chips(f'{arm.name}{a}', kit['dir'], scale=0.9)
+            lab = (kit.get('label') or (lambda k_: None))(k)   # the line's "label": a FLOUR / FARINHA sack instead of chips
+            fl = act == 'spill' and bool(lab) and lab.upper() in ('FLOUR', 'FARINHA', 'TRIGO')
+            bag = props.flour(f'{arm.name}{a}', kit['dir'], scale=0.95, label=lab.upper()) if fl else props.chips(f'{arm.name}{a}', kit['dir'], scale=0.9)
             pa = pose_action(arm, f'{act}{a}', P_hold, lock=TORSO, half=bag.dimensions.x / 2)
             _strip(t_, f'{act}{a}', a - 4, pa, L + 8, blend=6, repeat=L + 8)
             place(arm, pa, 'upright2', bag); props.show(bag, [(a + 2, b - 2)])
             if act == 'spill':
                 bpy.context.scene.frame_set(a + 8)
-                props.burst(f'{arm.name}{a}_chips', bag.matrix_world.translation + Vector((0, 0, 0.15)), a + 8, kind='chips', n=26, up=1.8, spread=1.2, seed=a)
+                c_ = bag.matrix_world.translation + Vector((0, 0, 0.15))
+                if fl:   # find the ceiling over the sack (a ray straight up) so the cloud stops there and leaves a splat
+                    sc_ = bpy.context.scene; dg_ = bpy.context.evaluated_depsgraph_get(); o_ = c_.copy(); ceil_ = None
+                    for _i in range(12):
+                        hit, loc, nrm, _, ob_, _ = sc_.ray_cast(dg_, o_, Vector((0, 0, 1)), distance=6.0)
+                        if not hit: break
+                        if nrm.z < -0.5 and not ob_.get('prop') and ob_.parent is None and ob_.type == 'MESH' and loc.z > c_.z + 1.0:
+                            ceil_ = loc.z; break
+                        o_ = loc + Vector((0, 0, 0.01))
+                    print('flour burst at', a + 8, 'ceiling', ceil_ and round(ceil_, 2))
+                    props.flour_burst(f'{arm.name}{a}_flour', c_, a + 8, seed=a, ceiling=ceil_)
+                else:
+                    props.burst(f'{arm.name}{a}_chips', c_, a + 8, kind='chips', n=26, up=1.8, spread=1.2, seed=a)
             continue
         # authored poses (+ props)
         if act == 'point':

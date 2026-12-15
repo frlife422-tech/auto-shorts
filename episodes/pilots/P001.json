@@ -173,7 +173,8 @@
    "act": "pickup",
    "en": "Fine. I'll make the dough myself. Rule two is more of a suggestion.",
    "pt": "Tranquilo. Eu mesmo faço a massa. A regra dois é mais uma sugestão.",
-   "react_act": "no"
+   "react_act": "no",
+   "obj": "flour"
   },
   {
    "who": "brutus",
@@ -208,7 +209,15 @@
    "en": "The flour went to a better place. The ceiling.",
    "pt": "A farinha foi pra um lugar melhor. O teto.",
    "punch": true,
-   "mech": "misdirect"
+   "mech": "misdirect",
+   "insert": {
+    "obj": "flour_splat",
+    "word": {
+     "en": "ceiling",
+     "pt": "teto"
+    },
+    "view": "up"
+   }
   },
   {
    "who": "bix",

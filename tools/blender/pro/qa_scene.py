@@ -112,20 +112,25 @@ def check_self(arms, frames, err, warn):
             if n('th_l', 'th_r') > 10: err.append(f"frame {f}: {a.name}'s legs pass through each other")
 
 
-def check_floor(arms, frames, err, char_objs):
-    """No body part below the floor it stands / lies on (2 cm tolerance)."""
+def check_floor(arms, frames, err, char_objs, lying=()):
+    """No body part below the floor under IT (2 cm tolerance): measured under each part's lowest point, not under the
+    character's root, because a body lying down spans 1+ m (a curb, a rug edge, a step under the head).
+    lying = [(arm name, f0, f1)]: frames where the body rests on the ground: it must also touch it (no hovering)."""
     sc = bpy.context.scene
     for f in frames:
         sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
         for a in arms:
-            worst = (0.0, None)
+            worst = (0.0, None); touch = 9.0
             for o in _parts(a):
                 _, vs = _bvh([o], dg)
                 if not vs: continue
-                lo = min(vs, key=lambda v: v.z); r = a.matrix_world.translation
-                fl = chars.floor_height(r.x, r.y, char_objs, top=r.z + 0.3)   # the floor the character stands on
+                lo = min(vs, key=lambda v: v.z)
+                fl = chars.floor_height(lo.x, lo.y, char_objs, top=lo.z + 0.25)   # the floor right under this part
                 if lo.z - fl < worst[0]: worst = (lo.z - fl, o.name)
+                touch = min(touch, lo.z - fl)
             if worst[0] < -0.02: err.append(f'frame {f}: {a.name} goes {-worst[0] * 100:.0f} cm through the floor ({worst[1]})')
+            if any(n == a.name and f0 <= f <= f1 for n, f0, f1 in lying) and touch > 0.04:
+                err.append(f'frame {f}: {a.name} lies {touch * 100:.0f} cm above the floor (floats)')
 
 
 def check_props(frames, err, warn, arms):
@@ -173,7 +178,7 @@ def check_resting(objs, err, warn, char_objs):
     return out
 
 
-def run(arms, frames, out_json=None, cameras=None):
+def run(arms, frames, out_json=None, cameras=None, lying=()):
     sc = bpy.context.scene; cur = sc.frame_current; err, warn = [], []
     char_objs = {o for a in arms for o in [a] + list(a.children)}
     set_objs = [o for o in sc.objects if o.type == 'MESH' and o not in char_objs and not o.hide_render and not o.name.startswith(FLOORISH) and not o.get('debris') and not _is_prop(o)]
@@ -212,7 +217,7 @@ def run(arms, frames, out_json=None, cameras=None):
                 elif n > 3: warn.append(f'frame {f}: {nm} grazes "{o.name}" ({n} face pairs)')
     # --- held props and resting objects
     check_grips(arms, frames, err, warn)
-    check_self(arms, frames, err, warn); check_floor(arms, frames, err, char_objs); check_props(frames, err, warn, arms)
+    check_self(arms, frames, err, warn); check_floor(arms, frames, err, char_objs, lying); check_props(frames, err, warn, arms)
     sc.frame_set(frames[0]); check_resting(loose_objs, err, warn, char_objs)
     # --- cameras and framing
     marks = sorted(sc.timeline_markers, key=lambda m: m.frame)

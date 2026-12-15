@@ -138,6 +138,21 @@ for who, arm in ARM.items():
 
 # ---- set, grounding, light rig
 SETSP = getattr(sets, SET)(); sets.settle()   # loose items drop onto the surfaces under them
+# a scene's "hide": set pieces that are gone in this scene (the couch grandma took home). What is left is the mark it
+# leaves: a cleaner, lighter patch of floor with four dents where the feet stood
+from mathutils import Vector
+for _h in (SCN or {}).get('hide', []):
+    for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.lower().startswith(_h.lower()) and o.parent is None]:
+        dg_ = bpy.context.evaluated_depsgraph_get(); oe = o.evaluated_get(dg_); P_ = [oe.matrix_world @ Vector(c) for c in oe.bound_box]
+        x0_, x1_ = min(p.x for p in P_), max(p.x for p in P_); y0_, y1_ = min(p.y for p in P_), max(p.y for p in P_); z0_ = min(p.z for p in P_)
+        for ch in list(o.children_recursive) + [o]: bpy.data.objects.remove(ch, do_unlink=True)
+        pm = chars.mat(f'gone_{_h}', (0.78, 0.7, 0.58), rough=0.6)
+        pm.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.3
+        sets.box(f'gone_{_h}_mark', ((x0_ + x1_) / 2, (y0_ + y1_) / 2, z0_ + 0.0015), (x1_ - x0_ - 0.06, y1_ - y0_ - 0.06, 0.002), pm, bevel=0)
+        dm = chars.mat(f'gone_{_h}_dent', (0.12, 0.09, 0.07), rough=0.8)
+        for gx in (x0_ + 0.12, x1_ - 0.12):
+            for gy in (y0_ + 0.12, y1_ - 0.12): sets.box(f'gone_{_h}_dent', (gx, gy, z0_ + 0.002), (0.07, 0.07, 0.003), dm, bevel=0)
+        print('hidden for this scene:', _h, 'footprint', round(x1_ - x0_, 2), 'x', round(y1_ - y0_, 2))
 # clear loose furniture between the cameras and the actors (a chair in front of Bix in the two-shot); walls, floor,
 # counters, hanging lamps stay: only meshes that are small, low and inside the staging corridor go
 from mathutils import Vector
@@ -246,13 +261,18 @@ def sign_png(k, who):
     return props.sign_png(os.path.join(KIT_DIR, f'sign_{who}_{k}.png'), sc_.get('title', '$0.00'), (sc_.get('msgs') or [''])[0])
 
 
+def _loc_label(lb):   # "label": {"en": ..., "pt": ...} or a plain string
+    return (lb.get(LANG) or lb.get('en')) if isinstance(lb, dict) else lb
+
+
 EVENTS = []
 for who, arm in ARM.items():
     sp = sorted(SPANS[who])
     SPANS[who] = sp
     ev = acting.perform(arm, clips, [(a, b, act) for a, b, act, _ in sp], ARM['bix' if who == 'brutus' else 'brutus'], blocky.prep, F1,
                         dict(screen=lambda k, w=who: screen_png(k, w), plan=PLAN, dir=KIT_DIR,
-                             card=lambda k, w=who: card_png(k, w), sign=lambda k, w=who: sign_png(k, w)))
+                             card=lambda k, w=who: card_png(k, w), sign=lambda k, w=who: sign_png(k, w),
+                             label=lambda k, w=who: _loc_label(ep['lines'][lines[SPANS[w][k][3]]['i']].get('label'))))
     EVENTS += [(who,) + e for e in ev]
 print('acting', {w: [(a, b, x) for a, b, x, _ in SPANS[w]] for w in SPANS}, 'events', [(e[0], e[1], e[2]) for e in EVENTS])
 
@@ -541,6 +561,8 @@ floor_lock([bix, bru])
 def _mk_obj(kind, nm):
     if kind == 'wallet': return props.wallet(nm), 0.02
     if kind == 'pizza': return sets.pizza_box((0, 0, 0)), 0.03
+    if kind == 'flour':
+        o_ = props.flour(nm, KIT_DIR, scale=0.95, label=(_loc_label({'en': 'FLOUR', 'pt': 'FARINHA'}))); return o_, o_.dimensions.z / 2
     return props.soda(nm), 0.09 * blocky.K
 def _hand(arm, f):
     sc.frame_set(f); return arm.matrix_world @ props.hand_center(arm, 'r')
@@ -859,6 +881,41 @@ for n, l in enumerate(lines):
             i0 = ea + 2; i1 = min(eb, ea + 30); insert_gift(who, i0, i1, f'gift_{n}')
         else: continue
         if i1 < b - 6: sc.timeline_markers.new(f'back_{n}', frame=i1).camera = cam
+# ---- "insert": {"obj": "sofa", "word": "Sofia"}: a quick close on a set piece the moment a word is said (a name
+# given to the couch), slow push-in, shallow focus, a warm pink kiss of light on it only during the insert
+import re as _re
+for n, l in enumerate(lines):
+    ins = ep['lines'][l['i']].get('insert')
+    if not ins: continue
+    a = fr(l['t0']); b = fr(l['t1']); wd = ins.get('word', ''); wd = wd.get(LANG, '') if isinstance(wd, dict) else wd
+    want = _re.sub(r'\W', '', wd).lower()
+    w_ = next((w for w in l['words'] if _re.sub(r'\W', '', w['text']).lower() == want), None)
+    obs = [o for o in bpy.data.objects if o.type == 'MESH' and ins['obj'].lower() in o.name.lower() and (o.parent is None or o.parent.type != 'MESH')]
+    if not obs or not w_: print('insert: no', ins['obj'] if not obs else 'word ' + want, 'on line', n); continue
+    o = obs[0]; dg_ = bpy.context.evaluated_depsgraph_get(); oe = o.evaluated_get(dg_); P_ = [oe.matrix_world @ Vector(c) for c in oe.bound_box]
+    c_ = sum(P_, Vector()) / 8; half = max(max(p.x for p in P_) - min(p.x for p in P_), max(p.y for p in P_) - min(p.y for p in P_)) / 2
+    fwd_ = o.matrix_world.to_3x3() @ Vector((0, -1, 0)); fwd_.z = 0; fwd_.normalize(); side_ = Vector((-fwd_.y, fwd_.x, 0))
+    i0 = max(a + 1, fr(l['t0'] + w_['start']) - 1); i1 = i0 + int(ins.get('frames', 26))
+    # a CLOSE: the middle of the piece (a seat cushion of the couch), ~1.3 m off its front, never the whole thing
+    D = min(0.62 * half / (10.125 / 26) + 0.4, 1.3 + half * 0.3); aim_ = c_ + Vector((0, 0, 0.05))
+    c0 = aim_ + fwd_ * D + side_ * D * 0.25 + Vector((0, 0, 0.35))
+    # nothing between the lens and the piece on any frame of the insert (an actor's arm, a lamp): pull in until clear
+    for f_ in range(i0, i0 + int(ins.get('frames', 26)) + 1, 3):
+        sc.frame_set(f_); dg_ = bpy.context.evaluated_depsgraph_get(); d_ = c0 - aim_
+        hit, loc, _n, _i, ob_, _m = sc.ray_cast(dg_, aim_ + d_.normalized() * (half * 0.6), d_.normalized(), distance=d_.length)
+        if hit and ob_ is not o and ob_.parent is not o: c0 = loc - d_.normalized() * 0.2
+    c1 = aim_ + (c0 - aim_) * 0.8
+    if ins.get('view') == 'up':   # a thing on the ceiling: from head height, looking up at it, a bit to the front
+        sc.frame_set(fr(l['t0'])); h_ = head_at(ARM[l['who']], fr(l['t0']))
+        c0 = Vector((h_.x + 0.4, h_.y - 2.2, h_.z - 0.25)); c1 = c0 + (aim_ - c0) * 0.15   # the speaker's head low in frame
+    cam_ = [m.camera for m in sorted(sc.timeline_markers, key=lambda m: m.frame) if m.frame <= i0][-1]
+    shot(f'obj_{n}', i0, i1, tuple(c0), tuple(c1), tuple(aim_), 18.0 if ins.get('view') == 'up' else 26.0, 2.2 if ins.get('view') != 'up' else 5.6)
+    if i1 < (fr(lines[n + 1]['t0']) if n + 1 < len(lines) else F1) - 4: sc.timeline_markers.new(f'objback_{n}', frame=i1).camera = cam_
+    ld = bpy.data.lights.new(f'obj_{n}_glow', 'AREA'); ld.size = 1.2; ld.color = (1.0, 0.55, 0.7); lo = bpy.data.objects.new(f'obj_{n}_glow', ld)
+    sc.collection.objects.link(lo); lo.location = c0 + Vector((0, 0, 0.6)); lo.rotation_euler = (aim_ - lo.location).to_track_quat('-Z', 'Y').to_euler()
+    for f_, e_ in ((i0 - 1, 0.0), (i0 + 3, 160.0), (i1 - 3, 160.0), (i1 + 1, 0.0)): ld.energy = e_; ld.keyframe_insert('energy', frame=f_)
+    print('insert', ins['obj'], 'on', repr(w_['text']), 'frames', i0, i1)
+
 last = lines[-1]; other = 'bix' if last['who'] == 'brutus' else 'brutus'
 if SOLO: solo_shot(SOLO, fr(last['t1']) + 2, F1, 'react')
 elif CARSET: car_single(other, fr(last['t1']) + 2, F1, 'react')
@@ -906,6 +963,7 @@ THUMB = None
 for n, l in enumerate(lines):
     if not l['thumb']: continue
     arm = ARM[l['who']]; a = fr(l['t0']); b = fr(l['t1']); fpk = min(b, a + 14)
+    if LINE_ACT.get(n) == 'spill': fpk = min(b, a + 24)   # the burst (a+8) has bloomed around the face by then
     h = head_at(arm, fpk); hand = arm.matrix_world @ arm.pose.bones['hand_r'].head
     aim = h * 0.75 + hand * 0.25 if (l['screen'] or LINE_ACT.get(n) in acting.PROP_OF or LINE_ACT.get(n) in ('spill', 'chips', 'sign', 'card', 'cash')) else h
     # the cover title covers the top ~40 % of the image: aim above the head so the face sits in the lower half, the
@@ -915,11 +973,12 @@ for n, l in enumerate(lines):
     if CARSET: fwd = Vector((-(1 if arm.location.x > 0 else -1) * 0.5, sets.CAR['dash_y'] + 0.06, 0)) - Vector((h.x, h.y, 0)); fwd.normalize()
     side = Vector((-fwd.y, fwd.x, 0)); hs = blocky.SPEC[l['who']]['head'] * blocky.K
     dist = 1.55 if aim is not h else 1.3
+    if LINE_ACT.get(n) == 'spill': dist = 2.1   # wider: the burst around the face is the picture
     cpos = aim + fwd * dist + side * 0.22 + Vector((0, 0, 0.1))
     cd = bpy.data.cameras.new('thumb'); cd.lens = 38; cd.dof.use_dof = True; cd.dof.aperture_fstop = 4.0
     THUMB = bpy.data.objects.new('thumb', cd); sc.collection.objects.link(THUMB); THUMB.location = cpos
     tg = bpy.data.objects.new('thumb_aim', None); sc.collection.objects.link(tg); tg.location = aim + Vector((0, 0, hs * 0.55))
-    THUMB.constraints.new('TRACK_TO').target = tg; cd.dof.focus_distance = max(0.3, dist - hs * 0.5); THUMB['frame'] = fpk
+    THUMB.constraints.new('TRACK_TO').target = tg; cd.dof.focus_distance = max(0.3, dist - hs * 0.5); THUMB['frame'] = fpk; THUMB['who'] = l['who']
     print('thumb', l['who'], 'frame', fpk); break
 
 if os.environ.get('HEADDBG'):   # debug: world direction each head faces + camera position, at the given frames
@@ -949,7 +1008,13 @@ if os.environ.get('HEADDBG'):   # debug: world direction each head faces + camer
 
 if os.environ.get('QA'):
     import qa_scene
-    _qa = qa_scene.run([ARM[w] for w in CAST], range(F0, F1 + 1, int(os.environ.get('QASTEP', '3'))), os.path.join(OUT, 'qa.json'))
+    # falls / lying down get every frame checked (the body is closest to the floor and the set there); "lying" = the
+    # second half of a flop / faceplant / trip span, when the body rests on the ground
+    _fall = [(ARM[w].name, a, b, act) for w in CAST for a, b, act, _ in SPANS[w] if act in ('flop', 'faceplant', 'trip', 'stumble')]
+    _fr = sorted(set(range(F0, F1 + 1, int(os.environ.get('QASTEP', '3')))) | {f for _, a, b, _x in _fall for f in range(a, b + 1)})
+    _lie = [(nm, a + (b - a) // 2, b - 6) for nm, a, b, act in _fall if act in ('flop', 'faceplant')]
+    print('QA frames', len(_fr), 'falls', _fall, 'lying', _lie)
+    _qa = qa_scene.run([ARM[w] for w in CAST], _fr, os.path.join(OUT, 'qa.json'), lying=_lie)
     _bad = json.load(open(os.path.join(OUT, 'qa.json')))['errors']
     if _bad and os.environ.get('QA_STRICT'): print('QA gate: FAILED,', len(_bad), 'errors'); sys.exit(3)   # CI: the run fails
     if os.environ['QA'] == 'only': sys.exit(0)
@@ -969,6 +1034,35 @@ if os.environ.get('THUMB') == 'only':
     for m in list(sc.timeline_markers): sc.timeline_markers.remove(m)
     sc.render.use_motion_blur = False   # the cover is a crisp still
     sc.frame_set(THUMB['frame']); sc.camera = THUMB; sc.render.filepath = os.path.join(OUT, 'thumb.png')
+    # the face must read on the cover: flying debris (flour, chips, bills) between the lens and the face is left out
+    # of this one still (the episode keeps it). Face = the head box projected, padded; "between" = nearer than the face
+    from bpy_extras.object_utils import world_to_camera_view as _w2c
+    dg_ = bpy.context.evaluated_depsgraph_get(); _who = THUMB['who']; _arm = ARM[_who]
+    _hd = head_at(_arm, THUMB['frame']); _hs = blocky.SPEC[_who]['head'] * blocky.K
+    # the face core (eyes, brows, mouth): debris may frame the head, never sit on the features
+    _fc = _hd + Vector((0, 0, _hs * 0.5))   # the Head bone starts at the neck: the face centre is half a head above
+    _pts = [_w2c(sc, THUMB, _fc + Vector((dx, dy, dz)) * _hs * 0.5) for dx in (-1, 1) for dy in (-1, 1) for dz in (-0.9, 0.8)]
+    _x0, _x1 = min(p.x for p in _pts) - 0.01, max(p.x for p in _pts) + 0.01; _y0, _y1 = min(p.y for p in _pts) - 0.01, max(p.y for p in _pts) + 0.01
+    _keep = [(_x0, _x1, _y0, _y1, min(p.z for p in _pts))]
+    # ... and the object in the hand (the flour sack, the phone): a held prop near the hand, visible on that frame
+    _hand = _arm.matrix_world @ _arm.pose.bones['hand_r'].head
+    for o in sc.objects:
+        if o.type != 'MESH' or not o.get('prop') or o.get('debris') or o.hide_render or (o.parent and o.parent.type == 'MESH'): continue
+        oe = o.evaluated_get(dg_); P_ = [oe.matrix_world @ Vector(c) for c in oe.bound_box]
+        if ((sum(P_, Vector()) / 8) - _hand).length > 0.5: continue
+        cs = [_w2c(sc, THUMB, p) for p in P_]
+        _keep.append((min(c.x for c in cs), max(c.x for c in cs), min(c.y for c in cs), max(c.y for c in cs), min(c.z for c in cs)))
+    _hid = 0
+    for o in sc.objects:
+        if not o.get('debris') or o.hide_render: continue
+        oe = o.evaluated_get(dg_); cs = [_w2c(sc, THUMB, oe.matrix_world @ Vector(c)) for c in oe.bound_box]
+        if any(min(c.x for c in cs) < x1 and max(c.x for c in cs) > x0 and min(c.y for c in cs) < y1 and max(c.y for c in cs) > y0 and min(c.z for c in cs) < d
+               for x0, x1, y0, y1, d in _keep):
+            if o.animation_data and o.animation_data.action:   # show() keys hide_render: mute it or the key wins at render
+                for fc in chars.fcurves(o.animation_data.action):
+                    if fc.data_path == 'hide_render': fc.mute = True
+            o.hide_render = True; _hid += 1
+    print('thumb: debris kept off the face', _hid)
     bpy.ops.render.render(write_still=True)
     import shutil; shutil.copy(os.path.join(OUT, 'thumb.png'), os.path.join(OUT, 'f_0001.png')); sys.exit(0)   # CI encodes f_*.png
 DBGS = []

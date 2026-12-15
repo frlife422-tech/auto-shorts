@@ -33,8 +33,11 @@ MAX_GAP = {"pt": {"bix": 0.22}}
 DEFAULT_MAX_GAP = 0.25
 # default performance tag per emotion (a line can override it with "tag", or "" for none)
 EMO_TAGS = {
-    "bix": {"happy": "[excited]", "angry": "[annoyed]", "shocked": "[surprised]", "sad": "[sighs]", "neutral": ""},
-    "brutus": {"happy": "[excited]", "angry": "[shouting]", "shocked": "[shocked]", "sad": "[sad]", "neutral": ""},
+    "bix": {"happy": "[excited]", "angry": "[annoyed]", "shocked": "[surprised]", "sad": "[sighs]", "neutral": "",
+            "tired": "[deadpan]", "smug": "[sarcastic]", "scheming": "[mischievously]", "panic": "[nervous]",
+            "shock_x": "[surprised]", "suspicious": "[curious]"},
+    "brutus": {"happy": "[excited]", "angry": "[shouting]", "shocked": "[shocked]", "sad": "[sad]", "neutral": "",
+               "rage": "[shouting]", "shock_x": "[shocked]", "panic": "[panicked]", "suspicious": "[dramatic]", "smug": "[proud]"},
 }
 
 

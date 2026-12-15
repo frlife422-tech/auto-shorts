@@ -1,0 +1,24 @@
+P001_en_qa0 SCENE=0 QA=only QA_STRICT=1 python3 scene.py -- $OUT P001 en 0 100 16
+P001_en_qa1 SCENE=1 QA=only QA_STRICT=1 python3 scene.py -- $OUT P001 en 0 100 16
+P001_en_thumb SCENE=1 THUMB=only python3 scene.py -- $OUT P001 en 0 100 64
+P001_pt_qa0 SCENE=0 QA=only QA_STRICT=1 python3 scene.py -- $OUT P001 pt 0 100 16
+P001_pt_qa1 SCENE=1 QA=only QA_STRICT=1 python3 scene.py -- $OUT P001 pt 0 100 16
+P001_pt_thumb SCENE=1 THUMB=only python3 scene.py -- $OUT P001 pt 0 100 64
+P002_en_qa0 SCENE=0 QA=only QA_STRICT=1 python3 scene.py -- $OUT P002 en 0 100 16
+P002_en_qa1 SCENE=1 QA=only QA_STRICT=1 python3 scene.py -- $OUT P002 en 0 100 16
+P002_en_qa2 SCENE=2 QA=only QA_STRICT=1 python3 scene.py -- $OUT P002 en 0 100 16
+P002_en_thumb SCENE=2 THUMB=only python3 scene.py -- $OUT P002 en 0 100 64
+P002_pt_qa0 SCENE=0 QA=only QA_STRICT=1 python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_qa1 SCENE=1 QA=only QA_STRICT=1 python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_qa2 SCENE=2 QA=only QA_STRICT=1 python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_thumb SCENE=2 THUMB=only python3 scene.py -- $OUT P002 pt 0 100 64
+P003_en_qa0 SCENE=0 QA=only QA_STRICT=1 python3 scene.py -- $OUT P003 en 0 100 16
+P003_en_qa1 SCENE=1 QA=only QA_STRICT=1 python3 scene.py -- $OUT P003 en 0 100 16
+P003_en_qa2 SCENE=2 QA=only QA_STRICT=1 python3 scene.py -- $OUT P003 en 0 100 16
+P003_en_qa3 SCENE=3 QA=only QA_STRICT=1 python3 scene.py -- $OUT P003 en 0 100 16
+P003_en_thumb SCENE=3 THUMB=only python3 scene.py -- $OUT P003 en 0 100 64
+P003_pt_qa0 SCENE=0 QA=only QA_STRICT=1 python3 scene.py -- $OUT P003 pt 0 100 16
+P003_pt_qa1 SCENE=1 QA=only QA_STRICT=1 python3 scene.py -- $OUT P003 pt 0 100 16
+P003_pt_qa2 SCENE=2 QA=only QA_STRICT=1 python3 scene.py -- $OUT P003 pt 0 100 16
+P003_pt_qa3 SCENE=3 QA=only QA_STRICT=1 python3 scene.py -- $OUT P003 pt 0 100 16
+P003_pt_thumb SCENE=3 THUMB=only python3 scene.py -- $OUT P003 pt 0 100 64

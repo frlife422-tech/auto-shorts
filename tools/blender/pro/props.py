@@ -527,6 +527,75 @@ def chips(name, kit_dir, scale=1.0, label='CRUNCHO'):
 
 
 
+
+def flour(name, kit_dir, scale=1.0, label='FLOUR'):
+    """Upright kraft-paper flour sack (+Z up), folded top, the print (name + a wheat ear) faces -Y like chips()."""
+    k = blocky.K * scale; W, D, H = 0.24 * k, 0.12 * k, 0.32 * k
+    p = os.path.join(kit_dir, f'flour_{label}.png')
+    if not os.path.exists(p):
+        im = Image.new('RGB', (440, 600), (226, 208, 170)); d = ImageDraw.Draw(im)
+        d.rectangle((24, 24, 416, 576), outline=(150, 40, 30), width=10)
+        f = _font(96 if len(label) <= 5 else 78); tw = d.textlength(label, font=f)
+        d.text(((440 - tw) / 2, 60), label, font=f, fill=(150, 40, 30))
+        cx = 220   # wheat ear: stalk + grains in pairs
+        d.line((cx, 520, cx, 250), fill=(176, 120, 40), width=10)
+        for j in range(6):
+            y = 280 + j * 38
+            for sgn in (-1, 1): d.ellipse((cx + sgn * 26 - 22, y - 16, cx + sgn * 26 + 22, y + 16), fill=(200, 150, 50))
+        d.ellipse((cx - 18, 236, cx + 18, 276), fill=(200, 150, 50)); d.text((150, 535), '5 kg', font=_font(40), fill=(120, 90, 60))
+        im.save(p)
+    paper = pmat('kraft', (0.82, 0.72, 0.55), 'paper')
+    bag = box(f'{name}_flour', (W, D, H), (0, 0, 0), paper, bevel=0.012)
+    box(f'{name}_flour_fold', (W * 0.98, D * 0.55, 0.05 * k), (0, 0, H / 2 + 0.02 * k), paper, bevel=0.006, parent=bag)
+    plane(f'{name}_flour_print', W * 0.88, H * 0.82, (0, -D / 2 - 0.003, -0.01 * k), (math.pi / 2, 0, 0), img_mat('flour_' + label, p, emit=0.05, rough=0.8), parent=bag)
+    return bag
+
+
+def flour_burst(name, center, frame, n=34, seed=5, ceiling=None):
+    """A sack bursting: a big cloud of white powder blocks (voxel dust) that swells around the holder and hangs in the
+    air before thinning out, a jet shooting up to the ceiling, a few clumps dropping to the floor, and (when `ceiling`
+    z is given) a white splat that stays on the ceiling."""
+    import random
+    r = random.Random(seed); k = blocky.K; out = []
+    whites = [pmat(f'flour_dust{j}', c, 'paper') for j, c in enumerate(((0.97, 0.96, 0.93), (0.93, 0.92, 0.88), (0.99, 0.98, 0.96)))]
+    top = (lambda sz: ceiling - sz) if ceiling else (lambda sz: center[2] + 2.0)
+    def keyed(ob, pts):   # pts: [(frame, (x, y, z), scale)]
+        for f_, xyz, sc_ in pts:
+            ob.location = xyz; ob.scale = (max(sc_, 0.001),) * 3; ob.keyframe_insert('location', frame=f_); ob.keyframe_insert('scale', frame=f_)
+    # 1) the cloud: big soft blocks bloom out in ~5 frames, drift up slowly, hang ~1.5 s, then thin away
+    for i in range(26):
+        sz = r.uniform(0.16, 0.32) * k; ob = box(f'{name}_cloud{i}', (sz, sz, sz), center, whites[i % 3], bevel=0.05)
+        ob['prop'] = 1; ob['debris'] = 1; ob.rotation_euler = (r.uniform(0, 1), r.uniform(0, 1), r.uniform(0, 3))
+        ang = r.uniform(0, 2 * math.pi); rad = r.uniform(0.15, 0.75); up = r.uniform(-0.25, 1.1)
+        end = Vector((center[0] + math.cos(ang) * rad, center[1] + math.sin(ang) * rad * 0.7, min(top(sz), center[2] + up)))
+        mid = Vector(center).lerp(end, 0.85); hang = r.randint(30, 44); drift = Vector((r.uniform(-0.1, 0.1), r.uniform(-0.1, 0.1), r.uniform(0.15, 0.35)))
+        keyed(ob, [(frame, tuple(center), 0.15), (frame + 5, tuple(mid), 1.0), (frame + 12, tuple(end), 1.1),
+                   (frame + hang, tuple(end + drift), 1.0), (frame + hang + 14, tuple(end + drift * 1.4), 0.0)])
+        show(ob, [(frame, frame + hang + 14)]); out.append(ob)
+    # 2) the jet: smaller blocks shooting straight up into the ceiling, sticking there a moment
+    for i in range(16):
+        sz = r.uniform(0.05, 0.11) * k; ob = box(f'{name}_jet{i}', (sz, sz, sz), center, whites[i % 3], bevel=0.2); ob['prop'] = 1; ob['debris'] = 1
+        x_ = center[0] + r.uniform(-0.3, 0.3); y_ = center[1] + r.uniform(-0.3, 0.3); zt = top(sz); t_hit = r.randint(5, 9)
+        keyed(ob, [(frame, tuple(center), 0.5), (frame + t_hit, (x_, y_, zt), 1.0), (frame + t_hit + 20, (x_, y_, zt), 1.0), (frame + t_hit + 30, (x_, y_, zt), 0.0)])
+        show(ob, [(frame, frame + t_hit + 30)]); out.append(ob)
+    # 3) clumps: fall and stay on the floor
+    for i in range(10):
+        sz = r.uniform(0.03, 0.05) * k; ob = box(f'{name}_clump{i}', (sz, sz, sz * 0.6), center, whites[i % 3], bevel=0.2); ob['prop'] = 1; ob['debris'] = 1
+        ang = r.uniform(0, 2 * math.pi); sp = r.uniform(0.3, 0.9); pts = []
+        for s_ in range(7):
+            t = s_ / 6 * 0.7; z = max(0.012, center[2] + 1.2 * t - 4.9 * t * t)
+            pts.append((frame + int(t * 24), (center[0] + math.cos(ang) * sp * t, center[1] + math.sin(ang) * sp * t, z), 1.0))
+        keyed(ob, pts); show(ob, [(frame, frame + 100000)]); out.append(ob)
+    if ceiling:   # the splat: a big blot + blobs around it, each a hair lower than the last (no coplanar overlap)
+        parts = [box(f'{name}_splat', (0.85 * k, 0.65 * k, 0.006), (center[0], center[1], ceiling - 0.008), whites[0], bevel=0)]
+        for j in range(12):
+            a_ = r.uniform(0, 2 * math.pi); d_ = r.uniform(0.3, 0.7) * k; s2 = r.uniform(0.08, 0.24) * k
+            parts.append(box(f'{name}_splat{j}', (s2, s2 * r.uniform(0.6, 1.0), 0.004), (center[0] + math.cos(a_) * d_, center[1] + math.sin(a_) * d_ * 0.8,
+                             ceiling - 0.014 - j * 0.0025), whites[j % 3], bevel=0))
+        for o_ in parts: o_['prop'] = 1; o_['debris'] = 1; show(o_, [(frame + 7, frame + 100000)])
+        out += parts
+    return out
+
 # ---- plant, megaphone, lapel mic, pizza slice with a dangling cheese string
 def plant(name, scale=1.6):
     """Potted plant (+Z up): glazed pot, soil, blocky leaves with subsurface (light glows through them)."""
