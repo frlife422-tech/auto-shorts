@@ -293,11 +293,25 @@ for who, sp in ([] if CARSET else SPANS.items()):
         rz = arm.rotation_euler.z; fw = (max(p.x for p in pts) - min(p.x for p in pts)) + 0.75
         M = chars.mat; wood = bpy.data.materials.get('slamtable') or M('slamtable', (0.42, 0.26, 0.15), rough=0.7, bump=0.3)
         fwd_ = Matrix.Rotation(rz, 3, 'Z') @ Vector((0, -1, 0)); cx += fwd_.x * 0.15; cy += fwd_.y * 0.15   # deeper toward the lens
-        top = _S.box('slam_table', (cx, cy, ztop - 0.03), (max(0.7, fw), 0.85, 0.06), wood, bevel=0.1, rot=(0, 0, rz))
+        # the table's back edge stays clear of the body (belly, thighs, feet) over the whole scene: the fists overhang it
+        o_ = arm.matrix_world.translation; fist = min((p - o_).dot(fwd_) for p in pts); front = -9.0
+        for f_ in range(F0, F1 + 1, 4):
+            sc.frame_set(f_); dg = bpy.context.evaluated_depsgraph_get(); o_ = arm.matrix_world.translation
+            for o in arm.children:
+                if o.type != 'MESH' or o.get('prop') or o.hide_render or (o.parent_type == 'BONE' and o.parent_bone.startswith(('hand_', 'lowerarm_', 'upperarm_'))): continue
+                oe = o.evaluated_get(dg); front = max(front, max((oe.matrix_world @ Vector(c) - o_).dot(fwd_) for c in oe.bound_box))
+        sc.frame_set(a + min(10, (b - a) // 2)); o_ = arm.matrix_world.translation
+        dep = 0.85; cf = (Vector((cx, cy, 0)) - Vector((o_.x, o_.y, 0))).dot(fwd_)
+        back = front + 0.04
+        if cf - dep / 2 < back:   # move it out; shallower if the fists would end up off the back edge
+            dep = max(0.5, min(dep, 2 * (cf + 0.15 - back))); cf2 = back + dep / 2
+            cx += fwd_.x * (cf2 - cf); cy += fwd_.y * (cf2 - cf)
+            print('slam table moved', round(cf2 - cf, 2), 'm out, depth', round(dep, 2), 'fists', round(fist - back, 2), 'm over the back edge')
+        top = _S.box('slam_table', (cx, cy, ztop - 0.03), (max(0.7, fw), dep, 0.06), wood, bevel=0.1, rot=(0, 0, rz))
         legs = []
         for dx in (-1, 1):
             for dy in (-1, 1):
-                off = Matrix.Rotation(rz, 3, 'Z') @ Vector((dx * (max(0.7, fw) / 2 - 0.06), dy * 0.36, 0))
+                off = Matrix.Rotation(rz, 3, 'Z') @ Vector((dx * (max(0.7, fw) / 2 - 0.06), dy * (dep / 2 - 0.065), 0))
                 h_ = ztop - 0.06 - FZ
                 legs.append(_S.box('slam_leg', (cx + off.x, cy + off.y, FZ + h_ / 2), (0.06, 0.06, h_), wood, bevel=0.1, rot=(0, 0, rz)))
         _S.group(top, legs)
@@ -530,7 +544,9 @@ def floor_lock(arms):
         for a in arms:
             r = a.matrix_world.translation
             fl = chars.floor_height(r.x, r.y, ign, top=r.z + 0.3)
-            lo, lp = min(((o.matrix_world @ Vector(c)).z, o.name) for o in parts[a] if not o.hide_render for c in o.bound_box)
+            pts = [((o.matrix_world @ Vector(c)).z, o.name) for o in parts[a] if not o.hide_render for c in o.bound_box]
+            if not pts: continue   # character hidden in this scene (not in its cast)
+            lo, lp = min(pts)
             d = fl - lo
             if d > 0.008: lift[a][f] = d; why.setdefault(a.name, []).append((round(d * 100, 1), f, lp, round(fl, 3)))
     for a in arms:
@@ -700,10 +716,32 @@ def side_shot(who, a, b, name):
 
 def flop_shot(who, a, b, name):
     """The character falls on its back: look down from the front at where the body lands."""
-    arm = ARM[who]; land = arm.matrix_world @ Vector((0, 0.75, 0)); land.z = FZ + 0.22
+    arm = ARM[who]; sc.frame_set(a); land = arm.matrix_world @ Vector((0, 0.75, 0)); land.z = FZ + 0.22   # facing at the fall's start
     fwd = (arm.matrix_world.to_3x3() @ Vector((0, -1, 0))); fwd.z = 0; fwd.normalize()
-    c = land + fwd * 1.5 + Vector((0, 0, 1.55))
-    return fit(shot(name, a, b, tuple(c), tuple(land + fwd * 1.3 + Vector((0, 0, 1.35))), tuple(land), 26, 3.0), who, a, b)
+    # far enough that the first stagger (toward the lens) stays sharp, but in front of any wall behind the camera
+    p0 = Vector((land.x, land.y, FZ)); d = max(1.4, min(2.1, (_reach(p0, p0 + fwd * 2.1, margin=0.35) - p0).length))
+    c = land + fwd * d + Vector((0, 0, 1.5))
+    return fit(shot(name, a, b, tuple(c), tuple(land + fwd * (d - 0.2) + Vector((0, 0, 1.35))), tuple(land), 26, 3.0), who, a, b)
+
+
+def _lying(who, f):
+    """Still down from an earlier flop at frame f (held until the character's next real act)."""
+    for w_, k_, ea, eb, _o in EVENTS:
+        if w_ != who or k_ != 'lie' or f < ea: continue
+        nx = [a2 for a2, b2, act2, _ in SPANS[who] if a2 >= eb and act2 not in (None, 'talk', 'idle')]
+        if f < (min(nx) if nx else F1 + 1): return True
+    return False
+
+
+def lie_shot(who, a, b, name):
+    """The character lies on its back (chin tucked, looking down its body): from above the belly, a little to the
+    side, looking down at the face. A camera at standing height in front would see only the soles."""
+    arm = ARM[who]; sc.frame_set(b); M = arm.matrix_world; hb = arm.pose.bones['Head']   # framed on the flat pose
+    face = M @ ((hb.head + hb.tail) / 2); hip = M @ arm.pose.bones['pelvis'].head
+    ax = face - hip; ax.z = 0; ax.normalize(); side = Vector((-ax.y, ax.x, 0))
+    sg = 1 if (side.dot(Vector((0, -1, 0))) >= 0) else -1   # the side nearer the room's front (the open side)
+    c0 = face - ax * 1.2 + side * sg * 0.55 + Vector((0, 0, 1.3)); c1 = c0 + (face - c0).normalized() * 0.08
+    return fit(shot(name, a, b, tuple(c0), tuple(c1), tuple(face + Vector((0, 0, 0.04)) - ax * 0.05), 24, 2.8), who, a, b)
 
 
 def room_back(x, y, z, want):
@@ -867,7 +905,11 @@ for n, l in enumerate(lines):
         cam = shot('two', a, b, tuple(c0), tuple(c1), (cx, sy + 0.1, FZ + 0.95), lens, 4.0)
     else:
         if n in MOVES: cam = track_shot(MOVES[n][0], a, b, MOVES[n][2], f'mv_{n}_{MOVES[n][0]}')
-        elif LINE_ACT[n] == 'flop': cam = flop_shot(l['who'], a, b, f'cu_{n}_{l["who"]}')
+        elif LINE_ACT[n] == 'flop':
+            cam = flop_shot(l['who'], a, b, f'cu_{n}_{l["who"]}')
+            down = [ea for w_, k_, ea, eb, _o in EVENTS if w_ == l['who'] and k_ == 'lie' and a <= ea < b - 20]
+            if down: cam = lie_shot(l['who'], down[0], b, f'lie_{n}_{l["who"]}')   # cut in once flat on the back
+        elif _lying(l['who'], a): cam = lie_shot(l['who'], a, b, f'cu_{n}_{l["who"]}')
         elif LINE_ACT[n] == 'squat': cam = side_shot(l['who'], a, b, f'cu_{n}_{l["who"]}')
         else: cam = (mid_shot if LINE_ACT[n] in acting.WIDE else close)(l['who'], a, b, f'cu_{n}_{l["who"]}')
     # inserts: a screen turned toward the camera, a gift being opened; then back to the line's camera
@@ -919,6 +961,7 @@ for n, l in enumerate(lines):
 last = lines[-1]; other = 'bix' if last['who'] == 'brutus' else 'brutus'
 if SOLO: solo_shot(SOLO, fr(last['t1']) + 2, F1, 'react')
 elif CARSET: car_single(other, fr(last['t1']) + 2, F1, 'react')
+elif _lying(last['who'], F1 - 1): lie_shot(last['who'], fr(last['t1']) + 2, F1, 'react')   # the button: flat on the floor
 else: close(other, fr(last['t1']) + 2, F1, 'react')
 sc.camera = sorted(sc.timeline_markers, key=lambda m: m.frame)[0].camera
 
@@ -1012,7 +1055,11 @@ if os.environ.get('QA'):
     # second half of a flop / faceplant / trip span, when the body rests on the ground
     _fall = [(ARM[w].name, a, b, act) for w in CAST for a, b, act, _ in SPANS[w] if act in ('flop', 'faceplant', 'trip', 'stumble')]
     _fr = sorted(set(range(F0, F1 + 1, int(os.environ.get('QASTEP', '3')))) | {f for _, a, b, _x in _fall for f in range(a, b + 1)})
-    _lie = [(nm, a + (b - a) // 2, b - 6) for nm, a, b, act in _fall if act in ('flop', 'faceplant')]
+    def _down_end(nm, b):   # a flop stays down (held) until that character's next real act, or the scene end
+        w = 'bix' if nm == ARM['bix'].name else 'brutus'
+        nx = [a2 for a2, b2, act2, _ in SPANS[w] if a2 >= b and act2 not in (None, 'talk', 'idle')]
+        return min(nx) - 2 if nx else F1 - 2
+    _lie = [(nm, a + (b - a) // 2, (_down_end(nm, b) if act == 'flop' else b - 6)) for nm, a, b, act in _fall if act in ('flop', 'faceplant')]
     print('QA frames', len(_fr), 'falls', _fall, 'lying', _lie)
     _qa = qa_scene.run([ARM[w] for w in CAST], _fr, os.path.join(OUT, 'qa.json'), lying=_lie)
     _bad = json.load(open(os.path.join(OUT, 'qa.json')))['errors']

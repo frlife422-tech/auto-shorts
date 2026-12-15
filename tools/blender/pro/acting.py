@@ -344,6 +344,84 @@ def pose_action(arm, name, fn, frames=1, period=24, lock=(), **kw):
     return act
 
 
+def P_lie(arm, t=0.0, hands='belly', legs=0.0):
+    """Lying on the back, authored STANDING (lie_action adds the pelvis rotation that lays it down): chin tucked so
+    the face looks down the body toward the feet / camera, hands laced behind the head (lazy) or on the belly."""
+    b = body(arm); pre = {'neck_01': V(0, -0.25, 1), 'Head': V(0, -0.55, 1)}
+    m = _posed(arm, pre); lo, hi = m['head_lo'], m['head_hi']; d = dict(pre)
+    for s_, g in (('l', 1), ('r', -1)):
+        if hands == 'head':
+            # palms under the back of the head, level with the shoulder blades (they rest on the floor with the back)
+            d.update(reach(arm, s_, (g * (hi.x - lo.x) * 0.22, m['tor_hi'].y - b['aw'] * 0.5, lo.z + (hi.z - lo.z) * 0.4), pole=(g * 1.0, -0.1, 0.3)))
+        else:
+            d.update(reach(arm, s_, (g * 0.05, b['front'] - b['aw'] * 0.6, b['bot'] + (b['top'] - b['bot']) * 0.3), pole=(g * 1.0, -0.2, -0.4)))
+    for s_, g in (('l', 1), ('r', -1)):   # legs straight, a little apart, toes relaxed outward
+        d['thigh_' + s_] = V(g * 0.08, legs, -1); d['calf_' + s_] = V(g * 0.08, legs, -1)
+    return d, {}
+
+
+def _lows(arm):
+    """Lowest point (rig space z) of each body part mesh, keyed by its bone, evaluated now."""
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); Mi = arm.matrix_world.inverted(); out = {}
+    for o in arm.children_recursive:
+        if o.type != 'MESH' or o.get('prop') or o.hide_render: continue
+        oe = o.evaluated_get(dg); me = oe.to_mesh(); M = Mi @ o.matrix_world
+        z = min(((M @ v.co).z for v in me.vertices), default=None); oe.to_mesh_clear()
+        if z is None: continue
+        bn = o.parent_bone if o.parent_type == 'BONE' else o.name
+        out[bn] = min(out.get(bn, 9.0), z)
+    return out
+
+
+TRUNK = ('pelvis', 'spine_01', 'spine_02', 'spine_03')
+
+
+def _lie_lows(arm, act):
+    """Part lows of the lie pose with the -90 degree pelvis pitch, pelvis at its rest place (rig space)."""
+    pb = arm.pose.bones['pelvis']; Bm = arm.data.bones['pelvis'].matrix_local.to_3x3()
+    ad = arm.animation_data_create(); keep = ad.action; nla = ad.use_nla; ad.use_nla = False
+    for p_ in arm.pose.bones: p_.rotation_mode = 'QUATERNION'; p_.rotation_quaternion = (1, 0, 0, 0); p_.location = (0, 0, 0)
+    ad.action = act; bpy.context.scene.frame_set(1)
+    pb.rotation_quaternion = (Bm.inverted() @ Matrix.Rotation(-math.pi / 2, 3, 'X') @ Bm).to_quaternion(); pb.location = (0, 0, 0)
+    out = _lows(arm); ad.action = keep; ad.use_nla = nla
+    return out
+
+
+def lie_action(arm, name, base=None, hands='belly'):
+    """Flat on the back, head toward +Y (away from the camera), feet toward it: P_lie plus a -90 degree pelvis pitch,
+    the pelvis lowered so the trunk rests ON the floor (no part through it: the lowest part touches), and kept at the
+    end position of `base` (the fall it follows) so the body doesn't slide."""
+    # every bone keyed (rest where P_lie gives nothing): the fall clip underneath must not bleed its spine / feet in
+    pose_action_kw = dict(lock=[b.name for b in arm.pose.bones if b.name != 'pelvis'])
+    best = None
+    for k in (0.0, 0.08, 0.16, 0.24, 0.32, 0.4):   # legs angled down until the heels rest on the floor with the trunk
+        act = pose_action(arm, name, P_lie, hands=hands, legs=k, **pose_action_kw)
+        lw = _lie_lows(arm, act)
+        gap = min(lw.get(b_, 9.0) for b_ in ('calf_l', 'calf_r', 'foot_l', 'foot_r')) - min(lw.get(b_, 9.0) for b_ in TRUNK)
+        if best is None or abs(gap) < abs(best[1]): 
+            if best: bpy.data.actions.remove(best[2])
+            best = (k, gap, act)
+        else: bpy.data.actions.remove(act)
+    k, gap, act = best; act['legs'] = k; act.name = f'{arm.name}_{name}'
+    pb = arm.pose.bones['pelvis']; Bm = arm.data.bones['pelvis'].matrix_local.to_3x3()
+    q = (Bm.inverted() @ Matrix.Rotation(-math.pi / 2, 3, 'X') @ Bm).to_quaternion()
+    ad = arm.animation_data_create(); keep = ad.action; nla = ad.use_nla; ad.use_nla = False
+    end = Vector()
+    if base is not None:   # the pelvis offset where the fall ends (rig space)
+        ad.action = base; bpy.context.scene.frame_set(int(base.frame_range[1])); bpy.context.view_layer.update()
+        end = arm.pose.bones['pelvis'].head - arm.data.bones['pelvis'].head_local
+    lows = _lie_lows(arm, act); lo_all = min(lows.values()); lo_tr = min(lows.get(k, 9.0) for k in TRUNK)
+    dz = -lo_all + 0.004
+    act['trunk_gap'] = lo_tr - lo_all; act['lowest'] = min(lows, key=lows.get)
+    ad.action = act; pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = q
+    pb.location = Bm.inverted() @ Vector((end.x, end.y, dz))
+    pb.keyframe_insert('rotation_quaternion', frame=1); pb.keyframe_insert('location', frame=1)
+    ad.action = keep; ad.use_nla = nla
+    for p_ in arm.pose.bones: p_.rotation_quaternion = (1, 0, 0, 0); p_.location = (0, 0, 0)
+    print('lie', arm.name, hands, 'legs', k, 'heel gap %.3f' % gap, 'lowest', act['lowest'], 'trunk gap %.3f' % act['trunk_gap'], flush=True)
+    return act
+
+
 # ---- where a held prop sits in a pose (armature space, evaluated in that pose)
 def place(arm, act, kind, ob, toward=None, lift=0.0):
     """Attach prop `ob` for pose action `act`. kind: 'look' (screen toward own face), 'show' (screen toward
@@ -589,6 +667,10 @@ def perform(arm, clips, spans, other, prep, F1, kit):
             _strip(t_, f'flop{a}', a, pa, int(pa.frame_range[1]), blend=4, repeat=1.0, hold=True)
             ld = pa.get('impact', 14)
             squash(arm, [(a, 1.0), (a + ld - 1, 1.0), (a + ld + 2, 0.88), (a + ld + 6, 1.02), (a + ld + 9, 1.0)])
+            # the clip ends SITTING: lie back flat right after the bump (the joke is "I'm lying down"), held after
+            la = lie_action(arm, f'lie{a}', base=pa); t2 = ad.nla_tracks.new(); t2.name = f'lie{a}'
+            _strip(t2, f'lie{a}', a + ld + 4, la, 30, blend=14, hold=True)
+            ev.append(('lie', a + ld + 4 + 14, b, None))
             continue
         if act in MX_ACTS and mx:
             import mixamo

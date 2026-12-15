@@ -36,11 +36,16 @@ def pack():
 
 def unpack():
     key = os.environ.get('MIXAMO_KEY', '').strip()
+    need = '--require' in sys.argv   # production renders: the procedural stand-ins fail QA, stop here with the reason
     if not key or not os.path.exists(OUT):
-        print('mixamo: no key or bundle, procedural actions will be used'); return
+        print('mixamo: no key or bundle, procedural actions will be used')
+        if need: sys.exit('mixamo: the MIXAMO_KEY secret is missing (GitHub > Settings > Secrets and variables > Actions)')
+        return
     try: data = _openssl(['-d'], open(OUT, 'rb').read(), key)
     except subprocess.CalledProcessError:
-        print('mixamo: wrong key, procedural actions will be used'); return
+        print('mixamo: wrong key, procedural actions will be used')
+        if need: sys.exit('mixamo: the MIXAMO_KEY secret does not open assets/mixamo/clips.enc')
+        return
     os.makedirs(D, exist_ok=True)
     with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as tf:
         for m in tf.getmembers():

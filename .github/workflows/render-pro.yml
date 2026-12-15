@@ -61,10 +61,10 @@ jobs:
           key: polyhaven-${{ hashFiles('tools/blender/pro/fetch_assets.py') }}
       - name: Fetch CC0 assets
         run: python3 tools/blender/pro/fetch_assets.py 1k
-      - name: Mixamo clips (encrypted motion data; skipped without the MIXAMO_KEY secret)
+      - name: Mixamo clips (encrypted motion data; the job stops without the MIXAMO_KEY secret)
         env:
           MIXAMO_KEY: ${{ secrets.MIXAMO_KEY }}
-        run: python3 tools/blender/pro/mixamo_bundle.py unpack
+        run: python3 tools/blender/pro/mixamo_bundle.py unpack --require
       - name: Render
         env:
           JOBS: ${{ github.event.inputs.jobs }}
