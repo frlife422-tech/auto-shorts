@@ -688,11 +688,18 @@ def perform(arm, clips, spans, other, prep, F1, kit):
             _strip(t2, f'lie{a}', a + ld + 4, la, 30, blend=14, hold=True)
             ev.append(('lie', a + ld + 4 + 14, b, None))
             continue
+        if act == 'stumble' and mx:   # woozy stagger: the upright part of "Stumble Backwards" (it ends SITTING, and in
+            import mixamo             # these shorts sitting is a plot point), played back then forward again, so he stays up
+            pa = mixamo.action(arm, 'stumble_back', t1=0.85, travel=0.6); pa.name = f'{arm.name}_stumble{a}'
+            n = int(pa.frame_range[1]); t2 = ad.nla_tracks.new(); t2.name = f'act{a}b'
+            _strip(t_, f'stb{a}', a - 2, pa, n, blend=5, repeat=1.0)
+            s2 = _strip(t2, f'stf{a}', a - 2 + n - 4, pa, n, blend=4, repeat=1.0); s2.use_reverse = True
+            continue
         if act in MX_ACTS and mx:
             import mixamo
             key, hold, loop = MX_ACTS[act]
             pa = mixamo.action(arm, key); pa.name = f'{arm.name}_{act}{a}'; n = max(1, int(pa.frame_range[1]) - 1)
-            if loop: _strip(t_, f'{act}{a}', a - 2, pa, L + 4, blend=6, repeat=max(1.0, (L + 4) / n))
+            if loop: _strip(t_, f'{act}{a}', a - 2, pa, L + 4, blend=6, repeat=(L + 4) / n)   # a clip longer than the line stops with it
             else: _strip(t_, f'{act}{a}', a - 2, pa, n, blend=5, repeat=1.0, hold=hold)
             continue
         if act == 'flop':

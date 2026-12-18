@@ -391,5 +391,6 @@ def action(arm, key, fps=24, **kw):
     if key == 'jump': return jump(arm, fps=fps, **kw)
     f, t0, t1, opt = LIB[key]
     clip = extract(f)
+    t0 = kw.pop('t0', t0); t1 = kw.pop('t1', t1)
     o = dict(opt); o.update(kw)
     return bake(arm, clip, key, fps=fps, t0=t0 or 0.0, t1=t1, **o)

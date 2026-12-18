@@ -180,7 +180,7 @@ def check_resting(objs, err, warn, char_objs):
     return out
 
 
-def run(arms, frames, out_json=None, cameras=None, lying=(), whips=()):
+def run(arms, frames, out_json=None, cameras=None, lying=(), whips=(), low_ok=()):
     sc = bpy.context.scene; cur = sc.frame_current; err, warn = [], []
     char_objs = {o for a in arms for o in [a] + list(a.children)}
     set_objs = [o for o in sc.objects if o.type == 'MESH' and o not in char_objs and not o.hide_render and not o.name.startswith(FLOORISH) and not o.get('debris') and not _is_prop(o)]
@@ -197,6 +197,18 @@ def run(arms, frames, out_json=None, cameras=None, lying=(), whips=()):
         med = sorted(lows)[len(lows) // 2]
         if med > 0.03: err.append(f'{a.name}: feet float {med * 100:.1f} cm above the floor')
         elif med < -0.02: err.append(f'{a.name}: feet sink {-med * 100:.1f} cm into the floor')
+    # --- posture: outside a fall / squat / jump (low_ok = [(arm name, f0, f1)]) a character stands: the pelvis stays
+    # near its standing height above the feet (a held mocap end pose once left Bix sitting through a whole scene)
+    for a in arms:
+        pb = a.pose.bones.get('pelvis')
+        if not pb: continue
+        h0 = (a.matrix_world @ a.data.bones['pelvis'].head_local).z - a.matrix_world.translation.z
+        low = []
+        for f in frames:
+            if any(n == a.name and f0 <= f <= f1 for n, f0, f1 in low_ok): continue
+            sc.frame_set(f); h = (a.matrix_world @ pb.head).z - a.matrix_world.translation.z
+            if h < 0.72 * h0: low.append(f)
+        if low: err.append(f'{a.name} is sitting / crouched outside any fall or squat (pelvis below 72% of standing)  [frames {",".join(map(str, low[:60]))}]')
     # --- bodies and set
     for f in frames:
         sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()

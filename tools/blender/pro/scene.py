@@ -1062,6 +1062,8 @@ if os.environ.get('HEADDBG'):   # debug: world direction each head faces + camer
             print('   OBJ', a_.name, 'scale', tuple(round(v, 3) for v in a_.scale), 'dloc', tuple(round(v, 3) for v in a_.delta_location), 'loc', tuple(round(v, 3) for v in a_.location))
     sys.exit(0)
 
+if os.environ.get('DBGPY'): exec(open(os.environ['DBGPY']).read())   # debugging hook: run a script on the built scene
+
 if os.environ.get('QA'):
     import qa_scene
     # falls / lying down get every frame checked (the body is closest to the floor and the set there); "lying" = the
@@ -1076,8 +1078,13 @@ if os.environ.get('QA'):
     _lie = [(nm, (max(a + (b - a) // 2, a + 42) if act == 'flop' else a + (b - a) // 2), (_down_end(nm, b) if act == 'flop' else b - 6))
             for nm, a, b, act in _fall if act in ('flop', 'faceplant')]
     _lie = [t for t in _lie if t[1] < t[2]]
+    # acts that take the pelvis low on purpose (and a flop stays down until the next real act)
+    _LOW = {'flop', 'faceplant', 'trip', 'squat', 'jump', 'pushup', 'burpee', 'pickup', 'scared', 'fright', 'sit', 'defeated', 'sad'}
+    _LOW.add('stumble')
+    _low = [(ARM[w].name, a - 8, (_down_end(ARM[w].name, b) if act == 'flop' else b + 10)) for w in CAST for a, b, act, _ in SPANS[w] if act in _LOW]
+    if CARSET: _low = [(ARM[w].name, F0, F1) for w in CAST]   # seated in the car on purpose
     print('QA frames', len(_fr), 'falls', _fall, 'lying', _lie)
-    _qa = qa_scene.run([ARM[w] for w in CAST], _fr, os.path.join(OUT, 'qa.json'), lying=_lie, whips=WHIPS)
+    _qa = qa_scene.run([ARM[w] for w in CAST], _fr, os.path.join(OUT, 'qa.json'), lying=_lie, whips=WHIPS, low_ok=_low)
     _bad = json.load(open(os.path.join(OUT, 'qa.json')))['errors']
     if _bad and os.environ.get('QA_STRICT'): print('QA gate: FAILED,', len(_bad), 'errors'); sys.exit(3)   # CI: the run fails
     if os.environ['QA'] == 'only': sys.exit(0)
