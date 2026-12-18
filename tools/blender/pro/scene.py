@@ -1020,22 +1020,30 @@ for n, l in enumerate(lines):
     if not l['thumb']: continue
     arm = ARM[l['who']]; a = fr(l['t0']); b = fr(l['t1']); fpk = min(b, a + 14)
     if LINE_ACT.get(n) == 'spill': fpk = min(b, a + 24)   # the burst (a+8) has bloomed around the face by then
+    else:   # the face must read: the frame of the line where the head is most upright (a sad droop shows only hair)
+        def _up(f):
+            sc.frame_set(f); pb_ = arm.pose.bones['Head']; return (arm.matrix_world @ pb_.tail - arm.matrix_world @ pb_.head).normalized().z
+        ups = [(f, _up(f)) for f in range(a + 4, max(a + 5, b - 2), 2)]
+        good = [f for f, u in ups if u >= 0.93]
+        fpk = (min(good, key=lambda f: abs(f - (a + 14))) if good else max(ups, key=lambda t: t[1])[0]) if ups else fpk
     h = head_at(arm, fpk); hand = arm.matrix_world @ arm.pose.bones['hand_r'].head
     aim = h * 0.75 + hand * 0.25 if (l['screen'] or LINE_ACT.get(n) in acting.PROP_OF or LINE_ACT.get(n) in ('spill', 'chips', 'sign', 'card', 'cash')) else h
     # the cover title covers the top ~40 % of the image: aim above the head so the face sits in the lower half, the
     # camera in front of the FACE (head yaw at that frame), focus on the face surface, not the head centre
     pb = arm.pose.bones['Head']; B_ = arm.data.bones['Head']
-    fwd = ((arm.matrix_world @ pb.matrix @ B_.matrix_local.inverted()).to_3x3() @ Vector((0, -1, 0))); fwd.z = 0; fwd.normalize()
+    fwd = ((arm.matrix_world @ pb.matrix @ B_.matrix_local.inverted()).to_3x3() @ Vector((0, -1, 0)))
+    tilt = max(-0.55, min(0.25, fwd.z)); fwd.z = 0; fwd.normalize()   # a head still bowed: the lens comes lower, into the face
+    hdir = (arm.matrix_world @ pb.tail - arm.matrix_world @ pb.head).normalized()
     if CARSET: fwd = Vector((-(1 if arm.location.x > 0 else -1) * 0.5, sets.CAR['dash_y'] + 0.06, 0)) - Vector((h.x, h.y, 0)); fwd.normalize()
     side = Vector((-fwd.y, fwd.x, 0)); hs = blocky.SPEC[l['who']]['head'] * blocky.K
     dist = 1.55 if aim is not h else 1.3
     if LINE_ACT.get(n) == 'spill': dist = 2.1   # wider: the burst around the face is the picture
-    cpos = aim + fwd * dist + side * 0.22 + Vector((0, 0, 0.1))
+    cpos = aim + fwd * dist + side * 0.22 + Vector((0, 0, 0.1 + tilt * dist * 0.8))
     cd = bpy.data.cameras.new('thumb'); cd.lens = 38; cd.dof.use_dof = True; cd.dof.aperture_fstop = 4.0
     THUMB = bpy.data.objects.new('thumb', cd); sc.collection.objects.link(THUMB); THUMB.location = cpos
-    tg = bpy.data.objects.new('thumb_aim', None); sc.collection.objects.link(tg); tg.location = aim + Vector((0, 0, hs * 0.55))
+    tg = bpy.data.objects.new('thumb_aim', None); sc.collection.objects.link(tg); tg.location = aim + (hdir if aim is h else Vector((0, 0, 1))) * hs * 0.55
     THUMB.constraints.new('TRACK_TO').target = tg; cd.dof.focus_distance = max(0.3, dist - hs * 0.5); THUMB['frame'] = fpk; THUMB['who'] = l['who']
-    print('thumb', l['who'], 'frame', fpk); break
+    print('thumb', l['who'], 'frame', fpk, 'tilt', round(tilt, 2), 'head', tuple(round(v, 2) for v in h), 'fwd', tuple(round(v, 2) for v in fwd), 'cam', tuple(round(v, 2) for v in cpos)); break
 
 if os.environ.get('HEADDBG'):   # debug: world direction each head faces + camera position, at the given frames
     for f in map(int, os.environ['HEADDBG'].split(',')):
