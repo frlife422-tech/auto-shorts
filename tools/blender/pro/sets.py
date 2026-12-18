@@ -1025,14 +1025,15 @@ def supermarket():
     for x in (-4.5, 0.0, 4.5):
         for y in (-3.0, 1.5):
             light('AREA', 'sm_panel', (x, y, H - 0.1), 380, (0.95, 0.97, 1.0), 3.0)
-    # gondolas at x = -5.25 | -2.45 | 2.45 | 5.25: a 3.9 m centre aisle, wide enough to stage both characters side by side
+    # gondolas at x = -5.25 | -2.85 | 2.85 | 5.25: a 4.7 m centre aisle, wide enough to stage both characters side by side
+    # (Brutus's jumping jacks span 2.8 m: at 3.9 m his fists went into the shelves)
     frame_m = M('sm_frame', (0.86, 0.86, 0.84), rough=0.4); shelf_m = M('sm_shelf', (0.75, 0.75, 0.74), rough=0.3)
     gy0, gy1 = -2.6, 3.6
     names = ['SNACKS & CHIPS', 'CEREAL & BREAKFAST', 'PASTA & SAUCES', 'PROTEIN & SUPPLEMENTS']
-    for k, gx in enumerate((-5.25, -2.45, 2.45, 5.25)):
+    for k, gx in enumerate((-5.25, -2.85, 2.85, 5.25)):
         gondola(gx, gy0, gy1, rnd, m_frame=frame_m, m_shelf=shelf_m)
     sign_m = M('sm_sign', (0.1, 0.45, 0.25), rough=0.5); white = emis('sm_white', (1, 1, 1), 1.6)
-    for k, ax in enumerate((-6.25, -3.85, 0.0, 3.85)):
+    for k, ax in enumerate((-6.25, -4.05, 0.0, 4.05)):
         if k == 0: continue
         box('aisle_sign', (ax, 0.5, 2.95), (1.6, 0.05, 0.45), sign_m, bevel=0.1)
         cyl('sign_wire', (ax - 0.6, 0.5, (3.17 + H) / 2), 0.004, H - 3.17, frame_m); cyl('sign_wire', (ax + 0.6, 0.5, (3.17 + H) / 2), 0.004, H - 3.17, frame_m)

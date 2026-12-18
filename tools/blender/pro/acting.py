@@ -182,6 +182,9 @@ def P_hold(arm, t=0.0, half=None):   # both hands in front holding a box; half =
     y = b['front'] - hb - 0.05; z = c['sh_z'] - 0.28
     import blocky
     hx = c['sh_x'] * 0.55 if half is None else half + blocky.SPEC[arm.name.split('.')[0]]['armW'] * blocky.K * 0.31
+    # a narrow prop (a flour sack) pulls the hands well inside the shoulders: hold it further out in front, or the
+    # forearms converge diagonally through the chest block (measured with poseaudit on both bodies)
+    y -= max(0.0, c['sh_x'] * 0.55 - hx) * 1.6
     d = reach(arm, 'l', (hx, y, z), pole=(0.8, 0.3, -0.5))
     d.update(reach(arm, 'r', (-hx, y, z), pole=(-0.8, 0.3, -0.5)))
     d['Head'] = V(0, -0.25, 1)

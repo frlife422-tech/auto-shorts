@@ -50,7 +50,7 @@ if os.environ.get('TL') == 'only': sys.exit(0)   # episode.py: just the scene's 
 # ---- characters
 def acting_pose_acts():   # acts that are poses on the bones they move (they layer on a seated body)
     import acting as _a; return _a.POSE_ACTS
-SPOT = {'car': (0.0, 0.0), 'apartment': (0.3, 0.15), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25), 'pizzeria': (-0.6, 0.75), 'supermarket': (0.45, 0.3),
+SPOT = {'car': (0.0, 0.0), 'apartment': (0.3, 0.15), 'gym': (1.2, 1.2), 'street': (-2.0, 4.25), 'pizzeria': (-0.6, 0.3), 'supermarket': (0.45, 0.3),
         'studio': (0.0, 0.0)}[SET]
 sx, sy = SPOT
 clips = chars.load_clips()
@@ -396,7 +396,10 @@ for n, l in enumerate(lines):
     t_.z = p0.z
     X0_, X1_, Y0_, Y1_ = SETSP['bounds'][:4]   # stay inside the room, clear of the walls
     t_.x = min(max(t_.x, X0_ + 0.7), X1_ - 0.7); t_.y = min(max(t_.y, Y0_ + 0.7), Y1_ - 0.7)
-    if to in ('away',) or isinstance(to, (list, tuple)): t_ = _reach(p0, t_)
+    # an escape run stops well short of the wall: the run's last stride, the turn and the chaser's push-apart
+    # (separation pass) all carry the body further on, and a wall TV / shelf sticks out of it
+    if to == 'away': t_ = _reach(p0, t_, margin=1.0)
+    elif isinstance(to, (list, tuple)): t_ = _reach(p0, t_)
     pts = _route(p0, t_); face = po - t_
     f_end = locomotion.travel(arm, clips, [(p.x, p.y) for p in pts], a, mv.get('style', 'walk'),
                               end_yaw=locomotion._face(face) if to != 'away' else None, max_frames=(b - a) + 30)
