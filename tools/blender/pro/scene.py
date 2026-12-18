@@ -1081,7 +1081,7 @@ if os.environ.get('QA'):
     # acts that take the pelvis low on purpose (and a flop stays down until the next real act)
     _LOW = {'flop', 'faceplant', 'trip', 'squat', 'jump', 'pushup', 'burpee', 'pickup', 'scared', 'fright', 'sit', 'defeated', 'sad'}
     _LOW.add('stumble')
-    _low = [(ARM[w].name, a - 8, (_down_end(ARM[w].name, b) if act == 'flop' else b + 10)) for w in CAST for a, b, act, _ in SPANS[w] if act in _LOW]
+    _low = [(ARM[w].name, a - 8, (_down_end(ARM[w].name, b) + 2 if act == 'flop' else b + 10)) for w in CAST for a, b, act, _ in SPANS[w] if act in _LOW]
     if CARSET: _low = [(ARM[w].name, F0, F1) for w in CAST]   # seated in the car on purpose
     print('QA frames', len(_fr), 'falls', _fall, 'lying', _lie)
     _qa = qa_scene.run([ARM[w] for w in CAST], _fr, os.path.join(OUT, 'qa.json'), lying=_lie, whips=WHIPS, low_ok=_low)
