@@ -180,7 +180,7 @@ def check_resting(objs, err, warn, char_objs):
     return out
 
 
-def run(arms, frames, out_json=None, cameras=None, lying=()):
+def run(arms, frames, out_json=None, cameras=None, lying=(), whips=()):
     sc = bpy.context.scene; cur = sc.frame_current; err, warn = [], []
     char_objs = {o for a in arms for o in [a] + list(a.children)}
     set_objs = [o for o in sc.objects if o.type == 'MESH' and o not in char_objs and not o.hide_render and not o.name.startswith(FLOORISH) and not o.get('debris') and not _is_prop(o)]
@@ -243,7 +243,9 @@ def run(arms, frames, out_json=None, cameras=None, lying=()):
             if pt.y > 1.0: warn.append(f'frame {f}: {a.name} head cut at the top ({cam.name})')
             if p.x < 0.08 or p.x > 0.92: warn.append(f'frame {f}: {a.name} face at the frame edge ({cam.name})')
             v = head - cp; hit, loc, nrm, idx, ob, _ = sc.ray_cast(dg, cp, v.normalized(), distance=v.length - 0.15)
-            if hit and ob not in char_objs: warn.append(f'frame {f}: {a.name} face hidden behind "{ob.name}" ({cam.name})'); seen -= 1
+            if hit and ob not in char_objs and ob.get('debris'):   # a gag's dust/flour cloud over the face is the joke, for a moment
+                warn.append(f'frame {f}: {a.name} face behind flying debris "{ob.name}" ({cam.name})')
+            elif hit and ob not in char_objs: warn.append(f'frame {f}: {a.name} face hidden behind "{ob.name}" ({cam.name})'); seen -= 1
             elif hit and ob is not a and ob.parent is not a:   # the other character stands between the lens and this face
                 seen -= 1
         # a body right in front of the lens: sample the frame, flag a shot where one character covers most of it up close
@@ -259,7 +261,9 @@ def run(arms, frames, out_json=None, cameras=None, lying=()):
                         own = ob if ob in arms else ob.parent; near[own.name] = near.get(own.name, 0) + 1
             for nm, k in near.items():
                 if k >= 15: err.append(f'frame {f}: {nm} fills the frame from less than 1.2 m ({k}/25 samples, {cam.name})')
-        if seen == 0 and not cam.name.startswith(('ins_', 'gift_', 'obj_')): err.append(f'frame {f}: no unobstructed face in frame ({cam.name})')   # inserts show props
+        in_whip = any(w - 4 <= f <= w + 3 for w in whips)   # mid whip pan the lens swings off the subject on purpose
+        if seen == 0 and in_whip: warn.append(f'frame {f}: no face mid whip pan ({cam.name})')
+        elif seen == 0 and not cam.name.startswith(('ins_', 'gift_', 'obj_')): err.append(f'frame {f}: no unobstructed face in frame ({cam.name})')   # inserts show props
     sc.frame_set(cur)
     # collapse repeats ("frame 12: X" ... "frame 40: X" -> one line with the frames)
     def collapse(lines):

@@ -785,7 +785,7 @@ def insert_gift(who, a, b, name):
 def track_shot(who, a, b, f_end, name):
     """Walk-and-talk: the camera travels beside the moving character, a little ahead of it, so the face reads."""
     arm = ARM[who]; P = []
-    for f in range(a, max(a + 1, min(b, f_end + 18)) + 1, 4):
+    for f in sorted(set(range(a, b + 1, 4)) | {b}):   # the whole shot: the body keeps settling after the run
         sc.frame_set(f); P.append((f, arm.matrix_world.translation.copy()))
     d = P[-1][1] - P[0][1]; d.z = 0
     d = d.normalized() if d.length > 0.2 else Vector((1, 0, 0))
@@ -795,10 +795,12 @@ def track_shot(who, a, b, f_end, name):
     def room(aim, want):   # fraction of `want` that is free of walls / furniture (0.3 m margin); the actors don't count
         o_ = aim.copy(); dn = want.normalized()
         for _ in range(12):
-            hit, loc, _, _, ob, _ = sc.ray_cast(dg, o_, dn, distance=want.length + 0.3 - (o_ - aim).length)
+            hit, loc, nrm, _, ob, _ = sc.ray_cast(dg, o_, dn, distance=want.length + 0.9 - (o_ - aim).length)
             if not hit: return 1.0
             if ob in mine or ob.get('prop'): o_ = loc + dn * 0.01; continue
-            return max(0.0, ((loc - aim).length - 0.3) / want.length)
+            back = 0.3 / max(0.25, abs(dn.dot(nrm)))   # 0.3 m of air measured square to the wall, not along a grazing ray
+            if (loc - aim).length - back >= want.length: return 1.0
+            return max(0.0, ((loc - aim).length - back) / want.length)
         return 1.0
     up = Vector((0, 0, 0.45)); best = None
     for w in (side * 2.7 + d * 1.1, side * 2.7, side * 2.7 - d * 1.1, side * 2.0 + d * 0.6, side * 2.0 - d * 0.8):
@@ -809,7 +811,8 @@ def track_shot(who, a, b, f_end, name):
     print('track', name, 'room', round(k, 2), 'offset', tuple(round(v, 2) for v in w))
     c = None
     for f, p in P:
-        aim = p + Vector((0, 0, 0.85)) + d * 0.25; cl = aim + want
+        aim = p + Vector((0, 0, 0.85)) + d * 0.25
+        cl = aim + want * min(1.0, room(aim, want))   # never into a wall near the end of the run (0.3 m of air)
         if c is None:
             c = shot(name, a, b, tuple(cl), tuple(cl), tuple(aim), max(16.0, 26.0 * min(1.0, k)), 3.0); tg = c.constraints[0].target
         c.location = cl; c.keyframe_insert('location', frame=f)
@@ -1069,9 +1072,12 @@ if os.environ.get('QA'):
         w = 'bix' if nm == ARM['bix'].name else 'brutus'
         nx = [a2 for a2, b2, act2, _ in SPANS[w] if a2 >= b and act2 not in (None, 'talk', 'idle')]
         return min(nx) - 2 if nx else F1 - 2
-    _lie = [(nm, a + (b - a) // 2, (_down_end(nm, b) if act == 'flop' else b - 6)) for nm, a, b, act in _fall if act in ('flop', 'faceplant')]
+    # a flop is still falling until ~frame 42 of the clip (impact ~36 + settle): a short line must not check it mid-air
+    _lie = [(nm, (max(a + (b - a) // 2, a + 42) if act == 'flop' else a + (b - a) // 2), (_down_end(nm, b) if act == 'flop' else b - 6))
+            for nm, a, b, act in _fall if act in ('flop', 'faceplant')]
+    _lie = [t for t in _lie if t[1] < t[2]]
     print('QA frames', len(_fr), 'falls', _fall, 'lying', _lie)
-    _qa = qa_scene.run([ARM[w] for w in CAST], _fr, os.path.join(OUT, 'qa.json'), lying=_lie)
+    _qa = qa_scene.run([ARM[w] for w in CAST], _fr, os.path.join(OUT, 'qa.json'), lying=_lie, whips=WHIPS)
     _bad = json.load(open(os.path.join(OUT, 'qa.json')))['errors']
     if _bad and os.environ.get('QA_STRICT'): print('QA gate: FAILED,', len(_bad), 'errors'); sys.exit(3)   # CI: the run fails
     if os.environ['QA'] == 'only': sys.exit(0)

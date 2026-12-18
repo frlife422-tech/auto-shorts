@@ -347,7 +347,11 @@ def pose_action(arm, name, fn, frames=1, period=24, lock=(), **kw):
     return act
 
 
-def P_lie(arm, t=0.0, hands='belly', legs=0.0):
+LIE_ARM = [0.6, 0.3]   # arms on the floor: sideways spread, backward tilt (per unit down, standing frame)
+LIE_BELLY = [0.05, 0.6, 0.3, -0.2]   # hand x, forward (arm widths), height (torso fraction), elbow pole y
+
+
+def P_lie(arm, t=0.0, hands='floor', legs=0.0):
     """Lying on the back, authored STANDING (lie_action adds the pelvis rotation that lays it down): chin tucked so
     the face looks down the body toward the feet / camera, hands laced behind the head (lazy) or on the belly."""
     b = body(arm); pre = {'neck_01': V(0, -0.25, 1), 'Head': V(0, -0.55, 1)}
@@ -356,8 +360,12 @@ def P_lie(arm, t=0.0, hands='belly', legs=0.0):
         if hands == 'head':
             # palms under the back of the head, level with the shoulder blades (they rest on the floor with the back)
             d.update(reach(arm, s_, (g * (hi.x - lo.x) * 0.22, m['tor_hi'].y - b['aw'] * 0.5, lo.z + (hi.z - lo.z) * 0.4), pole=(g * 1.0, -0.1, 0.3)))
+        elif hands == 'floor':   # arms spread out on the floor beside the body: nothing crosses the trunk
+            v = V(g * LIE_ARM[0], LIE_ARM[1], -1)
+            d.update({'upperarm_' + s_: v, 'lowerarm_' + s_: V(g * LIE_ARM[0] * 1.2, LIE_ARM[1], -1), 'hand_' + s_: V(g * LIE_ARM[0] * 1.2, LIE_ARM[1], -1)})
         else:
-            d.update(reach(arm, s_, (g * 0.05, b['front'] - b['aw'] * 0.6, b['bot'] + (b['top'] - b['bot']) * 0.3), pole=(g * 1.0, -0.2, -0.4)))
+            d.update(reach(arm, s_, (g * LIE_BELLY[0], b['front'] - b['aw'] * LIE_BELLY[1], b['bot'] + (b['top'] - b['bot']) * LIE_BELLY[2]),
+                           pole=(g * 1.0, LIE_BELLY[3], -0.4)))
     for s_, g in (('l', 1), ('r', -1)):   # legs straight, a little apart, toes relaxed outward
         d['thigh_' + s_] = V(g * 0.08, legs, -1); d['calf_' + s_] = V(g * 0.08, legs, -1)
     return d, {}
@@ -390,22 +398,27 @@ def _lie_lows(arm, act):
     return out
 
 
-def lie_action(arm, name, base=None, hands='belly'):
+def lie_action(arm, name, base=None, hands='floor'):
     """Flat on the back, head toward +Y (away from the camera), feet toward it: P_lie plus a -90 degree pelvis pitch,
     the pelvis lowered so the trunk rests ON the floor (no part through it: the lowest part touches), and kept at the
     end position of `base` (the fall it follows) so the body doesn't slide."""
     # every bone keyed (rest where P_lie gives nothing): the fall clip underneath must not bleed its spine / feet in
     pose_action_kw = dict(lock=[b.name for b in arm.pose.bones if b.name != 'pelvis'])
     best = None
-    for k in (0.0, 0.08, 0.16, 0.24, 0.32, 0.4):   # legs angled down until the heels rest on the floor with the trunk
+    import itertools
+    arms_ = (0.1, 0.2, 0.3, 0.4, 0.5) if hands == 'floor' else (LIE_ARM[1],)
+    for k, ab in itertools.product((0.0, 0.08, 0.16, 0.24, 0.32, 0.4), arms_):   # heels and hands rest on the floor with the trunk
+        LIE_ARM[1] = ab
         act = pose_action(arm, name, P_lie, hands=hands, legs=k, **pose_action_kw)
-        lw = _lie_lows(arm, act)
-        gap = min(lw.get(b_, 9.0) for b_ in ('calf_l', 'calf_r', 'foot_l', 'foot_r')) - min(lw.get(b_, 9.0) for b_ in TRUNK)
-        if best is None or abs(gap) < abs(best[1]): 
+        lw = _lie_lows(arm, act); tr = min(lw.get(b_, 9.0) for b_ in TRUNK)
+        gap = min(lw.get(b_, 9.0) for b_ in ('calf_l', 'calf_r', 'foot_l', 'foot_r')) - tr
+        hg = min(lw.get(b_, 9.0) for b_ in ('hand_l', 'hand_r', 'lowerarm_l', 'lowerarm_r')) - tr if hands == 'floor' else 0.0
+        cost = abs(gap) + abs(hg) + (0.2 if min(gap, hg) < -0.01 else 0.0)   # nothing lower than the back (it would float)
+        if best is None or cost < best[1]:
             if best: bpy.data.actions.remove(best[2])
-            best = (k, gap, act)
+            best = (k, cost, act, ab, gap, hg)
         else: bpy.data.actions.remove(act)
-    k, gap, act = best; act['legs'] = k; act.name = f'{arm.name}_{name}'
+    k, _c, act, ab, gap, hg = best; act['legs'] = k; act['arms_back'] = ab; act.name = f'{arm.name}_{name}'
     pb = arm.pose.bones['pelvis']; Bm = arm.data.bones['pelvis'].matrix_local.to_3x3()
     q = (Bm.inverted() @ Matrix.Rotation(-math.pi / 2, 3, 'X') @ Bm).to_quaternion()
     ad = arm.animation_data_create(); keep = ad.action; nla = ad.use_nla; ad.use_nla = False
@@ -421,7 +434,7 @@ def lie_action(arm, name, base=None, hands='belly'):
     pb.keyframe_insert('rotation_quaternion', frame=1); pb.keyframe_insert('location', frame=1)
     ad.action = keep; ad.use_nla = nla
     for p_ in arm.pose.bones: p_.rotation_quaternion = (1, 0, 0, 0); p_.location = (0, 0, 0)
-    print('lie', arm.name, hands, 'legs', k, 'heel gap %.3f' % gap, 'lowest', act['lowest'], 'trunk gap %.3f' % act['trunk_gap'], flush=True)
+    print('lie', arm.name, hands, 'legs', k, 'arms back', ab, 'hand gap %.3f' % hg, 'heel gap %.3f' % gap, 'lowest', act['lowest'], 'trunk gap %.3f' % act['trunk_gap'], flush=True)
     return act
 
 
