@@ -241,7 +241,10 @@ for n, l in enumerate(lines):
         # idle personality while listening (every other line, long lines only): Brutus imposing (arms crossed, a
         # casual flex), Bix restless (snacking, sipping, scratching his chin)
         pick = ('cross', 'flex', 'cross') if other_who == 'brutus' else ('chips', 'think', 'sip')
-        SPANS[other_who].append((a + 12, b - 4, pick[(n // 2) % 3], n))
+        idle = pick[(n // 2) % 3]
+        # behind the low slam table the arms must not swing down through its top on the way out of a fold
+        if idle == 'cross' and any(x[2] == 'slam' for x in SPANS[other_who]): idle = 'flex'
+        SPANS[other_who].append((a + 12, b - 4, idle, n))
 
 
 def screen_png(k, who):
@@ -283,14 +286,18 @@ from mathutils import Matrix
 for who, sp in ([] if CARSET else SPANS.items()):
     for a, b, act, n in sp:
         if act != 'slam': continue
-        arm = ARM[who]; sc.frame_set(a + min(10, (b - a) // 2))
-        dg = bpy.context.evaluated_depsgraph_get(); pts = []
-        for hb in ('hand_l', 'hand_r'):
-            for o in props.hand_parts(arm, hb):
-                oe = o.evaluated_get(dg); pts += [oe.matrix_world @ Vector(c) for c in oe.bound_box]
+        arm = ARM[who]; pts = []; lows = []
+        for f_ in range(a, min(b, a + 18) + 1):   # the whole strike: blend-in, impact squash, settle
+            sc.frame_set(f_); dg = bpy.context.evaluated_depsgraph_get(); q_ = []
+            for hb in ('hand_l', 'hand_r'):
+                for o in props.hand_parts(arm, hb):
+                    oe = o.evaluated_get(dg); q_ += [oe.matrix_world @ Vector(c) for c in oe.bound_box]
+            if q_: lows.append(min(p.z for p in q_))
+            if f_ == a + min(10, (b - a) // 2): pts = q_
         if not pts: continue
-        ztop = min(p.z for p in pts) - 0.005; cx = sum(p.x for p in pts) / len(pts); cy = sum(p.y for p in pts) / len(pts)
-        rz = arm.rotation_euler.z; fw = (max(p.x for p in pts) - min(p.x for p in pts)) + 0.75
+        ztop = min(lows) - 0.005; cx = sum(p.x for p in pts) / len(pts); cy = sum(p.y for p in pts) / len(pts)
+        # only as wide as the two fists (+ a little): the hands hanging at the sides must not graze its corners
+        rz = arm.rotation_euler.z; fw = (max(p.x for p in pts) - min(p.x for p in pts)) + 0.2
         M = chars.mat; wood = bpy.data.materials.get('slamtable') or M('slamtable', (0.42, 0.26, 0.15), rough=0.7, bump=0.3)
         fwd_ = Matrix.Rotation(rz, 3, 'Z') @ Vector((0, -1, 0)); cx += fwd_.x * 0.15; cy += fwd_.y * 0.15   # deeper toward the lens
         # the table's back edge stays clear of the body (belly, thighs, feet) over the whole scene: the fists overhang it
@@ -307,11 +314,11 @@ for who, sp in ([] if CARSET else SPANS.items()):
             dep = max(0.5, min(dep, 2 * (cf + 0.15 - back))); cf2 = back + dep / 2
             cx += fwd_.x * (cf2 - cf); cy += fwd_.y * (cf2 - cf)
             print('slam table moved', round(cf2 - cf, 2), 'm out, depth', round(dep, 2), 'fists', round(fist - back, 2), 'm over the back edge')
-        top = _S.box('slam_table', (cx, cy, ztop - 0.03), (max(0.7, fw), dep, 0.06), wood, bevel=0.1, rot=(0, 0, rz))
+        top = _S.box('slam_table', (cx, cy, ztop - 0.03), (max(0.6, fw), dep, 0.06), wood, bevel=0.1, rot=(0, 0, rz))
         legs = []
         for dx in (-1, 1):
             for dy in (-1, 1):
-                off = Matrix.Rotation(rz, 3, 'Z') @ Vector((dx * (max(0.7, fw) / 2 - 0.06), dy * (dep / 2 - 0.065), 0))
+                off = Matrix.Rotation(rz, 3, 'Z') @ Vector((dx * (max(0.6, fw) / 2 - 0.06), dy * (dep / 2 - 0.065), 0))
                 h_ = ztop - 0.06 - FZ
                 legs.append(_S.box('slam_leg', (cx + off.x, cy + off.y, FZ + h_ / 2), (0.06, 0.06, h_), wood, bevel=0.1, rot=(0, 0, rz)))
         _S.group(top, legs)

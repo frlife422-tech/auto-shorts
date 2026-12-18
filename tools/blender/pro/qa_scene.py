@@ -117,6 +117,8 @@ def check_floor(arms, frames, err, char_objs, lying=()):
     character's root, because a body lying down spans 1+ m (a curb, a rug edge, a step under the head).
     lying = [(arm name, f0, f1)]: frames where the body rests on the ground: it must also touch it (no hovering)."""
     sc = bpy.context.scene
+    # a held prop (a phone over the thumb) or loose debris is no floor: the ray from above a part skips them
+    ign = set(char_objs) | {o for o in sc.objects if o.get('prop') or o.get('debris') or (o.parent and _is_prop(o.parent))}
     for f in frames:
         sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
         for a in arms:
@@ -125,7 +127,7 @@ def check_floor(arms, frames, err, char_objs, lying=()):
                 _, vs = _bvh([o], dg)
                 if not vs: continue
                 lo = min(vs, key=lambda v: v.z)
-                fl = chars.floor_height(lo.x, lo.y, char_objs, top=lo.z + 0.25)   # the floor right under this part
+                fl = chars.floor_height(lo.x, lo.y, ign, top=lo.z + 0.25)   # the floor right under this part
                 if lo.z - fl < worst[0]: worst = (lo.z - fl, o.name)
                 touch = min(touch, lo.z - fl)
             if worst[0] < -0.02: err.append(f'frame {f}: {a.name} goes {-worst[0] * 100:.0f} cm through the floor ({worst[1]})')
