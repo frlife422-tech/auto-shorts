@@ -843,6 +843,11 @@ def close(who, a, b, name):
     arm = ARM[who]; m = (a + b) // 2; h = head_at(arm, m); hs = blocky.SPEC[who]['head'] * blocky.K
     sgn = 1 if who == 'brutus' else -1           # camera on the side the character turns to
     fd = face_dir(arm, m)
+    h0, h1 = head_at(arm, a), head_at(arm, b); tr = h1 - h0; tr.z = 0
+    if tr.length > 0.6:   # on the move (running off / at someone): a wide from ahead of the run, so he comes toward the lens and stays whole
+        d = tr.normalized(); far = room_dir(h1, d, 4.2)
+        c = h1 + d * far + Vector((0, 0, hs * 0.1)); aim = (h0 + h1) / 2 + Vector((0, 0, -hs * 0.6))
+        shot(name, a, b, tuple(c), tuple(c + (aim - c).normalized() * -0.15), tuple(aim), 24, 4.0); return
     if fd.y > -0.35:   # turned away from the usual -Y lens (running off, facing the back wall): go round to the face
         side = Vector((-fd.y, fd.x, 0)) * sgn
         dist = room_dir(h, (fd * 2.25 + side * 0.7).normalized(), 2.35)
