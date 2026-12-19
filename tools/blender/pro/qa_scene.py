@@ -263,7 +263,8 @@ def run(arms, frames, out_json=None, cameras=None, lying=(), whips=(), low_ok=()
                 bow = math.degrees(math.asin(max(-1, min(1, to_cam.z))) - math.asin(max(-1, min(1, fwd.z))))   # face pitched below the lens
                 if c_ < 0.3 or bow > 40:
                     why = f'bowed {bow:.0f} deg below' if bow > 40 else f'turned {math.degrees(math.acos(max(-1, min(1, c_)))):.0f} deg from'
-                    warn.append(f'frame {f}: {a.name} face {why} a close lens ({cam.name})')
+                    # his own close-up (cu_<line>_<name>): the shot exists for this face, so it is an error outright
+                    (err if cam.name.startswith('cu_') and cam.name.endswith(a.name) else warn).append(f'frame {f}: {a.name} face {why} a close lens ({cam.name})')
                     seen -= 1; continue
             v = head - cp; hit, loc, nrm, idx, ob, _ = sc.ray_cast(dg, cp, v.normalized(), distance=v.length - 0.15)
             if hit and ob not in char_objs and ob.get('debris'):   # a gag's dust/flour cloud over the face is the joke, for a moment
