@@ -79,7 +79,7 @@ jobs:
           grep -E "Saved|Error|rror:|Traceback|  File|QA " "$RUNNER_TEMP/render.log" | tail -400 || true
           echo "render seconds: $(( $(date +%s) - start ))"
           # QA jobs (QA=only QA_STRICT=1) exit 3 when the frame-by-frame check finds errors: the run shows red
-          if [ -f "$OUT/qa.json" ]; then python3 -c "import json,sys; r=json.load(open(sys.argv[1])); [print('QA ERROR', e) for e in r['errors'][:60]]" "$OUT/qa.json"; fi
+          if [ -f "$OUT/qa.json" ]; then python3 -c "import json,sys; r=json.load(open(sys.argv[1])); [print('QA ERROR', e) for e in r['errors'][:60]]; [print('QA WARN', w) for w in r['warnings'] if 'face' in w or 'covers' in w][:60]" "$OUT/qa.json"; fi
           if [ $rc -ne 0 ]; then echo "command failed ($rc)"; exit $rc; fi
           ls "$OUT" | head; ls "$OUT" | wc -l
       - name: Encode
