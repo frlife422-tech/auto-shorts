@@ -2,7 +2,7 @@
 
     python3 tools/blender/pro/finish_episode.py EP LANG OUT_DIR
 
-1. fetch + decrypt renders/<EP>_<LANG>/ (get_renders.py)
+1. fetch + decrypt renders/<EP>_<LANG>/ (get_renders.py), then renders/<EP>_<LANG>_fix/ over it if present
 2. join each scene's RANGE chunks (<EP>_<LANG>_s<k>__NNN.mp4, in order) into s<k>.mp4 - stream copy, no re-encode;
    checks every scene has exactly the frame count scene.py's timeline says
 3. scene.py TL=only per scene -> s<k>/timeline.json (needs the voices in voices/<EP>/<LANG>)
@@ -23,6 +23,8 @@ def main(ep, lang, out):
     raw = os.path.join(out, 'raw'); job = f'{ep}_{lang}'
     os.makedirs(raw, exist_ok=True)
     subprocess.check_call([sys.executable, os.path.join(HERE, 'get_renders.py'), job, raw])
+    # re-rendered chunks (episode.py fixjobs -> renders/<job>_fix/, same shot names) replace the originals
+    subprocess.call([sys.executable, os.path.join(HERE, 'get_renders.py'), job + '_fix', raw])
     env = dict(os.environ, QUAT=os.environ.get('QUAT', os.path.join(HERE, '..', '..', '..', 'assets', 'quaternius')))
     k, bad = 0, []
     while glob.glob(os.path.join(raw, f'{job}_s{k}__*.mp4')):

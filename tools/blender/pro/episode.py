@@ -16,7 +16,7 @@ The cut:
     exaggerated hit ("drop_sfx", default hit) lands and the music comes back;
   * word-by-word captions over the merged timeline (captions.py).
 """
-import json, os, shutil, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -55,6 +55,34 @@ def jobs(ep_id, lang, chunk=14, pct=100, spp=16):
     if thumb_scene is not None:
         out.append(f'{ep_id}_{lang}_thumb {env}SCENE={thumb_scene} THUMB=only python3 scene.py -- $OUT {ep_id} {lang} 0 100 64')
     p = os.path.join(HERE, 'jobs', f'{ep_id}_{lang}.txt'); open(p, 'w').write('\n'.join(out) + '\n'); print('wrote', p)
+
+
+def fixjobs(ep_id, lang, spec, pad=12):
+    """Re-render only what changed: spec = line indices and/or scene frame ranges ("4,10,s2:1150-1187").
+    Picks the chunks of jobs/<ep>_<lang>.txt overlapping each line (+-pad frames, so blends in/out are redone too)
+    and writes jobs/<ep>_<lang>_fix.txt with the SAME shot names; finish_episode.py lays them over the originals."""
+    E = load_ep(ep_id); scenes = E.get('scenes') or [{'lines': list(range(len(E['lines'])))}]
+    want = {}   # scene -> [(f0, f1)]
+    tls = {}
+    def tl(k):
+        if k not in tls:
+            tmp = tempfile.mkdtemp(prefix='tl_')
+            subprocess.check_call(['python3', os.path.join(HERE, 'scene.py'), '--', tmp, ep_id, lang, '0'],
+                                  env=dict(os.environ, SCENE=str(k), TL='only'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            tls[k] = json.load(open(os.path.join(tmp, 'timeline.json'))); shutil.rmtree(tmp)
+        return tls[k]
+    for it in str(spec).split(','):
+        if it.startswith('s'):
+            k, r = it[1:].split(':'); a, b = r.split('-'); want.setdefault(int(k), []).append((int(a), int(b))); continue
+        i = int(it); k = next(k for k, sc in enumerate(scenes) if i in sc['lines'])
+        L = next(l for l in tl(k)['lines'] if l['i'] == i)
+        want.setdefault(k, []).append((int(L['t0'] * FPS) + 1 - pad, int(round(L['t1'] * FPS)) + 1 + pad))
+    src = os.path.join(HERE, 'jobs', f'{ep_id}_{lang}.txt'); out = [f'# {ep_id} {lang} fix: {spec} (episode.py fixjobs)']
+    for ln in open(src):
+        m = re.match(r'\S+_s(\d+)__\d+ .*RANGE=(\d+),(\d+)', ln)
+        if m and any(a <= int(m.group(3)) and int(m.group(2)) <= b for a, b in want.get(int(m.group(1)), [])): out.append(ln.rstrip())
+    p = os.path.join(HERE, 'jobs', f'{ep_id}_{lang}_fix.txt'); open(p, 'w').write('\n'.join(out) + '\n')
+    print('wrote', p, len(out) - 1, 'chunks')
 
 
 # ---------------------------------------------------------------- cut
@@ -168,4 +196,5 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'jobs': jobs(a[1], a[2], *map(int, a[3:]))
     elif a[0] == 'assemble': assemble(*a[1:5])
+    elif a[0] == 'fixjobs': fixjobs(a[1], a[2], a[3], *map(int, a[4:]))
     else: print(__doc__)
