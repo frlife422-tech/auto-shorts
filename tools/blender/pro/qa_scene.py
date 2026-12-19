@@ -271,6 +271,8 @@ def run(arms, frames, out_json=None, cameras=None, lying=(), whips=(), low_ok=()
             elif hit and ob not in char_objs: warn.append(f'frame {f}: {a.name} face hidden behind "{ob.name}" ({cam.name})'); seen -= 1
             elif hit and ob is not a and ob.parent is not a:   # the other character stands between the lens and this face
                 seen -= 1
+            elif hit and ob.parent is a and any(k in (ob.parent_bone or '').lower() for k in ('hand', 'lowerarm', 'upperarm')):
+                warn.append(f'frame {f}: {a.name}\'s own {ob.parent_bone} covers the face ({cam.name})'); seen -= 1   # a gesture clip's hand in front of the face
         # a body right in front of the lens: sample the frame, flag a shot where one character covers most of it up close
         if not cam.name.startswith(('ins_', 'gift_')):   # word-timed object inserts (obj_) too: a body must not cover them
             from bpy_extras.object_utils import world_to_camera_view as _w2c

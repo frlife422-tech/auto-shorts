@@ -369,7 +369,7 @@ LIB = {
     'sneak': ('Sneak Walk', None, None, dict(in_place=True)),
     'victory': ('Victory', None, None, dict(in_place=True)),
     'cheer': ('Cheering', None, None, dict(in_place=True)),
-    'defeated': ('Defeated', None, None, dict(in_place=True)),
+    'defeated': ('Defeated', None, None, dict(in_place=True, damp={'spine_01': 0.45, 'spine_02': 0.35, 'spine_03': 0.35, 'neck_01': 0.3, 'Head': 0.3})),   # same hung head as 'sad'
     'laugh': ('Laughing', None, None, dict(in_place=True)),
     'talk_mx': ('Talking', None, None, dict(in_place=True)),
     'jacks': ('Jumping Jacks', None, None, dict(in_place=True)),

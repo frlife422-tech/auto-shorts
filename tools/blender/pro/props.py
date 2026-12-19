@@ -272,7 +272,18 @@ def phone_screen(path, title='Grandma', msgs=('opened the gift early!!',), kind=
     W, H = 540, 1080; im = Image.new('RGB', (W, H), (245, 245, 247)); d = ImageDraw.Draw(im)
     d.rectangle((0, 0, W, 150), fill=(250, 250, 252)); d.line((0, 150, W, 150), fill=(210, 210, 215), width=3)
     d.ellipse((30, 45, 100, 115), fill=(255, 196, 120)); d.text((65, 80), title[0], font=_font(40), fill=(120, 60, 0), anchor='mm')
-    d.text((120, 80), title, font=_font(44), fill=(20, 20, 20), anchor='lm')
+    # the title must fit the header (a long poll question was cut off at the edge): shrink, then wrap to 2 lines
+    sz = 44
+    while sz > 30 and _font(sz).getbbox(title)[2] > W - 150: sz -= 2
+    tl = [title]
+    if _font(sz).getbbox(title)[2] > W - 150:
+        ws = title.split(); tl = [ws[0]]
+        for w in ws[1:]:
+            if len(tl) == 1 and _font(sz).getbbox(tl[0] + ' ' + w)[2] <= W - 150: tl[0] += ' ' + w
+            elif len(tl) == 1: tl.append(w)
+            else: tl[1] += ' ' + w
+    for i, l in enumerate(tl):
+        d.text((120, 80 + (i - (len(tl) - 1) / 2) * (sz + 6)), l, font=_font(sz), fill=(20, 20, 20), anchor='lm')
     y = 200
     if kind == 'video':
         d.rounded_rectangle((30, y, W - 30, y + 560), 30, fill=(40, 44, 52))
