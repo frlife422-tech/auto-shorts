@@ -820,11 +820,38 @@ def track_shot(who, a, b, f_end, name):
     return c
 
 
+def face_dir(arm, f):
+    """Horizontal direction the face points at frame f (the rig faces -Y at rest)."""
+    sc.frame_set(f); hb = arm.pose.bones['Head']
+    d = (arm.matrix_world.to_3x3() @ hb.matrix.to_3x3()) @ (hb.bone.matrix_local.to_3x3().inverted() @ Vector((0, -1, 0)))
+    d.z = 0; return d.normalized() if d.length > 1e-4 else Vector((0, -1, 0))
+
+
+def room_dir(o_, d, want):
+    """How far a camera can back off from o_ along d before a wall/set piece (0.35 m margin, characters ignored)."""
+    dg = bpy.context.evaluated_depsgraph_get(); mine = set(bix.children) | set(bru.children) | {bix, bru}
+    st = Vector(o_); p_ = st.copy()
+    for _ in range(8):
+        hit, loc, _, _, ob, _ = sc.ray_cast(dg, p_, d, distance=want + 0.4 - (p_ - st).length)
+        if not hit: return want
+        if ob not in mine and not ob.get('prop'): break
+        p_ = loc + d * 0.01
+    return max(0.6, min(want, (loc - st).length - 0.35))
+
+
 def close(who, a, b, name):
-    arm = ARM[who]; h = head_at(arm, (a + b) // 2); hs = blocky.SPEC[who]['head'] * blocky.K
+    arm = ARM[who]; m = (a + b) // 2; h = head_at(arm, m); hs = blocky.SPEC[who]['head'] * blocky.K
     sgn = 1 if who == 'brutus' else -1           # camera on the side the character turns to
-    c = (h.x + sgn * 0.7, h.y - 2.25, h.z + hs * 0.25)   # chest-up, head in the upper third, slight push-in
-    shot(name, a, b, c, (c[0] - sgn * 0.05, c[1] + 0.2, c[2]), (h.x, h.y, h.z + hs * 0.12), 40, 2.4)
+    fd = face_dir(arm, m)
+    if fd.y > -0.35:   # turned away from the usual -Y lens (running off, facing the back wall): go round to the face
+        side = Vector((-fd.y, fd.x, 0)) * sgn
+        dist = room_dir(h, (fd * 2.25 + side * 0.7).normalized(), 2.35)
+        c = h + (fd * 2.25 + side * 0.7).normalized() * dist + Vector((0, 0, hs * 0.25))
+        c1 = c + (h - c).normalized() * 0.2; c, c1 = tuple(c), tuple(c1)
+    else:
+        c = (h.x + sgn * 0.7, h.y - 2.25, h.z + hs * 0.25)   # chest-up, head in the upper third, slight push-in
+        c1 = (c[0] - sgn * 0.05, c[1] + 0.2, c[2])
+    shot(name, a, b, c, c1, (h.x, h.y, h.z + hs * 0.12), 40, 2.4)
 
 
 mid = (head_at(bix, F0) + head_at(bru, F0)) / 2
