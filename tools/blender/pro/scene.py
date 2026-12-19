@@ -703,14 +703,16 @@ def side_shot(who, a, b, name):
     """Three-quarter side view for a body action that reads in profile (a squat: hips back, knees forward):
     from the side that has room, 55 degrees off the front, at hip height."""
     arm = ARM[who]; sc.frame_set(a); p = arm.matrix_world.translation.copy()
-    fwd = arm.matrix_world.to_3x3() @ Vector((0, -1, 0)); fwd.z = 0; fwd.normalize(); side = Vector((-fwd.y, fwd.x, 0))
+    # where he really faces (he turns to the other character through the bones, not the object): the object's -Y put
+    # the camera behind him in the street scene
+    fwd = face_dir(arm, a); sc.frame_set(a); side = Vector((-fwd.y, fwd.x, 0))
     oth = ARM['bix' if who == 'brutus' else 'brutus']; po = oth.matrix_world.translation.copy(); po.z = 0
     rad = 0.75 if oth is bru else 0.55   # the other body's half-width plus air: it must not stand in the sight line
     def clear(dv, L):
         q = Vector((p.x, p.y, 0)); e = q + dv * L; e.z = 0; u = e - q
         t = max(0.0, min(1.0, (po - q).dot(u) / u.length_squared)); return (q + u * t - po).length > rad
     best = None
-    for ang in (55, 70, 40, 85):
+    for ang in (55, 70, 40, 85):   # 3/4 front: the hips going back still read, and from eye height the face is above the arms
         for sg in (1, -1):
             d = (fwd * math.cos(math.radians(ang)) + side * sg * math.sin(math.radians(ang))).normalized()
             free = _reach(p, p + d * 3.0, margin=0.35); room = min(2.8, (free - p).length)
@@ -719,7 +721,11 @@ def side_shot(who, a, b, name):
         if best: break
     if best is None: return mid_shot(who, a, b, name)
     room, d = best; print('side_shot', who, a, b, 'room', round(room, 2), 'dir', tuple(round(x, 2) for x in d))
-    dist = min(2.8, room); c = p + d * dist + Vector((0, 0, FZ - p.z + 0.85))
+    # lens above the standing eye line, looking down at the hips: the squat's arms reach forward at chin height on
+    # the way down, and from hip or eye height the sight line to the face ran behind them (P003 'Squats keep me
+    # fresh!', gate run 50457269129); from above it passes over them
+    hz = head_at(arm, a).z; sc.frame_set(a)
+    dist = min(2.8, room); c = p + d * dist + Vector((0, 0, hz - p.z + float(os.environ.get("SQ_DZ", 0.35))))   # SQ_DZ: test knob
     aim = Vector((p.x, p.y, FZ + 0.55)); lens = max(16.0, 26.0 * dist / 2.8)
     return fit(shot(name, a, b, tuple(c), tuple(c + (aim - c).normalized() * 0.08), tuple(aim), lens, 3.2), who, a, b)
 

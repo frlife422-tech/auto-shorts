@@ -224,12 +224,13 @@ def P_cross(arm, t=0.0):       # arms folded in front of the chest: left forearm
 def P_think(arm, t=0.0):       # fist under the chin, other arm across the belly holding that elbow
     if arm.name.startswith('brutus'):
         # Brutus' blocky forearm is longer than his chin is far from his chest: every fist-to-chin target put the arm
-        # across his mouth or flat across his chest (P001 'So... a plate', gate run 50457269129). He thinks with his
-        # arms folded (the clip-free 'cross' with its own measured fix), head tilted and eyes up at the ceiling.
-        keep = _POSE[0]; _POSE[0] = 'cross'
-        try: d, tw = P_cross(arm, t)
+        # across his mouth or flat across his chest (P001 'So... a plate', gate run 50457269129), and his folded arms
+        # put the right fist at chin height toward the lens. He thinks with his fists on his hips (the clip-free
+        # 'angry' arms with their measured fix), standing tall, head tilted and eyes up at the ceiling: nothing near the face.
+        keep = _POSE[0]; _POSE[0] = 'angry'
+        try: d, tw = P_angry(arm, t)
         finally: _POSE[0] = keep
-        d['Head'] = V(-0.16, 0.14, 1); tw = dict(tw, Head=12)
+        d['spine_03'] = V(0, 0.05, 1); d['Head'] = V(-0.16, 0.14, 1); tw = dict(tw, Head=12)
         return d, tw
     b = body(arm); aw = b['aw']
     d = reach(arm, 'r', (b['hx'] - 0.04, b['face'] - aw * 0.5 - 0.03, b['chin'] - aw * 0.3), pole=(-0.5, -0.6, -0.7))

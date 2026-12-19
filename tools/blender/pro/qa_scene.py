@@ -252,6 +252,9 @@ def run(arms, frames, out_json=None, cameras=None, lying=(), whips=(), low_ok=()
             if p.z <= 0 or not (0 < p.x < 1 and 0 < p.y < 1): continue
             seen += 1
             if cam.name.startswith(('ins_', 'gift_', 'obj_')): continue   # inserts frame a prop, faces may be cut
+            # his own shot (close-up, side or tracking shot named after him): the shot exists for this face, another
+            # face in the background does not make up for it
+            own = cam.name.startswith(('cu_', 'mv_')) and cam.name.endswith('_' + a.name)
             if pt.y > 1.0: warn.append(f'frame {f}: {a.name} head cut at the top ({cam.name})')
             if p.x < 0.08 or p.x > 0.92: warn.append(f'frame {f}: {a.name} face at the frame edge ({cam.name})')
             # up close the face must point at the lens: a bowed head (the sad clip hung it ~55 deg) shows only the hair top,
@@ -264,16 +267,34 @@ def run(arms, frames, out_json=None, cameras=None, lying=(), whips=(), low_ok=()
                 if c_ < 0.3 or bow > 40:
                     why = f'bowed {bow:.0f} deg below' if bow > 40 else f'turned {math.degrees(math.acos(max(-1, min(1, c_)))):.0f} deg from'
                     # his own close-up (cu_<line>_<name>): the shot exists for this face, so it is an error outright
-                    (err if cam.name.startswith('cu_') and cam.name.endswith(a.name) else warn).append(f'frame {f}: {a.name} face {why} a close lens ({cam.name})')
+                    (err if own else warn).append(f'frame {f}: {a.name} face {why} a close lens ({cam.name})')
                     seen -= 1; continue
             v = head - cp; hit, loc, nrm, idx, ob, _ = sc.ray_cast(dg, cp, v.normalized(), distance=v.length - 0.15)
             if hit and ob not in char_objs and ob.get('debris'):   # a gag's dust/flour cloud over the face is the joke, for a moment
                 warn.append(f'frame {f}: {a.name} face behind flying debris "{ob.name}" ({cam.name})')
             elif hit and ob not in char_objs: warn.append(f'frame {f}: {a.name} face hidden behind "{ob.name}" ({cam.name})'); seen -= 1
             elif hit and ob is not a and ob.parent is not a:   # the other character stands between the lens and this face
+                if own: err.append(f'frame {f}: {a.name} face behind the other character in his own shot ({cam.name})')
                 seen -= 1
             elif hit and ob.parent is a and any(k in (ob.parent_bone or '').lower() for k in ('hand', 'lowerarm', 'upperarm')):
-                warn.append(f'frame {f}: {a.name}\'s own {ob.parent_bone} covers the face ({cam.name})'); seen -= 1   # a gesture clip's hand in front of the face
+                (err if own else warn).append(f'frame {f}: {a.name}\'s own {ob.parent_bone} covers the face ({cam.name})'); seen -= 1   # a gesture clip's hand in front of the face
+            else:
+                # the centre ray is clear: the eyes and the mouth must be too. One ray at the head centre passed Brutus'
+                # squat with both forearms across his mouth and chin (P003 street scene); 2 of the 3 blocked = covered
+                import blocky
+                L_ = blocky.SPEC.get(a.name.split('.')[0], {}).get('head', 0.3) * blocky.K
+                up = (a.matrix_world.to_3x3() @ (hb.tail - hb.head)).normalized()
+                fw = ((a.matrix_world.to_3x3() @ hb.matrix.to_3x3()) @ (hb.bone.matrix_local.to_3x3().inverted() @ Vector((0, -1, 0)))).normalized()
+                rt = fw.cross(up).normalized(); blk = {}
+                for k_, q in (('eye', head + up * 0.1 * L_ + rt * 0.22 * L_), ('eye2', head + up * 0.1 * L_ - rt * 0.22 * L_), ('mouth', head - up * 0.28 * L_)):
+                    vq = q - cp; h2, _, _, _, o2, _ = sc.ray_cast(dg, cp, vq.normalized(), distance=max(0.01, vq.length - 0.1))
+                    if h2 and not o2.get('debris') and (o2 not in char_objs or (o2 is not a and o2.parent is not a)
+                            or (o2.parent is a and any(k in (o2.parent_bone or '').lower() for k in ('hand', 'lowerarm', 'upperarm')))):
+                        blk[k_] = o2.parent_bone if o2.parent is a else o2.name
+                # the mouth carries the line (lip sync): hidden in his own shot it is an error even with the eyes showing
+                if ('eye' in blk and 'eye2' in blk) or ('mouth' in blk and (own or len(blk) >= 2)):
+                    part = 'eyes' if 'mouth' not in blk else 'mouth' if len(blk) == 1 else 'eyes and mouth'
+                    (err if own else warn).append(f'frame {f}: {a.name} face: {part} covered by {next(iter(blk.values()))} ({cam.name})'); seen -= 1
         # a body right in front of the lens: sample the frame, flag a shot where one character covers most of it up close
         if not cam.name.startswith(('ins_', 'gift_')):   # word-timed object inserts (obj_) too: a body must not cover them
             from bpy_extras.object_utils import world_to_camera_view as _w2c
@@ -284,7 +305,7 @@ def run(arms, frames, out_json=None, cameras=None, lying=(), whips=(), low_ok=()
                     p_ = fr_[2].lerp(fr_[1], u).lerp(fr_[3].lerp(fr_[0], u), w)   # corner order: TR, BR, BL, TL
                     dv = (M @ p_ - cp).normalized(); hit, loc, _, _, ob, _ = sc.ray_cast(dg, cp, dv, distance=1.2)
                     if hit and ob in char_objs:
-                        own = ob if ob in arms else ob.parent; near[own.name] = near.get(own.name, 0) + 1
+                        who_ = ob if ob in arms else ob.parent; near[who_.name] = near.get(who_.name, 0) + 1
             for nm, k in near.items():
                 if k >= 15: err.append(f'frame {f}: {nm} fills the frame from less than 1.2 m ({k}/25 samples, {cam.name})')
         in_whip = any(w - 4 <= f <= w + 3 for w in whips)   # mid whip pan the lens swings off the subject on purpose
