@@ -101,9 +101,9 @@ jobs:
     needs: render
     if: always()
     runs-on: ubuntu-latest
-    concurrency:
-      group: renders-branch
-      cancel-in-progress: false
+    # no concurrency group: GitHub keeps only ONE pending job per group and cancels the others,
+    # which silently dropped whole episodes when several runs finished together. The push below
+    # retries with --force-with-lease instead, so parallel collects can't overwrite each other.
     steps:
       - uses: actions/checkout@v4
         with:
@@ -125,8 +125,13 @@ jobs:
             openssl enc -aes-256-cbc -pbkdf2 -salt -pass "pass:$k" -in "$f" -out "$f.enc"
             printf %s "$k" | openssl pkeyutl -encrypt -pubin -inkey "$PUB" -pkeyopt rsa_padding_mode:oaep -out "$f.key"; rm "$f"; done; fi
           # renders is a single history-less commit (force-pushed): old mp4s would otherwise pile up in git history forever
-          git fetch origin renders || true
-          git checkout -q --orphan renders-new && git rm -rfq . && rm -rf renders
-          if git rev-parse --verify origin/renders >/dev/null 2>&1; then git checkout origin/renders -- renders 2>/dev/null || true; fi
-          mkdir -p "renders/$JOBS" && cp /tmp/r/* "renders/$JOBS/"
-          git add renders && git commit -qm "renders (latest: $JOBS, run ${{ github.run_id }})" && git push -qf origin renders-new:renders
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git fetch -q origin renders 2>/dev/null || true
+            base=$(git rev-parse -q --verify origin/renders || echo "")
+            git checkout -qf --orphan "renders-new-$i" && git rm -rfq . 2>/dev/null; rm -rf renders
+            if [ -n "$base" ]; then git checkout origin/renders -- renders 2>/dev/null || true; fi
+            rm -rf "renders/$JOBS" && mkdir -p "renders/$JOBS" && cp /tmp/r/* "renders/$JOBS/"
+            git add renders && git commit -qm "renders (latest: $JOBS, run ${{ github.run_id }})"
+            if git push -q --force-with-lease="renders:$base" origin "renders-new-$i:renders"; then echo "pushed (try $i)"; exit 0; fi
+            echo "renders moved under us, retrying"; sleep $((RANDOM % 20 + 5))
+          done; exit 1
