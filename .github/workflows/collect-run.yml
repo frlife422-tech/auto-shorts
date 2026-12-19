@@ -1,0 +1,57 @@
+name: Collect a finished render run
+
+# By hand only. Re-does render-pro.yml's "collect" for a run whose collect was cancelled (the shots are still
+# stored as that run's artifacts): downloads them, encrypts each mp4 and commits them under renders/<jobs>/.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "render-pro run id"
+        required: true
+      jobs:
+        description: "the job list name that run rendered"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          path: got
+          run-id: ${{ github.event.inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit to renders branch
+        env:
+          JOBS: ${{ github.event.inputs.jobs }}
+          RUN: ${{ github.event.inputs.run_id }}
+        run: |
+          case "$JOBS$RUN" in *[!A-Za-z0-9_-]*) echo "bad input"; exit 1;; esac
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          mkdir -p /tmp/r && find got -name "*.mp4" -exec cp {} /tmp/r/ \;
+          ls -la /tmp/r
+          # the repo is public: encrypt each video to the session's public key so nobody can grab (and repost) it before we post.
+          # AES-256 per file, the random file key wrapped with RSA. Decrypt: python3 tools/blender/pro/get_renders.py
+          PUB=tools/blender/pro/render_pub.pem
+          if [ -f "$PUB" ]; then for f in /tmp/r/*.mp4; do k=$(openssl rand -hex 32)
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass "pass:$k" -in "$f" -out "$f.enc"
+            printf %s "$k" | openssl pkeyutl -encrypt -pubin -inkey "$PUB" -pkeyopt rsa_padding_mode:oaep -out "$f.key"; rm "$f"; done; fi
+          # renders is a single history-less commit (force-pushed): old mp4s would otherwise pile up in git history forever
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git fetch -q origin +renders:refs/remotes/origin/renders 2>/dev/null || true
+            base=$(git rev-parse -q --verify origin/renders || echo "")
+            git checkout -qf --orphan "renders-new-$i" && git rm -rfq . 2>/dev/null; rm -rf renders
+            if [ -n "$base" ]; then git checkout origin/renders -- renders 2>/dev/null || true; fi
+            rm -rf "renders/$JOBS" && mkdir -p "renders/$JOBS" && cp /tmp/r/* "renders/$JOBS/"
+            git add renders && git commit -qm "renders (latest: $JOBS, run ${{ github.event.inputs.run_id }})"
+            if git push -q --force-with-lease="renders:$base" origin "renders-new-$i:renders"; then echo "pushed (try $i)"; exit 0; fi
+            echo "renders moved under us, retrying"; sleep $((RANDOM % 20 + 5))
+          done; exit 1
