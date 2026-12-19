@@ -375,7 +375,8 @@ LIB = {
     'jacks': ('Jumping Jacks', None, None, dict(in_place=True)),
     'head_no': ('Shaking Head No', None, None, dict(in_place=True)),
     'texting': ('Texting While Standing', None, None, dict(in_place=True)),
-    'sad': ('Sad Idle', None, None, dict(in_place=True)),
+    # the clip hangs the head ~45 deg: on the big block head a close-up then shows only the hair top
+    'sad': ('Sad Idle', None, None, dict(in_place=True, damp={'spine_01': 0.45, 'spine_02': 0.35, 'spine_03': 0.35, 'neck_01': 0.3, 'Head': 0.3})),
 }
 
 
@@ -393,4 +394,5 @@ def action(arm, key, fps=24, **kw):
     clip = extract(f)
     t0 = kw.pop('t0', t0); t1 = kw.pop('t1', t1)
     o = dict(opt); o.update(kw)
+    if key in os.environ.get('MX_NODAMP', '').split(','): o.pop('damp', None)   # testing: the clip as it was
     return bake(arm, clip, key, fps=fps, t0=t0 or 0.0, t1=t1, **o)
