@@ -1,0 +1,15 @@
+# P002 pt fix: 4,13,s2:1238-1270 (episode.py fixjobs)
+P002_pt_s1__000 SCENE=1 RANGE=1,24 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_s1__001 SCENE=1 RANGE=25,48 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_s1__002 SCENE=1 RANGE=49,72 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_s1__003 SCENE=1 RANGE=73,96 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_s1__004 SCENE=1 RANGE=97,120 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_s1__005 SCENE=1 RANGE=121,139 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_s2__018 SCENE=2 RANGE=433,456 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_s2__019 SCENE=2 RANGE=457,480 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_s2__020 SCENE=2 RANGE=481,504 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_s2__021 SCENE=2 RANGE=505,528 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_s2__022 SCENE=2 RANGE=529,552 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_s2__023 SCENE=2 RANGE=553,576 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_s2__051 SCENE=2 RANGE=1225,1248 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16
+P002_pt_s2__052 SCENE=2 RANGE=1249,1265 PERF=fast python3 scene.py -- $OUT P002 pt 0 100 16

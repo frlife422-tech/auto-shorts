@@ -1,0 +1,8 @@
+# P002 en fix: 13,s2:1160-1190 (episode.py fixjobs)
+P002_en_s2__016 SCENE=2 RANGE=385,408 PERF=fast python3 scene.py -- $OUT P002 en 0 100 16
+P002_en_s2__017 SCENE=2 RANGE=409,432 PERF=fast python3 scene.py -- $OUT P002 en 0 100 16
+P002_en_s2__018 SCENE=2 RANGE=433,456 PERF=fast python3 scene.py -- $OUT P002 en 0 100 16
+P002_en_s2__019 SCENE=2 RANGE=457,480 PERF=fast python3 scene.py -- $OUT P002 en 0 100 16
+P002_en_s2__020 SCENE=2 RANGE=481,504 PERF=fast python3 scene.py -- $OUT P002 en 0 100 16
+P002_en_s2__048 SCENE=2 RANGE=1153,1176 PERF=fast python3 scene.py -- $OUT P002 en 0 100 16
+P002_en_s2__049 SCENE=2 RANGE=1177,1187 PERF=fast python3 scene.py -- $OUT P002 en 0 100 16
