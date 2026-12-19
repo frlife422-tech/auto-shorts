@@ -254,13 +254,16 @@ def run(arms, frames, out_json=None, cameras=None, lying=(), whips=(), low_ok=()
             if cam.name.startswith(('ins_', 'gift_', 'obj_')): continue   # inserts frame a prop, faces may be cut
             if pt.y > 1.0: warn.append(f'frame {f}: {a.name} head cut at the top ({cam.name})')
             if p.x < 0.08 or p.x > 0.92: warn.append(f'frame {f}: {a.name} face at the frame edge ({cam.name})')
-            # up close the face must point at the lens: a bowed head (sad clip) or a turned head shows only hair / a profile
-            if (head - cp).length < 1.7:
+            # up close the face must point at the lens: a bowed head (the sad clip hung it ~55 deg) shows only the hair top,
+            # a turned head a profile. "Close" = head within 2.6 m at a 40 mm-equivalent lens.
+            if (head - cp).length * 40 / max(1.0, cam.data.lens) < 2.6:
                 fwd0 = hb.bone.matrix_local.to_3x3().inverted() @ Vector((0, -1, 0))   # rest: the rig faces -Y
                 fwd = ((a.matrix_world.to_3x3() @ hb.matrix.to_3x3()) @ fwd0).normalized()
-                c_ = fwd.dot((cp - head).normalized())
-                if c_ < 0.3:
-                    warn.append(f'frame {f}: {a.name} face turned {math.degrees(math.acos(max(-1, min(1, c_)))):.0f} deg away from a close lens ({cam.name})')
+                to_cam = (cp - head).normalized(); c_ = fwd.dot(to_cam)
+                bow = math.degrees(math.asin(max(-1, min(1, to_cam.z))) - math.asin(max(-1, min(1, fwd.z))))   # face pitched below the lens
+                if c_ < 0.3 or bow > 40:
+                    why = f'bowed {bow:.0f} deg below' if bow > 40 else f'turned {math.degrees(math.acos(max(-1, min(1, c_)))):.0f} deg from'
+                    warn.append(f'frame {f}: {a.name} face {why} a close lens ({cam.name})')
                     seen -= 1; continue
             v = head - cp; hit, loc, nrm, idx, ob, _ = sc.ray_cast(dg, cp, v.normalized(), distance=v.length - 0.15)
             if hit and ob not in char_objs and ob.get('debris'):   # a gag's dust/flour cloud over the face is the joke, for a moment
