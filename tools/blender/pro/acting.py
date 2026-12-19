@@ -209,7 +209,8 @@ def P_cross(arm, t=0.0):       # arms folded in front of the chest: left forearm
 
 def P_think(arm, t=0.0):       # fist under the chin, other arm across the belly holding that elbow
     b = body(arm); aw = b['aw']
-    d = reach(arm, 'r', (b['hx'] - 0.04, b['face'] - aw * 0.5 - 0.03, b['chin'] - aw * 0.3), pole=(-0.5, -0.6, -0.7))
+    # the fist's top touches the chin from below: with Brutus' thick forearm a fist AT chin height put the arm across his mouth
+    d = reach(arm, 'r', (b['hx'] - 0.04, b['face'] - aw * 0.5 - 0.03, b['chin'] - aw * 0.62), pole=(-0.5, -0.6, -0.9))
     d.update(reach(arm, 'l', (-b['hw'] * 0.3, b['front'] - aw * 0.55 - 0.02, b['bot'] + (b['top'] - b['bot']) * 0.3), pole=(0.9, -0.3, -0.4)))
     d['Head'] = V(-0.12, -0.04, 1)
     return d, {'hand_r': -90, 'hand_l': 90, 'Head': 10}
