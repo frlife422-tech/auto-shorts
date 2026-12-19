@@ -39,6 +39,20 @@ _FIX_PATH = os.path.join(os.path.dirname(__file__), 'posefix.json')
 FIX = json.load(open(_FIX_PATH)) if os.path.exists(_FIX_PATH) else {}
 
 
+def pose_sig(nm):
+    """Fingerprint of a pose function's code. posefix.py stores it next to the fix it measured; a fix measured on
+    other code (the target moved) bends the arm the wrong way, so pose_action refuses it until posefix is re-run."""
+    import hashlib, inspect
+    fn = POSES.get(nm)
+    return hashlib.sha1(inspect.getsource(fn).encode()).hexdigest()[:12] if fn else None
+
+
+def check_fix(who, nm):
+    if nm in POSES and nm in FIX.get(who, {}) and FIX.get('_sig', {}).get(who, {}).get(nm) != pose_sig(nm):
+        raise RuntimeError(f"posefix.json is stale for pose '{nm}' (its code changed after the fix was measured): "
+                           f"run  python3 posefix.py -- {nm} {who}  and commit posefix.json")
+
+
 def reach(arm, side, target, pole=None, hand_extra=0.06, cf=0.0):
     """Two-bone IK in rig space: directions for upperarm/lowerarm/hand so the hand centre lands on `target`.
     side 'l'/'r'. The elbow bends toward `pole` (default: down, back and out). cf > 0 swings the clavicle forward
@@ -208,9 +222,17 @@ def P_cross(arm, t=0.0):       # arms folded in front of the chest: left forearm
     return d, {'hand_l': 90, 'hand_r': -90}
 
 def P_think(arm, t=0.0):       # fist under the chin, other arm across the belly holding that elbow
+    if arm.name.startswith('brutus'):
+        # Brutus' blocky forearm is longer than his chin is far from his chest: every fist-to-chin target put the arm
+        # across his mouth or flat across his chest (P001 'So... a plate', gate run 50457269129). He thinks with his
+        # arms folded (the clip-free 'cross' with its own measured fix), head tilted and eyes up at the ceiling.
+        keep = _POSE[0]; _POSE[0] = 'cross'
+        try: d, tw = P_cross(arm, t)
+        finally: _POSE[0] = keep
+        d['Head'] = V(-0.16, 0.14, 1); tw = dict(tw, Head=12)
+        return d, tw
     b = body(arm); aw = b['aw']
-    # the fist's top touches the chin from below: with Brutus' thick forearm a fist AT chin height put the arm across his mouth
-    d = reach(arm, 'r', (b['hx'] - 0.04, b['face'] - aw * 0.5 - 0.03, b['chin'] - aw * 0.62), pole=(-0.5, -0.6, -0.9))
+    d = reach(arm, 'r', (b['hx'] - 0.04, b['face'] - aw * 0.5 - 0.03, b['chin'] - aw * 0.3), pole=(-0.5, -0.6, -0.7))
     d.update(reach(arm, 'l', (-b['hw'] * 0.3, b['front'] - aw * 0.55 - 0.02, b['bot'] + (b['top'] - b['bot']) * 0.3), pole=(0.9, -0.3, -0.4)))
     d['Head'] = V(-0.12, -0.04, 1)
     return d, {'hand_r': -90, 'hand_l': 90, 'Head': 10}
@@ -330,6 +352,7 @@ def pose_action(arm, name, fn, frames=1, period=24, lock=(), **kw):
     act = bpy.data.actions.new(f'{arm.name}_{name}')
     ad = arm.animation_data_create(); keep = ad.action; nla = ad.use_nla; ad.use_nla = False; ad.action = act   # bake on the bare rig
     _POSE[0] = getattr(fn, '_pose', None) or {v: k for k, v in POSES.items()}.get(fn) or name.rstrip('0123456789')
+    check_fix(arm.name, _POSE[0])
     prev = {}
     for f in range(0, max(1, frames), 1 if frames > 1 else 1):
         if frames > 1 and f % 3: continue

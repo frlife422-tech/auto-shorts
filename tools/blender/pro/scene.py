@@ -849,10 +849,17 @@ def close(who, a, b, name):
         c = h1 + d * far + Vector((0, 0, hs * 0.1)); aim = (h0 + h1) / 2 + Vector((0, 0, -hs * 0.6))
         shot(name, a, b, tuple(c), tuple(c + (aim - c).normalized() * -0.15), tuple(aim), 24, 4.0); return
     if fd.y > -0.35:   # turned away from the usual -Y lens (running off, facing the back wall): go round to the face
-        side = Vector((-fd.y, fd.x, 0)) * sgn
-        dist = room_dir(h, (fd * 2.25 + side * 0.7).normalized(), 2.35)
-        c = h + (fd * 2.25 + side * 0.7).normalized() * dist + Vector((0, 0, hs * 0.25))
-        c1 = c + (h - c).normalized() * 0.2; c, c1 = tuple(c), tuple(c1)
+        side = Vector((-fd.y, fd.x, 0))
+        # facing a wall leaves ~1 m: try angles round the face, keep the roomiest, and open the lens to the same
+        # framing (40 mm at 2.35 m) so a short throw does not turn into a face filling the frame
+        best = None
+        for w in (0.7 * sgn, -0.7 * sgn, 1.4 * sgn, -1.4 * sgn, 0.0):
+            d_ = (fd * 2.25 + side * w).normalized(); r_ = room_dir(h, d_, 2.35)
+            if best is None or r_ > best[0] + 0.05: best = (r_, d_)
+        dist, d_ = best; lens = max(18.0, 40.0 * dist / 2.35)
+        c = h + d_ * dist + Vector((0, 0, hs * 0.25))
+        c1 = c + (h - c).normalized() * min(0.2, dist * 0.08)
+        shot(name, a, b, tuple(c), tuple(c1), (h.x, h.y, h.z + hs * 0.12), lens, 2.4); return
     else:
         c = (h.x + sgn * 0.7, h.y - 2.25, h.z + hs * 0.25)   # chest-up, head in the upper third, slight push-in
         c1 = (c[0] - sgn * 0.05, c[1] + 0.2, c[2])

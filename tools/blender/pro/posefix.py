@@ -46,6 +46,7 @@ for w in CHARS:
     for o in arms.values(): o.location.x = 0 if o is a else 50
     for nm in NAMES:
         FIX.setdefault(w, {}).pop(nm, None)
+        FIX.setdefault('_sig', {}).setdefault(w, {})[nm] = acting.pose_sig(nm)   # acting.check_fix refuses a fix measured on other code
         r0 = bake(a, nm); print('BASE', w, nm, r0, flush=True)
         if score(r0) <= 2: continue
         for rnd in range(2):

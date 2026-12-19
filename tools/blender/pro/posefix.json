@@ -232,34 +232,6 @@
     "cf": 0.5
    }
   },
-  "think": {
-   "r": {
-    "d": [
-     -0.06,
-     -0.06,
-     0.06
-    ],
-    "pole": [
-     -1,
-     -0.3,
-     -0.5
-    ],
-    "cf": 0.5
-   },
-   "l": {
-    "d": [
-     0.06,
-     -0.06,
-     0.0
-    ],
-    "pole": [
-     0.3,
-     -1,
-     -0.5
-    ],
-    "cf": 1.0
-   }
-  },
   "slam": {
    "r": {
     "d": [
@@ -314,6 +286,32 @@
     ],
     "cf": 1.5
    }
+  }
+ },
+ "_sig": {
+  "bix": {
+   "angry": "2d0e5d99067a",
+   "facepalm": "312e71e0ef54",
+   "phone": "1bbb69253b5c",
+   "phone_show": "5a508d54f920",
+   "hold": "ef30088db285",
+   "cross": "31c142c033af",
+   "think": "bc1e9ae30b2b",
+   "slam": "4d800e3ff57a",
+   "sign": "0c0f88ae0bc4",
+   "sip": "e85075eab124"
+  },
+  "brutus": {
+   "angry": "2d0e5d99067a",
+   "facepalm": "312e71e0ef54",
+   "phone": "1bbb69253b5c",
+   "phone_show": "5a508d54f920",
+   "hold": "ef30088db285",
+   "cross": "31c142c033af",
+   "think": "bc1e9ae30b2b",
+   "slam": "4d800e3ff57a",
+   "sign": "0c0f88ae0bc4",
+   "sip": "e85075eab124"
   }
  }
 }
