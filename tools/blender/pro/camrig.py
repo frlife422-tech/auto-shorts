@@ -1,0 +1,134 @@
+"""Camera rig for the v2 director:  Camera_Root_Empty -> Camera_Shake_Empty -> Camera.
+
+Root: world position (CONSTANT keys at cuts, BEZIER/AUTO_CLAMPED inside a shot), Track-To an Aim empty.
+Shake: NOISE F-Curve modifiers on rotation (low continuous amplitude) + keyed spikes on impacts.
+Camera: lens keyed per shot, DOF f/2.8 focused on Focus_Target_Empty (Copy Location of the shot's main face).
+Aim / Focus follow the subjects through Copy Location constraints whose influences are keyed per shot.
+"""
+import math
+import bpy
+from mathutils import Vector
+
+FRAME_H = {'wide': 3.4, 'low': 3.0, 'med': 1.55, 'close': 0.72, 'insert': 0.42, 'ots': 1.6}
+LENS = {'wide': 24, 'low': 24, 'med': 50, 'close': 85, 'insert': 85, 'ots': 50}
+EYE = {'wide': 1.35, 'low': 0.45, 'med': None, 'close': None, 'insert': None, 'ots': None}
+
+
+def _empty(name, parent=None, size=0.2):
+    o = bpy.data.objects.new(name, None); o.empty_display_size = size
+    bpy.context.scene.collection.objects.link(o)
+    if parent: o.parent = parent
+    return o
+
+
+class Rig:
+    def __init__(self, subjects):
+        """subjects: {name: (armature, bone, head_tail)} or {name: object} for props."""
+        sc = bpy.context.scene
+        self.root = _empty('Camera_Root_Empty'); self.shake = _empty('Camera_Shake_Empty', self.root)
+        cd = bpy.data.cameras.new('Camera'); cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24.0
+        cd.dof.use_dof = True; cd.dof.aperture_fstop = 2.8; cd.clip_start = 0.05; cd.clip_end = 200
+        self.cam = bpy.data.objects.new('Camera', cd); sc.collection.objects.link(self.cam); self.cam.parent = self.shake
+        sc.camera = self.cam
+        self.aim = _empty('Aim_Empty'); self.aim_off = _empty('Aim_Offset', self.aim)
+        self.focus = _empty('Focus_Target_Empty'); cd.dof.focus_object = self.focus
+        tt = self.root.constraints.new('TRACK_TO'); tt.target = self.aim_off; tt.track_axis = 'TRACK_NEGATIVE_Z'; tt.up_axis = 'UP_Y'
+        self.subj = {}
+        for nm, spec in subjects.items():
+            ca = self.aim.constraints.new('COPY_LOCATION'); cf = self.focus.constraints.new('COPY_LOCATION')
+            for c in (ca, cf):
+                c.name = nm; c.influence = 0.0
+                if isinstance(spec, tuple):
+                    c.target, c.subtarget = spec[0], spec[1]; c.head_tail = spec[2]
+                else:
+                    c.target = spec
+            self.subj[nm] = (ca, cf)
+        self.order = list(subjects)
+        self.shots = []; self.whips = []
+        # continuous handheld noise on the shake empty (~0.12 deg), spikes are keyed on top
+        self.shake.rotation_euler = (0, 0, 0)
+        for i in range(3): self.shake.keyframe_insert('rotation_euler', index=i, frame=1)
+        for i, fc in enumerate(self._fcs(self.shake)):
+            m = fc.modifiers.new('NOISE'); m.blend_type = 'REPLACE'; m.scale = 30.0; m.strength = math.radians(0.25 if i != 1 else 0.12); m.phase = 7 + i * 11
+
+    @staticmethod
+    def _fcs(ob):
+        import chars
+        return chars.fcurves(ob.animation_data.action) if ob.animation_data and ob.animation_data.action else []
+
+    def _set_infl(self, which, weights, f, interp='CONSTANT'):
+        """weights {subject: w}: chain order makes w=0.5 on the second subject a midpoint."""
+        for nm in self.order:
+            c = self.subj[nm][0 if which == 'aim' else 1]
+            c.influence = weights.get(nm, 0.0); c.keyframe_insert('influence', frame=f)
+        for fc in self._fcs(self.aim if which == 'aim' else self.focus):
+            for k in fc.keyframe_points:
+                if int(round(k.co.x)) == f: k.interpolation = interp
+
+    def shot(self, f, pos, aim_w, focus, lens, aim_dz=0.0, move_to=None, f_end=None):
+        """Cut to a new shot at frame f. pos: camera world position; move_to: position at f_end (dolly / track)."""
+        self.root.location = pos; self.root.keyframe_insert('location', frame=f)
+        if move_to is not None and f_end:
+            self.root.location = move_to; self.root.keyframe_insert('location', frame=f_end)
+        self.cam.data.lens = lens; self.cam.data.keyframe_insert('lens', frame=f)
+        self.aim_off.location = (0, 0, aim_dz); self.aim_off.keyframe_insert('location', frame=f)
+        self._set_infl('aim', aim_w, f); self._set_infl('focus', {focus: 1.0}, f)
+        self.shots.append(dict(f=f, pos=tuple(pos), aim=aim_w, focus=focus, lens=lens))
+
+    def whip(self, f_cut, frames, aim_from, aim_to):
+        """Whip pan: the aim swings from one subject to the other over `frames` frames centred on the cut."""
+        a = f_cut - frames // 2; b = a + frames
+        self._set_infl('aim', aim_from, a, interp='BEZIER'); self._set_infl('aim', aim_to, b)
+        self.whips.append((a, b))
+
+    def spike(self, f, amp_deg=1.6):
+        """Impact spike on the shake empty: damped oscillation over ~8 frames on top of the noise."""
+        for i, (df, k) in enumerate(((0, 0), (1, 1.0), (2, -0.7), (3, 0.45), (5, -0.2), (8, 0))):
+            for ax, w in ((0, 1.0), (2, 0.6)):
+                self.shake.rotation_euler[ax] = math.radians(amp_deg * k * w)
+                self.shake.keyframe_insert('rotation_euler', index=ax, frame=f + df)
+        self.shake.rotation_euler = (0, 0, 0)
+
+    def finish(self):
+        """Cuts are CONSTANT keys; every other key BEZIER with AUTO_CLAMPED handles (no LINEAR anywhere)."""
+        cut_frames = {s['f'] for s in self.shots}
+        for ob in (self.root, self.aim, self.aim_off, self.focus, self.shake, self.cam.data):
+            for fc in self._fcs(ob):
+                ks = fc.keyframe_points
+                for i, k in enumerate(ks):
+                    nxt = int(round(ks[i + 1].co.x)) if i + 1 < len(ks) else None
+                    if fc.data_path.endswith('influence') or fc.data_path == 'lens':
+                        if k.interpolation != 'BEZIER': k.interpolation = 'CONSTANT'
+                    elif nxt in cut_frames and ob in (self.root, self.aim_off):
+                        k.interpolation = 'CONSTANT'
+                    else:
+                        k.interpolation = 'BEZIER'; k.handle_left_type = k.handle_right_type = 'AUTO_CLAMPED'
+                fc.update()
+
+
+def place(kind, head, facing, az=20.0, dist=None, lens=None, height=None, bounds=None):
+    """Camera position for a shot of a subject whose face is at `head` looking along `facing` (unit xy).
+    az: degrees around the subject from straight-on (+ = to the subject's left)."""
+    lens = lens or LENS[kind]; H = FRAME_H[kind]
+    d = dist or (H / 2) * lens / 12.0   # vertical sensor 24 mm -> half 12 mm
+    fx, fy = facing[0], facing[1]; a = math.radians(az)
+    dx, dy = fx * math.cos(a) - fy * math.sin(a), fx * math.sin(a) + fy * math.cos(a)
+    z = height if height is not None else (EYE[kind] if EYE[kind] is not None else head.z - 0.05)
+    p = Vector((head.x + dx * d, head.y + dy * d, z))
+    if bounds:
+        x0, x1, y0, y1, zt = bounds; m = 0.25
+        p.x = min(max(p.x, x0 + m), x1 - m); p.y = min(max(p.y, y0 + m), y1 - m); p.z = min(max(p.z, 0.25), zt - 0.2)
+    return p, lens
+
+
+def los(scene, cam_pos, target, ignore=()):
+    """True when nothing but `ignore` objects stands between the camera and the target point."""
+    dg = bpy.context.evaluated_depsgraph_get(); o = Vector(cam_pos); v = Vector(target) - o; dist = v.length
+    p = o
+    for _ in range(8):
+        hit, loc, nrm, idx, ob, mw = scene.ray_cast(dg, p, v.normalized(), distance=dist - (p - o).length - 0.02)
+        if not hit: return True, None
+        if ob is None or ob.name in ignore or (ob.parent and ob.parent.name in ignore) or ob.get('prop') or ob.get('debris'):
+            p = loc + v.normalized() * 0.01; continue
+        return False, ob.name
+    return True, None

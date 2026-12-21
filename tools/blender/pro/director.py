@@ -1,0 +1,668 @@
+"""Beat-based scene director for v2 episodes (Passo 2). One process builds one SET SEGMENT of an episode
+(a run of story frames on one set), validates it (qa_validator) and renders it.
+
+    EP=P001 SEG=0 LANG=pt OUT=/tmp/x MODE=playblast python3 director.py          # build + QA + render the segment
+    ... QA=only                                                                 # build + QA, no render
+    ... STILL=120,300                                                           # build + QA + single frames
+    ... SEGS=1                                                                  # print the segment table and exit
+
+Organic animation rules implemented here (see docs/biblia_producao.md):
+  * every character sits under <who>_Root (an Empty): all (x, y) travel and turns are keys on the Root, BEZIER with
+    AUTO_CLAMPED handles (cuts / teleports are CONSTANT keys, never LINEAR);
+  * body animation is NLA only: base idle (HOLD), talk, locomotion (stride matched), act layers (blend in 6 frames),
+    and an additive (COMBINE) flail layer for carried characters;
+  * [IMP]: squash & stretch on the rig's Z (0.92 anticipation -> 1.08 impact -> 1.0 in 4 frames), camera shake spike,
+    face changes 3 frames before the body; hit-stops are frame holds in the edit (playblast.py);
+  * props: Child Of per holder with keyed influence (0 <-> 1) and a visual-transform key at every release;
+    destruction = mesh swap on the exact impact frame (intact hidden + scale 0, pieces + matte-sphere dust on);
+  * carried characters: Child Of on their pelvis (Hips) to the carrier's bone, flail layer + bob on the carrier's steps.
+"""
+import json, math, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy
+from mathutils import Vector, Matrix, Euler
+import beatline, blocky, chars, acting, faces, sets, lipsync, locomotion, props, props_v2, poses_v2, extras, camrig
+
+EP = os.environ.get('EP', 'P001'); LANG = os.environ.get('LANG_EP', os.environ.get('LANGV', 'pt'))
+SEG = int(os.environ.get('SEG', '0')); OUT = os.environ.get('OUT', '/tmp/director'); MODE = os.environ.get('MODE', 'playblast')
+os.makedirs(OUT, exist_ok=True)
+FPS = 24
+ep = beatline.load(EP, LANG)
+BEATS = ep['beats']
+LOG = []
+import qa_validator
+qa_validator.run_static(ep, os.path.join(OUT, 'qa_log.txt'))
+
+
+def log(*a):
+    s = ' '.join(str(x) for x in a); LOG.append(s); print(s)
+
+
+# ------------------------------------------------------------------ segments (set runs)
+def runs():
+    out = []
+    for b in BEATS:
+        for k, (st, ref) in enumerate(b.get('sets') or [[b['set'], 'B']]):
+            f = beatline.resolve_in(b, ref)
+            if out and out[-1][0] == st: continue
+            if out: out[-1][2] = f
+            out.append([st, f, None])
+    out[-1][2] = ep['frames'] + 1
+    return out
+
+
+SEGS = runs()
+if os.environ.get('SEGS'):
+    for i, (s, a, b) in enumerate(SEGS): print(i, s, a, b, f'{(b - a) / FPS:.1f}s')
+    sys.exit(0)
+SET, FA, FB = SEGS[SEG]          # story frames [FA, FB)
+log(f'== {EP} segment {SEG}: set={SET} frames {FA}-{FB - 1}')
+
+
+def set_at(f):
+    cur = SEGS[0][0]
+    for s, a, b in SEGS:
+        if a <= f < b: return s
+    return cur
+
+
+def R(b, ref): return beatline.resolve_in(b, ref)
+
+
+def in_seg(f): return FA <= f < FB
+
+
+def beat_of(f):
+    for b in BEATS:
+        if b['start'] <= f < b['end']: return b
+    return BEATS[-1]
+
+
+# ------------------------------------------------------------------ the set
+for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
+sc = bpy.context.scene; sc.render.fps = FPS
+SPOTS = getattr(sets, SET.split(':')[0])()
+MARKS = dict(SPOTS); MARKS.update(ep.get('marks', {}).get(SET.split(':')[0], {}))
+BOUNDS = SPOTS.get('bounds')
+SET_OBJS = {o.name for o in bpy.data.objects}
+
+
+def P(v, f=None):
+    """Point: [x, y(, z)], 'mark', 'mark+dx,dy', or a character name (its Root position at frame f)."""
+    if isinstance(v, (list, tuple)): return Vector((v[0], v[1], v[2] if len(v) > 2 else 0.0))
+    off = Vector()
+    if '+' in v:
+        v, o = v.split('+', 1); xy = [float(x) for x in o.split(',')]; off = Vector((xy[0], xy[1], xy[2] if len(xy) > 2 else 0))
+    if v in MARKS: m = MARKS[v]; return Vector((m[0], m[1], m[2] if len(m) > 2 else 0.0)) + off
+    if v in ROOT: return pos_at(v, f) + off
+    raise KeyError(f'unknown mark / subject {v!r} on set {SET}')
+
+
+# ------------------------------------------------------------------ cast
+CAST = set()
+for b in BEATS:
+    for e in b.get('cast', []) + b.get('moves', []) + b.get('acts', []) + b.get('carry', []):
+        CAST.add(e['who'])
+        if e.get('by'): CAST.add(e['by'])
+    for ln in b['lines']: CAST.add(ln['who'])
+clips = chars.load_clips()
+ARM, ROOT = {}, {}
+
+
+def present(who):
+    """Characters placed in this segment (cast entries in this set) or speaking in it."""
+    for b in BEATS:
+        for e in b.get('cast', []):
+            if e['who'] == who and set_at(R(b, e.get('t', 'B'))) == SET and R(b, e.get('t', 'B')) < FB: return True
+    return False
+
+
+for who in sorted(CAST):
+    if not present(who): continue
+    arm = blocky.build(who) if who in ('bix', 'brutus') else extras.build(who, ep['extras'][who])
+    root = bpy.data.objects.new(f'{who}_Root', None); sc.collection.objects.link(root); root.empty_display_size = 0.4
+    arm.parent = root; arm.location = (0, 0, 0); root.rotation_mode = 'XYZ'
+    ARM[who] = arm; ROOT[who] = root
+log('cast:', ', '.join(sorted(ARM)))
+
+# python-side root tracks: who -> [(frame, Vector pos, yaw, cut)]
+TR = {w: [] for w in ARM}
+AWAY = Vector((0, 0, -60))
+
+
+def yaw_to(d): return math.atan2(d.x, -d.y)
+
+
+def key_root(who, f, pos, yaw=None, cut=False):
+    if yaw is None: yaw = yaw_at(who, f)
+    TR[who].append((int(f), Vector(pos), yaw, cut)); TR[who].sort(key=lambda k: k[0])
+
+
+def _interp(who, f, i):
+    ks = TR[who]
+    if not ks: return AWAY.copy() if i == 0 else 0.0
+    prev = [k for k in ks if k[0] <= f]; nxt = [k for k in ks if k[0] > f]
+    if not prev: return (AWAY.copy() if i == 0 else 0.0)
+    a = prev[-1]
+    if not nxt or nxt[0][3]: return a[1].copy() if i == 0 else a[2]
+    b = nxt[0]; t = (f - a[0]) / max(1, b[0] - a[0]); t = t * t * (3 - 2 * t)
+    return a[1].lerp(b[1], t) if i == 0 else a[2] + (b[2] - a[2]) * t
+
+
+def pos_at(who, f): return _interp(who, f, 0)
+def yaw_at(who, f): return _interp(who, f, 1)
+
+
+def face_yaw(who, spec, f, pos=None):
+    pos = pos if pos is not None else pos_at(who, f)
+    if spec is None: return yaw_at(who, f)
+    if isinstance(spec, (int, float)): return math.radians(spec)
+    d = P(spec, f) - pos; d.z = 0
+    return yaw_to(d) if d.length > 1e-3 else yaw_at(who, f)
+
+
+# ------------------------------------------------------------------ strips (NLA plan)
+STR = {w: [] for w in ARM}     # dict(layer, f0, f1, act, blend_in, blend_out, extrap, mode, scale)
+LAYERS = ['base', 'talk', 'loco', 'act', 'act2', 'idlevar', 'flail']
+_cache = {}
+
+
+def strip(who, layer, f0, f1, act, blend_in=6, blend_out=6, extrap='NOTHING', mode='REPLACE', scale=1.0):
+    STR[who].append(dict(layer=layer, f0=int(f0), f1=int(f1), act=act, bi=blend_in, bo=blend_out, ex=extrap, mode=mode, scale=scale))
+
+
+def clip_act(who, name, loop=True):
+    k = (who, 'q', name, loop)
+    if k not in _cache: _cache[k] = blocky.prep(ARM[who], clips[name], loop=loop)
+    return _cache[k]
+
+
+POSE_SRC = dict(acting.POSES); POSE_SRC.update(poses_v2.P)
+
+
+def act_action(who, name):
+    """'mx:<key>' Mixamo, 'q:<clip>' Quaternius, 'squat', or a pose name (poses_v2 / acting)."""
+    k = (who, name)
+    if k in _cache: return _cache[k]
+    arm = ARM[who]
+    if name.startswith('mx:'):
+        import mixamo
+        if not mixamo.available(name[3:]): raise FileNotFoundError(f'Mixamo clip for {name} (run mixamo_bundle.py unpack)')
+        a = mixamo.action(arm, name[3:])
+    elif name.startswith('q:'):
+        a = blocky.prep(arm, clips[name[2:]], loop=False)
+    elif name == 'squat':
+        a = acting.squat_action(arm, f'{who}_squat')
+    else:
+        if name not in POSE_SRC: raise KeyError(f'unknown act {name!r}')
+        per = poses_v2.CYCLES.get(name)
+        a = acting.pose_action(arm, f'{who}_{name}', POSE_SRC[name], frames=per * 2 if per else 1, period=per or 24)
+    _cache[k] = a
+    return a
+
+
+# ------------------------------------------------------------------ face plan
+FACE = {w: {} for w in ARM}     # frame -> dict overrides (emo, vis, pupil)
+SPEAK = {w: [] for w in ARM}    # (f0, f1)
+
+
+def emo(who, f, e):
+    if who in FACE: FACE[who].setdefault(int(f), {})['emo'] = e
+
+
+# ------------------------------------------------------------------ build the plan beat by beat
+SQ = {w: [] for w in ARM}       # squash keys (frame, z)
+SFX, CARDS, SILENCE, TEMPS, IMPACTS = [], [], [], [], []
+PROPS = {}                      # id -> dict(root, pieces, spec, beat)
+CARRY = []
+SHOTS = []
+EXTRA_IDLE = []
+ANTIC = []
+rnd = random.Random(hash(EP) % 1000)
+
+for b in BEATS:
+    t_b = b['start']
+    if set_at(t_b) != SET and set_at(b['end'] - 1) != SET and not any(set_at(R(b, r)) == SET for _, r in (b.get('sets') or [])):
+        continue
+    # placements (teleports are cuts)
+    for e in b.get('cast', []):
+        f = R(b, e.get('t', 'B'))
+        if set_at(f) != SET or e['who'] not in ARM: continue
+        p = P(e['at'], f); key_root(e['who'], f, p, face_yaw(e['who'], e.get('face'), f, p), cut=True)
+        if e.get('until'): key_root(e['who'], R(b, e['until']), AWAY, 0.0, cut=True)
+    # faces from the beat
+    for e in b.get('face', []):
+        if e['who'] in ARM: emo(e['who'], R(b, e.get('t', 'B')) - 3, e['emo'])
+    # lines: talk strips, lip sync, speaker emotion (3 frames early)
+    for ln in b['lines']:
+        who = ln['who']
+        if who not in ARM or not in_seg(ln['start']): continue
+        SPEAK[who].append((ln['start'], ln['end'], ln))
+        emo(who, ln['start'] - 3, ln.get('emo', 'neutral'))
+        if ln.get('talk', True): strip(who, 'talk', ln['start'] - 2, ln['end'] + 4, clip_act(who, 'Idle_Talking_Loop'))
+    for e in b.get('cards', []): CARDS.append(dict(text=e['text'], f=R(b, e['t']), dur=e.get('dur', 30)))
+    for e in b.get('sfx', []): SFX.append(dict(name=e['name'], f=R(b, e['t']), gain=e.get('gain', 0)))
+    if b.get('silence'): SILENCE.append([R(b, b['silence'][0]), R(b, b['silence'][1])])
+    if b.get('temp'): TEMPS.append((b['start'], b['temp']))
+    for e in b.get('shots', []): SHOTS.append((b, e))
+    for e in b.get('props', []): PROPS[e['id']] = dict(spec=e, beat=b)
+    for e in b.get('carry', []): CARRY.append((b, e))
+    for e in b.get('idle', []): EXTRA_IDLE.append((b, e))
+    # moves (after the placements of this beat)
+    for e in b.get('moves', []):
+        who = e['who']; f0 = R(b, e['t'])
+        if who not in ARM or set_at(f0) != SET: continue
+        style = e.get('style', 'walk'); clip, play, lean, scan, sqs = locomotion.STYLE[style]
+        if style in locomotion.PER.get(who.split('.')[0], {}): play, lean, sqs = locomotion.PER[who][style]
+        act = clip_act(who, clip)
+        spd, n = locomotion.stride_speed(ARM[who], act); spd /= play
+        spd *= e.get('speed', 1.0)
+        p = pos_at(who, f0); yaw = yaw_at(who, f0); f = float(f0)
+        key_root(who, f0, p, yaw)
+        for q in e['to']:
+            p1 = P(q, int(f)); d = p1 - p; d.z = 0; L = d.length
+            if L < 1e-3: continue
+            ny = yaw_to(d); ny = yaw + ((ny - yaw + math.pi) % math.tau - math.pi)
+            key_root(who, f + min(5, L / spd * 0.3), p + d * min(0.25, 5 * spd / L), ny)
+            f += L / spd; p = p1; yaw = ny; key_root(who, f, p, yaw)
+        f1 = int(round(f))
+        if e.get('face') is not None:
+            ey = face_yaw(who, e['face'], f1, p); ey = yaw + ((ey - yaw + math.pi) % math.tau - math.pi); key_root(who, f1 + 8, p, ey)
+        if e.get('at_least') and f1 > R(b, e['at_least']): log(f'WARN move {who} arrives {f1} after {e["at_least"]}')
+        strip(who, 'loco', f0 - 3, f1 + 3, act, 4, 4, scale=play)
+        e['_arrive'] = f1
+        if sqs:
+            t = f0 + n * play / 4
+            while t < f1: SQ[who] += [(int(t), 1.0), (int(t + 2), 1 - sqs), (int(t + 5), 1.0)]; t += n * play / 2
+    # turns in place
+    for e in b.get('turns', []):
+        who = e['who']; f0 = R(b, e['t'])
+        if who not in ARM or set_at(f0) != SET: continue
+        y0 = yaw_at(who, f0); y1 = face_yaw(who, e['face'], f0); y1 = y0 + ((y1 - y0 + math.pi) % math.tau - math.pi)
+        key_root(who, f0, pos_at(who, f0), y0); key_root(who, f0 + e.get('dur', 8), pos_at(who, f0), y1)
+    # acts
+    for e in b.get('acts', []):
+        who = e['who']; f0 = R(b, e['t'])
+        if who not in ARM or set_at(f0) != SET: continue
+        a = act_action(who, e['act'])
+        f1 = R(b, e['end']) if e.get('end') else f0 + e.get('dur', 30)
+        hold = e.get('hold', False)
+        strip(who, e.get('layer', 'act'), f0, f1, a, e.get('blend', 6), 0 if hold else 6, 'HOLD_FORWARD' if hold else 'NOTHING')
+        fa = R(b, e['antic']) if e.get('antic') else None
+        fi = R(b, e['impact']) if e.get('impact') else None
+        if e.get('emo'): emo(who, (fa or f0) - 3, e['emo'])          # the face leads the body by 3 frames
+        if e.get('emo_after') and fi: emo(who, fi + 6, e['emo_after'])
+        if fi is not None:
+            if fa is not None: SQ[who] += [(fa - 3, 1.0), (fa, 0.92)]
+            SQ[who] += [(fi, 1.08), (fi + 4, 1.0)]
+            IMPACTS.append(dict(who=who, act=e['act'], antic=fa, impact=fi, hitstop=e.get('hitstop', 0), beat=b['id'], line=e.get('line'), shake=e.get('shake', 1.4)))
+        if e.get('sfx'): SFX.append(dict(name=e['sfx'], f=fi or f0, gain=e.get('sfx_gain', 0)))
+        ANTIC.append((who, e['act'], b['id']))
+
+# ------------------------------------------------------------------ write root keys
+for who, root in ROOT.items():
+    ks = TR[who]
+    if not ks or ks[0][0] > FA: ks.insert(0, (FA - 1, AWAY.copy(), 0.0, True))
+    prev_yaw = None
+    for i, (f, p, yaw, cut) in enumerate(ks):
+        if prev_yaw is not None: yaw = prev_yaw + ((yaw - prev_yaw + math.pi) % math.tau - math.pi)
+        prev_yaw = yaw
+        root.location = p; root.rotation_euler = (0, 0, yaw)
+        root.keyframe_insert('location', frame=f); root.keyframe_insert('rotation_euler', index=2, frame=f)
+    for fc in chars.fcurves(root.animation_data.action):
+        kp = fc.keyframe_points
+        for i, k in enumerate(kp):
+            k.interpolation = 'BEZIER'; k.handle_left_type = k.handle_right_type = 'AUTO_CLAMPED'
+            if i + 1 < len(ks) and ks[i + 1][3]: k.interpolation = 'CONSTANT'   # the next key is a cut
+        fc.update()
+
+# squash & stretch keys on the rig (pivot at the soles)
+for who, keys in SQ.items():
+    arm = ARM[who]
+    for f, z in sorted(keys):
+        xy = z ** -0.35; arm.scale = (xy, xy, z); arm.keyframe_insert('scale', frame=f)
+    arm.scale = (1, 1, 1)
+
+# ------------------------------------------------------------------ NLA
+for who, arm in ARM.items():
+    ad = arm.animation_data_create(); ad.action = None
+    base = clip_act(who, ep.get('idle', {}).get(who, 'Idle_Loop'))
+    phase = rnd.randint(0, 40)
+    strip(who, 'base', FA - 60 - phase, FB + 60, base, 0, 0, 'HOLD')
+    if arm.get('extra'):   # crowd variety: speed +-12 %
+        STR[who][-1]['scale'] = rnd.uniform(0.88, 1.12)
+    tracks = {}; last = {}
+    for s in sorted(STR[who], key=lambda s: (LAYERS.index(s['layer'].rstrip('0123456789')) if s['layer'].rstrip('0123456789') in LAYERS else 9, s['f0'])):
+        lay = s['layer']; k = 0
+        while True:
+            key = (lay, k); tr = tracks.get(key)
+            if tr is None:
+                tr = ad.nla_tracks.new(); tr.name = f'{lay}{k}'; tracks[key] = tr; last[key] = -1e9
+            if s['f0'] > last[key]: break
+            k += 1
+        st = tr.strips.new(f"{lay}_{s['f0']}", s['f0'], s['act'])
+        if st.action_frame_end - st.action_frame_start < 1: st.action_frame_end = st.action_frame_start + 1
+        st.scale = s['scale']
+        n = (st.action_frame_end - st.action_frame_start) * st.scale
+        st.repeat = max(0.05, (s['f1'] - s['f0']) / n)
+        st.blend_in = min(s['bi'], (st.frame_end - st.frame_start) / 2 - 0.01); st.blend_out = min(s['bo'], (st.frame_end - st.frame_start) / 2 - 0.01)
+        st.extrapolation = s['ex'] if (s['ex'] != 'HOLD' or len(tr.strips) == 1) else 'HOLD_FORWARD'
+        st.blend_type = s['mode']
+        last[key] = st.frame_end + 1
+
+# ------------------------------------------------------------------ evaluation helpers
+def bone_world(who, bone, f, tail=0.0):
+    sc.frame_set(int(f)); arm = ARM[who]; pb = arm.pose.bones[bone]
+    return arm.matrix_world @ (pb.head.lerp(pb.tail, tail)), arm.matrix_world @ pb.matrix
+
+
+def head_pos(who, f): return bone_world(who, 'Head', f, 1.0)[0]
+
+
+# ------------------------------------------------------------------ props
+KIT = os.path.join(OUT, 'kit'); os.makedirs(KIT, exist_ok=True)
+
+
+def build_prop(pid, spec, f_sp):
+    k = spec['kind']; a = spec.get('args', {}); pieces = []
+    if k == 'ribbon': root = props_v2.ribbon(pid, [Vector(p) for p in a['pts']], f_sp, f_sp + a.get('frames', 60))
+    elif k == 'flour_sack': root, pieces = props_v2.flour_sack(pid, KIT)
+    elif k == 'apron': root, pieces = props_v2.apron(pid)
+    elif k == 'apron_halves':   # the two torn halves as one held prop (P001 beat 11): parented to an empty root
+        apr, pieces = props_v2.apron(pid + '_src'); root = bpy.data.objects.new(pid, None); sc.collection.objects.link(root)
+        for o in [apr] + list(apr.children_recursive): o.hide_render = o.hide_viewport = True; o.location.z -= 50
+        for i, h in enumerate(pieces):
+            h.hide_render = h.hide_viewport = False; h.parent = root; h.location = ((-1) ** (i + 1) * 0.14, 0, 0); h['prop'] = pid
+        root['prop'] = pid; pieces = []
+    elif k == 'ticket': root = props_v2.ticket(pid, props_v2.ticket_png(os.path.join(KIT, f'{pid}.png'), a.get('number', '#900'), LANG))
+    elif k == 'receipt': root = props_v2.receipt(pid, props_v2.receipt_png(os.path.join(KIT, f'{pid}.png'), a['lines'][LANG]))
+    elif k == 'chair_stack': root = props_v2.chair_stack(pid, a.get('n', 5), props_v2.sign_png(os.path.join(KIT, f'{pid}.png'), a['text'][LANG], a.get('sub', {}).get(LANG, '')))
+    elif k == 'crt': root = props_v2.crt(pid, os.path.join(beatline.ROOT, a['clip']))
+    elif k == 'cash': root = props.cash(pid, KIT)
+    elif k == 'wallet': root = props.wallet(pid)
+    elif k == 'card': root = props.card(pid, props.card_png(os.path.join(KIT, f'{pid}.png'), 'approved', LANG))
+    elif k in props_v2.BUILDERS: root = props_v2.BUILDERS[k](pid, **a)
+    else: raise KeyError(f'unknown prop kind {k!r}')
+    return root, pieces
+
+
+def key_vis(ob, f, on):
+    for o in [ob] + list(ob.children_recursive):
+        o.hide_render = o.hide_viewport = not on
+        o.keyframe_insert('hide_render', frame=f); o.keyframe_insert('hide_viewport', frame=f)
+
+
+def holder_matrix(who, bone, f, rel, rot):
+    """World matrix for a prop held by `who` at `bone`: offset `rel` in the character's frame (x left, -y front)."""
+    pos, Mb = bone_world(who, bone, f)
+    A = ARM[who].matrix_world.to_3x3()
+    R3 = (A @ Euler([math.radians(v) for v in rot]).to_matrix())
+    M = R3.to_4x4(); M.translation = pos + A @ Vector(rel)
+    return M, Mb
+
+
+def child_of(ob, who, bone, f_on, f_off, rel, rot):
+    """Child Of with keyed influence 0 -> 1 at f_on, 1 -> 0 at f_off (visual transform keyed on release)."""
+    D, Mb = holder_matrix(who, bone, f_on, rel, rot)
+    c = ob.constraints.new('CHILD_OF'); c.name = f'hold_{who}_{bone}_{f_on}'; c.target = ARM[who]; c.subtarget = bone
+    sc.frame_set(f_on); O = ob.matrix_basis.copy()
+    c.inverse_matrix = Mb.inverted() @ D @ O.inverted()
+    c.influence = 0.0; c.keyframe_insert('influence', frame=f_on - 1)
+    c.influence = 1.0; c.keyframe_insert('influence', frame=f_on)
+    if f_off is not None:
+        sc.frame_set(f_off - 1); vis = ob.matrix_world.copy()
+        c.keyframe_insert('influence', frame=f_off - 1)
+        c.influence = 0.0; c.keyframe_insert('influence', frame=f_off)
+        ob.matrix_world = vis    # Visual LocRotScale: the released prop stays where the hand left it
+        ob.keyframe_insert('location', frame=f_off); ob.keyframe_insert('rotation_euler', frame=f_off)
+    for fc in chars.fcurves(ob.animation_data.action):
+        if 'influence' in fc.data_path:
+            for k in fc.keyframe_points: k.interpolation = 'CONSTANT'
+    return c
+
+
+def throw(ob, f, vel, frames=24, floor=0.0):
+    p = ob.matrix_world.translation.copy(); v = Vector(vel); g = 9.8 / FPS / FPS
+    for i in range(0, frames + 1, 3):
+        q = p + v / FPS * i; q.z = max(floor + 0.02, p.z + v.z / FPS * i - 0.5 * g * i * i * 0.6)
+        ob.location = q; ob.keyframe_insert('location', frame=f + i)
+        ob.rotation_euler.x += 0.5; ob.rotation_euler.y += 0.3; ob.keyframe_insert('rotation_euler', frame=f + i)
+
+
+PROP_OBJ = {}
+for pid, pd in PROPS.items():
+    s = pd['spec']; b = pd['beat']
+    f_sp = R(b, s.get('spawn', 'B')); f_de = R(b, s['despawn']) if s.get('despawn') else FB + 100
+    if f_de <= FA or f_sp >= FB or SET not in (s.get('sets') or [set_at(f_sp)]): continue
+    root, pieces = build_prop(pid, s, f_sp)
+    at = P(s['at'], f_sp) if s.get('at') else (Vector() if s['kind'] == 'ribbon' else Vector((0, 0, -40)))
+    root.location = at; root.rotation_euler = (0, 0, math.radians(s.get('rz', 0)))
+    root.keyframe_insert('location', frame=FA - 1); root.keyframe_insert('rotation_euler', frame=FA - 1)
+    key_vis(root, FA - 1, False); key_vis(root, f_sp, True)
+    if f_de < FB:
+        key_vis(root, f_de, False); root.scale = (1, 1, 1); root.keyframe_insert('scale', frame=f_de - 1)
+        root.scale = (0, 0, 0); root.keyframe_insert('scale', frame=f_de); root.scale = (1, 1, 1)
+    for h in s.get('hold', []) + ([s['worn']] if s.get('worn') else []):
+        if h['who'] not in ARM: continue
+        child_of(root, h['who'], h.get('bone', 'hand_r'), R(b, h['t']), R(b, h['off']) if h.get('off') else None, h.get('rel', (0, 0, 0)), h.get('rot', (0, 0, 0)))
+    if s.get('throw'):
+        th = s['throw']; throw(root, R(b, th['t']), th['vel'], th.get('frames', 24))
+    if s.get('swap'):
+        sw = s['swap']; f = R(b, sw['t'])
+        sc.frame_set(f); M0 = root.matrix_world.copy(); c = M0.translation.copy()
+        root.scale = (1, 1, 1); root.keyframe_insert('scale', frame=f - 1); root.scale = (0, 0, 0); root.keyframe_insert('scale', frame=f); root.scale = (1, 1, 1)
+        key_vis(root, f, False)
+        for i, pc in enumerate(pieces):
+            pc.matrix_world = M0 @ pc.matrix_basis
+            key_vis(pc, FA - 1, False); key_vis(pc, f, True)
+            hold = sw.get('pieces_hold', [None, None])[i] if sw.get('pieces_hold') else None
+            if hold:
+                child_of(pc, hold['who'], hold['bone'], f, R(b, hold['off']) if hold.get('off') else None, hold.get('rel', (0, 0, 0)), hold.get('rot', (0, 0, 0)))
+            else:
+                sg = -1 if i == 0 else 1
+                throw(pc, f, (sg * 1.2, -0.4, 2.0), 30)
+            if sw.get('pieces_until'): key_vis(pc, R(b, sw['pieces_until']), False)
+        if sw.get('dust'):
+            d = sw['dust']; props_v2.dust(f'{pid}_dust', c, f, n=d.get('n', 40), radius=d.get('radius', 1.4), up=d.get('up', 1.6),
+                                          life=d.get('life', 60), size=tuple(d.get('size', (0.08, 0.22))))
+    PROP_OBJ[pid] = (root, pieces, f_sp, f_de)
+log('props:', ', '.join(PROP_OBJ) or '-')
+
+for b in BEATS:
+    for i, e in enumerate(b.get('dust', [])):
+        f = R(b, e['t'])
+        if not in_seg(f): continue
+        if e.get('who'):
+            if e['who'] not in ARM: continue
+            c = head_pos(e['who'], f) + Vector(e.get('off', (0, 0, 0)))
+        else: c = P(e['at'], f)
+        props_v2.dust(f'dust_{b["id"]}_{i}', c, f, n=e.get('n', 12), radius=e.get('radius', 0.35), up=e.get('up', 0.4),
+                      life=e.get('life', 30), size=tuple(e.get('size', (0.03, 0.08))))
+
+FLOURED = {}
+for b in BEATS:   # flour coating: every material of the character mixed toward white from frame t
+    for e in b.get('flour', []):
+        f = R(b, e['t']); who = e['who']
+        if who not in ARM or f >= FB: continue
+        amt = e.get('amount', 0.8)
+        mats = {m for o in ARM[who].children for m in (o.data.materials if o.type == 'MESH' else []) if m}
+        for m in mats:
+            p_ = m.node_tree.nodes.get('Principled BSDF') if m.use_nodes else None
+            if p_ is None or p_.inputs['Base Color'].is_linked: continue
+            base = FLOURED.setdefault(m.name, tuple(p_.inputs['Base Color'].default_value))
+            col = tuple(base[i] * (1 - amt) + 0.92 * amt for i in range(3)) + (1,)
+            for ff, cc in ((max(FA - 1, f - 1), None), (f, col)):
+                c_ = cc or tuple(p_.inputs['Base Color'].default_value)
+                p_.inputs['Base Color'].default_value = c_; p_.inputs['Base Color'].keyframe_insert('default_value', frame=ff)
+                m.diffuse_color = c_; m.keyframe_insert('diffuse_color', frame=ff)
+
+# ------------------------------------------------------------------ carried characters (Hips Child Of the carrier)
+for b, e in CARRY:
+    who, by = e['who'], e['by']; f0, f1 = R(b, e['t0']), R(b, e['t1'])
+    if who not in ARM or by not in ARM or not (in_seg(f0) or in_seg(f1 - 1) or (f0 < FA and f1 > FA)): continue
+    f0c = max(f0, FA); bone = e.get('bone', 'lowerarm_r')
+    # additive flail + bob synced to the carrier's steps (COMBINE layer)
+    fl = act_action(who, 'flail')
+    tr = ARM[who].animation_data.nla_tracks.new(); tr.name = f'flail_{f0c}'
+    st = tr.strips.new(tr.name, f0c, fl); st.repeat = max(0.1, (f1 - f0c) / max(1, st.action_frame_end - st.action_frame_start))
+    st.blend_type = 'COMBINE'; st.blend_in = st.blend_out = 4
+    bob = bpy.data.actions.new(f'{who}_bob_{f0c}'); arm = ARM[who]
+    step = e.get('step', 12)
+    pb = arm.pose.bones['pelvis']; ad = arm.animation_data; keep = ad.action; ad.action = bob
+    for i, f in enumerate(range(0, f1 - f0c + 1, step // 2)):
+        pb.location = (0, 0.03 if i % 2 else -0.02, 0); pb.keyframe_insert('location', index=1, frame=f + 1)
+    pb.location = (0, 0, 0); ad.action = keep
+    tr2 = ad.nla_tracks.new(); tr2.name = f'bob_{f0c}'; s2 = tr2.strips.new(tr2.name, f0c, bob); s2.blend_type = 'COMBINE'
+    # the Child Of itself: pelvis (Hips) to the carrier's bone; rel/rot in the carrier's frame
+    D, Mb = holder_matrix(by, bone, f0c, e.get('rel', (0, -0.45, -0.1)), e.get('rot', (0, 0, 0)))
+    sc.frame_set(f0c); A = arm.matrix_world; O = A @ pb.matrix   # pelvis world before the constraint
+    Prel = (A.inverted() @ O).to_3x3()                          # pelvis orientation in its own rig (standing)
+    D = Matrix.Translation(D.translation) @ (D.to_3x3() @ Prel).to_4x4()
+    c = pb.constraints.new('CHILD_OF'); c.name = f'carry_{by}_{f0c}'; c.target = ARM[by]; c.subtarget = bone
+    c.set_inverse_pending = False
+    # pose-bone Child Of works in world space: final = T @ inv @ O  ->  inv = T^-1 @ D @ O^-1
+    c.inverse_matrix = Mb.inverted() @ D @ O.inverted()
+    c.influence = 0.0; c.keyframe_insert('influence', frame=f0c - 1); c.influence = 1.0; c.keyframe_insert('influence', frame=f0c)
+    if f1 < FB:
+        c.keyframe_insert('influence', frame=f1 - 1); c.influence = 0.0; c.keyframe_insert('influence', frame=f1)
+        drop = P(e['drop'], f1) if e.get('drop') else None
+        if drop is not None:   # visual handoff: the root lands where the body was put down
+            ROOT[who].location = drop; ROOT[who].keyframe_insert('location', frame=f1)
+            ROOT[who].rotation_euler.z = face_yaw(who, e.get('drop_face'), f1, drop); ROOT[who].keyframe_insert('rotation_euler', index=2, frame=f1)
+    log(f'carry {who} by {by}.{bone} {f0c}-{f1}')
+    e['_ok'] = True
+
+# extra idle variations (watch / cross / crane), phase-offset so a crowd never moves in sync
+VAR = dict(watch=lambda arm, t=0.0: (dict(acting.reach(arm, 'l', (0.05, acting.body(arm)['front'] - 0.3, acting.chest(arm)['sh_z'] - 0.05)),
+                                         Head=acting.V(0.1, -0.45, 1)), {}),
+           cross=acting.POSES['cross'], think=acting.POSES['think'],
+           crane=lambda arm, t=0.0: ({'neck_01': acting.V(0, -0.35, 1), 'Head': acting.V(0.15 * math.sin(t * math.tau), -0.3, 1)}, {}),
+           shift=lambda arm, t=0.0: ({'spine_01': acting.V(0.12 * math.sin(t * math.tau), 0, 1)}, {}))
+for b, e in EXTRA_IDLE:
+    who = e['who']
+    if who not in ARM: continue
+    f0 = R(b, e.get('t', 'B')); f1 = R(b, e['until']) if e.get('until') else FB
+    fn = VAR[e['kind']]; a = acting.pose_action(ARM[who], f'{who}_{e["kind"]}', fn, frames=48 if e['kind'] in ('crane', 'shift') else 1, period=48)
+    ph = rnd.randint(0, 30)
+    tr = ARM[who].animation_data.nla_tracks.new(); tr.name = f'idlevar_{f0}'
+    st = tr.strips.new(tr.name, max(FA - 30, f0 + ph), a)
+    if st.action_frame_end - st.action_frame_start < 1: st.action_frame_end = st.action_frame_start + 1
+    st.repeat = max(0.1, (f1 - f0) / (st.action_frame_end - st.action_frame_start)); st.blend_in = st.blend_out = 6
+
+# ------------------------------------------------------------------ faces
+def face_states(who):
+    arm = ARM[who]; st = {}; cur = dict(emo='neutral', vis='rest', blink=0.0, look=(0.0, 0.0))
+    marks = sorted(set(FACE[who]) | {FA})
+    vis = {}
+    for f0, f1, ln in SPEAK[who]:
+        vis.update(lipsync.visemes(ln['words'], ln['wav'], LANG, FPS, 0.0, frame0=f0))
+    frames = list(range(FA, FB))
+    r = random.Random(hash(who) % 777); nb = FA + r.randint(10, 50)
+    blinks = set()
+    while nb < FB:
+        blinks.update({nb: 0.5, nb + 1: 1.0, nb + 2: 1.0, nb + 3: 0.5}.keys()); nb += r.randint(50, 100)
+    out = {}
+    for f in frames:
+        if f in FACE[who]: cur.update(FACE[who][f])
+        s = dict(cur); s['vis'] = vis.get(f, 'rest')
+        s['blink'] = (1.0 if f in blinks and (f - 1) in blinks and (f - 2) not in blinks else 0.5) if f in blinks else 0.0
+        out[f] = s
+    return out
+
+
+if MODE == 'playblast':   # Workbench shows the face texture as is: composite the decal over the skin
+    _draw = faces.draw
+    from PIL import Image as _Im
+    def _opaque(who, **k):
+        im = _draw(who, **k); c = blocky.SPEC[who]['skin']
+        bg = _Im.new('RGBA', im.size, ((c >> 16) & 255, (c >> 8) & 255, c & 255, 255)); bg.alpha_composite(im); return bg
+    faces.draw = _opaque
+for who, arm in ARM.items():
+    blocky.face_track(arm, face_states(who), os.path.join(OUT, 'faces'), list(range(FA, FB)))
+    m = bpy.data.materials[arm['face_node']]; m.node_tree.nodes.active = m.node_tree.nodes['FACE']
+
+# ------------------------------------------------------------------ camera
+SUBJ = {w: (ARM[w], 'Head', 1.0) for w in ARM}
+for pid, (root, pieces, a, b_) in PROP_OBJ.items(): SUBJ['prop:' + pid] = root
+for b, s_ in SHOTS:
+    for nm in (s_['subj'] if isinstance(s_['subj'], list) else [s_['subj']]) + [s_.get('focus', '')]:
+        if nm.startswith('mark:') and nm not in SUBJ:
+            e_ = bpy.data.objects.new(nm, None); sc.collection.objects.link(e_); e_.location = P(nm[5:]); SUBJ[nm] = e_
+rig = camrig.Rig(SUBJ)
+prev = None
+for b, s in SHOTS:
+    f = R(b, s['t'])
+    if not in_seg(f): continue
+    subj = s['subj'] if isinstance(s['subj'], list) else [s['subj']]
+    focus = s.get('focus', subj[0])
+    if focus.startswith('prop:') or focus.startswith('mark:'):
+        sc.frame_set(f); hp = SUBJ[focus].matrix_world.translation.copy(); fwd = Vector([math.sin(math.radians(s.get('face', 0))), -math.cos(math.radians(s.get('face', 0))), 0])
+    else:
+        hp = head_pos(focus, f); yv = yaw_at(focus, f); fwd = Vector((math.sin(yv), -math.cos(yv), 0))
+    if len(subj) > 1:   # two-shot: frame the midpoint, look across the pair
+        hp2 = head_pos(subj[1], f) if subj[1] in ARM else SUBJ[subj[1]].matrix_world.translation
+        hp = (hp + hp2) / 2
+    if s.get('pos'):
+        pos = P(s['pos'], f); lens = s.get('lens', camrig.LENS[s.get('kind', 'med')])
+    else:
+        pos, lens = camrig.place(s.get('kind', 'med'), hp, fwd, s.get('az', 20), s.get('dist'), s.get('lens'), s.get('h'), BOUNDS)
+    weights = {subj[0]: 1.0}
+    if len(subj) > 1: weights[subj[1]] = 0.5
+    end = None; fe = None
+    if s.get('dolly'): fe = R(b, s.get('dolly_end', 'B.end')); end = pos + Vector(s['dolly'])
+    rig.shot(f, pos, weights, focus, lens, s.get('aim_dz', -0.05 if s.get('kind') in ('med', 'wide') else 0.0), end, fe)
+    if s.get('follow'):   # lateral tracking: keep the start offset to the subject every 6 frames
+        fe = R(b, s.get('follow_end', 'B.end')); off = pos - pos_at(subj[0], f)
+        for ff in range(f + 6, min(fe, FB), 6):
+            rig.root.location = pos_at(subj[0], ff) + off; rig.root.keyframe_insert('location', frame=ff)
+    if s.get('whip') and prev is not None:
+        rig.whip(f, s['whip'], prev, weights)
+    prev = weights
+for im in IMPACTS:
+    if in_seg(im['impact']): rig.spike(im['impact'], im['shake'])
+rig.finish()
+
+# ------------------------------------------------------------------ colour management, lights, cleanup
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'
+temp = next((t for f, t in reversed(TEMPS) if f <= FA), None) or ep.get('temp', {}).get(SET, 4000)
+for L in bpy.data.lights:
+    L.use_temperature = True; L.temperature = temp
+for a in bpy.data.actions:
+    for fc in chars.fcurves(a):
+        for k in fc.keyframe_points:
+            if k.interpolation == 'LINEAR':
+                k.interpolation = 'BEZIER'; k.handle_left_type = k.handle_right_type = 'AUTO_CLAMPED'
+        fc.update()
+for m in bpy.data.materials:   # Workbench (playblast) colour = the shader's base colour
+    if m.use_nodes and 'Principled BSDF' in m.node_tree.nodes and not any(n.type == 'TEX_IMAGE' for n in m.node_tree.nodes):
+        m.diffuse_color = m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value
+
+MAN = dict(ep=EP, seg=SEG, set=SET, fa=FA, fb=FB, whips=rig.whips, impacts=IMPACTS, sfx=SFX, cards=CARDS, silence=SILENCE,
+           temp=temp, shots=rig.shots, cast=sorted(ARM), props=sorted(PROP_OBJ))
+json.dump(MAN, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1, default=str)
+
+# ------------------------------------------------------------------ QA gate
+import qa_validator
+ok = qa_validator.run_scene(ep, dict(set=SET, fa=FA, fb=FB, arm=ARM, root=ROOT, props=PROP_OBJ, rig=rig, impacts=IMPACTS,
+                                     carry=CARRY, beats=BEATS, set_objs=SET_OBJS), os.path.join(OUT, 'qa_log.txt'))
+if os.environ.get('QA') == 'only': sys.exit(0)
+
+# ------------------------------------------------------------------ render
+sc.frame_start, sc.frame_end = FA, FB - 1
+if os.environ.get('RANGE'): sc.frame_start, sc.frame_end = map(int, os.environ['RANGE'].split(','))
+if MODE == 'playblast':
+    sc.render.engine = 'BLENDER_WORKBENCH'; sh = sc.display.shading
+    sh.light = 'STUDIO'; sh.color_type = 'TEXTURE'; sh.show_shadows = True; sh.show_cavity = True; sh.use_dof = True
+    sh.cavity_type = 'BOTH'; sc.display.shadow_focus = 0.2
+    sc.render.resolution_x, sc.render.resolution_y = 540, 960
+else:
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = int(os.environ.get('SPP', '96')); sc.cycles.use_denoising = True
+    import render_cfg; render_cfg.apply(sc); sc.render.use_motion_blur = True
+    sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
+sc.render.image_settings.file_format = 'PNG'
+if os.environ.get('STILL'):
+    for f in map(int, os.environ['STILL'].split(',')):
+        sc.frame_set(f); sc.render.filepath = os.path.join(OUT, f'still_{f:04d}.png'); bpy.ops.render.render(write_still=True)
+else:
+    sc.render.filepath = os.path.join(OUT, 'f_'); bpy.ops.render.render(animation=True)
+log('done')

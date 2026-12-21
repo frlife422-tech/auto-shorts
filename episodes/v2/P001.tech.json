@@ -1,0 +1,2346 @@
+{
+ "temp": {
+  "pizzeria": 3600,
+  "street": 5200
+ },
+ "marks": {
+  "pizzeria": {
+   "behind": [
+    -2.2,
+    2.85
+   ],
+   "front_bell": [
+    -1.3,
+    1.0
+   ],
+   "bell_spot": [
+    -1.3,
+    1.78,
+    1.04
+   ],
+   "sack_spot": [
+    0.55,
+    1.78,
+    1.04
+   ],
+   "sack_grab": [
+    0.55,
+    1.05
+   ],
+   "printer_spot": [
+    -2.95,
+    2.0,
+    1.04
+   ],
+   "oven_front": [
+    2.5,
+    1.0
+   ],
+   "oven_mouth": [
+    2.5,
+    1.95,
+    1.1
+   ],
+   "mid": [
+    -0.4,
+    0.2
+   ],
+   "door_in": [
+    -3.85,
+    -1.6
+   ],
+   "door_out": [
+    -5.2,
+    -1.6
+   ],
+   "tie": [
+    -1.9,
+    0.55
+   ],
+   "tony_tie": [
+    -1.9,
+    1.05
+   ],
+   "tony_spot": [
+    -0.9,
+    0.45
+   ],
+   "run_a": [
+    2.6,
+    -0.6
+   ],
+   "run_b": [
+    -3.85,
+    -1.6
+   ],
+   "count": [
+    -1.7,
+    0.7
+   ],
+   "cust_wait": [
+    -1.0,
+    0.4
+   ],
+   "cam_door": [
+    -2.9,
+    -2.6,
+    0.5
+   ],
+   "cam_wide": [
+    0.8,
+    -2.9,
+    1.5
+   ],
+   "cam_oven": [
+    2.5,
+    -0.2,
+    1.25
+   ]
+  },
+  "street": {
+   "shop_door": [
+    -2.0,
+    5.3
+   ],
+   "walk_e": [
+    4.5,
+    4.2
+   ],
+   "walk_w": [
+    -6.0,
+    4.2
+   ],
+   "corner": [
+    8.2,
+    4.4
+   ],
+   "q0": [
+    -0.8,
+    4.9
+   ],
+   "ped_d": [
+    2.4,
+    3.6
+   ],
+   "ped_e": [
+    3.3,
+    3.8
+   ],
+   "pick": [
+    0.6,
+    4.2
+   ],
+   "bix_out": [
+    -1.0,
+    4.0
+   ],
+   "tony_corner": [
+    8.6,
+    3.2
+   ],
+   "cam_facade": [
+    3.5,
+    -1.0,
+    1.6
+   ],
+   "cam_side": [
+    1.0,
+    0.8,
+    1.2
+   ]
+  }
+ },
+ "extras": {
+  "tony": {
+   "base": "big",
+   "scale": 1.0,
+   "shirt": 15790320,
+   "pants": 3355443,
+   "apron": 13158600,
+   "acc": [
+    "chef",
+    "mustache"
+   ],
+   "hair": 1710618,
+   "skin": 14722178,
+   "seed": 11
+  },
+  "cust_a": {
+   "base": "mid",
+   "shirt": 3832789,
+   "acc": "cap",
+   "seed": 21
+  },
+  "cust_b": {
+   "base": "small",
+   "shirt": 9323693,
+   "acc": "glasses",
+   "seed": 22
+  },
+  "cust_c": {
+   "base": "mid",
+   "shirt": 3120750,
+   "acc": [
+    "hair_long"
+   ],
+   "seed": 23
+  },
+  "ped_d": {
+   "base": "mid",
+   "shirt": 15105570,
+   "acc": "cap",
+   "seed": 24
+  },
+  "ped_e": {
+   "base": "small",
+   "shirt": 1482885,
+   "acc": "glasses",
+   "seed": 25
+  },
+  "cust_f": {
+   "base": "small",
+   "shirt": 13840175,
+   "seed": 26
+  },
+  "cust_g": {
+   "base": "mid",
+   "shirt": 13938957,
+   "acc": "bald",
+   "seed": 27
+  },
+  "q1": {
+   "base": "mid",
+   "seed": 31,
+   "acc": "cap"
+  },
+  "q2": {
+   "base": "small",
+   "seed": 32
+  },
+  "q3": {
+   "base": "big",
+   "seed": 33,
+   "acc": "bald"
+  },
+  "q4": {
+   "base": "mid",
+   "seed": 34,
+   "acc": "glasses"
+  },
+  "q5": {
+   "base": "old",
+   "seed": 35,
+   "acc": "bun"
+  },
+  "q6": {
+   "base": "mid",
+   "seed": 36,
+   "acc": "hair_long"
+  },
+  "q7": {
+   "base": "small",
+   "seed": 37,
+   "acc": "cap"
+  },
+  "q8": {
+   "base": "mid",
+   "seed": 38
+  }
+ },
+ "beats": [
+  {
+   "id": 1,
+   "set": "pizzeria",
+   "lead": 8,
+   "min": 80,
+   "cast": [
+    {
+     "who": "brutus",
+     "at": "run_a",
+     "face": "run_b"
+    },
+    {
+     "who": "bix",
+     "at": "behind",
+     "face": 0
+    },
+    {
+     "who": "cust_a",
+     "at": "run_a"
+    },
+    {
+     "who": "cust_b",
+     "at": "run_a"
+    }
+   ],
+   "flour": [
+    {
+     "who": "brutus",
+     "t": "B",
+     "amount": 0.85
+    }
+   ],
+   "moves": [
+    {
+     "who": "brutus",
+     "t": "B",
+     "to": [
+      "mid",
+      "run_b",
+      "door_out"
+     ],
+     "style": "run"
+    }
+   ],
+   "carry": [
+    {
+     "who": "cust_a",
+     "by": "brutus",
+     "bone": "lowerarm_l",
+     "t0": "B",
+     "t1": "B.end",
+     "rel": [
+      0.22,
+      -0.02,
+      -0.18
+     ],
+     "rot": [
+      -90,
+      -90,
+      0
+     ],
+     "step": 10
+    },
+    {
+     "who": "cust_b",
+     "by": "brutus",
+     "bone": "lowerarm_r",
+     "t0": "B",
+     "t1": "B.end",
+     "rel": [
+      -0.22,
+      -0.02,
+      -0.18
+     ],
+     "rot": [
+      -90,
+      90,
+      0
+     ],
+     "step": 10
+    }
+   ],
+   "acts": [
+    {
+     "who": "brutus",
+     "act": "carry_two",
+     "t": "B",
+     "end": "B.end",
+     "hold": true
+    },
+    {
+     "who": "bix",
+     "act": "shocked",
+     "t": "L0-4",
+     "end": "B.end",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "emo": "shock_x",
+     "sfx": "boing"
+    }
+   ],
+   "props": [
+    {
+     "id": "printer",
+     "kind": "printer",
+     "at": "printer_spot",
+     "spawn": "B",
+     "sets": [
+      "pizzeria"
+     ],
+     "rz": 0
+    },
+    {
+     "id": "ribbon1",
+     "kind": "ribbon",
+     "spawn": "B",
+     "despawn": "B.end",
+     "args": {
+      "pts": [
+       [
+        -2.95,
+        1.88,
+        1.2
+       ],
+       [
+        -2.95,
+        1.5,
+        1.06
+       ],
+       [
+        -2.8,
+        1.25,
+        0.02
+       ],
+       [
+        -2.0,
+        0.6,
+        0.01
+       ],
+       [
+        -1.3,
+        0.9,
+        0.01
+       ]
+      ],
+      "frames": 70
+     }
+    }
+   ],
+   "lines": [
+    {
+     "show": [
+      "brutus",
+      "printer"
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "low",
+     "subj": [
+      "brutus"
+     ],
+     "az": 50,
+     "follow": true,
+     "follow_end": "L0.trig-6"
+    },
+    {
+     "t": "L0.trig-4",
+     "kind": "med",
+     "subj": [
+      "bix"
+     ],
+     "az": 10,
+     "whip": 5
+    },
+    {
+     "t": "B.end-12",
+     "kind": "wide",
+     "subj": [
+      "bix"
+     ],
+     "pos": "cam_wide",
+     "whip": 5
+    }
+   ],
+   "cards": [
+    {
+     "text": {
+      "pt": "10 MINUTOS ANTES",
+      "en": "10 MINUTES EARLIER"
+     },
+     "t": "B.end-12",
+     "dur": 26
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "t": "L0.trig-6"
+    },
+    {
+     "name": "whoosh",
+     "t": "B.end-14"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "set": "pizzeria",
+   "lead": 78,
+   "min": 160,
+   "cast": [
+    {
+     "who": "bix",
+     "at": "tie",
+     "face": 0
+    },
+    {
+     "who": "tony",
+     "at": "tony_tie",
+     "face": "bix"
+    },
+    {
+     "who": "brutus",
+     "at": "mid",
+     "face": "tony"
+    }
+   ],
+   "props": [
+    {
+     "id": "apron",
+     "kind": "apron",
+     "spawn": "B+12",
+     "despawn": "b10:L0.trig",
+     "sets": [
+      "pizzeria"
+     ],
+     "worn": {
+      "who": "bix",
+      "bone": "spine_02",
+      "t": "B+14",
+      "rel": [
+       0,
+       -0.3,
+       -0.18
+      ]
+     },
+     "action": "b10:L0.trig",
+     "swap": {
+      "t": "b10:L0.trig",
+      "pieces_hold": [
+       {
+        "who": "tony",
+        "bone": "hand_l",
+        "rel": [
+         0.05,
+         -0.05,
+         -0.1
+        ]
+       },
+       {
+        "who": "tony",
+        "bone": "hand_r",
+        "rel": [
+         -0.05,
+         -0.05,
+         -0.1
+        ]
+       }
+      ],
+      "dust": {
+       "n": 8,
+       "radius": 0.3,
+       "up": 0.2,
+       "life": 20,
+       "size": [
+        0.02,
+        0.05
+       ]
+      }
+     }
+    },
+    {
+     "id": "sack",
+     "kind": "flour_sack",
+     "at": "sack_spot",
+     "spawn": "B",
+     "despawn": "b4:L0.trig",
+     "action": "b4:L0.trig",
+     "sets": [
+      "pizzeria"
+     ],
+     "hold": [
+      {
+       "who": "brutus",
+       "bone": "hand_r",
+       "t": "b3:L1-6",
+       "rel": [
+        0.24,
+        -0.24,
+        0.02
+       ]
+      }
+     ],
+     "swap": {
+      "t": "b4:L0.trig",
+      "dust": {
+       "n": 70,
+       "radius": 1.9,
+       "up": 1.7,
+       "life": 72,
+       "size": [
+        0.1,
+        0.3
+       ]
+      }
+     }
+    },
+    {
+     "id": "ribbon0",
+     "kind": "ribbon",
+     "spawn": "B",
+     "despawn": "@540",
+     "args": {
+      "pts": [
+       [
+        -2.95,
+        1.88,
+        1.2
+       ],
+       [
+        -2.95,
+        1.6,
+        1.1
+       ]
+      ],
+      "frames": 2
+     }
+    }
+   ],
+   "acts": [
+    {
+     "who": "tony",
+     "act": "hold",
+     "t": "B+4",
+     "end": "B+24"
+    },
+    {
+     "who": "tony",
+     "act": "point",
+     "t": "B+28",
+     "end": "B+44"
+    },
+    {
+     "who": "tony",
+     "act": "x_arms",
+     "t": "B+46",
+     "end": "B+66",
+     "emo": "angry"
+    },
+    {
+     "who": "tony",
+     "act": "point_two",
+     "t": "B+67",
+     "end": "L0.trig"
+    },
+    {
+     "who": "brutus",
+     "act": "thumbs_up",
+     "t": "L0.trig-8",
+     "end": "L0.end+10",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "emo": "happy",
+     "sfx": "pop"
+    },
+    {
+     "who": "tony",
+     "act": "mx:head_no",
+     "t": "L0.end+2",
+     "end": "L0.end+40",
+     "emo": "tired"
+    }
+   ],
+   "face": [
+    {
+     "who": "bix",
+     "emo": "tired",
+     "t": "B"
+    },
+    {
+     "who": "tony",
+     "emo": "suspicious",
+     "t": "B+20"
+    }
+   ],
+   "turns": [
+    {
+     "who": "tony",
+     "t": "B+26",
+     "face": "sack_grab",
+     "dur": 6
+    },
+    {
+     "who": "tony",
+     "t": "B+66",
+     "face": "brutus",
+     "dur": 6
+    }
+   ],
+   "moves": [
+    {
+     "who": "tony",
+     "t": "L0.end+14",
+     "to": [
+      "door_in",
+      "door_out"
+     ],
+     "style": "walk"
+    }
+   ],
+   "lines": [
+    {
+     "show": [
+      "brutus",
+      "tony"
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "wide",
+     "subj": [
+      "tony",
+      "bix"
+     ],
+     "az": 15
+    },
+    {
+     "t": "B+44",
+     "kind": "close",
+     "subj": [
+      "tony"
+     ],
+     "az": 20
+    },
+    {
+     "t": "L0-4",
+     "kind": "med",
+     "subj": [
+      "brutus"
+     ],
+     "az": -20
+    },
+    {
+     "t": "L0.end+8",
+     "kind": "wide",
+     "subj": [
+      "tony"
+     ],
+     "pos": "cam_wide",
+     "follow": true
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "set": "pizzeria",
+   "lead": 44,
+   "min": 190,
+   "lines": [
+    {
+     "show": [
+      "bix"
+     ],
+     "at": "B+44"
+    },
+    {
+     "show": [
+      "brutus",
+      "sack"
+     ],
+     "at": "L0.end+48"
+    }
+   ],
+   "cast": [
+    {
+     "who": "bix",
+     "at": "behind",
+     "face": 0
+    },
+    {
+     "who": "brutus",
+     "at": "oven_front",
+     "face": "front_bell"
+    },
+    {
+     "who": "cust_c",
+     "at": "door_out",
+     "face": "front_bell"
+    },
+    {
+     "who": "tony",
+     "at": "door_out",
+     "until": "B+1"
+    }
+   ],
+   "moves": [
+    {
+     "who": "cust_c",
+     "t": "B",
+     "to": [
+      "door_in",
+      "front_bell"
+     ],
+     "style": "walk",
+     "face": "behind"
+    },
+    {
+     "who": "brutus",
+     "t": "L0.end+4",
+     "to": [
+      "sack_grab"
+     ],
+     "style": "walk",
+     "face": 180
+    }
+   ],
+   "turns": [
+    {
+     "who": "brutus",
+     "t": "L1-10",
+     "face": "front_bell",
+     "dur": 8
+    }
+   ],
+   "acts": [
+    {
+     "who": "cust_c",
+     "act": "tap_down",
+     "t": "B+30",
+     "end": "B+42",
+     "sfx": "ding"
+    },
+    {
+     "who": "cust_c",
+     "act": "mime_eat",
+     "t": "B+44",
+     "end": "L0.end"
+    },
+    {
+     "who": "bix",
+     "act": "point",
+     "t": "L0-6",
+     "end": "L0.end+6",
+     "emo": "tired"
+    },
+    {
+     "who": "brutus",
+     "act": "hold",
+     "t": "L1-8",
+     "end": "B.end",
+     "hold": true
+    }
+   ],
+   "props": [
+    {
+     "id": "bell",
+     "kind": "bell",
+     "at": "bell_spot",
+     "spawn": "B",
+     "sets": [
+      "pizzeria"
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "med",
+     "subj": [
+      "cust_c"
+     ],
+     "az": 30,
+     "follow": true,
+     "follow_end": "B+30"
+    },
+    {
+     "t": "B+30",
+     "kind": "insert",
+     "subj": [
+      "prop:bell"
+     ],
+     "pos": [
+      -1.0,
+      0.7,
+      1.3
+     ],
+     "lens": 50
+    },
+    {
+     "t": "L0",
+     "kind": "med",
+     "subj": [
+      "bix"
+     ],
+     "az": -15
+    },
+    {
+     "t": "L0.trig+6",
+     "kind": "insert",
+     "subj": [
+      "mark:oven_mouth"
+     ],
+     "pos": "cam_oven",
+     "lens": 50
+    },
+    {
+     "t": "L0.end+4",
+     "kind": "med",
+     "subj": [
+      "brutus"
+     ],
+     "az": 35,
+     "follow": true,
+     "follow_end": "L1"
+    },
+    {
+     "t": "L1",
+     "kind": "med",
+     "subj": [
+      "brutus"
+     ],
+     "az": 10
+    }
+   ],
+   "sfx": [
+    {
+     "name": "ding",
+     "t": "B+36"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "set": "pizzeria",
+   "lead": 5,
+   "min": 118,
+   "lines": [
+    {
+     "show": [
+      "brutus",
+      "sack"
+     ]
+    },
+    {
+     "show": [
+      "bix"
+     ],
+     "at": "L0.end+34"
+    }
+   ],
+   "cast": [
+    {
+     "who": "bix",
+     "at": "behind",
+     "face": 0
+    },
+    {
+     "who": "brutus",
+     "at": "sack_grab",
+     "face": "front_bell"
+    },
+    {
+     "who": "cust_c",
+     "at": "front_bell",
+     "face": "brutus"
+    }
+   ],
+   "acts": [
+    {
+     "who": "brutus",
+     "act": "squeeze",
+     "t": "L0-6",
+     "end": "L0.trig+30",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 3,
+     "line": 0,
+     "emo": "rage",
+     "emo_after": "shocked",
+     "sfx": "hit",
+     "shake": 2.4
+    },
+    {
+     "who": "cust_c",
+     "act": "shocked",
+     "t": "L0.trig+2",
+     "end": "L0.trig+40",
+     "emo": "shock_x"
+    },
+    {
+     "who": "bix",
+     "act": "shield_mouth",
+     "t": "L1+20",
+     "end": "L1.end+6"
+    }
+   ],
+   "flour": [
+    {
+     "who": "brutus",
+     "t": "L0.trig+2",
+     "amount": 0.85
+    },
+    {
+     "who": "bix",
+     "t": "L0.trig+3",
+     "amount": 0.8
+    },
+    {
+     "who": "cust_c",
+     "t": "L0.trig+3",
+     "amount": 0.8
+    }
+   ],
+   "face": [
+    {
+     "who": "bix",
+     "emo": "shocked",
+     "t": "L0.trig+4"
+    },
+    {
+     "who": "bix",
+     "emo": "tired",
+     "t": "L1-4"
+    }
+   ],
+   "dust": [
+    {
+     "who": "bix",
+     "t": "L1.w2",
+     "off": [
+      0,
+      -0.35,
+      -0.1
+     ],
+     "n": 10,
+     "radius": 0.25,
+     "up": 0.3
+    }
+   ],
+   "silence": [
+    "L0.trig",
+    "L0.trig+10"
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "wide",
+     "subj": [
+      "brutus"
+     ],
+     "az": 0
+    },
+    {
+     "t": "L0.trig+20",
+     "kind": "close",
+     "subj": [
+      "bix"
+     ],
+     "az": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "thud",
+     "t": "L0.trig+1"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "set": "pizzeria",
+   "lead": 34,
+   "min": 116,
+   "lines": [
+    {
+     "show": [
+      "bix",
+      "brutus"
+     ]
+    }
+   ],
+   "cast": [
+    {
+     "who": "bix",
+     "at": "behind",
+     "face": 0
+    },
+    {
+     "who": "brutus",
+     "at": "sack_grab",
+     "face": "door_in"
+    },
+    {
+     "who": "cust_c",
+     "at": "front_bell",
+     "face": "door_in"
+    }
+   ],
+   "flour": [
+    {
+     "who": "brutus",
+     "t": "B",
+     "amount": 0.85
+    },
+    {
+     "who": "bix",
+     "t": "B",
+     "amount": 0.8
+    },
+    {
+     "who": "cust_c",
+     "t": "B",
+     "amount": 0.8
+    }
+   ],
+   "moves": [
+    {
+     "who": "cust_c",
+     "t": "B+2",
+     "to": [
+      "cust_wait",
+      "door_in+1.3,0.5"
+     ],
+     "style": "walk",
+     "speed": 0.7
+    },
+    {
+     "who": "bix",
+     "t": "B",
+     "to": [
+      "behind+1.8,-0.2",
+      "count+0.4,-0.6",
+      "door_in+0.25,0"
+     ],
+     "style": "run",
+     "face": "cust_c"
+    }
+   ],
+   "acts": [
+    {
+     "who": "bix",
+     "act": "block_door",
+     "t": "B+30",
+     "end": "L0.trig-6"
+    },
+    {
+     "who": "bix",
+     "act": "point_two",
+     "t": "L0.trig-6",
+     "end": "L0.end+14",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "emo": "panic",
+     "emo_after": "scheming",
+     "sfx": "whoosh"
+    },
+    {
+     "who": "brutus",
+     "act": "flex",
+     "t": "L0.trig+2",
+     "end": "B.end"
+    }
+   ],
+   "turns": [
+    {
+     "who": "bix",
+     "t": "L0.trig-4",
+     "face": "brutus",
+     "dur": 4
+    }
+   ],
+   "dust": [
+    {
+     "who": "brutus",
+     "t": "L0.trig+4",
+     "off": [
+      0,
+      0,
+      -0.6
+     ],
+     "n": 16,
+     "radius": 0.8,
+     "up": 0.6
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "low",
+     "subj": [
+      "bix",
+      "cust_c"
+     ],
+     "pos": "cam_door",
+     "lens": 24
+    },
+    {
+     "t": "L0.trig",
+     "kind": "med",
+     "subj": [
+      "brutus"
+     ],
+     "az": 15,
+     "whip": 5
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "sets": [
+    [
+     "pizzeria",
+     "B"
+    ],
+    [
+     "street",
+     "L0.end+34"
+    ]
+   ],
+   "lead": 6,
+   "min": 220,
+   "lines": [
+    {
+     "show": [
+      "brutus",
+      "cust_c"
+     ]
+    }
+   ],
+   "cast": [
+    {
+     "who": "brutus",
+     "at": "door_in+1.6,0.4",
+     "face": "cust_c"
+    },
+    {
+     "who": "cust_c",
+     "at": "door_in+0.9,0.2",
+     "face": "brutus"
+    },
+    {
+     "who": "bix",
+     "at": "door_in+0.4,1.0",
+     "face": "cust_c"
+    },
+    {
+     "who": "brutus",
+     "t": "L0.end+34",
+     "at": "shop_door",
+     "face": "walk_e"
+    },
+    {
+     "who": "cust_c",
+     "t": "L0.end+34",
+     "at": "shop_door"
+    },
+    {
+     "who": "ped_d",
+     "t": "L0.end+34",
+     "at": "ped_d",
+     "face": "shop_door"
+    },
+    {
+     "who": "ped_e",
+     "t": "L0.end+34",
+     "at": "ped_e",
+     "face": "shop_door"
+    }
+   ],
+   "flour": [
+    {
+     "who": "brutus",
+     "t": "B",
+     "amount": 0.85
+    },
+    {
+     "who": "bix",
+     "t": "B",
+     "amount": 0.8
+    },
+    {
+     "who": "cust_c",
+     "t": "B",
+     "amount": 0.8
+    }
+   ],
+   "carry": [
+    {
+     "who": "cust_c",
+     "by": "brutus",
+     "bone": "lowerarm_r",
+     "t0": "L0.trig",
+     "t1": "B.end",
+     "rel": [
+      0.3,
+      -0.45,
+      0.0
+     ],
+     "rot": [
+      0,
+      90,
+      90
+     ]
+    }
+   ],
+   "acts": [
+    {
+     "who": "brutus",
+     "act": "carry_arms",
+     "t": "L0.trig-6",
+     "end": "B.end",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "hold": true,
+     "emo": "happy",
+     "sfx": "grunt"
+    },
+    {
+     "who": "cust_c",
+     "act": "hold_up",
+     "t": "L0.end+4",
+     "end": "L0.end+20"
+    },
+    {
+     "who": "ped_d",
+     "act": "point",
+     "t": "L0.end+50",
+     "end": "B.end"
+    },
+    {
+     "who": "ped_e",
+     "act": "mx:texting",
+     "t": "L0.end+40",
+     "end": "B.end"
+    }
+   ],
+   "props": [
+    {
+     "id": "cash",
+     "kind": "cash",
+     "spawn": "L0.end+2",
+     "despawn": "L0.end+30",
+     "sets": [
+      "pizzeria"
+     ],
+     "hold": [
+      {
+       "who": "cust_c",
+       "bone": "hand_r",
+       "t": "L0.end+4",
+       "off": "L0.end+18",
+       "rel": [
+        0,
+        -0.08,
+        0
+       ]
+      },
+      {
+       "who": "bix",
+       "bone": "spine_02",
+       "t": "L0.end+18",
+       "rel": [
+        0.06,
+        -0.33,
+        -0.25
+       ]
+      }
+     ]
+    }
+   ],
+   "moves": [
+    {
+     "who": "brutus",
+     "t": "L0.end+6",
+     "to": [
+      "door_in",
+      "door_out"
+     ],
+     "style": "walk"
+    },
+    {
+     "who": "brutus",
+     "t": "L0.end+36",
+     "to": [
+      "walk_e"
+     ],
+     "style": "walk"
+    }
+   ],
+   "idle": [
+    {
+     "who": "ped_e",
+     "kind": "crane",
+     "t": "L0.end+34"
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "med",
+     "subj": [
+      "brutus",
+      "cust_c"
+     ],
+     "az": 25
+    },
+    {
+     "t": "L0.end+4",
+     "kind": "insert",
+     "subj": [
+      "bix"
+     ],
+     "az": 10,
+     "lens": 50
+    },
+    {
+     "t": "L0.end+34",
+     "kind": "wide",
+     "subj": [
+      "brutus"
+     ],
+     "pos": "cam_side",
+     "follow": true
+    }
+   ],
+   "sfx": [
+    {
+     "name": "cash",
+     "t": "L0.end+18"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "set": "street",
+   "lead": 48,
+   "min": 130,
+   "lines": [
+    {
+     "show": [
+      "brutus",
+      "q1"
+     ]
+    }
+   ],
+   "cast": [
+    {
+     "who": "brutus",
+     "at": "walk_e",
+     "face": "pick"
+    },
+    {
+     "who": "ped_d",
+     "at": "q0+0.8,0"
+    },
+    {
+     "who": "ped_e",
+     "at": "q0+1.6,0"
+    },
+    {
+     "who": "q1",
+     "t": "B+14",
+     "at": "q0+2.4,0"
+    },
+    {
+     "who": "q2",
+     "t": "B+14",
+     "at": "q0+3.2,0"
+    },
+    {
+     "who": "q3",
+     "t": "B+14",
+     "at": "q0+4.0,0"
+    },
+    {
+     "who": "q4",
+     "t": "B+30",
+     "at": "q0+4.8,0"
+    },
+    {
+     "who": "q5",
+     "t": "B+30",
+     "at": "q0+5.6,0"
+    },
+    {
+     "who": "q6",
+     "t": "B+30",
+     "at": "q0+6.4,0"
+    },
+    {
+     "who": "q7",
+     "t": "B+30",
+     "at": "q0+7.2,0.1"
+    },
+    {
+     "who": "q8",
+     "t": "B+30",
+     "at": "q0+8.0,-0.3"
+    },
+    {
+     "who": "cust_f",
+     "at": "pick+0.5,0.3",
+     "face": "brutus"
+    },
+    {
+     "who": "cust_g",
+     "at": "pick-0.5,0.3",
+     "face": "brutus"
+    }
+   ],
+   "moves": [
+    {
+     "who": "brutus",
+     "t": "B",
+     "to": [
+      "pick+0,-0.4"
+     ],
+     "style": "run",
+     "face": "shop_door"
+    }
+   ],
+   "carry": [
+    {
+     "who": "cust_f",
+     "by": "brutus",
+     "bone": "lowerarm_l",
+     "t0": "L0.trig-14",
+     "t1": "B.end",
+     "rel": [
+      0.22,
+      -0.02,
+      -0.18
+     ],
+     "rot": [
+      -90,
+      -90,
+      0
+     ]
+    },
+    {
+     "who": "cust_g",
+     "by": "brutus",
+     "bone": "lowerarm_r",
+     "t0": "L0.trig",
+     "t1": "B.end",
+     "rel": [
+      -0.22,
+      -0.02,
+      -0.18
+     ],
+     "rot": [
+      -90,
+      90,
+      0
+     ]
+    }
+   ],
+   "acts": [
+    {
+     "who": "brutus",
+     "act": "carry_two",
+     "t": "L0.trig-14",
+     "end": "B.end",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "hold": true,
+     "emo": "happy",
+     "sfx": "grunt"
+    }
+   ],
+   "idle": [
+    {
+     "who": "q1",
+     "kind": "watch"
+    },
+    {
+     "who": "q3",
+     "kind": "cross"
+    },
+    {
+     "who": "q5",
+     "kind": "crane"
+    },
+    {
+     "who": "q7",
+     "kind": "shift"
+    },
+    {
+     "who": "q2",
+     "kind": "crane"
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "wide",
+     "subj": [
+      "q3"
+     ],
+     "pos": "cam_facade",
+     "lens": 24
+    },
+    {
+     "t": "L0.trig-8",
+     "kind": "med",
+     "subj": [
+      "brutus"
+     ],
+     "az": 20,
+     "whip": 5
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "set": "pizzeria",
+   "lead": 30,
+   "min": 160,
+   "lines": [
+    {
+     "show": [
+      "bix",
+      "ticket",
+      "printer"
+     ]
+    }
+   ],
+   "cast": [
+    {
+     "who": "bix",
+     "at": "count",
+     "face": 0
+    },
+    {
+     "who": "brutus",
+     "t": "L0.end+20",
+     "at": "run_a",
+     "face": "run_b"
+    },
+    {
+     "who": "cust_a",
+     "t": "L0.end+20",
+     "at": "run_a"
+    },
+    {
+     "who": "cust_b",
+     "t": "L0.end+20",
+     "at": "run_a"
+    }
+   ],
+   "flour": [
+    {
+     "who": "bix",
+     "t": "B",
+     "amount": 0.8
+    },
+    {
+     "who": "brutus",
+     "t": "B",
+     "amount": 0.85
+    }
+   ],
+   "acts": [
+    {
+     "who": "bix",
+     "act": "fan",
+     "t": "B",
+     "end": "L0-6",
+     "emo": "happy"
+    },
+    {
+     "who": "bix",
+     "act": "hold_up",
+     "t": "L0.trig-8",
+     "end": "L0.end+16",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "emo": "shock_x",
+     "sfx": "scratch"
+    },
+    {
+     "who": "brutus",
+     "act": "carry_two",
+     "t": "L0.end+20",
+     "end": "B.end",
+     "hold": true
+    }
+   ],
+   "moves": [
+    {
+     "who": "brutus",
+     "t": "L0.end+20",
+     "to": [
+      "mid",
+      "run_b",
+      "door_out"
+     ],
+     "style": "run"
+    }
+   ],
+   "carry": [
+    {
+     "who": "cust_a",
+     "by": "brutus",
+     "bone": "lowerarm_l",
+     "t0": "L0.end+20",
+     "t1": "B.end",
+     "rel": [
+      0.22,
+      -0.02,
+      -0.18
+     ],
+     "rot": [
+      -90,
+      -90,
+      0
+     ]
+    },
+    {
+     "who": "cust_b",
+     "by": "brutus",
+     "bone": "lowerarm_r",
+     "t0": "L0.end+20",
+     "t1": "B.end",
+     "rel": [
+      -0.22,
+      -0.02,
+      -0.18
+     ],
+     "rot": [
+      -90,
+      90,
+      0
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "cash2",
+     "kind": "cash",
+     "spawn": "B",
+     "despawn": "L0-6",
+     "hold": [
+      {
+       "who": "bix",
+       "bone": "hand_r",
+       "t": "B+1",
+       "rel": [
+        0,
+        -0.06,
+        0.04
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ticket",
+     "kind": "ticket",
+     "args": {
+      "number": "#900"
+     },
+     "at": "printer_spot+0,0,0.2",
+     "spawn": "B",
+     "despawn": "B.end",
+     "action": "L0.trig",
+     "hold": [
+      {
+       "who": "bix",
+       "bone": "hand_r",
+       "t": "L0.trig-6",
+       "rel": [
+        0,
+        -0.1,
+        0.1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ribbon8",
+     "kind": "ribbon",
+     "spawn": "B",
+     "args": {
+      "pts": [
+       [
+        -2.95,
+        1.88,
+        1.2
+       ],
+       [
+        -2.95,
+        1.5,
+        1.06
+       ],
+       [
+        -2.8,
+        1.25,
+        0.02
+       ],
+       [
+        -2.6,
+        0.0,
+        0.01
+       ],
+       [
+        -3.5,
+        -1.2,
+        0.01
+       ],
+       [
+        -4.6,
+        -1.6,
+        0.01
+       ]
+      ],
+      "frames": 2
+     }
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "med",
+     "subj": [
+      "bix"
+     ],
+     "az": 20
+    },
+    {
+     "t": "L0.trig",
+     "kind": "insert",
+     "subj": [
+      "prop:ticket"
+     ],
+     "focus": "prop:ticket",
+     "az": 0,
+     "dist": 0.55,
+     "lens": 50
+    },
+    {
+     "t": "L0.end+20",
+     "kind": "low",
+     "subj": [
+      "brutus"
+     ],
+     "az": 50,
+     "follow": true
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "sets": [
+    [
+     "street",
+     "B"
+    ],
+    [
+     "pizzeria",
+     "B+56"
+    ]
+   ],
+   "min": 128,
+   "silence": [
+    "B",
+    "B.end"
+   ],
+   "cast": [
+    {
+     "who": "tony",
+     "at": "tony_corner",
+     "face": "q8"
+    },
+    {
+     "who": "q1",
+     "at": "q0+2.4,0"
+    },
+    {
+     "who": "q2",
+     "at": "q0+3.2,0"
+    },
+    {
+     "who": "q3",
+     "at": "q0+4.0,0"
+    },
+    {
+     "who": "q4",
+     "at": "q0+4.8,0"
+    },
+    {
+     "who": "q5",
+     "at": "q0+5.6,0"
+    },
+    {
+     "who": "q6",
+     "at": "q0+6.4,0"
+    },
+    {
+     "who": "q7",
+     "at": "q0+7.2,0.1"
+    },
+    {
+     "who": "q8",
+     "at": "q0+8.0,-0.3"
+    },
+    {
+     "who": "tony",
+     "t": "B+56",
+     "at": "door_in",
+     "face": "oven_front"
+    }
+   ],
+   "face": [
+    {
+     "who": "tony",
+     "emo": "shock_x",
+     "t": "B+10"
+    },
+    {
+     "who": "tony",
+     "emo": "rage",
+     "t": "B+100"
+    }
+   ],
+   "moves": [
+    {
+     "who": "tony",
+     "t": "B+22",
+     "to": [
+      "q0+5,-0.9",
+      "q0+1,-0.9",
+      "shop_door"
+     ],
+     "style": "jog"
+    },
+    {
+     "who": "tony",
+     "t": "B+58",
+     "to": [
+      "oven_front"
+     ],
+     "style": "walk"
+    }
+   ],
+   "acts": [
+    {
+     "who": "tony",
+     "act": "push_low",
+     "t": "B+96",
+     "end": "B+116"
+    }
+   ],
+   "idle": [
+    {
+     "who": "q2",
+     "kind": "watch"
+    },
+    {
+     "who": "q4",
+     "kind": "cross"
+    },
+    {
+     "who": "q6",
+     "kind": "crane"
+    },
+    {
+     "who": "q8",
+     "kind": "shift"
+    }
+   ],
+   "dust": [
+    {
+     "at": "oven_mouth",
+     "t": "B+104",
+     "n": 14,
+     "radius": 0.4,
+     "up": 0.5
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "med",
+     "subj": [
+      "tony"
+     ],
+     "az": 160
+    },
+    {
+     "t": "B+20",
+     "kind": "wide",
+     "subj": [
+      "tony"
+     ],
+     "pos": "cam_facade",
+     "lens": 28
+    },
+    {
+     "t": "B+56",
+     "kind": "wide",
+     "subj": [
+      "tony"
+     ],
+     "pos": "cam_wide"
+    },
+    {
+     "t": "B+98",
+     "kind": "insert",
+     "subj": [
+      "mark:oven_mouth"
+     ],
+     "pos": "cam_oven",
+     "lens": 50
+    }
+   ],
+   "sfx": [
+    {
+     "name": "thud",
+     "t": "B+100"
+    },
+    {
+     "name": "pop",
+     "t": "B+104"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "set": "pizzeria",
+   "lead": 32,
+   "min": 140,
+   "lines": [
+    {
+     "show": [
+      "bix",
+      "tony"
+     ]
+    }
+   ],
+   "cast": [
+    {
+     "who": "tony",
+     "at": "oven_front+-1.4,-0.4",
+     "face": "bix"
+    },
+    {
+     "who": "bix",
+     "at": "count",
+     "face": "tony"
+    }
+   ],
+   "flour": [
+    {
+     "who": "bix",
+     "t": "B",
+     "amount": 0.8
+    }
+   ],
+   "moves": [
+    {
+     "who": "bix",
+     "t": "B",
+     "to": [
+      "tony+-0.9,-0.1"
+     ],
+     "style": "walk",
+     "face": "tony"
+    }
+   ],
+   "acts": [
+    {
+     "who": "bix",
+     "act": "fan",
+     "t": "B+20",
+     "end": "L0.trig-4",
+     "emo": "smug"
+    },
+    {
+     "who": "tony",
+     "act": "rip",
+     "t": "L0.trig-8",
+     "end": "L0.trig+24",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "emo": "rage",
+     "sfx": "scratch",
+     "shake": 1.8
+    },
+    {
+     "who": "tony",
+     "act": "point",
+     "t": "L0.trig+26",
+     "end": "B.end",
+     "emo": "angry"
+    },
+    {
+     "who": "bix",
+     "act": "shocked",
+     "t": "L0.trig+3",
+     "end": "L0.trig+30",
+     "emo": "shocked"
+    }
+   ],
+   "props": [
+    {
+     "id": "cash3",
+     "kind": "cash",
+     "spawn": "B+18",
+     "despawn": "L0.trig-4",
+     "hold": [
+      {
+       "who": "bix",
+       "bone": "hand_r",
+       "t": "B+20",
+       "rel": [
+        0,
+        -0.06,
+        0.04
+       ]
+      }
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "med",
+     "subj": [
+      "bix",
+      "tony"
+     ],
+     "az": 70
+    },
+    {
+     "t": "L0.trig-10",
+     "kind": "med",
+     "subj": [
+      "tony"
+     ],
+     "az": -25
+    },
+    {
+     "t": "L0.trig+26",
+     "kind": "close",
+     "subj": [
+      "tony"
+     ],
+     "az": 30
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "set": "street",
+   "lead": 24,
+   "min": 176,
+   "lines": [
+    {
+     "show": [
+      "bix",
+      "apron_h"
+     ]
+    },
+    {
+     "show": [
+      "brutus",
+      "tony"
+     ],
+     "at": "L0.end+36"
+    }
+   ],
+   "cast": [
+    {
+     "who": "bix",
+     "at": "shop_door",
+     "face": 0
+    },
+    {
+     "who": "brutus",
+     "t": "L0.end+16",
+     "at": "walk_w",
+     "face": "walk_e"
+    },
+    {
+     "who": "tony",
+     "t": "L0.end+16",
+     "at": "walk_w"
+    },
+    {
+     "who": "q1",
+     "at": "q0+2.4,0"
+    },
+    {
+     "who": "q2",
+     "at": "q0+3.2,0"
+    },
+    {
+     "who": "q3",
+     "at": "q0+4.0,0"
+    },
+    {
+     "who": "q4",
+     "at": "q0+4.8,0"
+    },
+    {
+     "who": "q5",
+     "at": "q0+5.6,0"
+    },
+    {
+     "who": "q6",
+     "at": "q0+6.4,0"
+    }
+   ],
+   "moves": [
+    {
+     "who": "bix",
+     "t": "B",
+     "to": [
+      "bix_out"
+     ],
+     "style": "walk",
+     "face": 0
+    },
+    {
+     "who": "brutus",
+     "t": "L0.end+18",
+     "to": [
+      "walk_e+2,0.3"
+     ],
+     "style": "walk"
+    }
+   ],
+   "carry": [
+    {
+     "who": "tony",
+     "by": "brutus",
+     "bone": "lowerarm_r",
+     "t0": "L0.end+16",
+     "t1": "B.end",
+     "rel": [
+      0.3,
+      -0.45,
+      0.0
+     ],
+     "rot": [
+      0,
+      90,
+      90
+     ]
+    }
+   ],
+   "acts": [
+    {
+     "who": "bix",
+     "act": "overhead",
+     "t": "L0.trig-8",
+     "end": "L0.trig+10",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "emo": "happy",
+     "sfx": "whoosh"
+    },
+    {
+     "who": "bix",
+     "act": "stretch",
+     "t": "L0.trig+12",
+     "end": "B.end",
+     "emo": "happy"
+    },
+    {
+     "who": "brutus",
+     "act": "carry_arms",
+     "t": "L0.end+16",
+     "end": "B.end",
+     "antic": "L1.trig-5",
+     "impact": "L1.trig",
+     "hitstop": 2,
+     "line": 1,
+     "hold": true,
+     "emo": "smug"
+    }
+   ],
+   "face": [
+    {
+     "who": "tony",
+     "emo": "rage",
+     "t": "L0.end+16"
+    }
+   ],
+   "props": [
+    {
+     "id": "apron_h",
+     "kind": "apron_halves",
+     "spawn": "B",
+     "hold": [
+      {
+       "who": "bix",
+       "bone": "hand_r",
+       "t": "B+1",
+       "off": "L0.trig",
+       "rel": [
+        0,
+        -0.08,
+        0.1
+       ]
+      }
+     ],
+     "throw": {
+      "t": "L0.trig",
+      "vel": [
+       0.3,
+       -0.6,
+       4.2
+      ],
+      "frames": 30
+     }
+    }
+   ],
+   "idle": [
+    {
+     "who": "q1",
+     "kind": "crane"
+    },
+    {
+     "who": "q3",
+     "kind": "watch"
+    },
+    {
+     "who": "q5",
+     "kind": "cross"
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "wide",
+     "subj": [
+      "bix"
+     ],
+     "az": 0,
+     "dist": 4.2
+    },
+    {
+     "t": "L0.end+16",
+     "kind": "wide",
+     "subj": [
+      "brutus"
+     ],
+     "pos": "cam_side",
+     "follow": true
+    }
+   ],
+   "cards": [
+    {
+     "text": {
+      "pt": "SEGUE PRA PARTE 2",
+      "en": "FOLLOW FOR PART 2"
+     },
+     "t": "B.end-40",
+     "dur": 40
+    }
+   ]
+  }
+ ]
+}
