@@ -223,8 +223,8 @@ def run_scene(ep, ctx, path, abort=True):
         okk, ob = camrig.los(sc, cam.matrix_world.translation, pf, ig)
         if not okk: blocked.append((f, c.name, ob))
         if tgt.type == 'ARMATURE':   # the focused face must not be seen from behind (nape shots)
-            fw = (tgt.matrix_world.to_3x3() @ Vector((0, -1, 0))); fw.z = 0; v = cam.matrix_world.translation - p; v.z = 0
-            if fw.length > 1e-3 and v.length > 1e-3 and v.normalized().dot(fw.normalized()) < -0.2: blocked.append((f, c.name, 'the camera behind the head'))
+            fw = camrig.face_dir(tgt); v = cam.matrix_world.translation - p; v.z = 0
+            if fw is not None and v.length > 1e-3 and v.normalized().dot(fw) < -0.2: blocked.append((f, c.name, 'the camera behind the head'))
     runs = []
     for f, w, ob in blocked:
         if runs and f - runs[-1][1] <= 3 and runs[-1][2] == w: runs[-1][1] = f

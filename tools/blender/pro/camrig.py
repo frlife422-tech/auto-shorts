@@ -121,6 +121,15 @@ def place(kind, head, facing, az=20.0, dist=None, lens=None, height=None, bounds
     return p, lens
 
 
+def face_dir(arm):
+    """Horizontal direction the face of `arm` points to now, from the posed Head bone (sitting, carried, falling and
+    turned-head poses included). None when the face points mostly up or down (lying)."""
+    pb = arm.pose.bones['Head']; rest = pb.bone.matrix_local.to_3x3()
+    loc_f = rest.inverted() @ Vector((0, -1, 0))                 # the rig faces -Y at rest
+    v = (arm.matrix_world.to_3x3() @ pb.matrix.to_3x3()) @ loc_f; v.z = 0
+    return v.normalized() if v.length > 0.35 else None
+
+
 def prop_center(ob):
     """World centre of the bounding box of an object and its visible mesh children (a prop's visual middle, not its
     root origin, which often sits on the surface it rests on)."""
