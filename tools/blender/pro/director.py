@@ -84,6 +84,13 @@ sc = bpy.context.scene; sc.render.fps = FPS
 SPOTS = getattr(sets, SET.split(':')[0])()
 MARKS = dict(SPOTS); MARKS.update(ep.get('marks', {}).get(SET.split(':')[0], {}))
 BOUNDS = SPOTS.get('bounds')
+for hs in ep.get('hide_set', {}).get(SET.split(':')[0], []):   # set dressing that the episode replaces with its own prop
+    c_ = Vector((hs['near'][0], hs['near'][1], 0)); kill = []
+    for o in list(bpy.data.objects):
+        if o.name.startswith(hs['prefix']) and o.parent is None and (Vector((o.location.x, o.location.y, 0)) - c_).length < hs.get('r', 0.5):
+            kill += [o] + list(o.children_recursive)
+    for o in kill: bpy.data.objects.remove(o, do_unlink=True)
+    log(f'hide_set {hs["prefix"]} near {hs["near"]}: {len(kill)} objects')
 SET_OBJS = {o.name for o in bpy.data.objects}
 
 
@@ -257,24 +264,29 @@ for b in BEATS:
     for e in b.get('moves', []):
         who = e['who']; f0 = R(b, e['t'])
         if who not in ARM or set_at(f0) != SET: continue
-        style = e.get('style', 'walk'); clip, play, lean, scan, sqs = locomotion.STYLE[style]
+        style = e.get('style', 'walk')   # 'none': root travel only (stumble / slide / dragged), the body comes from an act
+        clip, play, lean, scan, sqs = locomotion.STYLE['walk' if style == 'none' else style]
         if style in locomotion.PER.get(who.split('.')[0], {}): play, lean, sqs = locomotion.PER[who][style]
+        if style == 'none': sqs = 0
         act = clip_act(who, clip)
         spd, n = locomotion.stride_speed(ARM[who], act); spd /= play
         spd *= e.get('speed', 1.0)
         p = pos_at(who, f0); yaw = yaw_at(who, f0); f = float(f0)
+        if e.get('frames'):   # fixed duration over the whole path
+            pts_ = [p] + [P(q, f0) for q in e['to']]
+            spd = max(1e-4, sum((pts_[i + 1] - pts_[i]).to_2d().length for i in range(len(pts_) - 1)) / e['frames'])
         key_root(who, f0, p, yaw)
         for q in e['to']:
             p1 = P(q, int(f)); d = p1 - p; d.z = 0; L = d.length
             if L < 1e-3: continue
-            ny = yaw_to(d); ny = yaw + ((ny - yaw + math.pi) % math.tau - math.pi)
+            ny = yaw_to(-d if e.get('back') else d); ny = yaw + ((ny - yaw + math.pi) % math.tau - math.pi)
             key_root(who, f + min(5, L / spd * 0.3), p + d * min(0.25, 5 * spd / L), ny)
             f += L / spd; p = p1; yaw = ny; key_root(who, f, p, yaw)
         f1 = int(round(f))
         if e.get('face') is not None:
             ey = face_yaw(who, e['face'], f1, p); ey = yaw + ((ey - yaw + math.pi) % math.tau - math.pi); key_root(who, f1 + 8, p, ey)
         if e.get('at_least') and f1 > R(b, e['at_least']): log(f'WARN move {who} arrives {f1} after {e["at_least"]}')
-        strip(who, 'loco', f0 - 3, f1 + 3, act, 4, 4, scale=play)
+        if style != 'none': strip(who, 'loco', f0 - 3, f1 + 3, act, 4, 4, scale=play)
         e['_arrive'] = f1
         if sqs:
             t = f0 + n * play / 4
@@ -475,6 +487,11 @@ for pid, pd in PROPS.items():
         if sw.get('dust'):
             d = sw['dust']; props_v2.dust(f'{pid}_dust', c, f, n=d.get('n', 40), radius=d.get('radius', 1.4), up=d.get('up', 1.6),
                                           life=d.get('life', 60), size=tuple(d.get('size', (0.08, 0.22))))
+    for kk in s.get('keys', []):   # keyed parts: {"t": ref, "part": "lid", "rx": deg, "ry":, "rz":, "loc": [..]}
+        ob = bpy.data.objects[f'{pid}_{kk["part"]}'] if kk.get('part') else root; f = R(b, kk['t'])
+        for ax, i_ in (('rx', 0), ('ry', 1), ('rz', 2)):
+            if ax in kk: ob.rotation_euler[i_] = math.radians(kk[ax]); ob.keyframe_insert('rotation_euler', index=i_, frame=f)
+        if 'loc' in kk: ob.location = kk['loc']; ob.keyframe_insert('location', frame=f)
     PROP_OBJ[pid] = (root, pieces, f_sp, f_de)
 log('props:', ', '.join(PROP_OBJ) or '-')
 
@@ -615,9 +632,7 @@ def inside(p, m=0.3):
 def best_view(cands, subj, f0, f1, follow=None, want_az=None):
     """Score candidate cameras: rays to face / crown / chest / hips of every subject on sampled frames of the shot.
     The first candidate (the requested framing) wins ties; candidates outside the set are skipped."""
-    ig = set()
-    for nm in subj:
-        if nm in ARM: ig |= {o.name for o in ARM[nm].children_recursive} | {ARM[nm].name}
+    IG = {nm: ({o.name for o in ARM[nm].children_recursive} | {ARM[nm].name}) if nm in ARM else {nm} for nm in subj}
     n_ = max(1, min(12, (f1 - f0) // 4)); frames = sorted({int(f0 + (f1 - 1 - f0) * i / max(1, n_ - 1)) for i in range(n_)}) if f1 - f0 > 2 else [f0]
     base = {ff: pos_at(follow, ff) for ff in frames} if follow else {}
     live = []
@@ -626,11 +641,11 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None):
         if all(inside(base[ff] + off if follow else c) for ff in frames): live.append([i, c, lens, off, 0, 0, 0, 0])
     if not live: log(f'WARN shot @{f0}: every candidate leaves the set'); return cands[0]
     for ff in frames:
-        pts = [(k, pt) for nm in subj for k, pt in enumerate(probe_points(nm, ff))]
+        pts = [(k, pt, IG[nm]) for nm in subj for k, pt in enumerate(probe_points(nm, ff))]
         sc.frame_set(ff)
         for L in live:
             cp = base[ff] + L[3] if follow else L[1]
-            for k, pt in pts:
+            for k, pt, ig in pts:   # each subject may be hidden by the OTHER subject: ignore only its own meshes
                 if k == 0:   # the face is what QA_08 and the audience need; body rays only break ties
                     L[5] += 1; L[4] += camrig.los(sc, cp, pt, ig)[0]
                 else:
@@ -729,14 +744,30 @@ if MODE == 'playblast':
     sc.render.engine = 'BLENDER_WORKBENCH'; sh = sc.display.shading
     sh.light = 'STUDIO'; sh.color_type = 'TEXTURE'; sh.show_shadows = True; sh.show_cavity = True; sh.use_dof = True
     sh.cavity_type = 'BOTH'; sc.display.shadow_focus = 0.2
-    sc.render.resolution_x, sc.render.resolution_y = 540, 960
+    sc.render.resolution_x, sc.render.resolution_y = map(int, os.environ.get('RES', '540x960').split('x'))
     sc.view_settings.exposure = 0.9   # Workbench studio light reads dark through AgX
 else:
     sc.render.engine = 'CYCLES'; sc.cycles.samples = int(os.environ.get('SPP', '96')); sc.cycles.use_denoising = True
     import render_cfg; render_cfg.apply(sc); sc.render.use_motion_blur = True
     sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
 sc.render.image_settings.file_format = 'PNG'
-if os.environ.get('STILL'):
+if os.environ.get('SAVE'): bpy.ops.wm.save_as_mainfile(filepath=os.environ['SAVE']); log('saved', os.environ['SAVE'])
+if MODE == 'playblast':   # Workbench shadows crash a process after ~7 renders: save the scene, render 6-frame chunks
+    import subprocess
+    from concurrent.futures import ThreadPoolExecutor
+    blend = os.path.join(OUT, 'scene.blend'); bpy.ops.wm.save_as_mainfile(filepath=blend)
+    if os.environ.get('STILL'): jobs = [(f, f, os.path.join(OUT, 'still_')) for f in map(int, os.environ['STILL'].split(','))]
+    else: jobs = [(a, min(a + 5, sc.frame_end), os.path.join(OUT, 'f_')) for a in range(sc.frame_start, sc.frame_end + 1, 6)]
+    me = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'render_chunk.py')
+
+    def run_chunk(j):
+        for attempt in range(3):
+            r = subprocess.run([sys.executable, me, blend, str(j[0]), str(j[1]), j[2]], capture_output=True, text=True)
+            if all(os.path.exists(f'{j[2]}{f:04d}.png') for f in range(j[0], j[1] + 1)): return
+        raise RuntimeError(f'render chunk {j[0]}-{j[1]} failed: {r.stderr[-400:]}')
+    with ThreadPoolExecutor(int(os.environ.get('WORKERS', '2'))) as ex: list(ex.map(run_chunk, jobs))
+    os.remove(blend)
+elif os.environ.get('STILL'):
     for f in map(int, os.environ['STILL'].split(',')):
         sc.frame_set(f); sc.render.filepath = os.path.join(OUT, f'still_{f:04d}.png'); bpy.ops.render.render(write_still=True)
 else:

@@ -213,6 +213,7 @@ def run_scene(ep, ctx, path, abort=True):
         act = [c for c in rig.focus.constraints if c.influence > 0.5]
         if not act: continue
         c = act[-1]; tgt = c.target
+        if tgt.name.startswith('mark:'): continue   # an aim point on the set (e.g. a fixed CCTV view), not a face
         if tgt.type == 'ARMATURE':
             p = tgt.matrix_world @ tgt.pose.bones['Head'].tail
             pf = p + (tgt.matrix_world.to_3x3() @ Vector((0, -0.25, 0)))

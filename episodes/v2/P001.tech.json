@@ -720,9 +720,10 @@
      "t": "L0.end+8",
      "kind": "wide",
      "subj": [
-      "tony"
+      "tony",
+      "bix"
      ],
-     "az": -40
+     "az": 0
     }
    ],
    "flour": [

@@ -53,7 +53,7 @@ jobs:
       - name: Install Blender (bpy)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxkbcommon0 libsm6 ffmpeg > /dev/null
+          sudo apt-get install -y -qq libegl1 libgl1 libegl-mesa0 libgl1-mesa-dri libgbm1 libxi6 libxkbcommon0 libsm6 ffmpeg > /dev/null
           pip install -q bpy==5.3.0 pillow
       - uses: actions/cache@v4
         with:

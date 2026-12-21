@@ -1,0 +1,149 @@
+{
+ "temp": {
+  "apartment": 6500
+ },
+ "hide_set": {
+  "apartment": [
+   {
+    "prefix": "pizza",
+    "near": [
+     0.3,
+     1.25
+    ],
+    "r": 0.6
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": 1,
+   "set": "apartment",
+   "min": 72,
+   "lead": 0,
+   "cast": [
+    {
+     "who": "brutus",
+     "at": [
+      -0.6,
+      0.25
+     ],
+     "face": [
+      0.3,
+      0.98
+     ]
+    }
+   ],
+   "moves": [
+    {
+     "who": "brutus",
+     "t": "B",
+     "to": [
+      [
+       0.3,
+       0.4
+      ]
+     ],
+     "style": "walk",
+     "speed": 0.8,
+     "face": [
+      0.3,
+      0.98
+     ]
+    }
+   ],
+   "acts": [
+    {
+     "who": "brutus",
+     "act": "dive",
+     "t": "B",
+     "end": "B+34",
+     "emo": "tired"
+    },
+    {
+     "who": "brutus",
+     "act": "tap_down",
+     "t": "B+34",
+     "end": "B+44",
+     "emo": "tired"
+    },
+    {
+     "who": "brutus",
+     "act": "mime_eat",
+     "t": "B+44",
+     "end": "B.end",
+     "hold": true,
+     "emo": "tired"
+    }
+   ],
+   "props": [
+    {
+     "id": "boxA",
+     "kind": "pizza_box7",
+     "at": [
+      0.3,
+      0.98,
+      0.39
+     ],
+     "spawn": "B",
+     "rz": 0,
+     "keys": [
+      {
+       "t": "B",
+       "part": "lid",
+       "rx": 0,
+       "loc": [
+        0,
+        0,
+        0.055
+       ]
+      },
+      {
+       "t": "B+37",
+       "part": "lid",
+       "rx": 0,
+       "loc": [
+        0,
+        0,
+        0.055
+       ]
+      },
+      {
+       "t": "B+40",
+       "part": "lid",
+       "rx": 80,
+       "loc": [
+        0,
+        0.23,
+        0.25
+       ]
+      }
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "wide",
+     "subj": [
+      "mark:cctv_aim"
+     ],
+     "pos": [
+      -0.6,
+      2.68,
+      2.55
+     ],
+     "lens": 16
+    }
+   ]
+  }
+ ],
+ "marks": {
+  "apartment": {
+   "cctv_aim": [
+    0.2,
+    0.75,
+    0.7
+   ]
+  }
+ }
+}
