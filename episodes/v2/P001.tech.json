@@ -416,10 +416,10 @@
      ],
      "az": 50,
      "follow": true,
-     "follow_end": "L0.trig-6"
+     "follow_end": "L0.trig+6"
     },
     {
-     "t": "L0.trig-4",
+     "t": "L0.trig+8",
      "kind": "med",
      "subj": [
       "bix"
@@ -471,12 +471,18 @@
     },
     {
      "who": "tony",
-     "at": "tony_tie",
+     "at": [
+      -1.35,
+      0.95
+     ],
      "face": "bix"
     },
     {
      "who": "brutus",
-     "at": "mid",
+     "at": [
+      0.4,
+      0.3
+     ],
      "face": "tony"
     }
    ],
@@ -669,6 +675,7 @@
      "who": "tony",
      "t": "L0.end+14",
      "to": [
+      "mid+-1.2,-0.4",
       "door_in",
       "door_out"
      ],
@@ -715,8 +722,14 @@
      "subj": [
       "tony"
      ],
-     "pos": "cam_wide",
-     "follow": true
+     "az": -40
+    }
+   ],
+   "flour": [
+    {
+     "who": "brutus",
+     "t": "B",
+     "amount": 0.0
     }
    ]
   },
@@ -748,12 +761,15 @@
     },
     {
      "who": "brutus",
-     "at": "oven_front",
+     "at": [
+      1.4,
+      -0.7
+     ],
      "face": "front_bell"
     },
     {
      "who": "cust_c",
-     "at": "door_out",
+     "at": "door_in+0.2,0",
      "face": "front_bell"
     },
     {
@@ -767,7 +783,6 @@
      "who": "cust_c",
      "t": "B",
      "to": [
-      "door_in",
       "front_bell"
      ],
      "style": "walk",
@@ -838,7 +853,7 @@
      "subj": [
       "cust_c"
      ],
-     "az": 30,
+     "az": 20,
      "follow": true,
      "follow_end": "B+30"
     },
@@ -1157,13 +1172,12 @@
    "shots": [
     {
      "t": "B",
-     "kind": "low",
+     "kind": "wide",
      "subj": [
       "bix",
       "cust_c"
      ],
-     "pos": "cam_door",
-     "lens": 24
+     "az": 0
     },
     {
      "t": "L0.trig",

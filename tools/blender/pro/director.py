@@ -31,7 +31,7 @@ ep = beatline.load(EP, LANG)
 BEATS = ep['beats']
 LOG = []
 import qa_validator
-qa_validator.run_static(ep, os.path.join(OUT, 'qa_log.txt'))
+qa_validator.run_static(ep, os.path.join(OUT, 'qa_log.txt'), abort=os.environ.get('QA') != 'warn')
 
 
 def log(*a):
@@ -133,9 +133,13 @@ AWAY = Vector((0, 0, -60))
 def yaw_to(d): return math.atan2(d.x, -d.y)
 
 
+CUR = [0]   # index of the beat being planned: a cut placement drops keys that earlier beats left after it
+
+
 def key_root(who, f, pos, yaw=None, cut=False):
     if yaw is None: yaw = yaw_at(who, f)
-    TR[who].append((int(f), Vector(pos), yaw, cut)); TR[who].sort(key=lambda k: k[0])
+    if cut: TR[who][:] = [k for k in TR[who] if not (k[0] >= f and k[4] < CUR[0])]
+    TR[who].append((int(f), Vector(pos), yaw, cut, CUR[0])); TR[who].sort(key=lambda k: k[0])
 
 
 def _interp(who, f, i):
@@ -212,6 +216,7 @@ def emo(who, f, e):
 
 # ------------------------------------------------------------------ build the plan beat by beat
 SQ = {w: [] for w in ARM}       # squash keys (frame, z)
+IMPSQ = {}
 SFX, CARDS, SILENCE, TEMPS, IMPACTS = [], [], [], [], []
 PROPS = {}                      # id -> dict(root, pieces, spec, beat)
 CARRY = []
@@ -221,7 +226,7 @@ ANTIC = []
 rnd = random.Random(hash(EP) % 1000)
 
 for b in BEATS:
-    t_b = b['start']
+    CUR[0] = b['index']; t_b = b['start']
     if set_at(t_b) != SET and set_at(b['end'] - 1) != SET and not any(set_at(R(b, r)) == SET for _, r in (b.get('sets') or [])):
         continue
     # placements (teleports are cuts)
@@ -293,8 +298,7 @@ for b in BEATS:
         if e.get('emo'): emo(who, (fa or f0) - 3, e['emo'])          # the face leads the body by 3 frames
         if e.get('emo_after') and fi: emo(who, fi + 6, e['emo_after'])
         if fi is not None:
-            if fa is not None: SQ[who] += [(fa - 3, 1.0), (fa, 0.92)]
-            SQ[who] += [(fi, 1.08), (fi + 4, 1.0)]
+            IMPSQ.setdefault(who, []).extend(([(fa - 3, 1.0), (fa, 0.92)] if fa is not None else []) + [(fi, 1.08), (fi + 4, 1.0)])
             IMPACTS.append(dict(who=who, act=e['act'], antic=fa, impact=fi, hitstop=e.get('hitstop', 0), beat=b['id'], line=e.get('line'), shake=e.get('shake', 1.4)))
         if e.get('sfx'): SFX.append(dict(name=e['sfx'], f=fi or f0, gain=e.get('sfx_gain', 0)))
         ANTIC.append((who, e['act'], b['id']))
@@ -302,9 +306,14 @@ for b in BEATS:
 # ------------------------------------------------------------------ write root keys
 for who, root in ROOT.items():
     ks = TR[who]
-    if not ks or ks[0][0] > FA: ks.insert(0, (FA - 1, AWAY.copy(), 0.0, True))
+    if not ks or ks[0][0] > FA: ks.insert(0, (FA - 1, AWAY.copy(), 0.0, True, -1))
+    dd = {}
+    for k in ks:   # one key per frame (the later plan wins; a cut stays a cut)
+        if k[0] in dd: k = (k[0], k[1], k[2], k[3] or dd[k[0]][3], k[4])
+        dd[k[0]] = k
+    ks = [dd[f] for f in sorted(dd)]
     prev_yaw = None
-    for i, (f, p, yaw, cut) in enumerate(ks):
+    for i, (f, p, yaw, cut, _) in enumerate(ks):
         if prev_yaw is not None: yaw = prev_yaw + ((yaw - prev_yaw + math.pi) % math.tau - math.pi)
         prev_yaw = yaw
         root.location = p; root.rotation_euler = (0, 0, yaw)
@@ -316,16 +325,17 @@ for who, root in ROOT.items():
             if i + 1 < len(ks) and ks[i + 1][3]: k.interpolation = 'CONSTANT'   # the next key is a cut
         fc.update()
 
-# squash & stretch keys on the rig (pivot at the soles)
+# squash & stretch keys on the rig (pivot at the soles); impact keys win over footstep keys on the same frame
+for who, keys in IMPSQ.items(): SQ[who] += keys
 for who, keys in SQ.items():
     arm = ARM[who]
-    for f, z in sorted(keys):
+    for f, z in sorted(dict(keys).items()):
         xy = z ** -0.35; arm.scale = (xy, xy, z); arm.keyframe_insert('scale', frame=f)
     arm.scale = (1, 1, 1)
 
 # ------------------------------------------------------------------ NLA
 for who, arm in ARM.items():
-    ad = arm.animation_data_create(); ad.action = None
+    ad = arm.animation_data_create()   # the active action keeps only the squash & stretch scale keys
     base = clip_act(who, ep.get('idle', {}).get(who, 'Idle_Loop'))
     phase = rnd.randint(0, 40)
     strip(who, 'base', FA - 60 - phase, FB + 60, base, 0, 0, 'HOLD')
@@ -582,6 +592,55 @@ for who, arm in ARM.items():
     m = bpy.data.materials[arm['face_node']]; m.node_tree.nodes.active = m.node_tree.nodes['FACE']
 
 # ------------------------------------------------------------------ camera
+def face_point(nm, f):
+    if nm in ARM:
+        h = head_pos(nm, f); y = yaw_at(nm, f); return h + Vector((math.sin(y), -math.cos(y), 0)) * 0.2
+    sc.frame_set(f); return SUBJ[nm].matrix_world.translation.copy()
+
+
+def probe_points(nm, f):
+    if nm in ARM:
+        sc.frame_set(f); a = ARM[nm]; M = a.matrix_world; y = yaw_at(nm, f); fw = Vector((math.sin(y), -math.cos(y), 0))
+        return [M @ a.pose.bones['Head'].tail + fw * 0.2, M @ a.pose.bones['Head'].tail + Vector((0, 0, 0.22)),
+                M @ a.pose.bones['spine_03'].head + fw * 0.25, M @ a.pose.bones['pelvis'].head + fw * 0.2]
+    sc.frame_set(f); return [SUBJ[nm].matrix_world.translation.copy()]
+
+
+def inside(p, m=0.3):
+    if not BOUNDS: return True
+    x0, x1, y0, y1, zt = BOUNDS
+    return x0 + m < p.x < x1 - m and y0 + m < p.y < y1 - m and 0.2 < p.z < zt - 0.15
+
+
+def best_view(cands, subj, f0, f1, follow=None, want_az=None):
+    """Score candidate cameras: rays to face / crown / chest / hips of every subject on sampled frames of the shot.
+    The first candidate (the requested framing) wins ties; candidates outside the set are skipped."""
+    ig = set()
+    for nm in subj:
+        if nm in ARM: ig |= {o.name for o in ARM[nm].children_recursive} | {ARM[nm].name}
+    n_ = max(1, min(12, (f1 - f0) // 4)); frames = sorted({int(f0 + (f1 - 1 - f0) * i / max(1, n_ - 1)) for i in range(n_)}) if f1 - f0 > 2 else [f0]
+    base = {ff: pos_at(follow, ff) for ff in frames} if follow else {}
+    live = []
+    for i, (c, lens) in enumerate(cands):
+        off = c - base[frames[0]] if follow else None
+        if all(inside(base[ff] + off if follow else c) for ff in frames): live.append([i, c, lens, off, 0, 0, 0, 0])
+    if not live: log(f'WARN shot @{f0}: every candidate leaves the set'); return cands[0]
+    for ff in frames:
+        pts = [(k, pt) for nm in subj for k, pt in enumerate(probe_points(nm, ff))]
+        sc.frame_set(ff)
+        for L in live:
+            cp = base[ff] + L[3] if follow else L[1]
+            for k, pt in pts:
+                if k == 0:   # the face is what QA_08 and the audience need; body rays only break ties
+                    L[5] += 1; L[4] += camrig.los(sc, cp, pt, ig)[0]
+                else:
+                    L[7] += 1; L[6] += camrig.los(sc, cp, pt, ig)[0]
+    sco = [(0.85 * L[4] / max(1, L[5]) + 0.15 * L[6] / max(1, L[7]) - L[0] * 0.001, L) for L in live]
+    bs, L = max(sco, key=lambda t: t[0])
+    if L[4] < L[5]: log(f'WARN shot @{f0} on {subj}: best view faces clear {L[4]}/{L[5]}')
+    return L[1], L[2]
+
+
 SUBJ = {w: (ARM[w], 'Head', 1.0) for w in ARM}
 for pid, (root, pieces, a, b_) in PROP_OBJ.items(): SUBJ['prop:' + pid] = root
 for b, s_ in SHOTS:
@@ -599,13 +658,28 @@ for b, s in SHOTS:
         sc.frame_set(f); hp = SUBJ[focus].matrix_world.translation.copy(); fwd = Vector([math.sin(math.radians(s.get('face', 0))), -math.cos(math.radians(s.get('face', 0))), 0])
     else:
         hp = head_pos(focus, f); yv = yaw_at(focus, f); fwd = Vector((math.sin(yv), -math.cos(yv), 0))
-    if len(subj) > 1:   # two-shot: frame the midpoint, look across the pair
-        hp2 = head_pos(subj[1], f) if subj[1] in ARM else SUBJ[subj[1]].matrix_world.translation
-        hp = (hp + hp2) / 2
+    if len(subj) > 1:   # two-shot: frame the midpoint, look across the pair axis from the side both faces favour
+        hp1 = hp.copy(); hp2 = head_pos(subj[1], f) if subj[1] in ARM else SUBJ[subj[1]].matrix_world.translation.copy()
+        hp = (hp1 + hp2) / 2; ax = Vector((hp2.x - hp1.x, hp2.y - hp1.y, 0))
+        if ax.length > 0.05:
+            nrm = Vector((-ax.y, ax.x, 0)).normalized(); sumf = fwd.copy()
+            if subj[1] in ARM: y2 = yaw_at(subj[1], f); sumf += Vector((math.sin(y2), -math.cos(y2), 0))
+            fwd = nrm if nrm.dot(sumf) >= 0 else -nrm
+            if s.get('kind', 'med') in ('med', 'close'): s = dict(s, dist=s.get('dist') or max(2.2, ax.length * 1.6 + 1.2))
+    f_next = min([R(bb, ss['t']) for bb, ss in SHOTS if R(bb, ss['t']) > f] + [FB])
+    cands = []
     if s.get('pos'):
-        pos = P(s['pos'], f); lens = s.get('lens', camrig.LENS[s.get('kind', 'med')])
+        p0 = P(s['pos'], f); L0 = s.get('lens', camrig.LENS[s.get('kind', 'med')])
+        cands = [(p0 + Vector((dx, dy, dz)), L0) for dz in (0, 0.3, 0.6) for dx in (0, 0.5, -0.5) for dy in (0, 0.5)]
     else:
-        pos, lens = camrig.place(s.get('kind', 'med'), hp, fwd, s.get('az', 20), s.get('dist'), s.get('lens'), s.get('h'), BOUNDS)
+        kind = s.get('kind', 'med')
+        for dz in (0.0, 0.35, 0.7):
+            for da in (0, 10, -10, 20, -20, 35, -35, 50, -50, 70, -70):
+                for kd in (1.0, 0.8, 1.25, 0.6):
+                    L0 = s.get('lens') or camrig.LENS[kind]
+                    pp, _ = camrig.place(kind, hp, fwd, s.get('az', 20) + da, (s.get('dist') or (camrig.FRAME_H[kind] / 2) * L0 / 12.0) * kd, L0, s.get('h'), None)
+                    cands.append((pp + Vector((0, 0, dz)), max(16.0, L0 * kd)))
+    pos, lens = best_view(cands, [x for x in subj], f, f_next, s.get('follow') and subj[0])
     weights = {subj[0]: 1.0}
     if len(subj) > 1: weights[subj[1]] = 0.5
     end = None; fe = None
@@ -644,7 +718,8 @@ json.dump(MAN, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1, default=
 # ------------------------------------------------------------------ QA gate
 import qa_validator
 ok = qa_validator.run_scene(ep, dict(set=SET, fa=FA, fb=FB, arm=ARM, root=ROOT, props=PROP_OBJ, rig=rig, impacts=IMPACTS,
-                                     carry=CARRY, beats=BEATS, set_objs=SET_OBJS), os.path.join(OUT, 'qa_log.txt'))
+                                     carry=CARRY, beats=BEATS, set_objs=SET_OBJS), os.path.join(OUT, 'qa_log.txt'),
+                            abort=os.environ.get('QA') != 'warn')
 if os.environ.get('QA') == 'only': sys.exit(0)
 
 # ------------------------------------------------------------------ render
@@ -655,6 +730,7 @@ if MODE == 'playblast':
     sh.light = 'STUDIO'; sh.color_type = 'TEXTURE'; sh.show_shadows = True; sh.show_cavity = True; sh.use_dof = True
     sh.cavity_type = 'BOTH'; sc.display.shadow_focus = 0.2
     sc.render.resolution_x, sc.render.resolution_y = 540, 960
+    sc.view_settings.exposure = 0.9   # Workbench studio light reads dark through AgX
 else:
     sc.render.engine = 'CYCLES'; sc.cycles.samples = int(os.environ.get('SPP', '96')); sc.cycles.use_denoising = True
     import render_cfg; render_cfg.apply(sc); sc.render.use_motion_blur = True
