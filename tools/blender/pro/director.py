@@ -272,6 +272,7 @@ for b in BEATS:
         spd, n = locomotion.stride_speed(ARM[who], act); spd /= play
         spd *= e.get('speed', 1.0)
         p = pos_at(who, f0); yaw = yaw_at(who, f0); f = float(f0)
+        if isinstance(e.get('frames'), str): e['frames'] = max(1, R(b, e['frames']) - f0)
         if e.get('frames'):   # fixed duration over the whole path
             pts_ = [p] + [P(q, f0) for q in e['to']]
             spd = max(1e-4, sum((pts_[i + 1] - pts_[i]).to_2d().length for i in range(len(pts_) - 1)) / e['frames'])
@@ -504,7 +505,20 @@ for b in BEATS:
             c = head_pos(e['who'], f) + Vector(e.get('off', (0, 0, 0)))
         else: c = P(e['at'], f)
         props_v2.dust(f'dust_{b["id"]}_{i}', c, f, n=e.get('n', 12), radius=e.get('radius', 0.35), up=e.get('up', 0.4),
-                      life=e.get('life', 30), size=tuple(e.get('size', (0.03, 0.08))))
+                      life=e.get('life', 30), size=tuple(e.get('size', (0.03, 0.08))), color=tuple(e.get('color', (0.97, 0.96, 0.93))))
+
+# set dressing that the story moves (a couch lifted one-handed): keys on the set object found by name prefix
+for b in BEATS:
+    for e in b.get('set_keys', []):
+        f = R(b, e['t'])
+        if set_at(f) != SET: continue
+        obs = [o for o in bpy.data.objects if o.name.startswith(e['obj']) and o.parent is None]
+        if not obs: raise KeyError(f'set_keys: no set object {e["obj"]!r} on {SET}')
+        ob = obs[0]; ob.setdefault('home', list(ob.location)); ob.setdefault('home_r', list(ob.rotation_euler))
+        ob.location = Vector(ob['home']) + Vector(e.get('dloc', (0, 0, 0)))
+        ob.rotation_euler = Euler([ob['home_r'][i] + math.radians(v) for i, v in enumerate(e.get('drot', (0, 0, 0)))])
+        ob.keyframe_insert('location', frame=f); ob.keyframe_insert('rotation_euler', frame=f)
+        if e.get('hide') is not None: key_vis(ob, f, not e['hide'])
 
 FLOURED = {}
 for b in BEATS:   # flour coating: every material of the character mixed toward white from frame t

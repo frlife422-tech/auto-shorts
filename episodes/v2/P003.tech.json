@@ -1,0 +1,1751 @@
+{
+ "temp": {
+  "apartment": 3600,
+  "supermarket": 4500,
+  "street": 7000
+ },
+ "hide_set": {
+  "supermarket": [
+   {
+    "prefix": "WetFloorSign",
+    "near": [
+     0.6,
+     -1.0
+    ],
+    "r": 0.4
+   }
+  ]
+ },
+ "extras": {
+  "vo": {
+   "base": "old",
+   "scale": 0.92,
+   "shirt": 9329307,
+   "pants": 5917291,
+   "skin": 15845544,
+   "hair": 14342874,
+   "acc": [
+    "bun",
+    "glasses"
+   ],
+   "seed": 31
+  },
+  "cust_m": {
+   "base": "mid",
+   "scale": 1.0,
+   "shirt": 3049153,
+   "pants": 3426654,
+   "skin": 14262394,
+   "hair": 3877402,
+   "acc": [
+    "glasses"
+   ],
+   "seed": 32
+  },
+  "ped_h": {
+   "base": "mid",
+   "scale": 1.02,
+   "shirt": 2600544,
+   "pants": 2899536,
+   "skin": 9262372,
+   "hair": 1118481,
+   "acc": [
+    "cap"
+   ],
+   "seed": 33
+  },
+  "ped_i": {
+   "base": "small",
+   "scale": 1.0,
+   "shirt": 15965202,
+   "pants": 1779249,
+   "skin": 15843965,
+   "hair": 7220224,
+   "acc": [
+    "hair_long"
+   ],
+   "seed": 34
+  },
+  "ped_j": {
+   "base": "big",
+   "scale": 1.0,
+   "shirt": 8359053,
+   "pants": 2174781,
+   "skin": 13010498,
+   "hair": 2236962,
+   "acc": [
+    "bald",
+    "mustache"
+   ],
+   "seed": 35
+  }
+ },
+ "marks": {
+  "apartment": {
+   "sofa_mid": [
+    0.3,
+    1.75
+   ],
+   "bix_start": [
+    -1.4,
+    1.1
+   ],
+   "brutus_start": [
+    2.0,
+    1.1
+   ],
+   "bix_air": [
+    -0.25,
+    1.75,
+    0.5
+   ],
+   "brutus_air": [
+    0.85,
+    1.75,
+    0.5
+   ],
+   "bix_back": [
+    -0.9,
+    1.25
+   ],
+   "brutus_back": [
+    1.5,
+    1.25
+   ],
+   "arm_l": [
+    -0.62,
+    2.0
+   ],
+   "shake": [
+    -0.1,
+    0.9
+   ],
+   "door_in": [
+    2.4,
+    -2.4
+   ],
+   "door_out": [
+    2.4,
+    -3.6
+   ],
+   "hall": [
+    2.0,
+    -1.3
+   ],
+   "vo_seat": [
+    0.0,
+    2.1
+   ],
+   "vo_lift": [
+    0.3,
+    1.45
+   ],
+   "outline": [
+    0.3,
+    2.0,
+    0.003
+   ],
+   "lie": [
+    0.3,
+    2.45
+   ],
+   "cam_low_sofa": [
+    0.3,
+    0.2,
+    0.45
+   ],
+   "cam_top": [
+    0.3,
+    1.2,
+    2.6
+   ],
+   "cam_door": [
+    0.0,
+    -1.8,
+    1.5
+   ]
+  },
+  "supermarket": {
+   "cart_start": [
+    -0.9,
+    -3.0
+   ],
+   "cart_mid": [
+    -0.9,
+    0.2
+   ],
+   "cart_end": [
+    -0.9,
+    2.3
+   ],
+   "brutus_cart": [
+    -0.9,
+    -3.75
+   ],
+   "stack": [
+    1.6,
+    3.6
+   ],
+   "stack_front": [
+    1.6,
+    2.8
+   ],
+   "brutus_stack": [
+    2.25,
+    2.75
+   ],
+   "cust_m": [
+    -2.0,
+    1.4
+   ],
+   "cam_aisle": [
+    -0.3,
+    -5.6,
+    1.7
+   ],
+   "cam_low_stack": [
+    0.9,
+    1.6,
+    0.45
+   ]
+  },
+  "street": {
+   "post": [
+    4.0,
+    3.45
+   ],
+   "bix_post": [
+    3.55,
+    3.25
+   ],
+   "brutus_sq": [
+    1.2,
+    3.6
+   ],
+   "bix_lie": [
+    2.5,
+    3.9
+   ],
+   "jury_in": [
+    -3.5,
+    4.6
+   ],
+   "ped_h": [
+    0.0,
+    4.9
+   ],
+   "ped_i": [
+    0.6,
+    5.1
+   ],
+   "ped_j": [
+    1.2,
+    5.0
+   ],
+   "walk_out": [
+    -9.0,
+    4.8
+   ],
+   "cam_side": [
+    1.2,
+    1.4,
+    1.2
+   ],
+   "cam_jury": [
+    1.0,
+    2.2,
+    1.4
+   ],
+   "cam_top_lie": [
+    2.5,
+    3.2,
+    3.2
+   ]
+  }
+ },
+ "beats": [
+  {
+   "id": 1,
+   "set": "apartment",
+   "min": 80,
+   "cast": [
+    {
+     "who": "bix",
+     "at": "bix_start",
+     "face": "sofa_mid"
+    },
+    {
+     "who": "brutus",
+     "at": "brutus_start",
+     "face": "sofa_mid"
+    }
+   ],
+   "moves": [
+    {
+     "who": "bix",
+     "t": "B",
+     "to": [
+      "bix_air"
+     ],
+     "style": "none",
+     "frames": "L0.trig",
+     "face": "sofa_mid"
+    },
+    {
+     "who": "brutus",
+     "t": "B",
+     "to": [
+      "brutus_air"
+     ],
+     "style": "none",
+     "frames": "L0.trig",
+     "face": "sofa_mid"
+    },
+    {
+     "who": "bix",
+     "t": "L0.trig+10",
+     "to": [
+      "bix_back"
+     ],
+     "style": "none",
+     "frames": 8,
+     "back": true
+    },
+    {
+     "who": "brutus",
+     "t": "L0.trig+10",
+     "to": [
+      "brutus_back"
+     ],
+     "style": "none",
+     "frames": 8,
+     "back": true
+    }
+   ],
+   "acts": [
+    {
+     "who": "bix",
+     "act": "dive",
+     "t": "B",
+     "end": "L0.trig+12",
+     "emo": "panic"
+    },
+    {
+     "who": "brutus",
+     "act": "dive",
+     "t": "B",
+     "end": "L0.trig+12",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 3,
+     "line": 0,
+     "emo": "rage",
+     "sfx": "scratch"
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "low",
+     "subj": [
+      "brutus",
+      "bix"
+     ],
+     "pos": "cam_low_sofa",
+     "lens": 24
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "set": "apartment",
+   "min": 190,
+   "lines": [
+    {
+     "show": [
+      "brutus"
+     ]
+    },
+    {
+     "show": [
+      "bix"
+     ],
+     "at": "L0.end+40"
+    }
+   ],
+   "moves": [
+    {
+     "who": "bix",
+     "t": "L0.end+4",
+     "to": [
+      "arm_l"
+     ],
+     "style": "walk",
+     "face": 90
+    },
+    {
+     "who": "brutus",
+     "t": "L0.end+60",
+     "to": [
+      "arm_l+0.55,-0.55"
+     ],
+     "style": "walk",
+     "face": "bix"
+    }
+   ],
+   "acts": [
+    {
+     "who": "brutus",
+     "act": "point",
+     "t": "L0.trig-8",
+     "end": "L0.end",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "emo": "angry",
+     "sfx": "pop"
+    },
+    {
+     "who": "bix",
+     "act": "hug_low",
+     "t": "L0.end+24",
+     "end": "B.end-30",
+     "hold": true,
+     "emo": "sad"
+    },
+    {
+     "who": "brutus",
+     "act": "hood_lift",
+     "t": "L1.trig-8",
+     "end": "B.end",
+     "antic": "L1.trig-5",
+     "impact": "L1.trig",
+     "hitstop": 2,
+     "line": 1,
+     "emo": "tired",
+     "sfx": "grunt"
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "med",
+     "subj": [
+      "brutus"
+     ],
+     "az": 20
+    },
+    {
+     "t": "L0.end+26",
+     "kind": "insert",
+     "subj": [
+      "bix"
+     ],
+     "az": -30,
+     "lens": 50
+    },
+    {
+     "t": "L1.trig-6",
+     "kind": "wide",
+     "subj": [
+      "brutus",
+      "bix"
+     ],
+     "az": 0
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "set": "apartment",
+   "min": 110,
+   "cast": [
+    {
+     "who": "bix",
+     "at": "shake",
+     "face": 90
+    },
+    {
+     "who": "brutus",
+     "at": "shake+0.75,0",
+     "face": "bix"
+    }
+   ],
+   "acts": [
+    {
+     "who": "brutus",
+     "act": "handshake",
+     "t": "B",
+     "end": "B.end",
+     "hold": true
+    },
+    {
+     "who": "bix",
+     "act": "handshake",
+     "t": "B",
+     "end": "L0.trig-6"
+    },
+    {
+     "who": "bix",
+     "act": "squat",
+     "t": "L0.trig-6",
+     "end": "B.end",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "emo": "panic",
+     "sfx": "grunt",
+     "shake": 1.6
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "insert",
+     "subj": [
+      "brutus"
+     ],
+     "az": 90,
+     "lens": 50,
+     "aim_dz": -0.6
+    },
+    {
+     "t": "L0.trig-4",
+     "kind": "med",
+     "subj": [
+      "bix",
+      "brutus"
+     ],
+     "az": 0
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "set": "supermarket",
+   "min": 190,
+   "cards": [
+    {
+     "text": {
+      "pt": "HORA 3",
+      "en": "HOUR 3"
+     },
+     "t": "B",
+     "dur": 28
+    }
+   ],
+   "cast": [
+    {
+     "who": "brutus",
+     "at": "brutus_cart",
+     "face": "cart_mid"
+    },
+    {
+     "who": "bix",
+     "at": "cart_start+0.7,-0.3",
+     "face": "cart_mid"
+    },
+    {
+     "who": "cust_m",
+     "at": "cust_m",
+     "face": "cart_mid"
+    }
+   ],
+   "moves": [
+    {
+     "who": "brutus",
+     "t": "B+4",
+     "to": [
+      "cart_mid+0,-0.75"
+     ],
+     "style": "walk",
+     "face": "cart_end"
+    },
+    {
+     "who": "bix",
+     "t": "B+4",
+     "to": [
+      "cart_mid+0.7,-0.2"
+     ],
+     "style": "walk",
+     "face": "brutus"
+    },
+    {
+     "who": "bix",
+     "t": "L0.end+6",
+     "to": [
+      "cart_mid+0,0.15,0.45"
+     ],
+     "style": "none",
+     "frames": 10,
+     "face": "cart_end"
+    },
+    {
+     "who": "bix",
+     "t": "L1.trig",
+     "to": [
+      "cart_mid+0,0.95"
+     ],
+     "style": "none",
+     "frames": 8
+    }
+   ],
+   "acts": [
+    {
+     "who": "brutus",
+     "act": "push_low",
+     "t": "B+4",
+     "end": "B.end",
+     "hold": true
+    },
+    {
+     "who": "bix",
+     "act": "q:Sitting_Idle_Loop",
+     "t": "L0.end+14",
+     "end": "L1.trig",
+     "hold": true
+    },
+    {
+     "who": "bix",
+     "act": "stretch",
+     "t": "L0-6",
+     "end": "L0.end",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "emo": "tired"
+    },
+    {
+     "who": "brutus",
+     "act": "push_low",
+     "t": "L1-6",
+     "end": "L1.end+12",
+     "antic": "L1.trig-5",
+     "impact": "L1.trig",
+     "hitstop": 2,
+     "line": 1,
+     "emo": "angry",
+     "sfx": "whoosh"
+    },
+    {
+     "who": "cust_m",
+     "act": "point",
+     "t": "L1.trig+4",
+     "end": "B.end"
+    }
+   ],
+   "props": [
+    {
+     "id": "cart",
+     "kind": "cart",
+     "spawn": "B",
+     "rz": 180,
+     "at": "cart_start",
+     "hold": [
+      {
+       "who": "brutus",
+       "bone": "hand_r",
+       "t": "B+4",
+       "rel": [
+        -0.25,
+        -0.65,
+        -0.35
+       ]
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "show": [
+      "bix",
+      "cart"
+     ],
+     "at": "B+70"
+    },
+    {
+     "show": [
+      "brutus",
+      "cart"
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "wide",
+     "subj": [
+      "brutus",
+      "bix"
+     ],
+     "az": 0,
+     "follow": true,
+     "follow_end": "B+66"
+    },
+    {
+     "t": "L0-4",
+     "kind": "med",
+     "subj": [
+      "bix"
+     ],
+     "az": 20
+    },
+    {
+     "t": "L1.trig-6",
+     "kind": "wide",
+     "subj": [
+      "brutus",
+      "bix"
+     ],
+     "az": -20
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "set": "supermarket",
+   "min": 200,
+   "cast": [
+    {
+     "who": "bix",
+     "at": "cart_mid+0,1.0",
+     "face": "stack"
+    },
+    {
+     "who": "brutus",
+     "at": "cart_mid+0.3,-0.4",
+     "face": "stack"
+    }
+   ],
+   "moves": [
+    {
+     "who": "bix",
+     "t": "B+4",
+     "to": [
+      "stack_front"
+     ],
+     "style": "walk",
+     "speed": 0.8,
+     "face": "stack"
+    },
+    {
+     "who": "brutus",
+     "t": "B+30",
+     "to": [
+      "brutus_stack"
+     ],
+     "style": "walk",
+     "face": "stack"
+    }
+   ],
+   "acts": [
+    {
+     "who": "bix",
+     "act": "point",
+     "t": "L0-6",
+     "end": "L0.end",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "emo": "scheming",
+     "sfx": "pop"
+    },
+    {
+     "who": "brutus",
+     "act": "overhead",
+     "t": "L1.trig-8",
+     "end": "B.end",
+     "antic": "L1.trig-5",
+     "impact": "L1.trig",
+     "hitstop": 2,
+     "line": 1,
+     "hold": true,
+     "emo": "smug",
+     "sfx": "grunt",
+     "shake": 1.4
+    }
+   ],
+   "props": [
+    {
+     "id": "chairs",
+     "kind": "chair_stack",
+     "at": "stack",
+     "spawn": "B",
+     "args": {
+      "n": 5,
+      "text": {
+       "pt": "50% OFF",
+       "en": "50% OFF"
+      },
+      "sub": {
+       "pt": "CADEIRAS",
+       "en": "CHAIRS"
+      }
+     },
+     "hold": [
+      {
+       "who": "brutus",
+       "bone": "hand_r",
+       "t": "L1.trig",
+       "rel": [
+        -0.3,
+        0.0,
+        0.1
+       ]
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "show": [
+      "bix",
+      "chairs"
+     ],
+     "at": "B+40"
+    },
+    {
+     "show": [
+      "brutus",
+      "chairs"
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "wide",
+     "subj": [
+      "bix"
+     ],
+     "az": 160
+    },
+    {
+     "t": "L0-4",
+     "kind": "med",
+     "subj": [
+      "bix"
+     ],
+     "az": 10
+    },
+    {
+     "t": "L1.trig-6",
+     "kind": "low",
+     "subj": [
+      "brutus"
+     ],
+     "pos": "cam_low_stack",
+     "lens": 24
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "set": "street",
+   "min": 190,
+   "cards": [
+    {
+     "text": {
+      "pt": "HORA 9",
+      "en": "HOUR 9"
+     },
+     "t": "B",
+     "dur": 28
+    }
+   ],
+   "cast": [
+    {
+     "who": "bix",
+     "at": "bix_post+-2.5,0.2",
+     "face": "post"
+    },
+    {
+     "who": "brutus",
+     "at": "brutus_sq",
+     "face": 0
+    }
+   ],
+   "moves": [
+    {
+     "who": "bix",
+     "t": "B+2",
+     "to": [
+      "bix_post"
+     ],
+     "style": "walk",
+     "speed": 0.6,
+     "face": "post"
+    }
+   ],
+   "turns": [
+    {
+     "who": "bix",
+     "t": "L0-10",
+     "face": "brutus",
+     "dur": 6
+    }
+   ],
+   "acts": [
+    {
+     "who": "bix",
+     "act": "lean_post",
+     "t": "B+40",
+     "end": "L0-10",
+     "emo": "tired"
+    },
+    {
+     "who": "brutus",
+     "act": "squat",
+     "t": "B+20",
+     "end": "B.end"
+    },
+    {
+     "who": "bix",
+     "act": "point",
+     "t": "L0-6",
+     "end": "L0.end+4",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "emo": "shocked",
+     "sfx": "whoosh"
+    },
+    {
+     "who": "brutus",
+     "act": "x_arms",
+     "t": "L1.trig-8",
+     "end": "L1.end+8",
+     "antic": "L1.trig-5",
+     "impact": "L1.trig",
+     "hitstop": 2,
+     "line": 1,
+     "emo": "angry"
+    }
+   ],
+   "lines": [
+    {
+     "show": [
+      "bix",
+      "brutus"
+     ],
+     "at": "B+70"
+    },
+    {
+     "show": [
+      "brutus"
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "wide",
+     "subj": [
+      "bix"
+     ],
+     "az": 60
+    },
+    {
+     "t": "B+44",
+     "kind": "med",
+     "subj": [
+      "brutus"
+     ],
+     "pos": "cam_side",
+     "lens": 35
+    },
+    {
+     "t": "L0.trig-4",
+     "kind": "med",
+     "subj": [
+      "bix"
+     ],
+     "az": 0,
+     "whip": 5
+    },
+    {
+     "t": "L1-4",
+     "kind": "med",
+     "subj": [
+      "brutus"
+     ],
+     "az": 20
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "set": "street",
+   "min": 190,
+   "cast": [
+    {
+     "who": "bix",
+     "at": "bix_post",
+     "face": "brutus"
+    },
+    {
+     "who": "brutus",
+     "at": "brutus_sq",
+     "face": 0
+    },
+    {
+     "who": "ped_h",
+     "at": "jury_in",
+     "face": "ped_h"
+    },
+    {
+     "who": "ped_i",
+     "at": "jury_in+-0.8,0.2",
+     "face": "ped_i"
+    },
+    {
+     "who": "ped_j",
+     "at": "jury_in+-1.6,0.1",
+     "face": "ped_j"
+    }
+   ],
+   "moves": [
+    {
+     "who": "ped_h",
+     "t": "B",
+     "to": [
+      "ped_h"
+     ],
+     "style": "walk",
+     "face": "brutus"
+    },
+    {
+     "who": "ped_i",
+     "t": "B+6",
+     "to": [
+      "ped_i"
+     ],
+     "style": "walk",
+     "face": "brutus"
+    },
+    {
+     "who": "ped_j",
+     "t": "B+12",
+     "to": [
+      "ped_j"
+     ],
+     "style": "walk",
+     "face": "brutus"
+    },
+    {
+     "who": "ped_h",
+     "t": "B.end-24",
+     "to": [
+      "walk_out"
+     ],
+     "style": "walk"
+    },
+    {
+     "who": "ped_i",
+     "t": "B.end-20",
+     "to": [
+      "walk_out"
+     ],
+     "style": "walk"
+    },
+    {
+     "who": "ped_j",
+     "t": "B.end-16",
+     "to": [
+      "walk_out"
+     ],
+     "style": "walk"
+    }
+   ],
+   "acts": [
+    {
+     "who": "brutus",
+     "act": "squat",
+     "t": "B+30",
+     "end": "B+90"
+    },
+    {
+     "who": "ped_h",
+     "act": "q:Sitting_Idle_Loop",
+     "t": "B+70",
+     "end": "B+86"
+    },
+    {
+     "who": "ped_h",
+     "act": "point",
+     "t": "B+86",
+     "end": "B+100"
+    },
+    {
+     "who": "ped_i",
+     "act": "q:Sitting_Idle_Loop",
+     "t": "B+96",
+     "end": "B+112"
+    },
+    {
+     "who": "ped_i",
+     "act": "point",
+     "t": "B+112",
+     "end": "B+124"
+    },
+    {
+     "who": "ped_j",
+     "act": "q:Sitting_Idle_Loop",
+     "t": "B+122",
+     "end": "B+138"
+    },
+    {
+     "who": "ped_j",
+     "act": "point",
+     "t": "B+138",
+     "end": "B+150"
+    },
+    {
+     "who": "brutus",
+     "act": "angry",
+     "t": "L0-6",
+     "end": "L0.end+8",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "emo": "rage",
+     "sfx": "hit"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "pop",
+     "t": "B+86"
+    },
+    {
+     "name": "pop",
+     "t": "B+112"
+    },
+    {
+     "name": "pop",
+     "t": "B+138"
+    }
+   ],
+   "lines": [
+    {
+     "show": [
+      "brutus",
+      "ped_h"
+     ],
+     "at": "B+150"
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "wide",
+     "subj": [
+      "ped_i",
+      "brutus"
+     ],
+     "pos": "cam_jury",
+     "lens": 24
+    },
+    {
+     "t": "B+84",
+     "kind": "med",
+     "subj": [
+      "ped_h"
+     ],
+     "az": 0
+    },
+    {
+     "t": "B+110",
+     "kind": "med",
+     "subj": [
+      "ped_i"
+     ],
+     "az": 0
+    },
+    {
+     "t": "B+136",
+     "kind": "med",
+     "subj": [
+      "ped_j"
+     ],
+     "az": 0
+    },
+    {
+     "t": "L0-4",
+     "kind": "med",
+     "subj": [
+      "brutus"
+     ],
+     "az": 15
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "set": "street",
+   "min": 120,
+   "cast": [
+    {
+     "who": "bix",
+     "at": "bix_lie+-0.3,-0.4",
+     "face": 0
+    },
+    {
+     "who": "brutus",
+     "at": "brutus_sq+0.2,0",
+     "face": "bix"
+    }
+   ],
+   "acts": [
+    {
+     "who": "bix",
+     "act": "mx:flop",
+     "t": "L0.trig-14",
+     "end": "B.end",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "hold": true,
+     "emo": "tired",
+     "sfx": "thud"
+    },
+    {
+     "who": "brutus",
+     "act": "think",
+     "t": "L0.end",
+     "end": "B.end"
+    }
+   ],
+   "dust": [
+    {
+     "who": "bix",
+     "off": [
+      0,
+      0,
+      -1.0
+     ],
+     "t": "L0.trig",
+     "n": 16,
+     "radius": 0.6,
+     "up": 0.3,
+     "life": 30,
+     "size": [
+      0.04,
+      0.1
+     ],
+     "color": [
+      0.6,
+      0.6,
+      0.62
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "show": [
+      "bix"
+     ],
+     "at": "B+6"
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "wide",
+     "subj": [
+      "bix"
+     ],
+     "pos": "cam_top_lie",
+     "lens": 28
+    },
+    {
+     "t": "L0.end+2",
+     "kind": "med",
+     "subj": [
+      "brutus"
+     ],
+     "az": 10
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "set": "apartment",
+   "min": 170,
+   "cards": [
+    {
+     "text": {
+      "pt": "HORA 10",
+      "en": "HOUR 10"
+     },
+     "t": "B",
+     "dur": 28
+    }
+   ],
+   "cast": [
+    {
+     "who": "brutus",
+     "at": "door_out",
+     "face": "door_in"
+    },
+    {
+     "who": "vo",
+     "at": "vo_seat",
+     "face": 0
+    }
+   ],
+   "moves": [
+    {
+     "who": "brutus",
+     "t": "B+4",
+     "to": [
+      "door_in",
+      "hall"
+     ],
+     "style": "walk",
+     "speed": 0.7,
+     "face": "vo"
+    }
+   ],
+   "acts": [
+    {
+     "who": "brutus",
+     "act": "carry_back",
+     "t": "B",
+     "end": "L0.trig-2",
+     "hold": true
+    },
+    {
+     "who": "vo",
+     "act": "q:Sitting_Idle_Loop",
+     "t": "B",
+     "end": "B.end",
+     "hold": true
+    },
+    {
+     "who": "vo",
+     "act": "knit",
+     "t": "B",
+     "end": "B.end"
+    },
+    {
+     "who": "bix",
+     "act": "mx:trip",
+     "t": "L0.trig",
+     "end": "B.end",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "hold": true,
+     "emo": "shocked",
+     "sfx": "thud"
+    }
+   ],
+   "carry": [
+    {
+     "who": "bix",
+     "by": "brutus",
+     "bone": "spine_03",
+     "t0": "B",
+     "t1": "L0.trig",
+     "rel": [
+      0.0,
+      0.42,
+      0.0
+     ],
+     "rot": [
+      0,
+      0,
+      180
+     ],
+     "step": 10,
+     "drop": "hall+-0.5,-0.4",
+     "drop_face": "vo"
+    }
+   ],
+   "lines": [
+    {
+     "show": [
+      "bix",
+      "vo"
+     ],
+     "at": "B+96"
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "wide",
+     "subj": [
+      "brutus"
+     ],
+     "pos": "cam_door",
+     "lens": 28
+    },
+    {
+     "t": "B+70",
+     "kind": "close",
+     "subj": [
+      "vo"
+     ],
+     "az": 0
+    },
+    {
+     "t": "L0-4",
+     "kind": "med",
+     "subj": [
+      "bix",
+      "brutus"
+     ],
+     "az": 0
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "set": "apartment",
+   "min": 190,
+   "cast": [
+    {
+     "who": "vo",
+     "at": "vo_seat",
+     "face": 0
+    },
+    {
+     "who": "brutus",
+     "at": "hall",
+     "face": "vo"
+    },
+    {
+     "who": "bix",
+     "at": "hall+-0.5,-0.4",
+     "face": "vo"
+    }
+   ],
+   "moves": [
+    {
+     "who": "vo",
+     "t": "B+30",
+     "to": [
+      "vo_lift"
+     ],
+     "style": "walk",
+     "face": "sofa_mid"
+    },
+    {
+     "who": "vo",
+     "t": "L0.end+10",
+     "to": [
+      "hall+0.6,0.3",
+      "door_in",
+      "door_out"
+     ],
+     "style": "none",
+     "frames": 72
+    }
+   ],
+   "acts": [
+    {
+     "who": "vo",
+     "act": "q:Sitting_Idle_Loop",
+     "t": "B",
+     "end": "B+28"
+    },
+    {
+     "who": "vo",
+     "act": "tap_down",
+     "t": "B+4",
+     "end": "B+24"
+    },
+    {
+     "who": "vo",
+     "act": "one_hand_up",
+     "t": "L0.trig-8",
+     "end": "B.end",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "hold": true,
+     "emo": "happy",
+     "sfx": "whoosh"
+    },
+    {
+     "who": "brutus",
+     "act": "shocked",
+     "t": "L0.trig+2",
+     "end": "B.end",
+     "emo": "shock_x"
+    }
+   ],
+   "set_keys": [
+    {
+     "obj": "sofa_03",
+     "t": "L0.trig-2",
+     "dloc": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "obj": "sofa_03",
+     "t": "L0.trig+4",
+     "dloc": [
+      0,
+      -0.95,
+      1.55
+     ],
+     "drot": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "obj": "sofa_03",
+     "t": "L0.end+10",
+     "dloc": [
+      0,
+      -0.95,
+      1.55
+     ],
+     "drot": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "obj": "sofa_03",
+     "t": "L0.end+34",
+     "dloc": [
+      1.7,
+      -3.3,
+      1.55
+     ],
+     "drot": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "obj": "sofa_03",
+     "t": "L0.end+60",
+     "dloc": [
+      2.1,
+      -4.85,
+      1.55
+     ],
+     "drot": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "obj": "sofa_03",
+     "t": "L0.end+82",
+     "dloc": [
+      2.1,
+      -6.0,
+      1.55
+     ],
+     "drot": [
+      0,
+      0,
+      90
+     ],
+     "hide": true
+    }
+   ],
+   "lines": [
+    {
+     "show": [
+      "brutus",
+      "vo"
+     ],
+     "at": "B+40"
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "wide",
+     "subj": [
+      "vo",
+      "brutus"
+     ],
+     "az": 0
+    },
+    {
+     "t": "L0-4",
+     "kind": "med",
+     "subj": [
+      "brutus"
+     ],
+     "az": 15
+    },
+    {
+     "t": "L0.end+8",
+     "kind": "wide",
+     "subj": [
+      "vo"
+     ],
+     "az": 30,
+     "follow": true,
+     "follow_end": "B.end"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "set": "apartment",
+   "min": 210,
+   "cast": [
+    {
+     "who": "brutus",
+     "at": "hall",
+     "face": "door_in"
+    },
+    {
+     "who": "bix",
+     "at": "hall+-0.5,-0.4",
+     "face": "lie"
+    }
+   ],
+   "moves": [
+    {
+     "who": "bix",
+     "t": "B+10",
+     "to": [
+      "lie+0,-0.8"
+     ],
+     "style": "walk",
+     "face": 180
+    }
+   ],
+   "acts": [
+    {
+     "who": "bix",
+     "act": "mx:faceplant",
+     "t": "B+44",
+     "end": "B.end",
+     "hold": true
+    },
+    {
+     "who": "bix",
+     "act": "stretch",
+     "t": "L0-4",
+     "end": "L0.end+4",
+     "antic": "L0.trig-5",
+     "impact": "L0.trig",
+     "hitstop": 2,
+     "line": 0,
+     "emo": "happy"
+    },
+    {
+     "who": "brutus",
+     "act": "think",
+     "t": "L1-6",
+     "end": "L1.trig-8"
+    },
+    {
+     "who": "brutus",
+     "act": "thumbs_up",
+     "t": "L1.trig-8",
+     "end": "B.end",
+     "antic": "L1.trig-5",
+     "impact": "L1.trig",
+     "hitstop": 2,
+     "line": 1,
+     "emo": "happy",
+     "sfx": "sparkle"
+    }
+   ],
+   "set_keys": [
+    {
+     "obj": "sofa_03",
+     "t": "B",
+     "dloc": [
+      2.1,
+      -6.0,
+      1.55
+     ],
+     "drot": [
+      0,
+      0,
+      90
+     ],
+     "hide": true
+    }
+   ],
+   "props": [
+    {
+     "id": "outline",
+     "kind": "dust_outline",
+     "at": "outline",
+     "spawn": "B",
+     "args": {
+      "x0": -0.7,
+      "x1": 1.3,
+      "y0": 2.0,
+      "y1": 2.95
+     }
+    }
+   ],
+   "lines": [
+    {
+     "show": [
+      "bix",
+      "outline"
+     ],
+     "at": "B+60"
+    },
+    {
+     "show": [
+      "brutus"
+     ]
+    }
+   ],
+   "cards": [
+    {
+     "text": {
+      "pt": "QUEM GANHOU A APOSTA? COMENTA!",
+      "en": "WHO WON THE BET? COMMENT!"
+     },
+     "t": "B.end-40",
+     "dur": 40
+    }
+   ],
+   "shots": [
+    {
+     "t": "B",
+     "kind": "wide",
+     "subj": [
+      "bix"
+     ],
+     "pos": "cam_top",
+     "lens": 24
+    },
+    {
+     "t": "L1-4",
+     "kind": "med",
+     "subj": [
+      "brutus"
+     ],
+     "az": 10
+    }
+   ]
+  }
+ ]
+}

@@ -35,10 +35,28 @@ segs = subprocess.run([sys.executable, os.path.join(HERE, 'director.py')], env=d
 SEGS = [ln.split()[:4] for ln in segs if ln and ln[0].isdigit()]
 SEGS = [(int(i), s, int(a), int(b)) for i, s, a, b in SEGS]
 qa_logs = []
+SRC = os.environ.get('SRC')   # dir of decrypted render-pro mp4s (get_renders.py) + JOBS = the job list that made them
+JOBMAP = []
+if SRC:
+    for ln in open(os.path.join(HERE, 'jobs', os.environ['JOBS'] + '.txt')):
+        if not ln.strip() or ln.startswith('#'): continue
+        name = ln.split()[0]; kv = dict(x.split('=', 1) for x in ln.split()[1:] if '=' in x)
+        JOBMAP.append((name, int(kv['SEG']), int(kv['RANGE'].split(',')[0]) if 'RANGE' in kv else None))
 for i, st, a, b in SEGS:
-    d = os.path.join(OUT, f'seg{i}')
-    if not os.environ.get('SKIP_RENDER') or not os.path.exists(os.path.join(d, 'manifest.json')):
-        os.makedirs(d, exist_ok=True)
+    d = os.path.join(OUT, f'seg{i}'); os.makedirs(d, exist_ok=True)
+    if SRC:   # frames come from the runners: decode them, and build the segment here only for its manifest + scene QA
+        for name, sg, r0 in JOBMAP:
+            if sg != i: continue
+            mp4 = os.path.join(SRC, name + '.mp4')
+            if not os.path.exists(mp4): raise FileNotFoundError(mp4)
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mp4, '-start_number', str(r0 or a), os.path.join(d, 'f_%04d.png')], check=True)
+        if not os.path.exists(os.path.join(d, 'manifest.json')):
+            log(f'build + QA segment {i} ({st}, frames {a}-{b - 1})')
+            r = subprocess.run([sys.executable, os.path.join(HERE, 'director.py')], env=dict(os.environ, SEG=str(i), OUT=d, QA='only'),
+                               capture_output=True, text=True)
+            open(os.path.join(d, 'director.log'), 'w').write(r.stdout + r.stderr)
+            if not os.path.exists(os.path.join(d, 'manifest.json')): raise SystemExit(f'segment {i} build failed; see {d}/director.log')
+    elif not os.environ.get('SKIP_RENDER') or not os.path.exists(os.path.join(d, 'manifest.json')):
         log(f'render segment {i} ({st}, frames {a}-{b - 1})')
         r = subprocess.run([sys.executable, os.path.join(HERE, 'director.py')], env=dict(os.environ, SEG=str(i), OUT=d, MODE='playblast'),
                            capture_output=True, text=True)

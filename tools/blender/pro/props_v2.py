@@ -271,6 +271,20 @@ def pizza_box7(name):
     return _tag(root)
 
 
+def pizza_box_closed(name, crumbs=True):
+    """P002 'Prova B': an empty delivery box (lid shut, grease spot, crumbs around it)."""
+    cardboard = M(f'{name}_card', (0.74, 0.58, 0.38), 'paper'); red = M(f'{name}_logo', (0.7, 0.08, 0.05), 'paper')
+    root = _box(name, (0.46, 0.46, 0.05), (0, 0, 0.025), cardboard, bevel=0.006)
+    _box(f'{name}_logo', (0.16, 0.16, 0.002), (0, 0, 0.051), red, parent=root, bevel=0.3)
+    _box(f'{name}_grease', (0.09, 0.07, 0.002), (0.12, -0.1, 0.051), M(f'{name}_grease', (0.55, 0.4, 0.22), 'paper'), parent=root, bevel=0.4)
+    if crumbs:
+        r = random.Random(5); dough = M(f'{name}_crumb', (0.82, 0.58, 0.28), 'paper')
+        for i in range(9):
+            a = r.random() * math.tau; d = 0.27 + r.random() * 0.12
+            _box(f'{name}_crumb{i}', (0.025, 0.02, 0.012), (math.cos(a) * d, math.sin(a) * d, -0.02), dough, parent=root, bevel=0.3)
+    return _tag(root)
+
+
 def dust_outline(name, x0, x1, y0, y1):
     """P003 ending: the couch's dusty outline on the floor (four thin grey strips around a clean rectangle)."""
     m = M(f'{name}_m', (0.55, 0.52, 0.48), 'paper'); w = 0.06
@@ -281,4 +295,5 @@ def dust_outline(name, x0, x1, y0, y1):
 
 
 BUILDERS = dict(printer=printer, bell=bell, ticket=ticket, cart=cart, chair=chair, chair_stack=chair_stack, crt=crt,
-                desk_lamp=desk_lamp, tweezers=tweezers, crust=crust, receipt=receipt, blanket=blanket, pizza_box7=pizza_box7)
+                desk_lamp=desk_lamp, tweezers=tweezers, crust=crust, receipt=receipt, blanket=blanket, pizza_box7=pizza_box7,
+                pizza_box_closed=pizza_box_closed, dust_outline=dust_outline)
