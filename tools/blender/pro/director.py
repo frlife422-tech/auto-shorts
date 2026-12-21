@@ -515,7 +515,8 @@ for b in BEATS:
         if set_at(f) != SET: continue
         obs = [o for o in bpy.data.objects if o.name.startswith(e['obj']) and o.parent is None]
         if not obs: raise KeyError(f'set_keys: no set object {e["obj"]!r} on {SET}')
-        ob = obs[0]; ob.setdefault('home', list(ob.location)); ob.setdefault('home_r', list(ob.rotation_euler))
+        ob = obs[0]
+        if 'home' not in ob: ob['home'] = list(ob.location); ob['home_r'] = list(ob.rotation_euler)
         ob.location = Vector(ob['home']) + Vector(e.get('dloc', (0, 0, 0)))
         ob.rotation_euler = Euler([ob['home_r'][i] + math.radians(v) for i, v in enumerate(e.get('drot', (0, 0, 0)))])
         ob.keyframe_insert('location', frame=f); ob.keyframe_insert('rotation_euler', frame=f)
@@ -635,7 +636,7 @@ def probe_points(nm, f):
         sc.frame_set(f); a = ARM[nm]; M = a.matrix_world; y = yaw_at(nm, f); fw = Vector((math.sin(y), -math.cos(y), 0))
         return [M @ a.pose.bones['Head'].tail + fw * 0.2, M @ a.pose.bones['Head'].tail + Vector((0, 0, 0.22)),
                 M @ a.pose.bones['spine_03'].head + fw * 0.25, M @ a.pose.bones['pelvis'].head + fw * 0.2]
-    sc.frame_set(f); return [SUBJ[nm].matrix_world.translation.copy()]
+    sc.frame_set(f); return [camrig.prop_center(SUBJ[nm]) if nm.startswith('prop:') else SUBJ[nm].matrix_world.translation.copy()]
 
 
 def inside(p, m=0.3):
@@ -645,7 +646,11 @@ def inside(p, m=0.3):
 
 
 def best_view(cands, subj, f0, f1, follow=None, want_az=None):
-    """Score candidate cameras: rays to face / crown / chest / hips of every subject on sampled frames of the shot.
+    """Score candidate cameras on sampled frames of the shot:
+    - rays to face (main) and crown / chest / hips of every subject, each subject may be hidden by the others;
+    - frontality per subject (the audience must see faces, not napes);
+    - clearance: no character body within 0.85 m of the lens and no set piece / prop filling the
+      foreground (5 rays through the frame centre and corners hitting something closer than 0.7 m).
     The first candidate (the requested framing) wins ties; candidates outside the set are skipped."""
     IG = {nm: ({o.name for o in ARM[nm].children_recursive} | {ARM[nm].name}) if nm in ARM else {nm} for nm in subj}
     n_ = max(1, min(12, (f1 - f0) // 4)); frames = sorted({int(f0 + (f1 - 1 - f0) * i / max(1, n_ - 1)) for i in range(n_)}) if f1 - f0 > 2 else [f0]
@@ -653,33 +658,59 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None):
     live = []
     for i, (c, lens) in enumerate(cands):
         off = c - base[frames[0]] if follow else None
-        if all(inside(base[ff] + off if follow else c) for ff in frames): live.append([i, c, lens, off, 0, 0, 0, 0, 0.0, 0])
-    if not live: log(f'WARN shot @{f0}: every candidate leaves the set'); return cands[0]
+        if all(inside(base[ff] + off if follow else c) for ff in frames):
+            live.append(dict(i=i, c=c, lens=lens, off=off, face=0, nface=0, body=0, nbody=0, fr={}, near=0, fg=0))
+    if not live:   # small rooms: pull each candidate toward the subject until it is inside the walls
+        tgt = sum((probe_points(nm, frames[0])[0] for nm in subj), Vector()) / len(subj)
+        for i, (c, lens) in enumerate(cands):
+            for t in (0.85, 0.7, 0.55, 0.45):
+                c2 = tgt + (c - tgt) * t; c2.z = c.z
+                off = c2 - base[frames[0]] if follow else None
+                if all(inside(base[ff] + off if follow else c2) for ff in frames):
+                    live.append(dict(i=i, c=c2, lens=lens, off=off, face=0, nface=0, body=0, nbody=0, fr={}, near=0, fg=0)); break
+        log(f'WARN shot @{f0}: every candidate left the set, {len(live)} pulled inside')
+    if not live: raise RuntimeError(f'shot @{f0} on {subj}: no camera position inside the set')
+    dg = bpy.context.evaluated_depsgraph_get()
     for ff in frames:
         pts = [(k, pt, IG[nm]) for nm in subj for k, pt in enumerate(probe_points(nm, ff))]
-        fronts = []   # (face centre, facing) of every character subject: the audience must see faces, not napes
+        fronts = []
         for nm in subj:
             if nm in ARM:
-                a_ = ARM[nm]; y_ = yaw_at(nm, ff); fronts.append((a_.matrix_world @ a_.pose.bones['Head'].tail, Vector((math.sin(y_), -math.cos(y_), 0))))
+                a_ = ARM[nm]; y_ = yaw_at(nm, ff); fronts.append((nm, a_.matrix_world @ a_.pose.bones['Head'].tail, Vector((math.sin(y_), -math.cos(y_), 0))))
         sc.frame_set(ff)
+        aim = sum((pt for k, pt, ig in pts if k == 0), Vector()) / max(1, sum(1 for k, *_ in pts if k == 0)) if pts else None
+        bodies = [ARM[w].matrix_world @ ARM[w].pose.bones[bn].head for w in ARM for bn in ('pelvis', 'spine_03', 'Head') if bn in ARM[w].pose.bones]
         for L in live:
-            cp = base[ff] + L[3] if follow else L[1]
-            for hc, fw in fronts:
+            cp = base[ff] + L['off'] if follow else L['c']
+            for nm, hc, fw in fronts:
                 v = (cp - hc); v.z = 0
-                if v.length > 1e-3: L[8] += v.normalized().dot(fw); L[9] += 1
-            for k, pt, ig in pts:   # each subject may be hidden by the OTHER subject: ignore only its own meshes
-                if k == 0:   # the face is what QA_08 and the audience need; body rays only break ties
-                    L[5] += 1; L[4] += camrig.los(sc, cp, pt, ig)[0]
-                else:
-                    L[7] += 1; L[6] += camrig.los(sc, cp, pt, ig)[0]
-    def front(L): return L[8] / L[9] if L[9] else 1.0   # mean cos(camera azimuth vs facing): 1 frontal, 0 profile, <0 back
-    sco = [(0.85 * L[4] / max(1, L[5]) + 0.15 * L[6] / max(1, L[7]) + 0.5 * min(front(L), 0.5) - (2.0 if front(L) < -0.1 else 0.0)
-            - L[0] * 0.001, L) for L in live]
-    bs, L = max(sco, key=lambda t: t[0])
-    if L[4] < L[5]: log(f'WARN shot @{f0} on {subj}: best view faces clear {L[4]}/{L[5]}')
+                if v.length > 1e-3: L['fr'].setdefault(nm, []).append(v.normalized().dot(fw))
+            for k, pt, ig in pts:
+                if k == 0: L['nface'] += 1; L['face'] += camrig.los(sc, cp, pt, ig)[0]
+                else: L['nbody'] += 1; L['body'] += camrig.los(sc, cp, pt, ig)[0]
+            if bodies and min((cp - q).length for q in bodies) < 0.85: L['near'] += 1
+            if aim is not None:
+                d = (aim - cp); dist = d.length
+                if dist > 1e-3:
+                    d.normalize(); rt = d.cross(Vector((0, 0, 1))); rt = rt.normalized() if rt.length > 1e-3 else Vector((1, 0, 0)); up = rt.cross(d)
+                    tx = 0.56 * math.tan(math.atan(18.0 / L['lens'])); ty = math.tan(math.atan(18.0 / L['lens']))   # 9:16 frame on a 36 mm sensor height
+                    hits = 0
+                    for gx in (-0.8, -0.4, 0.0, 0.4, 0.8):          # 5 x 7 grid over the frame: how much of it is a wall,
+                        for gy in (-0.85, -0.55, -0.25, 0.05, 0.35, 0.65, 0.9):   # prop or body much nearer than the subject
+                            r = (d + rt * (gx * tx) + up * (gy * ty)).normalized()
+                            hit, loc, nrm, idx, ob, mw = sc.ray_cast(dg, cp, r, distance=max(0.3, 0.55 * dist))
+                            if hit and ob is not None and not ob.get('debris'): hits += 1
+                    if hits >= 7: L['fg'] += min(1.0, hits / 20.0)
+    nf = len(frames)
+    def front(L): return min((sum(v) / len(v) for v in L['fr'].values()), default=1.0)   # worst subject: 1 frontal, 0 profile, <0 back
+    def score(L):
+        return (0.85 * L['face'] / max(1, L['nface']) + 0.15 * L['body'] / max(1, L['nbody']) + 0.5 * min(front(L), 0.5)
+                - (2.0 if front(L) < -0.1 else 0.0) - 1.5 * L['near'] / nf - 1.2 * L['fg'] / nf - L['i'] * 0.001)
+    L = max(live, key=score)
+    if L['face'] < L['nface']: log(f'WARN shot @{f0} on {subj}: best view faces clear {L["face"]}/{L["nface"]}')
     if front(L) < 0.2: log(f'WARN shot @{f0} on {subj}: faces seen from the side/back (front {front(L):.2f})')
-    return L[1], L[2]
-
+    if L['near'] or L['fg']: log(f'WARN shot @{f0} on {subj}: lens crowded near {L["near"]} fg {L["fg"]:.1f} of {nf} frames')
+    return L['c'], L['lens']
 
 SUBJ = {w: (ARM[w], 'Head', 1.0) for w in ARM}
 for pid, (root, pieces, a, b_) in PROP_OBJ.items(): SUBJ['prop:' + pid] = root
@@ -693,6 +724,12 @@ for b, s in SHOTS:
     f = R(b, s['t'])
     if not in_seg(f): continue
     subj = s['subj'] if isinstance(s['subj'], list) else [s['subj']]
+    f_end = min([R(bb, ss['t']) for bb, ss in SHOTS if R(bb, ss['t']) > f] + [FB])
+    if len(subj) == 1 and subj[0] in ARM:   # a prop the line mentions joins a single-character shot (everything said is seen)
+        for ln in b['lines']:
+            if ln['start'] < f_end and ln['end'] > f:
+                miss = [x for x in ln.get('show', []) if x in PROP_OBJ and 'prop:' + x not in subj]
+                if miss: subj = subj + ['prop:' + miss[0]]; s = dict(s, subj=subj); break
     focus = s.get('focus', subj[0])
     if focus.startswith('prop:') or focus.startswith('mark:'):
         sc.frame_set(f); hp = SUBJ[focus].matrix_world.translation.copy(); fwd = Vector([math.sin(math.radians(s.get('face', 0))), -math.cos(math.radians(s.get('face', 0))), 0])
@@ -715,10 +752,10 @@ for b, s in SHOTS:
         kind = s.get('kind', 'med')
         for dz in (0.0, 0.35, 0.7):
             for da in (0, 10, -10, 20, -20, 35, -35, 50, -50, 70, -70):
-                for kd in (1.0, 0.8, 1.25, 0.6):
+                for kd in (1.0, 0.85, 1.2, 1.45):   # the lens stays the kind's lens (24/28 wides, 50/85 closes): distance varies
                     L0 = s.get('lens') or camrig.LENS[kind]
                     pp, _ = camrig.place(kind, hp, fwd, s.get('az', 20) + da, (s.get('dist') or (camrig.FRAME_H[kind] / 2) * L0 / 12.0) * kd, L0, s.get('h'), None)
-                    cands.append((pp + Vector((0, 0, dz)), max(16.0, L0 * kd)))
+                    cands.append((pp + Vector((0, 0, dz)), L0))
     pos, lens = best_view(cands, [x for x in subj], f, f_next, s.get('follow') and subj[0])
     weights = {subj[0]: 1.0}
     if len(subj) > 1: weights[subj[1]] = 0.5

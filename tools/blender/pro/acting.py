@@ -129,7 +129,7 @@ def body(arm):
     key = (arm.name, round(arm.data.bones['hand_r'].head_local.x, 4))
     if key not in _BODY:
         m = _posed(arm, {}); tl, th, hl, hh = m['tor_lo'], m['tor_hi'], m['head_lo'], m['head_hi']
-        _BODY[key] = dict(front=tl.y, hw=th.x, top=th.z, bot=tl.z, face=hl.y, chin=hl.z, crown=hh.z, hx=(hl.x + hh.x) / 2,
+        _BODY[key] = dict(front=tl.y, back=th.y, hw=th.x, top=th.z, bot=tl.z, face=hl.y, chin=hl.z, crown=hh.z, hx=(hl.x + hh.x) / 2,
                           aw=blocky.SPEC[arm.name.split('.')[0]]['armW'] * blocky.K)
     return _BODY[key]
 

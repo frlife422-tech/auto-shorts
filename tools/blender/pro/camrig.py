@@ -121,6 +121,15 @@ def place(kind, head, facing, az=20.0, dist=None, lens=None, height=None, bounds
     return p, lens
 
 
+def prop_center(ob):
+    """World centre of the bounding box of an object and its visible mesh children (a prop's visual middle, not its
+    root origin, which often sits on the surface it rests on)."""
+    ms = [o for o in [ob] + list(ob.children_recursive) if o.type == 'MESH' and not o.hide_render and max(o.matrix_world.to_scale()) > 1e-4]
+    if not ms: return ob.matrix_world.translation.copy()
+    pts = [o.matrix_world @ Vector(c) for o in ms for c in o.bound_box]
+    return Vector([(min(p[i] for p in pts) + max(p[i] for p in pts)) / 2 for i in range(3)])
+
+
 def los(scene, cam_pos, target, ignore=()):
     """True when nothing but `ignore` objects stands between the camera and the target point."""
     dg = bpy.context.evaluated_depsgraph_get(); o = Vector(cam_pos); v = Vector(target) - o; dist = v.length

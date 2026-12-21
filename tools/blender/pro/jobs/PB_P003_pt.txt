@@ -1,0 +1,9 @@
+# P003 PT viewport playblast (Workbench), one director segment frame range per runner. Assemble with playblast.py.
+P003_pt_s0a LANGV=pt EP=P003 SEG=0 QA=warn WORKERS=2 RANGE=1,190 python3 director.py
+P003_pt_s0b LANGV=pt EP=P003 SEG=0 QA=warn WORKERS=2 RANGE=191,380 python3 director.py
+P003_pt_s1a LANGV=pt EP=P003 SEG=1 QA=warn WORKERS=2 RANGE=381,575 python3 director.py
+P003_pt_s1b LANGV=pt EP=P003 SEG=1 QA=warn WORKERS=2 RANGE=576,770 python3 director.py
+P003_pt_s2a LANGV=pt EP=P003 SEG=2 QA=warn WORKERS=2 RANGE=771,1030 python3 director.py
+P003_pt_s2b LANGV=pt EP=P003 SEG=2 QA=warn WORKERS=2 RANGE=1031,1289 python3 director.py
+P003_pt_s3a LANGV=pt EP=P003 SEG=3 QA=warn WORKERS=2 RANGE=1290,1577 python3 director.py
+P003_pt_s3b LANGV=pt EP=P003 SEG=3 QA=warn WORKERS=2 RANGE=1578,1865 python3 director.py

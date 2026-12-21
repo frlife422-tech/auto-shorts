@@ -689,9 +689,9 @@
      "t": "L0-4",
      "kind": "med",
      "subj": [
-      "bix"
-     ],
-     "az": 20
+      "bix",
+      "prop:cart"
+     ]
     },
     {
      "t": "L1.trig-6",
@@ -815,14 +815,22 @@
      ]
     }
    ],
+   "turns": [
+    {
+     "who": "brutus",
+     "t": "L1.trig+3",
+     "face": "cam_low_stack",
+     "dur": 10
+    }
+   ],
    "shots": [
     {
      "t": "B",
      "kind": "wide",
      "subj": [
-      "bix"
-     ],
-     "az": 160
+      "bix",
+      "prop:chairs"
+     ]
     },
     {
      "t": "L0-4",
@@ -833,7 +841,7 @@
      ]
     },
     {
-     "t": "L1.trig-6",
+     "t": "L1.trig+3",
      "kind": "low",
      "subj": [
       "brutus"

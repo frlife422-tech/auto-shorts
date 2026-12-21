@@ -118,7 +118,7 @@ def run_static(ep, path=None, abort=True):
 
 # ---------------------------------------------------------------- scene level
 def run_scene(ep, ctx, path, abort=True):
-    import bpy, math
+    import bpy, math, camrig
     from mathutils import Vector
     from bpy_extras.object_utils import world_to_camera_view as w2c
     import chars
@@ -153,10 +153,10 @@ def run_scene(ep, ctx, path, abort=True):
                     sc.frame_set(f)
                     if s in ARM: p = head(s, f); hid = False
                     elif s in ctx['props']:
-                        ob = ctx['props'][s][0]; p = ob.matrix_world.translation; hid = ob.hide_render or ob.scale.length < 1e-3
+                        ob = ctx['props'][s][0]; p = camrig.prop_center(ob); hid = ob.hide_render or ob.scale.length < 1e-3
                         if hid:   # after a mesh swap the entity is its pieces
                             vis = [q for q in ctx['props'][s][1] if not q.hide_render and q.scale.length > 1e-3]
-                            if vis: p = vis[0].matrix_world.translation; hid = False
+                            if vis: p = camrig.prop_center(vis[0]); hid = False
                     else: r.fail('QA_02_MATERIALIZATION', f'beat {b["id"]} line {li}: "{s}" not in this segment'); break
                     if not hid and on_cam(p): hits += 1
                 if hits * 2 < 8 and (s in ARM or s in ctx['props']): r.fail('QA_02_MATERIALIZATION', f'beat {b["id"]} line {li}: "{s}" on camera {hits * 2} frames (< 8)')
@@ -219,7 +219,7 @@ def run_scene(ep, ctx, path, abort=True):
             pf = p + (tgt.matrix_world.to_3x3() @ Vector((0, -0.25, 0)))
             ig = {o.name for o in tgt.children_recursive} | {tgt.name}
         else:
-            pf = tgt.matrix_world.translation; ig = {tgt.name} | {o.name for o in tgt.children_recursive}
+            pf = camrig.prop_center(tgt); ig = {tgt.name} | {o.name for o in tgt.children_recursive}
         okk, ob = camrig.los(sc, cam.matrix_world.translation, pf, ig)
         if not okk: blocked.append((f, c.name, ob))
         if tgt.type == 'ARMATURE':   # the focused face must not be seen from behind (nape shots)

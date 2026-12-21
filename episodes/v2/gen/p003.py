@@ -63,7 +63,7 @@ B.append({"id": 4, "set": S, "min": 190,
              "hold": [{"who": "brutus", "bone": "hand_r", "t": "B+4", "rel": [-0.25, -0.65, -0.35]}]}],
   "lines": [{"show": ["bix", "cart"], "at": "B+70"}, {"show": ["brutus", "cart"]}],
   "shots": [{"t": "B", "kind": "wide", "subj": ["brutus", "bix"], "az": 0, "follow": True, "follow_end": "B+66"},
-            {"t": "L0-4", "kind": "med", "subj": ["bix"], "az": 20}, {"t": "L1.trig-6", "kind": "wide", "subj": ["brutus", "bix"], "az": -20}]})
+            {"t": "L0-4", "kind": "med", "subj": ["bix", "prop:cart"]}, {"t": "L1.trig-6", "kind": "wide", "subj": ["brutus", "bix"], "az": -20}]})
 B.append({"id": 5, "set": S, "min": 200,
   "cast": [{"who": "bix", "at": "cart_mid+0,1.0", "face": "stack"}, {"who": "brutus", "at": "cart_mid+0.3,-0.4", "face": "stack"}],
   "moves": [{"who": "bix", "t": "B+4", "to": ["stack_front"], "style": "walk", "speed": 0.8, "face": "stack"},
@@ -73,8 +73,9 @@ B.append({"id": 5, "set": S, "min": 200,
   "props": [{"id": "chairs", "kind": "chair_stack", "at": "stack", "spawn": "B", "args": {"n": 5, "text": {"pt": "50% OFF", "en": "50% OFF"}, "sub": {"pt": "CADEIRAS", "en": "CHAIRS"}},
              "hold": [{"who": "brutus", "bone": "hand_r", "t": "L1.trig", "rel": [-0.3, 0.0, 0.1]}]}],
   "lines": [{"show": ["bix", "chairs"], "at": "B+40"}, {"show": ["brutus", "chairs"]}],
-  "shots": [{"t": "B", "kind": "wide", "subj": ["bix"], "az": 160}, {"t": "L0-4", "kind": "med", "subj": ["bix", "prop:chairs"]},
-            {"t": "L1.trig-6", "kind": "low", "subj": ["brutus"], "pos": "cam_low_stack", "lens": 24}]})
+  "turns": [{"who": "brutus", "t": "L1.trig+3", "face": "cam_low_stack", "dur": 10}],
+  "shots": [{"t": "B", "kind": "wide", "subj": ["bix", "prop:chairs"]}, {"t": "L0-4", "kind": "med", "subj": ["bix", "prop:chairs"]},
+            {"t": "L1.trig+3", "kind": "low", "subj": ["brutus"], "pos": "cam_low_stack", "lens": 24}]})
 R = "street"
 B.append({"id": 6, "set": R, "min": 190,
   "cards": [{"text": {"pt": "HORA 9", "en": "HOUR 9"}, "t": "B", "dur": 28}],
