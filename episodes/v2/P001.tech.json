@@ -410,13 +410,12 @@
    "shots": [
     {
      "t": "B",
-     "kind": "low",
+     "kind": "wide",
      "subj": [
       "brutus"
      ],
-     "az": 50,
-     "follow": true,
-     "follow_end": "L0.trig+6"
+     "pos": "cam_wide",
+     "lens": 24
     },
     {
      "t": "L0.trig+8",

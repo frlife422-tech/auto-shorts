@@ -14,10 +14,10 @@ for p in (FONT, os.path.join(src, 'f_0001.png')):
 txt = lambda t, x, y, s, extra='': (f"drawtext=fontfile={FONT}:text='{t}':x={x}:y={y}:fontsize={s}:fontcolor=white@0.92:"
                                     f"borderw=2:bordercolor=black@0.6{extra}")
 vf = ','.join([
-    'format=gray',
+    'format=yuv444p', 'hue=s=0',                               # black and white (chroma neutral)
     'eq=contrast=1.35:brightness=0.04:gamma=1.1',
-    'noise=alls=26:allf=t+u',                                  # temporal grain
-    "geq=lum='lum(X,Y)*(0.80+0.20*mod(Y,3)/2)'",                 # scanlines
+    'noise=c0s=26:c0f=t+u',                                    # temporal grain on luma
+    "geq=lum='lum(X,Y)*(0.80+0.20*mod(Y,3)/2)':cb=128:cr=128",   # scanlines
     'vignette=PI/3.6',
     txt('CAM 02', 22, 18, 26),
     txt('03\\:07\\:%{eif\\:12+t*1\\:d\\:2}', 'w-tw-22', 18, 30),   # 03:07:12 -> seconds tick

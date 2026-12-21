@@ -120,7 +120,7 @@ def present(who):
     """Characters placed in this segment (cast entries in this set) or speaking in it."""
     for b in BEATS:
         for e in b.get('cast', []):
-            if e['who'] == who and set_at(R(b, e.get('t', 'B'))) == SET and R(b, e.get('t', 'B')) < FB: return True
+            if e['who'] == who and set_at(R(b, e.get('t', 'B'))) == SET and b['end'] > FA and R(b, e.get('t', 'B')) < FB: return True
     return False
 
 
@@ -234,6 +234,7 @@ rnd = random.Random(hash(EP) % 1000)
 
 for b in BEATS:
     CUR[0] = b['index']; t_b = b['start']
+    if b['end'] <= FA or b['start'] >= FB: continue   # beats of other segments (even on the same set) are not staged here
     if set_at(t_b) != SET and set_at(b['end'] - 1) != SET and not any(set_at(R(b, r)) == SET for _, r in (b.get('sets') or [])):
         continue
     # placements (teleports are cuts)
@@ -652,21 +653,31 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None):
     live = []
     for i, (c, lens) in enumerate(cands):
         off = c - base[frames[0]] if follow else None
-        if all(inside(base[ff] + off if follow else c) for ff in frames): live.append([i, c, lens, off, 0, 0, 0, 0])
+        if all(inside(base[ff] + off if follow else c) for ff in frames): live.append([i, c, lens, off, 0, 0, 0, 0, 0.0, 0])
     if not live: log(f'WARN shot @{f0}: every candidate leaves the set'); return cands[0]
     for ff in frames:
         pts = [(k, pt, IG[nm]) for nm in subj for k, pt in enumerate(probe_points(nm, ff))]
+        fronts = []   # (face centre, facing) of every character subject: the audience must see faces, not napes
+        for nm in subj:
+            if nm in ARM:
+                a_ = ARM[nm]; y_ = yaw_at(nm, ff); fronts.append((a_.matrix_world @ a_.pose.bones['Head'].tail, Vector((math.sin(y_), -math.cos(y_), 0))))
         sc.frame_set(ff)
         for L in live:
             cp = base[ff] + L[3] if follow else L[1]
+            for hc, fw in fronts:
+                v = (cp - hc); v.z = 0
+                if v.length > 1e-3: L[8] += v.normalized().dot(fw); L[9] += 1
             for k, pt, ig in pts:   # each subject may be hidden by the OTHER subject: ignore only its own meshes
                 if k == 0:   # the face is what QA_08 and the audience need; body rays only break ties
                     L[5] += 1; L[4] += camrig.los(sc, cp, pt, ig)[0]
                 else:
                     L[7] += 1; L[6] += camrig.los(sc, cp, pt, ig)[0]
-    sco = [(0.85 * L[4] / max(1, L[5]) + 0.15 * L[6] / max(1, L[7]) - L[0] * 0.001, L) for L in live]
+    def front(L): return L[8] / L[9] if L[9] else 1.0   # mean cos(camera azimuth vs facing): 1 frontal, 0 profile, <0 back
+    sco = [(0.85 * L[4] / max(1, L[5]) + 0.15 * L[6] / max(1, L[7]) + 0.5 * min(front(L), 0.5) - (2.0 if front(L) < -0.1 else 0.0)
+            - L[0] * 0.001, L) for L in live]
     bs, L = max(sco, key=lambda t: t[0])
     if L[4] < L[5]: log(f'WARN shot @{f0} on {subj}: best view faces clear {L[4]}/{L[5]}')
+    if front(L) < 0.2: log(f'WARN shot @{f0} on {subj}: faces seen from the side/back (front {front(L):.2f})')
     return L[1], L[2]
 
 
