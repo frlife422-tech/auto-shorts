@@ -1,0 +1,411 @@
+{
+ "title": {
+  "pt": "Quem sentar primeiro perde 🛋️ #shorts",
+  "en": "First one to sit loses 🛋️ #shorts"
+ },
+ "cta": {
+  "pt": "QUEM GANHA A PRÓXIMA? SEGUE!",
+  "en": "WHO WINS NEXT? FOLLOW!"
+ },
+ "music": "money.mp3",
+ "beats": [
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "shock_x",
+     "pt": "NÃO SENTA!",
+     "en": "DON'T SIT!",
+     "trigger": {
+      "pt": "SENTA",
+      "en": "SIT"
+     }
+    }
+   ],
+   "id": 1
+  },
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "smug",
+     "pt": "Quem sentar PERDE. Quem ganhar fica com a Sofia.",
+     "en": "First to sit LOSES. Winner keeps Sofia.",
+     "trigger": {
+      "pt": "PERDE",
+      "en": "LOSES"
+     }
+    },
+    {
+     "who": "bix",
+     "emo": "sad",
+     "pt": "Seis anos, Sofia.",
+     "en": "Six years, Sofia.",
+     "trigger": {
+      "pt": "Sofia",
+      "en": "Sofia"
+     }
+    }
+   ],
+   "id": 2
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "panic",
+     "pt": "AI! Não sentei! Não sentei!",
+     "en": "OW! Didn't sit! Didn't sit!",
+     "trigger": {
+      "pt": "AI",
+      "en": "OW"
+     }
+    }
+   ],
+   "id": 3
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "tired",
+     "pt": "Minhas pernas pediram demissão.",
+     "en": "My legs just quit.",
+     "trigger": {
+      "pt": "demissão",
+      "en": "quit"
+     }
+    },
+    {
+     "who": "brutus",
+     "emo": "angry",
+     "pt": "Isso é cadeira com RODA!",
+     "en": "That's a chair with WHEELS!",
+     "trigger": {
+      "pt": "RODA",
+      "en": "WHEELS"
+     }
+    }
+   ],
+   "id": 4
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "scheming",
+     "pt": "Metade do preço... é MEIA sentada!",
+     "en": "Half price... is HALF a sit!",
+     "trigger": {
+      "pt": "MEIA",
+      "en": "HALF"
+     }
+    },
+    {
+     "who": "brutus",
+     "emo": "smug",
+     "pt": "Meia cadeira ainda é CADEIRA!",
+     "en": "Half a chair is still a CHAIR!",
+     "trigger": {
+      "pt": "CADEIRA",
+      "en": "CHAIR"
+     }
+    }
+   ],
+   "id": 5
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "shock_x",
+     "pt": "Você AGACHOU! É sentar com ambição!",
+     "en": "You SQUATTED! That's a sit with ambition!",
+     "trigger": {
+      "pt": "AGACHOU",
+      "en": "SQUATTED"
+     }
+    },
+    {
+     "who": "brutus",
+     "emo": "angry",
+     "pt": "É AGACHAMENTO!",
+     "en": "It's a SQUAT!",
+     "trigger": {
+      "pt": "AGACHAMENTO",
+      "en": "SQUAT"
+     }
+    }
+   ],
+   "id": 6
+  },
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "rage",
+     "pt": "O povo nunca agachou na VIDA!",
+     "en": "These people never squatted in their LIVES!",
+     "trigger": {
+      "pt": "VIDA",
+      "en": "LIVES"
+     }
+    }
+   ],
+   "id": 7
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "tired",
+     "pt": "Não tô sentado. Tô DEITADO. Outro esporte.",
+     "en": "Not sitting. I'm LYING down. Different sport.",
+     "trigger": {
+      "pt": "DEITADO",
+      "en": "LYING"
+     }
+    }
+   ],
+   "id": 8
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "shocked",
+     "pt": "... A VÓ sentou.",
+     "en": "... GRANDMA sat.",
+     "trigger": {
+      "pt": "VÓ",
+      "en": "GRANDMA"
+     }
+    }
+   ],
+   "id": 9
+  },
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "shocked",
+     "pt": "Ela ergueu a Sofia... com UMA mão.",
+     "en": "She lifted Sofia... with ONE hand.",
+     "trigger": {
+      "pt": "UMA",
+      "en": "ONE"
+     }
+    }
+   ],
+   "id": 10
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "tired",
+     "pt": "O chão tá livre. Moro aqui agora.",
+     "en": "The floor's free. I live here now.",
+     "trigger": {
+      "pt": "aqui",
+      "en": "here"
+     }
+    },
+    {
+     "who": "brutus",
+     "emo": "panic",
+     "pt": "Bix... eu quero tua vó de TREINADORA.",
+     "en": "Bix... I want your grandma as my COACH.",
+     "trigger": {
+      "pt": "TREINADORA",
+      "en": "COACH"
+     },
+     "tag": "[awed]"
+    }
+   ],
+   "id": 11
+  }
+ ],
+ "id": "P003",
+ "version": 2,
+ "fps": 24,
+ "lines": [
+  {
+   "who": "brutus",
+   "emo": "shock_x",
+   "pt": "NÃO SENTA!",
+   "en": "DON'T SIT!",
+   "trigger": {
+    "pt": "SENTA",
+    "en": "SIT"
+   },
+   "beat": 1
+  },
+  {
+   "who": "brutus",
+   "emo": "smug",
+   "pt": "Quem sentar PERDE. Quem ganhar fica com a Sofia.",
+   "en": "First to sit LOSES. Winner keeps Sofia.",
+   "trigger": {
+    "pt": "PERDE",
+    "en": "LOSES"
+   },
+   "beat": 2
+  },
+  {
+   "who": "bix",
+   "emo": "sad",
+   "pt": "Seis anos, Sofia.",
+   "en": "Six years, Sofia.",
+   "trigger": {
+    "pt": "Sofia",
+    "en": "Sofia"
+   },
+   "beat": 2
+  },
+  {
+   "who": "bix",
+   "emo": "panic",
+   "pt": "AI! Não sentei! Não sentei!",
+   "en": "OW! Didn't sit! Didn't sit!",
+   "trigger": {
+    "pt": "AI",
+    "en": "OW"
+   },
+   "beat": 3
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "pt": "Minhas pernas pediram demissão.",
+   "en": "My legs just quit.",
+   "trigger": {
+    "pt": "demissão",
+    "en": "quit"
+   },
+   "beat": 4
+  },
+  {
+   "who": "brutus",
+   "emo": "angry",
+   "pt": "Isso é cadeira com RODA!",
+   "en": "That's a chair with WHEELS!",
+   "trigger": {
+    "pt": "RODA",
+    "en": "WHEELS"
+   },
+   "beat": 4
+  },
+  {
+   "who": "bix",
+   "emo": "scheming",
+   "pt": "Metade do preço... é MEIA sentada!",
+   "en": "Half price... is HALF a sit!",
+   "trigger": {
+    "pt": "MEIA",
+    "en": "HALF"
+   },
+   "beat": 5
+  },
+  {
+   "who": "brutus",
+   "emo": "smug",
+   "pt": "Meia cadeira ainda é CADEIRA!",
+   "en": "Half a chair is still a CHAIR!",
+   "trigger": {
+    "pt": "CADEIRA",
+    "en": "CHAIR"
+   },
+   "beat": 5
+  },
+  {
+   "who": "bix",
+   "emo": "shock_x",
+   "pt": "Você AGACHOU! É sentar com ambição!",
+   "en": "You SQUATTED! That's a sit with ambition!",
+   "trigger": {
+    "pt": "AGACHOU",
+    "en": "SQUATTED"
+   },
+   "beat": 6
+  },
+  {
+   "who": "brutus",
+   "emo": "angry",
+   "pt": "É AGACHAMENTO!",
+   "en": "It's a SQUAT!",
+   "trigger": {
+    "pt": "AGACHAMENTO",
+    "en": "SQUAT"
+   },
+   "beat": 6
+  },
+  {
+   "who": "brutus",
+   "emo": "rage",
+   "pt": "O povo nunca agachou na VIDA!",
+   "en": "These people never squatted in their LIVES!",
+   "trigger": {
+    "pt": "VIDA",
+    "en": "LIVES"
+   },
+   "beat": 7
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "pt": "Não tô sentado. Tô DEITADO. Outro esporte.",
+   "en": "Not sitting. I'm LYING down. Different sport.",
+   "trigger": {
+    "pt": "DEITADO",
+    "en": "LYING"
+   },
+   "beat": 8
+  },
+  {
+   "who": "bix",
+   "emo": "shocked",
+   "pt": "... A VÓ sentou.",
+   "en": "... GRANDMA sat.",
+   "trigger": {
+    "pt": "VÓ",
+    "en": "GRANDMA"
+   },
+   "beat": 9
+  },
+  {
+   "who": "brutus",
+   "emo": "shocked",
+   "pt": "Ela ergueu a Sofia... com UMA mão.",
+   "en": "She lifted Sofia... with ONE hand.",
+   "trigger": {
+    "pt": "UMA",
+    "en": "ONE"
+   },
+   "beat": 10
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "pt": "O chão tá livre. Moro aqui agora.",
+   "en": "The floor's free. I live here now.",
+   "trigger": {
+    "pt": "aqui",
+    "en": "here"
+   },
+   "beat": 11
+  },
+  {
+   "who": "brutus",
+   "emo": "panic",
+   "pt": "Bix... eu quero tua vó de TREINADORA.",
+   "en": "Bix... I want your grandma as my COACH.",
+   "trigger": {
+    "pt": "TREINADORA",
+    "en": "COACH"
+   },
+   "tag": "[awed]",
+   "beat": 11
+  }
+ ]
+}

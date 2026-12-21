@@ -1,0 +1,307 @@
+{
+ "title": {
+  "pt": "Quem comeu a última fatia? 🕵️ #shorts",
+  "en": "Who ate the last slice? 🕵️ #shorts"
+ },
+ "cta": {
+  "pt": "QUEM É MAIS CULPADO? COMENTA!",
+  "en": "WHO'S GUILTIER? COMMENT!"
+ },
+ "music": "suspense.mp3",
+ "beats": [
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "rage",
+     "pt": "Oito entraram. SETE saíram.",
+     "en": "Eight went in. SEVEN came out.",
+     "trigger": {
+      "pt": "SETE",
+      "en": "SEVEN"
+     }
+    }
+   ],
+   "id": 1
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "smug",
+     "pt": "Eu tava dormindo. Igual um anjo.",
+     "en": "I was asleep. Like an angel.",
+     "trigger": {
+      "pt": "anjo",
+      "en": "angel"
+     }
+    }
+   ],
+   "id": 2
+  },
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "suspicious",
+     "pt": "Prova A: mordida PREGUIÇOSA.",
+     "en": "Exhibit A: a LAZY bite.",
+     "trigger": {
+      "pt": "PREGUIÇOSA",
+      "en": "LAZY"
+     }
+    },
+    {
+     "who": "bix",
+     "emo": "scheming",
+     "pt": "Eu nem tenho dente.",
+     "en": "I don't even have teeth.",
+     "trigger": {
+      "pt": "dente",
+      "en": "teeth"
+     },
+     "tag": "[muffled]"
+    }
+   ],
+   "id": 3
+  },
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "angry",
+     "pt": "A câmera não MENTE!",
+     "en": "The camera doesn't LIE!",
+     "trigger": {
+      "pt": "MENTE",
+      "en": "LIE"
+     }
+    }
+   ],
+   "id": 4
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "smug",
+     "pt": "Ombrão. Faixinha. É VOCÊ.",
+     "en": "Huge shoulders. Tiny headband. It's YOU.",
+     "trigger": {
+      "pt": "VOCÊ",
+      "en": "YOU"
+     }
+    }
+   ],
+   "id": 5
+  },
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "shock_x",
+     "pt": "Eu comi... DORMINDO?!",
+     "en": "I ate it... in my SLEEP?!",
+     "trigger": {
+      "pt": "DORMINDO",
+      "en": "SLEEP"
+     }
+    }
+   ],
+   "id": 6
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "smug",
+     "pt": "Caso encerrado. Faz CEM.",
+     "en": "Case closed. Give me a HUNDRED.",
+     "trigger": {
+      "pt": "CEM",
+      "en": "HUNDRED"
+     }
+    }
+   ],
+   "id": 7
+  },
+  {
+   "lines": [],
+   "id": 8
+  },
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "rage",
+     "pt": "Outra pizza... no MEU cartão?!",
+     "en": "Another pizza... on MY card?!",
+     "trigger": {
+      "pt": "MEU",
+      "en": "MY"
+     }
+    }
+   ],
+   "id": 9
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "scheming",
+     "pt": "Ele paga. Ele nem sabe.",
+     "en": "He pays. He doesn't even know.",
+     "trigger": {
+      "pt": "sabe",
+      "en": "know"
+     },
+     "tag": "[whispers]"
+    }
+   ],
+   "id": 10
+  },
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "rage",
+     "pt": "Prova B... e o SUSPEITO!",
+     "en": "Exhibit B... and the SUSPECT!",
+     "trigger": {
+      "pt": "SUSPEITO",
+      "en": "SUSPECT"
+     }
+    }
+   ],
+   "id": 11
+  }
+ ],
+ "id": "P002",
+ "version": 2,
+ "fps": 24,
+ "lines": [
+  {
+   "who": "brutus",
+   "emo": "rage",
+   "pt": "Oito entraram. SETE saíram.",
+   "en": "Eight went in. SEVEN came out.",
+   "trigger": {
+    "pt": "SETE",
+    "en": "SEVEN"
+   },
+   "beat": 1
+  },
+  {
+   "who": "bix",
+   "emo": "smug",
+   "pt": "Eu tava dormindo. Igual um anjo.",
+   "en": "I was asleep. Like an angel.",
+   "trigger": {
+    "pt": "anjo",
+    "en": "angel"
+   },
+   "beat": 2
+  },
+  {
+   "who": "brutus",
+   "emo": "suspicious",
+   "pt": "Prova A: mordida PREGUIÇOSA.",
+   "en": "Exhibit A: a LAZY bite.",
+   "trigger": {
+    "pt": "PREGUIÇOSA",
+    "en": "LAZY"
+   },
+   "beat": 3
+  },
+  {
+   "who": "bix",
+   "emo": "scheming",
+   "pt": "Eu nem tenho dente.",
+   "en": "I don't even have teeth.",
+   "trigger": {
+    "pt": "dente",
+    "en": "teeth"
+   },
+   "tag": "[muffled]",
+   "beat": 3
+  },
+  {
+   "who": "brutus",
+   "emo": "angry",
+   "pt": "A câmera não MENTE!",
+   "en": "The camera doesn't LIE!",
+   "trigger": {
+    "pt": "MENTE",
+    "en": "LIE"
+   },
+   "beat": 4
+  },
+  {
+   "who": "bix",
+   "emo": "smug",
+   "pt": "Ombrão. Faixinha. É VOCÊ.",
+   "en": "Huge shoulders. Tiny headband. It's YOU.",
+   "trigger": {
+    "pt": "VOCÊ",
+    "en": "YOU"
+   },
+   "beat": 5
+  },
+  {
+   "who": "brutus",
+   "emo": "shock_x",
+   "pt": "Eu comi... DORMINDO?!",
+   "en": "I ate it... in my SLEEP?!",
+   "trigger": {
+    "pt": "DORMINDO",
+    "en": "SLEEP"
+   },
+   "beat": 6
+  },
+  {
+   "who": "bix",
+   "emo": "smug",
+   "pt": "Caso encerrado. Faz CEM.",
+   "en": "Case closed. Give me a HUNDRED.",
+   "trigger": {
+    "pt": "CEM",
+    "en": "HUNDRED"
+   },
+   "beat": 7
+  },
+  {
+   "who": "brutus",
+   "emo": "rage",
+   "pt": "Outra pizza... no MEU cartão?!",
+   "en": "Another pizza... on MY card?!",
+   "trigger": {
+    "pt": "MEU",
+    "en": "MY"
+   },
+   "beat": 9
+  },
+  {
+   "who": "bix",
+   "emo": "scheming",
+   "pt": "Ele paga. Ele nem sabe.",
+   "en": "He pays. He doesn't even know.",
+   "trigger": {
+    "pt": "sabe",
+    "en": "know"
+   },
+   "tag": "[whispers]",
+   "beat": 10
+  },
+  {
+   "who": "brutus",
+   "emo": "rage",
+   "pt": "Prova B... e o SUSPEITO!",
+   "en": "Exhibit B... and the SUSPECT!",
+   "trigger": {
+    "pt": "SUSPEITO",
+    "en": "SUSPECT"
+   },
+   "beat": 11
+  }
+ ]
+}

@@ -1,0 +1,347 @@
+{
+ "title": {
+  "pt": "Nunca deixe esses dois cuidando da pizzaria 🍕 #shorts",
+  "en": "Never leave these two in charge 🍕 #shorts"
+ },
+ "cta": {
+  "pt": "QUEM VOCÊ DEMITIRIA? COMENTA!",
+  "en": "WHO WOULD YOU FIRE? COMMENT!"
+ },
+ "music": "money.mp3",
+ "beats": [
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "shock_x",
+     "pt": "NOVECENTOS pedidos?!",
+     "en": "NINE HUNDRED orders?!",
+     "trigger": {
+      "pt": "NOVECENTOS",
+      "en": "HUNDRED"
+     }
+    }
+   ],
+   "id": 1
+  },
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "happy",
+     "pt": "Farinha e eu. Entendi, chefe!",
+     "en": "Me and the flour. Got it, boss!",
+     "trigger": {
+      "pt": "Entendi",
+      "en": "Got"
+     }
+    }
+   ],
+   "id": 2
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "tired",
+     "pt": "Forno vazio.",
+     "en": "Oven's empty.",
+     "trigger": {
+      "pt": "vazio",
+      "en": "empty"
+     }
+    },
+    {
+     "who": "brutus",
+     "emo": "happy",
+     "pt": "Deixa comigo! Três... dois... um...",
+     "en": "I got this! Three... two... one...",
+     "trigger": {
+      "pt": "um",
+      "en": "one"
+     }
+    }
+   ],
+   "id": 3
+  },
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "rage",
+     "pt": "AMASSA!",
+     "en": "KNEAD!",
+     "trigger": {
+      "pt": "AMASSA",
+      "en": "KNEAD"
+     }
+    },
+    {
+     "who": "bix",
+     "emo": "tired",
+     "pt": "Era o último saco.",
+     "en": "That was the last bag.",
+     "trigger": {
+      "pt": "saco",
+      "en": "bag"
+     }
+    }
+   ],
+   "id": 4
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "panic",
+     "pt": "Espera! Hoje tem entrega VIP!",
+     "en": "Wait! Today we have VIP delivery!",
+     "trigger": {
+      "pt": "VIP",
+      "en": "VIP"
+     }
+    }
+   ],
+   "id": 5
+  },
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "happy",
+     "pt": "Entrega no COLO!",
+     "en": "Delivered in my ARMS!",
+     "trigger": {
+      "pt": "COLO",
+      "en": "ARMS"
+     }
+    }
+   ],
+   "id": 6
+  },
+  {
+   "lines": [
+    {
+     "who": "brutus",
+     "emo": "happy",
+     "pt": "Dois por braço... treino de PERNA!",
+     "en": "Two per arm... LEG day!",
+     "trigger": {
+      "pt": "PERNA",
+      "en": "LEG"
+     }
+    }
+   ],
+   "id": 7
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "happy",
+     "pt": "Pedido... NOVECENTOS!",
+     "en": "Order... nine HUNDRED!",
+     "trigger": {
+      "pt": "NOVECENTOS",
+      "en": "HUNDRED"
+     }
+    }
+   ],
+   "id": 8
+  },
+  {
+   "lines": [],
+   "id": 9
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "smug",
+     "pt": "Vendi novecentas! E fiz... zero.",
+     "en": "Sold nine hundred! Made... zero.",
+     "trigger": {
+      "pt": "zero",
+      "en": "zero"
+     },
+     "tag": "[proudly]"
+    }
+   ],
+   "id": 10
+  },
+  {
+   "lines": [
+    {
+     "who": "bix",
+     "emo": "happy",
+     "pt": "Demitido. Ou seja... FOLGA!",
+     "en": "Fired. Which means... DAY OFF!",
+     "trigger": {
+      "pt": "FOLGA",
+      "en": "DAY"
+     }
+    },
+    {
+     "who": "brutus",
+     "emo": "smug",
+     "pt": "Esse aqui é VIP!",
+     "en": "This one's VIP!",
+     "trigger": {
+      "pt": "VIP",
+      "en": "VIP"
+     }
+    }
+   ],
+   "id": 11
+  }
+ ],
+ "id": "P001",
+ "version": 2,
+ "fps": 24,
+ "lines": [
+  {
+   "who": "bix",
+   "emo": "shock_x",
+   "pt": "NOVECENTOS pedidos?!",
+   "en": "NINE HUNDRED orders?!",
+   "trigger": {
+    "pt": "NOVECENTOS",
+    "en": "HUNDRED"
+   },
+   "beat": 1
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "pt": "Farinha e eu. Entendi, chefe!",
+   "en": "Me and the flour. Got it, boss!",
+   "trigger": {
+    "pt": "Entendi",
+    "en": "Got"
+   },
+   "beat": 2
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "pt": "Forno vazio.",
+   "en": "Oven's empty.",
+   "trigger": {
+    "pt": "vazio",
+    "en": "empty"
+   },
+   "beat": 3
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "pt": "Deixa comigo! Três... dois... um...",
+   "en": "I got this! Three... two... one...",
+   "trigger": {
+    "pt": "um",
+    "en": "one"
+   },
+   "beat": 3
+  },
+  {
+   "who": "brutus",
+   "emo": "rage",
+   "pt": "AMASSA!",
+   "en": "KNEAD!",
+   "trigger": {
+    "pt": "AMASSA",
+    "en": "KNEAD"
+   },
+   "beat": 4
+  },
+  {
+   "who": "bix",
+   "emo": "tired",
+   "pt": "Era o último saco.",
+   "en": "That was the last bag.",
+   "trigger": {
+    "pt": "saco",
+    "en": "bag"
+   },
+   "beat": 4
+  },
+  {
+   "who": "bix",
+   "emo": "panic",
+   "pt": "Espera! Hoje tem entrega VIP!",
+   "en": "Wait! Today we have VIP delivery!",
+   "trigger": {
+    "pt": "VIP",
+    "en": "VIP"
+   },
+   "beat": 5
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "pt": "Entrega no COLO!",
+   "en": "Delivered in my ARMS!",
+   "trigger": {
+    "pt": "COLO",
+    "en": "ARMS"
+   },
+   "beat": 6
+  },
+  {
+   "who": "brutus",
+   "emo": "happy",
+   "pt": "Dois por braço... treino de PERNA!",
+   "en": "Two per arm... LEG day!",
+   "trigger": {
+    "pt": "PERNA",
+    "en": "LEG"
+   },
+   "beat": 7
+  },
+  {
+   "who": "bix",
+   "emo": "happy",
+   "pt": "Pedido... NOVECENTOS!",
+   "en": "Order... nine HUNDRED!",
+   "trigger": {
+    "pt": "NOVECENTOS",
+    "en": "HUNDRED"
+   },
+   "beat": 8
+  },
+  {
+   "who": "bix",
+   "emo": "smug",
+   "pt": "Vendi novecentas! E fiz... zero.",
+   "en": "Sold nine hundred! Made... zero.",
+   "trigger": {
+    "pt": "zero",
+    "en": "zero"
+   },
+   "tag": "[proudly]",
+   "beat": 10
+  },
+  {
+   "who": "bix",
+   "emo": "happy",
+   "pt": "Demitido. Ou seja... FOLGA!",
+   "en": "Fired. Which means... DAY OFF!",
+   "trigger": {
+    "pt": "FOLGA",
+    "en": "DAY"
+   },
+   "beat": 11
+  },
+  {
+   "who": "brutus",
+   "emo": "smug",
+   "pt": "Esse aqui é VIP!",
+   "en": "This one's VIP!",
+   "trigger": {
+    "pt": "VIP",
+    "en": "VIP"
+   },
+   "beat": 11
+  }
+ ]
+}
