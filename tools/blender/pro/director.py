@@ -454,6 +454,19 @@ def holder_matrix(who, bone, f, rel, rot):
     return M, Mb
 
 
+def release(ob, O, f_off):
+    """End of a hold. The prop's own channels stay frozen at O (their value when the hold began) until the last held
+    frame: without that key they interpolate toward the release point during the hold and the prop drifts off the hand.
+    From f_off on the prop stays where the hand left it (Visual LocRotScale)."""
+    sc.frame_set(f_off - 1); bpy.context.view_layer.update(); vis = ob.matrix_world.copy()
+    ob.matrix_basis = O; ob.keyframe_insert('location', frame=f_off - 1); ob.keyframe_insert('rotation_euler', frame=f_off - 1)
+    ob.matrix_basis = vis; ob.keyframe_insert('location', frame=f_off); ob.keyframe_insert('rotation_euler', frame=f_off)
+    for fc in chars.fcurves(ob.animation_data.action):
+        if fc.data_path in ('location', 'rotation_euler'):
+            for k in fc.keyframe_points:
+                if k.co.x == f_off - 1: k.interpolation = 'CONSTANT'
+
+
 def child_of(ob, who, bone, f_on, f_off, rel, rot):
     """Child Of with keyed influence 0 -> 1 at f_on, 1 -> 0 at f_off (visual transform keyed on release)."""
     D, Mb = holder_matrix(who, bone, f_on, rel, rot)
@@ -463,11 +476,9 @@ def child_of(ob, who, bone, f_on, f_off, rel, rot):
     c.influence = 0.0; c.keyframe_insert('influence', frame=f_on - 1)
     c.influence = 1.0; c.keyframe_insert('influence', frame=f_on)
     if f_off is not None:
-        sc.frame_set(f_off - 1); vis = ob.matrix_world.copy()
-        c.keyframe_insert('influence', frame=f_off - 1)
+        ob.keyframe_insert('location', frame=f_on); ob.keyframe_insert('rotation_euler', frame=f_on); release(ob, O, f_off)
+        c.influence = 1.0; c.keyframe_insert('influence', frame=f_off - 1)
         c.influence = 0.0; c.keyframe_insert('influence', frame=f_off)
-        ob.matrix_world = vis    # Visual LocRotScale: the released prop stays where the hand left it
-        ob.keyframe_insert('location', frame=f_off); ob.keyframe_insert('rotation_euler', frame=f_off)
     for fc in chars.fcurves(ob.animation_data.action):
         if 'influence' in fc.data_path:
             for k in fc.keyframe_points: k.interpolation = 'CONSTANT'
@@ -903,8 +914,9 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
         if s.get('pos'):   # a fixed set-up is preferred; the solver's own angles stand by in case it fails
             p0 = P(s['pos'], f0)
             cands = [(p0 + Vector((dx, dy, dz)), lens0) for dz in (0, 0.3, 0.6) for dx in (0, 0.5, -0.5) for dy in (0, 0.5)]; n_pref = len(cands)
+            if s.get('pin'): cands = cands[:1]      # a pinned set-up is final (the scene QA still judges it)
         s0 = s; seen = []
-        for f in dict.fromkeys((min(f0 + 2, f1 - 1), (f0 + f1) // 2)):   # props are in the hand from frame +1 on
+        for f in () if s.get('pin') else dict.fromkeys((min(f0 + 2, f1 - 1), (f0 + f1) // 2)):   # props are in the hand from frame +1 on
             s = s0
             if focus.startswith('prop:') or focus.startswith('mark:'):
                 fset(f)

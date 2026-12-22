@@ -156,6 +156,19 @@ def run_scene(ep, ctx, path, abort=True):
             d = max((p[i] - pts[0][i]).length for p in pts for i in range(3))
             if d > best[1]: best = (w, d)
         (r.ok if best[1] > 0.35 else r.fail)('QA_01_HOOK', f'max displacement in frames 1-48: {best[0]} {best[1]:.2f} m' + ('' if best[1] > 0.35 else ' (< 0.35 m: no real action on the hook)'))
+    # QA_03: a held prop stays where it was gripped: its distance to the holding bone is constant while the Child Of is on
+    nh = 0
+    for ob in list(sc.objects):
+        for c in [c for c in ob.constraints if c.type == 'CHILD_OF' and c.name.startswith('hold_') and c.subtarget]:
+            ds = []
+            for f in range(FA, FB, 3):
+                sc.frame_set(f)
+                if c.influence > 0.5 and not ob.hide_render:
+                    ds.append((f, (ob.matrix_world.translation - c.target.matrix_world @ c.target.pose.bones[c.subtarget].head).length))
+            if not ds: continue
+            nh += 1; far = [f for f, d in ds if abs(d - ds[0][1]) > 0.12]
+            if far: r.fail('QA_03_PROP_CONSTRAINTS', f'held prop "{ob.name}" drifts off {c.name} from frame {far[0]} (up to {max(abs(d - ds[0][1]) for _, d in ds):.2f} m)')
+    r.ok('QA_03_PROP_CONSTRAINTS', f'{nh} holds checked frame by frame against the holding bone')
     # QA_02: 'show' entities on camera during their line (>= 8 frames)
     n = 0
     for b in ctx['beats']:

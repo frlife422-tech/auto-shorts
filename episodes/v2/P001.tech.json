@@ -131,8 +131,8 @@
     4.2
    ],
    "bix_out": [
-    -1.0,
-    4.0
+    -2.6,
+    3.5
    ],
    "tony_corner": [
     8.6,
@@ -149,9 +149,14 @@
     1.2
    ],
    "cam_queue": [
-    -2.0,
-    2.9,
-    1.7
+    -2.5,
+    0.5,
+    2.2
+   ],
+   "cam_queue_far": [
+    -3.3,
+    -0.2,
+    2.7
    ]
   }
  },
@@ -1469,7 +1474,7 @@
    "cast": [
     {
      "who": "brutus",
-     "at": "walk_e",
+     "at": "walk_w",
      "face": "pick"
     },
     {
@@ -1531,22 +1536,30 @@
      "face": "shop_door"
     },
     {
+     "who": "brutus",
+     "t": "L0.trig-26",
+     "at": "pick+0.7,-0.8",
+     "face": "pick"
+    },
+    {
      "who": "cust_f",
-     "at": "pick+0.55,0.35",
+     "t": "L0.trig-26",
+     "at": "pick+0.55,0.1",
      "face": "brutus"
     },
     {
      "who": "cust_g",
-     "at": "pick+-0.55,0.35",
+     "t": "L0.trig-26",
+     "at": "pick+-0.55,0.1",
      "face": "brutus"
     }
    ],
    "moves": [
     {
      "who": "brutus",
-     "t": "B",
+     "t": "L0.trig-26",
      "to": [
-      "pick+0.05,-0.5"
+      "pick+0.05,-0.8"
      ],
      "style": "run",
      "face": "shop_door"
@@ -1633,7 +1646,8 @@
       "ped_e"
      ],
      "pos": "cam_queue",
-     "lens": 24
+     "lens": 28,
+     "pin": true
     },
     {
      "t": "B+14",
@@ -1642,7 +1656,8 @@
       "q1"
      ],
      "pos": "cam_queue",
-     "lens": 28
+     "lens": 28,
+     "pin": true
     },
     {
      "t": "B+30",
@@ -1650,11 +1665,12 @@
      "subj": [
       "q2"
      ],
-     "pos": "cam_queue",
-     "lens": 24
+     "pos": "cam_queue_far",
+     "lens": 24,
+     "pin": true
     },
     {
-     "t": "L0.trig-8",
+     "t": "L0.trig-26",
      "kind": "med",
      "subj": [
       "brutus"
@@ -2257,15 +2273,21 @@
      "face": 0
     },
     {
+     "who": "bix",
+     "t": "L0.end+16",
+     "at": "bix_out+0.9,-0.15",
+     "face": "walk_w"
+    },
+    {
      "who": "brutus",
      "t": "L0.end+16",
-     "at": "walk_w",
+     "at": "walk_w+0,0.75",
      "face": "walk_e"
     },
     {
      "who": "tony",
      "t": "L0.end+16",
-     "at": "walk_w"
+     "at": "walk_w+0,0.75"
     },
     {
      "who": "q1",
@@ -2306,13 +2328,13 @@
       "bix_out"
      ],
      "style": "walk",
-     "face": -40
+     "face": -48
     },
     {
      "who": "brutus",
      "t": "L0.end+18",
      "to": [
-      "walk_e+2,0.3"
+      "walk_e+2,0.9"
      ],
      "style": "walk"
     }
@@ -2390,7 +2412,7 @@
        "rel": [
         0,
         -0.06,
-        -0.14
+        -0.1
        ]
       }
      ],
@@ -2427,11 +2449,12 @@
       "bix"
      ],
      "pos": [
-      -4.0,
-      2.2,
+      -5.6,
+      2.0,
       1.6
      ],
-     "lens": 28
+     "lens": 28,
+     "pin": true
     },
     {
      "t": "L0.end+16",
