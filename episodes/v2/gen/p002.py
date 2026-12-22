@@ -2,7 +2,8 @@ import json
 T = {
  "temp": {"apartment": 3800},
  "idle": {},
- "hide_set": {"apartment": [{"prefix": "pizza", "near": [0.3, 1.25], "r": 0.6},
+ "hide_set": {"apartment": [{"prefix": "ceiling_fan", "near": [0.3, 1.8], "r": 0.8},
+                            {"prefix": "pizza", "near": [0.3, 1.25], "r": 0.6},
                             {"prefix": "bananas", "near": [-3.2, 0.6], "r": 0.3},
                             {"prefix": "classic_laptop", "near": [-1.3, -2.62], "r": 0.3}]},
  "extras": {"courier": {"base": "mid", "scale": 1.0, "shirt": 0xC0392B, "pants": 0x2C3E50, "skin": 0xC68642,
@@ -10,12 +11,12 @@ T = {
  "marks": {"apartment": {
    "boxA": [0.3, 0.98, 0.39], "table_front": [0.3, 0.32], "sofa_seat": [1.05, 2.05], "sofa_front": [1.05, 1.45],
    "chair": [-1.75, -0.4], "lamp": [-3.08, -0.4, 0.94], "interrog": [-2.6, -0.95],
-   "crt": [-3.16, 0.78, 0.94], "crt_front": [-2.35, 1.45], "bix_crt": [-1.55, 0.75], "brutus_back": [-2.2, 1.4],
+   "crt": [-3.16, 0.78, 0.94], "crt_front": [-2.35, 1.45], "crt_off": [-1.15, 1.95], "bix_crt": [-1.55, 0.75], "brutus_back": [-2.2, 1.4],
    "fridge_hit": [-2.38, 2.0], "push": [-0.6, 0.55], "rcpt_floor": [-1.15, 0.55, 0.01],
    "armchair": [2.25, 1.15], "door_in": [2.4, -2.45], "door_out": [2.4, -3.6], "hall": [1.7, -1.6],
-   "cam_rcpt": [1.75, -1.0, 0.85], "cam_read": [1.8, 0.1, 0.4], "cam_boxB": [-0.1, 0.55, 0.45],
+   "cam_rcpt": [2.05, -1.35, 1.15], "cam_read": [1.8, 0.1, 0.4], "cam_boxB": [-0.1, 0.55, 0.45],
    "boxB_under": [0.3, 2.35, 0.0], "boxB_floor": [0.3, 1.75, 0.0], "lift_spot": [1.25, 1.55], "chase_a": [2.1, 0.6], "chase_b": [-1.1, 1.0],
-   "cam_box_top": [0.3, 0.45, 1.55], "cam_kitchen": [-0.2, -1.9, 1.5], "cam_crt": [-1.5, -0.7, 1.6], "cam_floor": [1.9, -0.1, 0.45],
+   "cam_box_top": [0.3, 0.45, 1.55], "cam_kitchen": [-0.2, -1.9, 1.5], "cam_crt": [-1.5, -0.7, 1.6], "cam_floor": [1.9, -0.1, 0.45], "cam_crt_close": [-1.85, 0.45, 1.2], "cam_push": [1.5, -1.5, 1.45],
    "cam_door": [1.2, -1.2, 1.4], "cam_sofa": [0.3, -1.2, 1.3]}},
  "beats": []}
 B = T["beats"]
@@ -59,7 +60,7 @@ B.append({"id": 2, "min": 176,
             {"t": "B+92", "kind": "wide", "subj": ["bix"], "pos": [0.7, -2.2, 1.5], "pin": True},
             {"t": "L0-2", "kind": "close", "subj": ["bix"], "az": 10}]})
 # 3 - Exhibit A: tweezers lift a bitten crust; Bix zips the hood strings over his mouth
-B.append({"id": 3, "min": 150, "temp": 7000,
+B.append({"id": 3, "min": 116, "temp": 7000,
   "lines": [{"show": ["brutus", "crust"]}, {"show": ["bix"]}],
   "acts": [{"who": "brutus", "act": "hold_up", "t": "L0-10", "end": "L0.end+14", "antic": "L0.trig-5", "impact": "L0.trig", "hitstop": 2, "line": 0, "emo": "suspicious", "sfx": "pop"},
            {"who": "bix", "act": "shield_mouth", "t": "L1-8", "end": "L1.end+12", "antic": "L1.trig-5", "impact": "L1.trig", "hitstop": 2, "line": 1, "emo": "scheming"}],
@@ -70,23 +71,25 @@ B.append({"id": 3, "min": 150, "temp": 7000,
             {"t": "L1-6", "kind": "close", "subj": ["bix"], "az": -10}]})
 # 4 - to the CRT, slap, picture locks on the 03:07 tape
 B.append({"id": 4, "min": 130,
+  "cast": [{"who": "brutus", "t": "L0.end+9", "at": "crt_off", "face": "crt"}],   # out of the insert's way on the cut
   "lines": [{"show": ["brutus", "crt"], "at": "B+52"}],
   "moves": [{"who": "brutus", "t": "B+4", "to": ["crt_front"], "style": "walk", "face": "crt"}],
   "acts": [{"who": "brutus", "act": "tap_down", "t": "L0.trig-8", "end": "L0.end+8", "antic": "L0.trig-5", "impact": "L0.trig", "hitstop": 2, "line": 0, "emo": "angry", "sfx": "thud", "shake": 1.8}],
   "props": [{"id": "crt", "kind": "crt", "at": "crt", "spawn": "B", "rz": 90, "args": {"clip": "assets/generated/p002_cam_0307.mp4"}}],
   "shots": [{"t": "B", "kind": "med", "subj": ["brutus"], "az": 40, "follow": True, "follow_end": "B+46"},
             {"t": "B+48", "kind": "med", "subj": ["brutus", "prop:crt"], "pos": "cam_crt", "lens": 35},
-            {"t": "L0.end+9", "kind": "insert", "subj": ["prop:crt"], "az": 0}]})
+            {"t": "L0.end+9", "kind": "insert", "subj": ["prop:crt"], "pos": "cam_crt_close", "lens": 24, "pin": True}]})
 # 5 - Bix walks up, looks screen / Brutus / screen, points at the headband
 B.append({"id": 5, "min": 120,
   "lines": [{"show": ["bix", "crt", "brutus"], "at": "B+40"}],
-  "cast": [{"who": "brutus", "at": "brutus_back", "face": "crt"}],
+  "cast": [{"who": "brutus", "at": "brutus_back", "face": "crt"}, {"who": "brutus", "t": "B+42", "at": "crt_off", "face": "crt"},
+           {"who": "brutus", "t": "L0.trig-6", "at": "brutus_back", "face": "bix"}],
   "moves": [{"who": "bix", "t": "B+2", "to": ["bix_crt"], "style": "walk", "face": "crt"}],
   "turns": [{"who": "bix", "t": "B+30", "face": "brutus", "dur": 6}, {"who": "bix", "t": "B+40", "face": "crt", "dur": 5}, {"who": "bix", "t": "L0.trig-8", "face": -50, "dur": 5}],
   "acts": [{"who": "bix", "act": "point", "t": "B+44", "end": "L0.trig-8"},
            {"who": "bix", "act": "point_two", "t": "L0.trig-8", "end": "L0.end+10", "antic": "L0.trig-5", "impact": "L0.trig", "hitstop": 2, "line": 0, "emo": "smug", "sfx": "pop"}],
   "shots": [{"t": "B", "kind": "wide", "subj": ["bix", "brutus"], "az": 0},
-            {"t": "B+42", "kind": "insert", "subj": ["prop:crt"], "az": 0},
+            {"t": "B+42", "kind": "insert", "subj": ["prop:crt"], "pos": "cam_crt_close", "lens": 24, "pin": True},
             {"t": "L0.trig-6", "kind": "wide", "subj": ["bix", "brutus"], "pos": [-1.0, -2.3, 1.5]}]})
 # 6 - shock: Brutus staggers back into the fridge, a magnet drops (cover moment)
 B.append({"id": 6, "min": 96, "silence": ["L0.trig", "L0.trig+10"],
@@ -103,7 +106,7 @@ B.append({"id": 7, "min": 118,
            {"who": "bix", "act": "q:Sitting_Idle_Loop", "t": "B+10", "end": "b9:L0.trig-2", "hold": True},
            {"who": "bix", "act": "thumbs_up", "t": "L0.trig-8", "end": "L0.end+8", "antic": "L0.trig-5", "impact": "L0.trig", "hitstop": 2, "line": 0, "emo": "smug"}],
   "carry": [{"who": "bix", "by": "brutus", "bone": "spine_02", "t0": "B+10", "t1": "b9:L0.trig", "rel": [0.0, 0.32, 0.12], "rot": [0, 0, 0], "drop": "push+0.5,-1.0", "drop_face": "brutus"}],
-  "shots": [{"t": "B", "kind": "low", "subj": ["brutus", "bix"], "pos": "cam_floor", "lens": 28}]})
+  "shots": [{"t": "B", "kind": "low", "subj": ["brutus", "bix"], "pos": "cam_push", "lens": 24, "pin": True}]})
 # 8 - a crumpled paper slips from Bix's hoodie pocket and glides to the floor under Brutus's face (mute)
 B.append({"id": 8, "min": 80,
   "props": [{"id": "rcpt", "kind": "receipt", "spawn": "b7:B", "despawn": "b11:B", "args": {"lines": {
@@ -111,10 +114,10 @@ B.append({"id": 8, "min": 80,
                "en": ["TONY'S PIZZA", "LARGE PIZZA", "CARD: BRUTUS", "03:15", "TOTAL $11.90"]}},
              "hold": [{"who": "bix", "bone": "spine_02", "t": "b7:B+11", "off": "B+14", "rel": [0.05, -0.2, -0.15]},
                       {"who": "brutus", "bone": "hand_r", "t": "b9:B+30", "rel": [0, -0.1, 0.16], "upright": True, "euler": [90, 0, 90]}],
-             "throw": {"t": "B+14", "vel": [1.5, -0.95, 1.0], "frames": 24, "land": [0, 0, 55]}}],
+             "throw": {"t": "B+14", "vel": [1.5, -0.95, 1.0], "frames": 24, "land": [0, 0, 92]}}],
   "face": [{"who": "bix", "emo": "panic", "t": "B+24"}, {"who": "brutus", "emo": "suspicious", "t": "B+40"}],
   "sfx": [{"name": "whoosh", "t": "B+16", "gain": -8}],
-  "shots": [{"t": "B+10", "kind": "insert", "subj": ["prop:rcpt"], "pos": "cam_rcpt", "lens": 35},
+  "shots": [{"t": "B+16", "kind": "insert", "subj": ["prop:rcpt"], "pos": "cam_rcpt", "lens": 35, "pin": True},
             {"t": "B+46", "kind": "close", "subj": ["brutus"], "pos": "cam_read", "lens": 50}]})
 # 9 - Brutus reads, springs up, Bix slides off onto his backside
 B.append({"id": 9, "min": 118, "lead": 34,
@@ -122,9 +125,10 @@ B.append({"id": 9, "min": 118, "lead": 34,
   "acts": [{"who": "brutus", "act": "hold_up", "t": "B+30", "end": "L0.trig-8"},
            {"who": "brutus", "act": "angry", "t": "L0.trig-8", "end": "L0.end+12", "antic": "L0.trig-5", "impact": "L0.trig", "hitstop": 2, "line": 0, "emo": "rage", "sfx": "hit", "shake": 1.6},
            {"who": "bix", "act": "mx:flop", "t": "L0.trig", "end": "B.end", "hold": True}],
-  "cast": [{"who": "brutus", "t": "L0.trig", "at": "push+0.2,0", "face": "bix"}],
+  "cast": [{"who": "brutus", "t": "L0.trig", "at": "push+0.2,0", "face": "push+0.5,-1.0"}],
   "shots": [{"t": "B+30", "kind": "insert", "subj": ["prop:rcpt"], "az": 0, "lens": 85},
-            {"t": "L0.trig-6", "kind": "wide", "subj": ["brutus", "bix"], "az": 0}]})
+            {"t": "L0.trig-6", "kind": "wide", "subj": ["brutus", "bix"], "pos": [-1.55, -1.75, 1.8], "lens": 24, "pin": True},
+            {"t": "L0.end+6", "kind": "med", "subj": ["brutus"], "az": 0}]})
 # 10 - flashback 03:15 (washed colours): card from the sleeping Brutus's wallet, courier swap, Bix eats under a blanket, hides box B
 B.append({"id": 10, "min": 210, "grade": "flash", "temp": 4200, "lead": 40,
   "lines": [{"show": ["bix", "brutus"], "at": "B+150"}],

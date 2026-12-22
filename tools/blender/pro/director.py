@@ -602,6 +602,36 @@ for b in BEATS:
             if f > FA and not ob.get('vis_keyed'): key_vis(ob, FA, True)   # visible until its first key says otherwise
             ob['vis_keyed'] = True; key_vis(ob, f, not e['hide'])
 
+# a character tips over like a plank and stays lying on the back, face up ('falls': who, t, impact): no clip of the library
+# ends lying down. The root pitches around the soles; the lift rests the lowest block on the floor.
+for b in BEATS:
+    for e in b.get('falls', []):
+        who = e['who']; f0, fi = R(b, e['t']), R(b, e['impact'])
+        if who not in ARM or set_at(fi) != SET or not in_seg(fi): continue
+        root = ROOT[who]; act = root.animation_data.action
+        slide = (pos_at(who, fi) - pos_at(who, f0)).to_2d().length + max((L for w, a, z, L, _ in WALKS if w == who and a < fi and z > f0 + 6), default=0)
+        if slide > 0.1: raise ValueError(f'beat {b["id"]}: {who} is still walking when the fall starts at {f0}')
+        up = min([k[0] for k in TR[who] if k[3] and k[0] > fi], default=None)            # stands again at the next cut
+        for fc in chars.fcurves(act):
+            if fc.data_path == 'location' and fc.array_index == 2:
+                for k in reversed([k for k in fc.keyframe_points if k.co.x > f0 and (up is None or k.co.x < up)]): fc.keyframe_points.remove(k)
+        def tip(f, deg, z):
+            root.rotation_euler.x = math.radians(deg); root.keyframe_insert('rotation_euler', index=0, frame=f)
+            root.location.z = z; root.keyframe_insert('location', index=2, frame=f)
+        tip(f0, 0, 0); tip(fi + 6, -90, 0); sc.frame_set(fi + 6)   # measured lying at floor level; this key is rewritten below
+        dg = bpy.context.evaluated_depsgraph_get()
+        low = min((o.evaluated_get(dg).matrix_world @ Vector(c)).z for o in ARM[who].children if o.type == 'MESH' and not o.hide_render for c in o.bound_box)
+        lift = min(0.6, max(0.0, -low)); log(f'{who} lies down @{fi}: lift {lift:.2f} m')
+        ant = max(f0 + 3, fi - 9)
+        tip(f0, 0, 0); tip(ant, 7, 0.0); tip(fi - 4, -28, lift * 0.35); tip(fi, -90, lift); tip(fi + 3, -83, lift * 1.12); tip(fi + 6, -90, lift); tip(fi + 7, -90, lift)
+        if up: tip(up - 1, -90, lift); tip(up, 0, 0)
+        for fc in chars.fcurves(act):
+            if (fc.data_path, fc.array_index) not in (('rotation_euler', 0), ('location', 2)): continue
+            for k in fc.keyframe_points:
+                k.interpolation = 'CONSTANT' if up and int(round(k.co.x)) == up - 1 else k.interpolation if k.interpolation == 'CONSTANT' else 'BEZIER'
+                k.handle_left_type = k.handle_right_type = 'AUTO_CLAMPED'
+            fc.update()
+
 FLOURED = {}
 for b in BEATS:   # flour coating: every material of the character mixed toward white from frame t
     for e in b.get('flour', []):

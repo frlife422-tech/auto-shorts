@@ -6,6 +6,14 @@
  "hide_set": {
   "apartment": [
    {
+    "prefix": "ceiling_fan",
+    "near": [
+     0.3,
+     1.8
+    ],
+    "r": 0.8
+   },
+   {
     "prefix": "pizza",
     "near": [
      0.3,
@@ -86,6 +94,10 @@
     -2.35,
     1.45
    ],
+   "crt_off": [
+    -1.15,
+    1.95
+   ],
    "bix_crt": [
     -1.55,
     0.75
@@ -124,9 +136,9 @@
     -1.6
    ],
    "cam_rcpt": [
-    1.75,
-    -1.0,
-    0.85
+    2.05,
+    -1.35,
+    1.15
    ],
    "cam_read": [
     1.8,
@@ -179,6 +191,16 @@
     1.9,
     -0.1,
     0.45
+   ],
+   "cam_crt_close": [
+    -1.85,
+    0.45,
+    1.2
+   ],
+   "cam_push": [
+    1.5,
+    -1.5,
+    1.45
    ],
    "cam_door": [
     1.2,
@@ -596,7 +618,7 @@
   },
   {
    "id": 3,
-   "min": 150,
+   "min": 116,
    "temp": 7000,
    "lines": [
     {
@@ -711,6 +733,14 @@
   {
    "id": 4,
    "min": 130,
+   "cast": [
+    {
+     "who": "brutus",
+     "t": "L0.end+9",
+     "at": "crt_off",
+     "face": "crt"
+    }
+   ],
    "lines": [
     {
      "show": [
@@ -785,7 +815,9 @@
      "subj": [
       "prop:crt"
      ],
-     "az": 0
+     "pos": "cam_crt_close",
+     "lens": 24,
+     "pin": true
     }
    ],
    "set": "apartment"
@@ -808,6 +840,18 @@
      "who": "brutus",
      "at": "brutus_back",
      "face": "crt"
+    },
+    {
+     "who": "brutus",
+     "t": "B+42",
+     "at": "crt_off",
+     "face": "crt"
+    },
+    {
+     "who": "brutus",
+     "t": "L0.trig-6",
+     "at": "brutus_back",
+     "face": "bix"
     }
    ],
    "moves": [
@@ -877,7 +921,9 @@
      "subj": [
       "prop:crt"
      ],
-     "az": 0
+     "pos": "cam_crt_close",
+     "lens": 24,
+     "pin": true
     },
     {
      "t": "L0.trig-6",
@@ -1047,8 +1093,9 @@
       "brutus",
       "bix"
      ],
-     "pos": "cam_floor",
-     "lens": 28
+     "pos": "cam_push",
+     "lens": 24,
+     "pin": true
     }
    ],
    "set": "apartment"
@@ -1120,7 +1167,7 @@
       "land": [
        0,
        0,
-       55
+       92
       ]
      }
     }
@@ -1146,13 +1193,14 @@
    ],
    "shots": [
     {
-     "t": "B+10",
+     "t": "B+16",
      "kind": "insert",
      "subj": [
       "prop:rcpt"
      ],
      "pos": "cam_rcpt",
-     "lens": 35
+     "lens": 35,
+     "pin": true
     },
     {
      "t": "B+46",
@@ -1211,7 +1259,7 @@
      "who": "brutus",
      "t": "L0.trig",
      "at": "push+0.2,0",
-     "face": "bix"
+     "face": "push+0.5,-1.0"
     }
    ],
    "shots": [
@@ -1230,6 +1278,20 @@
      "subj": [
       "brutus",
       "bix"
+     ],
+     "pos": [
+      -1.55,
+      -1.75,
+      1.8
+     ],
+     "lens": 24,
+     "pin": true
+    },
+    {
+     "t": "L0.end+6",
+     "kind": "med",
+     "subj": [
+      "brutus"
      ],
      "az": 0
     }

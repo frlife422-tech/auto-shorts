@@ -252,6 +252,26 @@ def run_scene(ep, ctx, path, abort=True):
     if len(noise) < 2: r.fail('QA_05_BEZIER_AND_SHAKE', 'Camera_Shake_Empty has no active NOISE modifiers')
     roots = [o for o in bpy.data.objects if o.name.endswith('_Root')]
     r.ok('QA_05_BEZIER_AND_SHAKE', f'{sum(len(chars.fcurves(a)) for a in bpy.data.actions)} F-curves, 0 LINEAR; {len(noise)} noise channels; {nwalk} walks really travel; {len(roots)} Root_Empty')
+    # QA_08: whoever speaks is seen speaking. In shots that aim at the speaker the face must be readable (3D angle, in frame, not
+    # covered) in >= 65 % of the frames; cutaways to what the line is about may take the rest, never more than 70 % of the line.
+    import fastray
+    fastray.world(sc, rebuild=True); cuts = sorted(rig.shots, key=lambda q: q['f']); wh = set(f for a, b in rig.whips for f in range(a, b + 1)); nl = 0
+    for b in ctx['beats']:
+        for ln in b['lines']:
+            if not FA <= ln['start'] < FB or ln['who'] not in ARM: continue
+            on, why, tot = [], {}, 0
+            for f in range(ln['start'], min(ln['end'] + 1, FB), 3):
+                if f in wh: continue
+                tot += 1; act = [q for q in cuts if q['f'] <= f]
+                if not act: continue
+                sc.frame_set(f); ok_, w_ = camrig.face_seen(sc, cam, ARM[ln['who']])
+                if ln['who'] in act[-1]['aim'] or ok_:
+                    on.append(ok_)
+                    if not ok_: why[w_] = why.get(w_, 0) + 1
+            nl += 1; good = sum(on)
+            if on and good < 0.65 * len(on): r.fail('QA_08_CAMERA_LOS_AND_FLOOR', f'beat {b["id"]}: {ln["who"]} speaks {ln["start"]}-{ln["end"]} with the face readable in {good}/{len(on)} of its own shots ({why})')
+            elif tot and good < 0.3 * tot: r.fail('QA_08_CAMERA_LOS_AND_FLOOR', f'beat {b["id"]}: {ln["who"]} speaks {ln["start"]}-{ln["end"]} almost off screen ({good}/{tot})')
+    r.ok('QA_08_CAMERA_LOS_AND_FLOOR', f'{nl} lines: the speaker is seen speaking')
     # QA_08: line of sight to the focused face (whip frames excluded) and feet above the floor
     import camrig, fastray
     fastray.world(sc, rebuild=True)

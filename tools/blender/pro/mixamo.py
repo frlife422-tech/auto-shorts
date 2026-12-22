@@ -355,7 +355,7 @@ def _order(arm):
 LIB = {
     'squat': ('Air Squat', None, None, dict(in_place=True)),
     'jump': ('Jumping Up', None, None, dict(in_place=True)),
-    'flop': ('Stumble Backwards', None, None, dict(travel=0.25)),   # faints backwards: lands on the back, face up
+    'flop': ('Stumble Backwards', None, None, dict(travel=0.25)),   # stumbles, drops on the backside and gets up again (to lie down use the beat's 'falls')
     'faceplant': ('Fall Flat', None, None, dict(travel=0.35)),
     'trip': ('Tripping', None, None, dict(travel=0.6)),
     'stumble_back': ('Stumble Backwards', None, None, dict(travel=0.6)),

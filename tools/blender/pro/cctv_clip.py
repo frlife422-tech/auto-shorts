@@ -15,10 +15,10 @@ txt = lambda t, x, y, s, extra='': (f"drawtext=fontfile={FONT}:text='{t}':x={x}:
                                     f"borderw=2:bordercolor=black@0.6{extra}")
 vf = ','.join([
     'format=yuv444p', 'hue=s=0',                               # black and white (chroma neutral)
-    'eq=contrast=1.35:brightness=0.04:gamma=1.1',
+    'eq=contrast=1.35:brightness=0.08:gamma=1.75',
     'noise=c0s=26:c0f=t+u',                                    # temporal grain on luma
     "geq=lum='lum(X,Y)*(0.80+0.20*mod(Y,3)/2)':cb=128:cr=128",   # scanlines
-    'vignette=PI/3.6',
+    'vignette=PI/5',
     txt('CAM 02', 22, 18, 26),
     txt('03\\:07\\:%{eif\\:12+t*1\\:d\\:2}', 'w-tw-22', 18, 30),   # 03:07:12 -> seconds tick
     txt('REC', 22, 'h-48', 26, ":enable='lt(mod(t,1),0.6)'"),

@@ -190,6 +190,22 @@ def eyes_clear(scene, cam_pos, face, ignore=(), half=0.11):
     return los(scene, cam_pos, Vector(face) + r, ignore)[0] and los(scene, cam_pos, Vector(face) - r, ignore)[0]
 
 
+def face_seen(scene, cam, arm, min_cos=0.2):
+    """(ok, why) for the current frame: is the face of `arm` really readable from the camera? Full 3D angle (a lying character
+    filmed from above the crown fails), inside the frame, and at least one eye side unobstructed plus the centre."""
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    pb = arm.pose.bones['Head']; R = arm.matrix_world.to_3x3() @ pb.matrix.to_3x3() @ pb.bone.matrix_local.to_3x3().inverted()
+    n = (R @ Vector((0, -1, 0))).normalized(); up = (R @ Vector((0, 0, 1))).normalized(); rt = n.cross(up).normalized()
+    h = arm.matrix_world @ pb.head; t = arm.matrix_world @ pb.tail; k = arm.matrix_world.to_scale().z
+    pf = (h + t) * 0.5 + n * 0.3 * k; C = cam.matrix_world.translation; v = (C - pf).normalized()
+    if v.dot(n) < min_cos: return False, 'turned away'
+    q = w2c(scene, cam, pf)
+    if not (0.03 < q.x < 0.97 and 0.03 < q.y < 0.97 and q.z > 0): return False, 'out of frame'
+    ig = {o.name for o in arm.children_recursive} | {arm.name}; bad = [los(scene, C, pf + rt * d * k, ig) for d in (-0.13, 0.0, 0.13)]
+    if sum(not b[0] for b in bad) >= 2: return False, 'behind ' + next(b[1] for b in bad if not b[0])
+    return True, None
+
+
 def los(scene, cam_pos, target, ignore=()):
     """True when nothing but `ignore` objects stands between the camera and the target point."""
     import fastray

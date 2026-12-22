@@ -49,7 +49,7 @@ for i, st, a, b in SEGS:
             if sg != i: continue
             mp4 = os.path.join(SRC, name + '.mp4')
             if not os.path.exists(mp4): raise FileNotFoundError(mp4)
-            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mp4, '-start_number', str(r0 or a), os.path.join(d, 'f_%04d.png')], check=True)
+            subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', mp4, '-start_number', str(r0 or a), os.path.join(d, 'f_%04d.png')], check=True)
         if not os.path.exists(os.path.join(d, 'manifest.json')):
             log(f'build + QA segment {i} ({st}, frames {a}-{b - 1})')
             r = subprocess.run([sys.executable, os.path.join(HERE, 'director.py')], env=dict(os.environ, SEG=str(i), OUT=d, QA='only'),
@@ -122,22 +122,37 @@ for i in range(len(CAPS) - 1): CAPS[i]['f1'] = min(CAPS[i]['f1'], CAPS[i + 1]['f
 def font(sz): return ImageFont.truetype(FONT, sz)
 
 
+SAFE = 0.88   # text never uses more than this share of the frame width (stroke included)
+
+
 def draw_caption(im, cap):
-    d = ImageDraw.Draw(im); W, H = im.size; F = font(int(W * 0.085)); sp = int(W * 0.02)
+    """One line when it fits, two balanced lines when it does not, smaller type only as the last resort (a single long word)."""
+    d = ImageDraw.Draw(im); W, H = im.size; sp = int(W * 0.02); sw = int(W * 0.011); sz = int(W * 0.085)
     parts = [(t.upper(), hot) for t, hot in cap['words']]
-    widths = [d.textlength(t, font=F) for t, _ in parts]; tw = sum(widths) + sp * (len(parts) - 1)
-    x = (W - tw) / 2; y = int(H * 0.66)
-    for (t, hot), w in zip(parts, widths):
-        d.text((x, y), t, font=F, fill=(255, 214, 0) if hot else (255, 255, 255), stroke_width=int(W * 0.011), stroke_fill=(0, 0, 0))
-        x += w + sp
+    def width(ps, F): return sum(d.textlength(t, font=F) for t, _ in ps) + sp * (len(ps) - 1) + 2 * sw
+    F = font(sz); rows = [parts]
+    if width(parts, F) > W * SAFE and len(parts) > 1:
+        k = min(range(1, len(parts)), key=lambda i: max(width(parts[:i], F), width(parts[i:], F))); rows = [parts[:k], parts[k:]]
+    while max(width(q, F) for q in rows) > W * SAFE: sz -= 1; F = font(sz)
+    y = int(H * 0.66) - (len(rows) - 1) * int(sz * 1.12)
+    for q in rows:
+        x = (W - width(q, F)) / 2 + sw
+        for t, hot in q:
+            d.text((x, y), t, font=F, fill=(255, 214, 0) if hot else (255, 255, 255), stroke_width=sw, stroke_fill=(0, 0, 0))
+            x += d.textlength(t, font=F) + sp
+        y += int(sz * 1.12)
 
 
 def draw_card(im, text, age, dur):
     W, H = im.size; a = min(1.0, age / 4, (dur - age) / 4)
-    ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov); F = font(int(W * 0.075))
-    tw = d.textlength(text, font=F); bw, bh = tw + W * 0.08, W * 0.14; x0, y0 = (W - bw) / 2, H * 0.14
+    ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov); sz = int(W * 0.075); F = font(sz); rows = [text]
+    if d.textlength(text, font=F) > W * (SAFE - 0.08):   # break at the sentence end, else at the most balanced space
+        cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in '?!.' and text[i + 1] == ' '] or [i for i, c in enumerate(text) if c == ' ']
+        if cuts: k = min(cuts, key=lambda i: abs(len(text) / 2 - i)); rows = [text[:k].strip(), text[k:].strip()]
+    while max(d.textlength(t, font=F) for t in rows) > W * (SAFE - 0.08): sz -= 1; F = font(sz)
+    lh = sz * 1.25; tw = max(d.textlength(t, font=F) for t in rows); bw, bh = tw + W * 0.08, lh * len(rows) + W * 0.045; x0, y0 = (W - bw) / 2, H * 0.14
     d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), radius=int(W * 0.03), fill=(10, 10, 12, int(215 * a)))
-    d.text(((W - tw) / 2, y0 + bh * 0.18), text, font=F, fill=(255, 255, 255, int(255 * a)))
+    for i, t in enumerate(rows): d.text(((W - d.textlength(t, font=F)) / 2, y0 + W * 0.018 + lh * i), t, font=F, fill=(255, 255, 255, int(255 * a)))
     return Image.alpha_composite(im.convert('RGBA'), ov).convert('RGB')
 
 
@@ -179,8 +194,14 @@ for n, f in enumerate(EDIT):
 # ------------------------------------------------------------------ 3. audio (story time, then the hit-stop silences)
 def decode(path):
     if not os.path.exists(path): raise FileNotFoundError(path)
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    raw = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).copy()
+
+
+def box(x, k):
+    """Centred moving average, same as np.convolve(x, ones(k)/k, 'same') but O(n) (convolve stalled for minutes under load)."""
+    c = np.concatenate([[0.0], np.cumsum(x, dtype=np.float64)]); i = np.arange(len(x)) + (k - 1) // 2 + 1
+    return (c[np.minimum(i, len(x))] - c[np.maximum(i - k, 0)]) / k
 
 
 N = (ep['frames'] + 2) * SPF
@@ -196,23 +217,44 @@ mus = np.zeros(N, np.float32)
 if ep.get('music'):
     m = decode(os.path.join(ROOT, 'assets', 'music', ep['music'])); reps = int(math.ceil(N / len(m)))
     mus = np.tile(m, reps)[:N] * 10 ** (-17 / 20)
-    k = int(0.25 * SR); env = np.convolve(talk, np.ones(k) / k, mode='same')        # 250 ms smoothing
+    k = int(0.25 * SR); env = box(talk, k)        # 250 ms smoothing
     duck = 10 ** (-13 * np.clip(env * 1.6, 0, 1) / 20)
     sil = np.ones(N, np.float32)
     for f in SIL: sil[(f - 1) * SPF:f * SPF] = 0
-    sil = np.convolve(sil, np.ones(int(0.04 * SR)) / int(0.04 * SR), mode='same')  # 40 ms fades, no clicks
+    sil = box(sil, int(0.04 * SR))  # 40 ms fades, no clicks
     mus *= duck * sil
-mix = voice + fx * 0.8 + mus
+
+
+def ambience(kind, n, seed):
+    """Room tone made here (no licence needed): soft low noise; a street adds slow traffic swells, an interior a faint fridge hum."""
+    g = np.random.default_rng(seed); fr = np.fft.rfftfreq(n, 1 / SR); lo, hi = ((60, 900) if kind == 'street' else (50, 420))
+    sh = 1 / np.maximum(fr, lo) * 1 / (1 + (fr / hi) ** 4) * (fr > 25)
+    x = np.fft.irfft(np.fft.rfft(g.standard_normal(n)) * sh, n); x /= x.std(); t = np.arange(n) / SR
+    if kind == 'street': x *= 0.75 + 0.35 * np.sin(math.tau * t / 7.3) * np.sin(math.tau * t / 11.9 + 1)
+    else: x = x * 0.8 + 0.35 * np.sin(math.tau * 120 * t) + 0.15 * np.sin(math.tau * 240 * t)
+    return x
+
+
+AMB_DB = -41; amb = np.zeros(N, np.float64)   # bed level; +9 dB where the music is silenced, so a "silence" beat still sounds alive
+for i, (_, st, a_, b_) in enumerate(SEGS):
+    s0, s1 = (a_ - 1) * SPF, min(N, (b_ - 1) * SPF); x = ambience(st, s1 - s0, 100 + i); k = int(0.05 * SR)
+    x[:k] *= np.linspace(0, 1, k); x[-k:] *= np.linspace(1, 0, k); amb[s0:s1] = x
+up = np.zeros(N)
+for f in SIL: up[(f - 1) * SPF:f * SPF] = 1
+amb *= 10 ** ((AMB_DB + 9 * box(up, int(0.15 * SR))) / 20)
+mix = voice + fx * 0.8 + mus + amb
 out = []; prev = 0
-for h, k in sorted(HS.items()):   # insert k frames of silence at each hit-stop story frame (after the impact frame)
-    cut = h * SPF; out.append(mix[prev:cut]); out.append(np.zeros(k * SPF, np.float32)); prev = cut
+for h, k in sorted(HS.items()):   # insert k frames of room tone at each hit-stop story frame (after the impact frame)
+    cut = h * SPF; out.append(mix[prev:cut]); out.append(amb[cut:cut + k * SPF]); prev = cut
 out.append(mix[prev:]); mix = np.concatenate(out)[:len(EDIT) * SPF]
 mix = mix / max(1e-6, np.abs(mix).max()) * 0.89
+quiet = np.array([np.sqrt((mix[i:i + SR // 2] ** 2).mean()) for i in range(0, len(mix) - SR // 2, SR // 4)])
+if (quiet < 1e-3).any(): raise SystemExit(f'digital silence at {np.flatnonzero(quiet < 1e-3)[0] / 4:.1f} s of the edit')
 wav = os.path.join(OUT, 'mix.f32'); mix.astype(np.float32).tofile(wav)
 
 # ------------------------------------------------------------------ 4. mux
 mp4 = os.path.join(OUT, f'{EP}_{LANG}_playblast.mp4')
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(EDIR, 'e_%05d.png'),
+subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(EDIR, 'e_%05d.png'),
                 '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', wav, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11',
                 '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k',
                 '-ar', '48000', '-shortest', '-movflags', '+faststart', mp4], check=True)

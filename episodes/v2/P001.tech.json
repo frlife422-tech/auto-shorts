@@ -2110,12 +2110,72 @@
    ],
    "sfx": [
     {
+     "name": "gulp",
+     "t": "B+9",
+     "gain": -2
+    },
+    {
+     "name": "pat",
+     "t": "B+25",
+     "gain": -7
+    },
+    {
+     "name": "pat",
+     "t": "B+32",
+     "gain": -7
+    },
+    {
+     "name": "pat",
+     "t": "B+39",
+     "gain": -7
+    },
+    {
+     "name": "pat",
+     "t": "B+46",
+     "gain": -7
+    },
+    {
+     "name": "pat",
+     "t": "B+53",
+     "gain": -7
+    },
+    {
+     "name": "whoosh",
+     "t": "B+55",
+     "gain": -8
+    },
+    {
+     "name": "pat",
+     "t": "B+62",
+     "gain": -6
+    },
+    {
+     "name": "pat",
+     "t": "B+71",
+     "gain": -6
+    },
+    {
+     "name": "pat",
+     "t": "B+80",
+     "gain": -6
+    },
+    {
+     "name": "pat",
+     "t": "B+89",
+     "gain": -6
+    },
+    {
      "name": "thud",
      "t": "B+100"
     },
     {
+     "name": "whoosh",
+     "t": "B+104",
+     "gain": -4
+    },
+    {
      "name": "pop",
-     "t": "B+104"
+     "t": "B+106"
     }
    ]
   },
