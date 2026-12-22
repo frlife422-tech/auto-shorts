@@ -30,7 +30,14 @@ SPEC = {
     'brutus': dict(legLen=0.62, torsoH=0.82, torsoW=1.18, torsoD=0.62, head=0.4, armLen=0.95, armW=0.34, legW=0.34,
                    skin=0xe8b48c, shirt=0xd8322f, shirt2=0xb52825, pants=0x1f1f24, shoes=0xf4f4f4, sole=0xd8322f, hair=0xe3c46a),
 }
+SCALE = {'bix': 0.78, 'brutus': 1.13}   # Brutus stands 1.8x Bix (1.27 m and 2.29 m); the numbers above stay the original design
+for _w, _k in SCALE.items(): SPEC[_w].update({k: v * _k for k, v in SPEC[_w].items() if isinstance(v, float)})
 SHOE_H = 0.1
+
+
+def unit(who):
+    """Metres per design unit for this character's details (hair, cuffs, hands)."""
+    return K * SCALE.get(who.split('.')[0], 1.0)
 
 
 # ------------------------------------------------------------------ materials
@@ -151,7 +158,7 @@ def relayout(arm, s):
 
 # ------------------------------------------------------------------ characters
 def build(who, x=0.0, face_dir=None):
-    s = SPEC[who]
+    s = SPEC[who]; K = unit(who)
     objs = chars.import_gltf(chars.BODY)
     arm = next(o for o in objs if o.type == 'ARMATURE')
     for o in objs:
@@ -160,7 +167,7 @@ def build(who, x=0.0, face_dir=None):
     arm.data.display_type = 'STICK'
     g = relayout(arm, s); arm['blocky'] = True
     L, TH, TW, AL, AW, LW, HS, top = (g[k] for k in ('L', 'TH', 'TW', 'AL', 'AW', 'LW', 'HS', 'top'))
-    TD = s['torsoD'] * K
+    TD = s['torsoD'] * globals()['K']
     skin = skin_mat(who, s['skin'])
     img = bpy.data.images.new(who + '_face', 8, 8, alpha=True)   # replaced by face_track(); blank until then
     img.pixels[:] = [0.0] * (8 * 8 * 4)

@@ -13,7 +13,7 @@
 """
 import math, random
 from .kit import *
-from . import kit, buildings as B, furniture as F, landmarks as LM, nature as NA, vehicles as V
+from . import kit, buildings as B, furniture as F, landmarks as LM, nature as NA, people as P, vehicles as V
 
 Z = 0.155                      # top of the pavements
 PLAZA = (0.0, -28.0)
@@ -138,7 +138,7 @@ def plaza():
                     x, y = 4.2 + i, 4.2 + j
                     if x < 19.6 and y < 17.6 and math.hypot(x, y) > 12.9: cells.append((cx + sx * x, cy + sy * y))
     b.done(); gz = (cx + 14.2, cy - 12.2); cells = [c for c in cells if math.hypot(c[0] - gz[0], c[1] - gz[1]) > 3.4]; NA.grass(cells, z + 0.1, rnd)
-    F.fountain((cx, cy, z)); F.gazebo((*gz, z + 0.08)); F.clockpost((cx - 0, cy + 15.6, z), 0)
+    F.fountain((cx, cy, z)); F.gazebo((*gz, z + 0.08)); F.clockpost((22.4, -8.4, z), 25)
     h = Batch('hedges')
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -176,6 +176,7 @@ def avenue():
             xx = x + 7
             if (s > 0 and abs(abs(xx) - 60) < 7) or (s < 0 and abs(abs(xx) - 28) < 7) or (s > 0 and 24 < xx < 32): continue
             if s < 0 and abs(xx) < 24: continue
+            if s > 0 and xx == -7: continue                     # keep Tony's front open
             F.treepit((xx, s * 7.1, z), kinds[k % 4], 0.98, rnd); k += 1
     for x, s, st, a, n in ((-54.6, 1, 'g', 0, 'MAPLE ST'), (54.6, -1, 'g', 180, 'ELM ST'), (-22.7, -1, 'r', 180, 'PLAZA ST'), (33.3, -1, 'g', 180, 'PLAZA ST'), (-65.4, -1, 'g', 180, None), (65.4, 1, 'r', 0, 'ELM ST'), (-33.3, 1, 'r', 0, 'MAIN AVE'), (22.7, 1, 'g', 0, 'MAIN AVE')): F.traffic((x, s * 6.6, z), a, st, n)
     for x, s in ((-50, 1), (-26, 1), (-19, 1), (-8, 1), (8.4, 1), (14, 1), (34, 1), (48, 1), (-40, -1), (-52, -1), (40, -1), (52, -1), (68, -1)):
@@ -251,7 +252,7 @@ def traffic(rnd=None):
         for s in (-1, 1):
             x = a + 1.0
             while x < c - 5.2:
-                xc = x + 2.8; free = (s < 0 and abs(xc - 8) < 7) or (s > 0 and abs(xc + 36.5) < 5) or abs(xc) < 2.6 or rnd.random() < 0.3
+                xc = x + 2.8; free = (s < 0 and abs(xc - 8) < 7) or (s > 0 and abs(xc + 36.5) < 5) or abs(xc) < 2.6 or (s > 0 and -12.5 < xc < -2) or rnd.random() < 0.3
                 if not free: V.car(ks[k % 6], pal[(k * 3) % 11], (xc + rnd.uniform(-0.15, 0.15), s * 4.78, 0), 180 if s > 0 else 0, seed=k, lights=False)
                 k += 1; x += 5.6
     V.car('van', 0xf4f1ea, (-16.8, 4.75, 0), 180, seed=60, lights=False, label=("TONY'S", 0xb3201f))
@@ -261,6 +262,6 @@ def traffic(rnd=None):
 
 def build(part=None):
     B.MATS.clear(); F.SRC.clear(); V.SRC.clear(); NA.SRC.clear(); kit.COL.clear(); import time
-    for f in (ground, shops, houses, plaza, avenue, park, horizon, traffic):
+    for f in (P.crowd, ground, shops, houses, plaza, avenue, park, horizon, traffic):     # people first: every part refreshes the scene, cheap only while it is empty
         if part and f.__name__ not in part: continue
         t = time.time(); f(); print(f'{f.__name__:10s} {time.time() - t:5.1f}s', flush=True)

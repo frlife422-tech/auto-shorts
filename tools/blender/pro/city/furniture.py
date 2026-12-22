@@ -68,7 +68,7 @@ def bench(loc, rz):
         for i in range(4): b.box((0, 0.27 + 0.035 * i, 0.6 + 0.11 * i), (1.8, 0.035, 0.09), m['wood'], 0.01, R=rotx(-0.3))
         for x in (-0.8, 0, 0.8): b.box((x, 0.0, 0.42), (0.06, 0.52, 0.05), m['green'], 0.01); b.bar((x, -0.2, 0.42), (x, -0.24, 0), 0.025, m['green'], 8); b.bar((x, 0.2, 0.42), (x, 0.26, 0), 0.025, m['green'], 8); b.bar((x, 0.23, 0.44), (x, 0.42, 1.02), 0.022, m['green'], 8)
         for x in (-0.86, 0.86): b.pipe([(x, -0.22, 0.44), (x, -0.24, 0.68), (x, 0.05, 0.72), (x, 0.3, 0.68)], 0.02, m['green'], 8)
-    return inst(once('bench', f), loc, rz, 1, 'street')
+    return inst(once('bench', f), loc, rz, (1, 1, 0.82), 'street')
 
 
 def bin_(loc, rz=0, lid='green'):
@@ -150,11 +150,11 @@ def cafe(loc, rz, col=(0xe63946, 0xfff4e3), umbrella=True):
     m = mt()
 
     def f(b):
-        b.cyl((0, 0, 0.74), 0.4, 0.035, m['white'], 26); b.bar((0, 0, 0), (0, 0, 0.74), 0.03, m['dark'], 8); b.cyl((0, 0, 0.02), 0.22, 0.03, m['dark'], 18)
+        b.cyl((0, 0, 0.68), 0.4, 0.035, m['white'], 26); b.bar((0, 0, 0), (0, 0, 0.68), 0.03, m['dark'], 8); b.cyl((0, 0, 0.02), 0.22, 0.03, m['dark'], 18)
         for s in (-1, 1):
-            x = s * 0.72; b.cyl((x, 0, 0.45), 0.21, 0.035, m['wood'], 20); [b.bar((x + dx * 0.15, dy * 0.15, 0.44), (x + dx * 0.2, dy * 0.2, 0), 0.013, m['dark'], 6) for dx in (-1, 1) for dy in (-1, 1)]
-            P = [(x + s * 0.18 * math.cos(t) * 1.0, 0.2 * math.sin(t), 0.45 + 0.45 * math.cos(t) ** 0.4 if math.cos(t) > 0 else 0.45) for t in [(-0.5 + k / 10) * math.pi for k in range(11)]]; b.pipe(P, 0.014, m['dark'], 6); b.bar((x + s * 0.2, 0, 0.9), (x + s * 0.2, 0, 0.46), 0.012, m['dark'], 5)
-        b.cyl((0.16, 0.12, 0.8), 0.04, 0.08, m['white'], 12); b.cyl((-0.15, -0.1, 0.8), 0.04, 0.08, m['white'], 12); b.cyl((-0.12, 0.17, 0.765), 0.1, 0.015, m['white'], 16); b.box((-0.12, 0.17, 0.8), (0.1, 0.07, 0.05), m['yellow'], 0.01)
+            x = s * 0.95; b.cyl((x, 0, 0.38), 0.21, 0.035, m['wood'], 20); [b.bar((x + dx * 0.15, dy * 0.15, 0.37), (x + dx * 0.2, dy * 0.2, 0), 0.013, m['dark'], 6) for dx in (-1, 1) for dy in (-1, 1)]
+            P = [(x + s * 0.18 * math.cos(t) * 1.0, 0.2 * math.sin(t), 0.38 + 0.45 * math.cos(t) ** 0.4 if math.cos(t) > 0 else 0.38) for t in [(-0.5 + k / 10) * math.pi for k in range(11)]]; b.pipe(P, 0.014, m['dark'], 6); b.bar((x + s * 0.2, 0, 0.83), (x + s * 0.2, 0, 0.39), 0.012, m['dark'], 5)
+        b.cyl((0.16, 0.12, 0.74), 0.04, 0.08, m['white'], 12); b.cyl((-0.15, -0.1, 0.74), 0.04, 0.08, m['white'], 12); b.cyl((-0.12, 0.17, 0.705), 0.1, 0.015, m['white'], 16); b.box((-0.12, 0.17, 0.74), (0.1, 0.07, 0.05), m['yellow'], 0.01)
         if umbrella:
             b.bar((0, 0, 0.7), (0, 0, 2.55), 0.022, m['wood'], 8); m1, m2 = plain('um_%06x' % col[0], col[0], 0.85, bump=0.3, bscale=300), plain('um_%06x' % col[1], col[1], 0.85, bump=0.3, bscale=300); n = 8
             for i in range(n):
@@ -191,8 +191,8 @@ def foodcart(loc, rz):
     [b.box((-0.45 + 0.42 * i, 0.05, 1.13), (0.36, 0.5, 0.1), m['steel'], 0.02) for i in range(3)]; bun = plain('bun', 0xd9964f, 0.6); sau = plain('sausage', 0xb5402a, 0.35, coat=0.4)
     for i in range(4): b.bar((-0.5 + 0.13 * i, -0.28, 1.14), (-0.5 + 0.13 * i, -0.06, 1.14), 0.04, bun, 8); b.bar((-0.5 + 0.13 * i, -0.3, 1.18), (-0.5 + 0.13 * i, -0.04, 1.18), 0.022, sau, 8)
     for x, c in ((0.5, 'red'), (0.62, 'yellow')): b.cyl((x, -0.3, 1.18), 0.035, 0.18, m[c], 10); b.lathe((x, -0.3, 1.27), [(0.03, 0), (0.006, 0.07)], m[c], 8)
-    b.bar((0.2, 0.2, 1.05), (0.2, 0.2, 2.6), 0.025, m['steel'], 8); n = 8
-    for i in range(n): a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n; mm = r1 if i % 2 else r2; p0, p1 = (0.2 + 1.25 * math.cos(a0), 0.2 + 1.25 * math.sin(a0), 2.1), (0.2 + 1.25 * math.cos(a1), 0.2 + 1.25 * math.sin(a1), 2.1); b.tri([p0, p1, (0.2, 0.2, 2.65)], mm); b.tri([p1, p0, (0.2, 0.2, 2.64)], mm); b.quad([(p0[0], p0[1], 1.95), (p1[0], p1[1], 1.95), p1, p0], mm)
+    b.bar((0.2, 0.2, 1.05), (0.2, 0.2, 2.82), 0.025, m['steel'], 8); n = 8
+    for i in range(n): a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n; mm = r1 if i % 2 else r2; p0, p1 = (0.2 + 1.25 * math.cos(a0), 0.2 + 1.25 * math.sin(a0), 2.32), (0.2 + 1.25 * math.cos(a1), 0.2 + 1.25 * math.sin(a1), 2.32); b.tri([p0, p1, (0.2, 0.2, 2.87)], mm); b.tri([p1, p0, (0.2, 0.2, 2.86)], mm); b.quad([(p0[0], p0[1], 2.17), (p1[0], p1[1], 2.17), p1, p0], mm)
     o = b.done(loc, rz, coll='street'); a = math.radians(rz); text('HOT DOGS', (loc[0] + 0.46 * math.sin(a), loc[1] - 0.46 * math.cos(a), loc[2] + 0.75), 0.2, plain('f_yellow', 0xf5b81c, 0.4), rz, 0.006, c='street'); return o
 
 

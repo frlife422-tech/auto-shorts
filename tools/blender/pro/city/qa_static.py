@@ -1,0 +1,32 @@
+"""Nothing goes through anything: exact mesh overlap of every person and vehicle against everything near it.
+python3 -m city.qa_static <file.blend>"""
+import sys, os
+import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+import numpy as np
+SKIP = ('roads', 'blocks', 'lots', 'markings', 'drains', 'plaza_floor', 'park', 'hills', 'skyline', 'litter', 'grass', 'treepit', 'rain', 'water_manhole')
+
+
+def main(path):
+    bpy.ops.wm.open_mainfile(filepath=path); dg = bpy.context.evaluated_depsgraph_get(); items = []; root = lambda o: root(o.parent) if o.parent else o
+    for o in bpy.data.objects:
+        if o.type != 'MESH' or o.name.startswith(SKIP) or not o.users_collection: continue
+        B = [o.matrix_world @ Vector(c) for c in o.bound_box]; items.append((o, np.min(B, 0), np.max(B, 0), root(o)))
+    act = [i for i in items if i[3].get('person') or 'r' in i[3].keys()]; lo = np.array([i[1] for i in items]); hi = np.array([i[2] for i in items]); T = {}; bad = {}
+
+    def tree(o):
+        if o.name not in T: T[o.name] = BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) if len(o.data.polygons) else None
+        return T[o.name]
+    for o, a, b, r in act:
+        for k in np.where(((lo < b) & (hi > a)).all(1))[0]:
+            q = items[k]
+            if q[3] == r: continue
+            t, u = tree(o), tree(q[0])
+            if t and u and (n := len(t.overlap(u))): key = tuple(sorted((r.name, q[3].name))); bad.setdefault(key, []).append((o.name, q[0].name, n))
+    print('checked', len({i[3].name for i in act}), 'people and vehicles against', len(items), 'objects')
+    for k, v in sorted(bad.items()): print('CROSS', k, v[:3])
+    print('PASS' if not bad else f'FAIL {len(bad)}'); return bad
+
+
+if __name__ == '__main__': sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); main(sys.argv[1])

@@ -37,6 +37,8 @@ def townhall(loc, rz):
         for f in range(2): B.facade(b, d, ln, 1, st, rnd, sty, z0=z0 + 4.1 * f, litp=0.6, step=3.2, detail=a != 180); b.bz(0, ln, 0, B.T, z0 + 4.1 * f + B.FH, z0 + 4.1 * (f + 1), st, 0)
         b.bz(0, ln, 0, B.T, H - 0.05, H + 0.9, st, 0); b.box((ln / 2, -0.12, H + 0.3), (ln, 0.4, 0.22), tr); b.at()
     b.bz(0.1, w - 0.1, 0.1, dep - 0.1, H + 0.1, H + 0.25, d['roof'], 0); b.bz(2.4, w - 2.4, 2.4, dep - 2.4, 0, H + 0.1, d['black'], 0); b.bz(0, w, -0.05, dep, H + 0.88, H + 1.0, tr, 0.02)
+    sl = plain('c_slate', 0x4f7f7c, 0.6, bump=0.4, bscale=5, vary=0.12); e, zr = 1.0, H + 0.5; P = [(e, e, zr), (w - e, e, zr), (w - e, dep - e, zr), (e, dep - e, zr)]; r0, r1 = (dep / 2, dep / 2, zr + 2.4), (w - dep / 2, dep / 2, zr + 2.4)     # hipped roof
+    b.quad([P[0], P[1], r1, r0], sl); b.quad([P[2], P[3], r0, r1], sl); b.tri([P[1], P[2], r1], sl); b.tri([P[3], P[0], r0], sl); b.bar(r0, r1, 0.12, tr, 8); [b.bar(p, r0 if p[0] < w / 2 else r1, 0.09, tr, 6) for p in P]
     # clock tower
     cx, cy = w / 2, 4.6; t = 2.3; zt = H + 0.2; b.bz(cx - t, cx + t, cy - t, cy + t, zt, zt + 5.0, st, 0); [b.box((cx + sx * t, cy + sy * t, zt + 2.5), (0.5, 0.5, 5.0), tr, 0.03) for sx in (-1, 1) for sy in (-1, 1)]; b.box((cx, cy, zt + 5.05), (2 * t + 0.9, 2 * t + 0.9, 0.3), tr); b.box((cx, cy, zt + 0.2), (2 * t + 0.6, 2 * t + 0.6, 0.4), tr)
     for a in range(4):

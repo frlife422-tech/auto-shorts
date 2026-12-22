@@ -370,7 +370,7 @@ def pane(name='glass', tint=(0.9, 0.96, 1.0), dark=0.12):
 def text(body, loc, size, m, rz=0.0, extrude=0.02, align='CENTER', rx=90.0, c=None, bevel=0.0):
     cu = bpy.data.curves.new('sign_' + body[:12], 'FONT'); cu.body = body; cu.size = size; cu.extrude = extrude; cu.align_x = align; cu.align_y = 'CENTER'
     f = os.path.join(os.path.dirname(sets.TEXDIR), '..', 'fonts', 'InterDisplay-Black.otf'); cu.font = bpy.data.fonts.load(os.path.abspath(f), check_existing=True)
-    cu.bevel_depth = bevel; cu.resolution_u = 4
+    cu.bevel_depth = bevel; cu.resolution_u = 4; cu.space_character = 1.09
     o = bpy.data.objects.new(cu.name, cu); put(o, c); o.location = loc; o.rotation_euler = (math.radians(rx), 0, math.radians(rz)); cu.materials.append(m); return o
 
 

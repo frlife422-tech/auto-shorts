@@ -100,7 +100,7 @@ def on_hand(ob, arm, side='r', offset=(0, 0, 0), grip=True):
     """Rigidly attach `ob` (modelled around the origin) to the hand, at `offset` from the hand block centre
     (rest pose, armature space)."""
     sg = 1 if side == 'l' else -1
-    c = arm.data.bones['hand_' + side].head_local + Vector((sg * 0.07 * blocky.K, 0, 0)) + Vector(offset)
+    c = arm.data.bones['hand_' + side].head_local + Vector((sg * 0.07 * blocky.unit(arm.name), 0, 0)) + Vector(offset)
     ad = arm.animation_data_create(); keep = ad.action; ad.action = None   # parent against the rest pose
     muted = [t.mute for t in ad.nla_tracks]
     for t in ad.nla_tracks: t.mute = True   # the NLA would pose the hand: the offset must be taken in the rest pose
@@ -235,7 +235,7 @@ def seat2(ob, arm, press=0.004):
 def hand_center(arm, side):
     """Armature-space centre of the posed hand block (call with the pose applied)."""
     pb = arm.pose.bones['hand_' + side]
-    return (pb.matrix @ Vector((0, 0.07 * blocky.K, 0, 1))).to_3d()
+    return (pb.matrix @ Vector((0, 0.07 * blocky.unit(arm.name), 0, 1))).to_3d()
 
 
 def attach_posed(ob, arm, bone, act, loc, normal, up=(0, 0, 1), grip=True):
