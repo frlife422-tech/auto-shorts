@@ -180,6 +180,7 @@ for n, f in enumerate(EDIT):
     if f in WHIP:   # post motion blur: neighbour mix + horizontal smear
         nb = [load(x) for x in (f - 1, f + 1) if x in SET_SEG and SET_SEG[x] == SET_SEG[f]]
         a = (a * 2 + sum(nb)) / (2 + len(nb)); a = smear(a, 28)
+    a = np.clip(a / 0.74, 0, 1) ** 0.92          # levels: the viewport's white tops out near 0.7, which reads as mud
     a = a * gains(temp_of(f))
     if BY_F.get(f, {}).get('grade') == 'flash':   # washed-out flashback
         g = a.mean(axis=2, keepdims=True); a = (a * 0.45 + g * 0.55) * 0.85 + 0.12
