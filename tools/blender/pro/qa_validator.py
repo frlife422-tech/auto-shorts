@@ -62,7 +62,21 @@ def run_static(ep, path=None, abort=True):
             for s in ln.get('show', []):
                 n += 1
                 if s not in have: r.fail('QA_02_MATERIALIZATION', f'beat {b["id"]} line {li} mentions "{s}" but nothing builds it')
-    r.ok('QA_02_MATERIALIZATION', f'{n} mentioned entities all built')
+    # every named position exists on the beat's set (a typo would only blow up minutes into the scene build)
+    marks = ep.get('marks', {}); names = {e['who'] for b in B for e in b.get('cast', [])}; npos = 0
+    for b in B:
+        sets_ = [b['set']] if isinstance(b.get('set'), str) else [q[0] for q in b.get('sets') or b.get('set') or []]
+        known = names | {m for q in sets_ for m in marks.get(q, {})}
+        for kind in ('cast', 'moves', 'turns', 'shots'):
+            for e in b.get(kind, []) or []:
+                to = e.get('to'); vals = [e.get('at'), e.get('from'), e.get('pos'), e.get('face')] + (to if isinstance(to, list) and to and not isinstance(to[0], (int, float)) else [to])
+                for v in vals:
+                    if not isinstance(v, str): continue
+                    npos += 1; base, _, off = v.partition('+')
+                    try: good = base in known and all(abs(float(q)) < 99 for q in off.split(',') if off)
+                    except ValueError: good = False
+                    if not good: r.fail('QA_02_MATERIALIZATION', f'beat {b["id"]} {kind}: unknown position "{v}"')
+    r.ok('QA_02_MATERIALIZATION', f'{n} mentioned entities all built, {npos} named positions exist')
     # QA_03: prop lifecycle
     k = 0
     for b in B:

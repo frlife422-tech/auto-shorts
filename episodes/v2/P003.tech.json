@@ -484,7 +484,7 @@
     },
     {
      "who": "brutus",
-     "at": "shake+0.85,0",
+     "at": "shake+0.97,0",
      "face": -50
     }
    ],
@@ -879,7 +879,7 @@
    "cast": [
     {
      "who": "bix",
-     "at": "bix_post+-0.8,0.0",
+     "at": "bix_post+-0.45,0.0",
      "face": "post"
     },
     {
@@ -896,7 +896,7 @@
       "bix_post"
      ],
      "style": "walk",
-     "speed": 0.6,
+     "speed": 0.9,
      "face": "post"
     }
    ],
