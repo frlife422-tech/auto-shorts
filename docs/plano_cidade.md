@@ -120,3 +120,8 @@ Texturas PBR com relevo em chão, parede, madeira e metal. Vitrine tem espaço r
 **8.4 Luz calibrada, já nas etapas 1 e 2.** Cores vibrantes de animação de cinema. Noite azulada, iluminada pelos postes, sem breu. Asfalto que reflete na chuva. Interior sem o laranja atual. O QA mede brilho, saturação e domínio de um tom.
 
 **8.5 Vozes.** Tabela com o perfil de cada um, em PT e EN, aprovada por você antes de qualquer crédito.
+
+## 9. Andamento
+
+- **Etapa 1 (2026-12-22): entregue, aguardando aprovação.** Código em `tools/blender/pro/city/` (`python3 -m city.shots build cidade.blend`). Mapa, avenida, praça, frente das lojas; dia, noite e chuva; Bix 1,27 m e Brutus 2,29 m (1,8x). `python3 -m city.qa_static cidade.blend`: zero toques entre pessoas, veículos, móveis e plantas.
+- Pessoas da etapa 1 são provisórias; o elenco único vem na etapa 3 (inclui pernas na altura certa dos bancos).
