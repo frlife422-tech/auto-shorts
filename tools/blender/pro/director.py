@@ -21,7 +21,7 @@ import json, math, os, random, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Vector, Matrix, Euler
-import beatline, blocky, chars, acting, faces, sets, lipsync, locomotion, props, props_v2, poses_v2, extras, camrig
+import beatline, blocky, chars, acting, faces, sets, lipsync, locomotion, props, props_v2, poses_v2, extras, camrig, mixamo
 
 EP = os.environ.get('EP', 'P001'); LANG = os.environ.get('LANG_EP', os.environ.get('LANGV', 'pt'))
 SEG = int(os.environ.get('SEG', '0')); OUT = os.environ.get('OUT', '/tmp/director'); MODE = os.environ.get('MODE', 'playblast')
@@ -126,7 +126,7 @@ def present(who):
 
 for who in sorted(CAST):
     if not present(who): continue
-    arm = blocky.build(who) if who in ('bix', 'brutus') else extras.build(who, ep['extras'][who])
+    with mixamo.workshop(): arm = blocky.build(who) if who in ('bix', 'brutus') else extras.build(who, ep['extras'][who])
     root = bpy.data.objects.new(f'{who}_Root', None); sc.collection.objects.link(root); root.empty_display_size = 0.4
     arm.parent = root; arm.location = (0, 0, 0); root.rotation_mode = 'XYZ'
     ARM[who] = arm; ROOT[who] = root
@@ -184,7 +184,8 @@ def strip(who, layer, f0, f1, act, blend_in=6, blend_out=6, extrap='NOTHING', mo
 
 def clip_act(who, name, loop=True):
     k = (who, 'q', name, loop)
-    if k not in _cache: _cache[k] = blocky.prep(ARM[who], clips[name], loop=loop)
+    if k not in _cache:
+        with mixamo.solo(ARM[who]): _cache[k] = blocky.prep(ARM[who], clips[name], loop=loop)
     return _cache[k]
 
 
@@ -192,12 +193,16 @@ POSE_SRC = dict(acting.POSES); POSE_SRC.update(poses_v2.P)
 
 
 def act_action(who, name):
+    if (who, name) in _cache: return _cache[(who, name)]
+    with mixamo.solo(ARM[who]): return _act_action(who, name)
+
+
+def _act_action(who, name):
     """'mx:<key>' Mixamo, 'q:<clip>' Quaternius, 'squat', or a pose name (poses_v2 / acting)."""
     k = (who, name)
     if k in _cache: return _cache[k]
     arm = ARM[who]
     if name.startswith('mx:'):
-        import mixamo
         if not mixamo.available(name[3:]): raise FileNotFoundError(f'Mixamo clip for {name} (run mixamo_bundle.py unpack)')
         a = mixamo.action(arm, name[3:])
     elif name.startswith('q:'):

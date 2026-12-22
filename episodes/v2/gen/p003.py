@@ -127,7 +127,7 @@ B.append({"id": 9, "set": A, "min": 170,
             {"t": "L0.end-2", "kind": "close", "subj": ["vo"], "az": 10},
             {"t": "L0.end+20", "kind": "wide", "subj": ["bix"], "az": -20}]})
 B.append({"id": 10, "set": A, "min": 190,
-  "cast": [{"who": "vo", "at": "vo_seat", "face": 0}, {"who": "brutus", "at": "hall+-2.6,-0.1", "face": "vo"}, {"who": "bix", "at": "hall+-3.75,0", "face": "vo"}],
+  "cast": [{"who": "vo", "at": "vo_seat", "face": 0}, {"who": "brutus", "at": "hall+-2.6,-0.1", "face": "vo"}, {"who": "bix", "at": "hall+-3.65,0.6", "face": "vo"}],
   "moves": [{"who": "vo", "t": "B+30", "to": ["vo_lift"], "style": "walk", "face": 0},
             {"who": "vo", "t": "L0.end+10", "to": ["hall+0.3,0.2", "door_in", "door_out"], "style": "none", "frames": 72}],
   "acts": [{"who": "vo", "act": "q:Sitting_Idle_Loop", "t": "B", "end": "B+28"}, {"who": "vo", "act": "tap_down", "t": "B+4", "end": "B+24"},

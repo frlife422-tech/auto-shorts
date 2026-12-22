@@ -390,6 +390,21 @@ def available(key):
 
 
 @contextlib.contextmanager
+def workshop():
+    """Build new objects in an empty scene, then hand them to the main one (a pose update no longer touches the set)."""
+    win = bpy.context.window
+    if win is None or os.environ.get('MX_NOSOLO'): yield; return
+    main = win.scene; tmp = bpy.data.scenes.new('workshop'); tmp.render.fps = main.render.fps; tmp.frame_set(main.frame_current)
+    try:
+        win.scene = tmp; yield
+    finally:
+        made = list(tmp.collection.all_objects); win.scene = main
+        for o in made:
+            if o.name not in main.objects: main.collection.objects.link(o)
+        bpy.data.scenes.remove(tmp); bpy.context.view_layer.update()
+
+
+@contextlib.contextmanager
 def solo(arm):
     """Bake inside a scene that holds only this character: every pose update then re-evaluates one rig, not the whole
     street (thousands of meshes and a crowd). Same rig, same numbers."""
