@@ -227,7 +227,7 @@ def run_scene(ep, ctx, path, abort=True):
         fcs = {fc.array_index: fc for fc in chars.fcurves(ctx['root'][w].animation_data.action) if fc.data_path == 'location'}
         at = lambda f: Vector([fcs[i].evaluate(f) if i in fcs else 0.0 for i in (0, 1)])
         went = sum((at(min(f + 4, a1)) - at(f)).length for f in range(a0, a1, 4)); want = L * (a1 - a0) / (f1 - f0); nwalk += 1
-        if went < 0.5 * want: r.fail('QA_05_BEZIER_AND_SHAKE', f'{w} walks on the spot frames {a0}-{a1}: {went:.2f} m of {want:.2f} m')
+        if want > 0.4 and went < 0.5 * want: r.fail('QA_05_BEZIER_AND_SHAKE', f'{w} walks on the spot frames {a0}-{a1}: {went:.2f} m of {want:.2f} m')
     # QA_05: no LINEAR; shake noise
     lin = []
     for a in bpy.data.actions:

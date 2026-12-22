@@ -53,9 +53,9 @@ B.append({"id": 2, "min": 176,
              "keys": [{"t": "B+114", "rz": 180}, {"t": "B+118", "rz": 90}]}],
   "temp": 7000,
   "shots": [{"t": "B", "kind": "wide", "subj": ["brutus", "bix"], "az": 0},
-            {"t": "B+44", "kind": "wide", "subj": ["bix", "brutus"], "az": 0},
-            {"t": "B+70", "kind": "wide", "subj": ["bix", "brutus"], "az": 20},
-            {"t": "B+100", "kind": "wide", "subj": ["bix", "brutus"], "az": 0},
+            {"t": "B+44", "kind": "wide", "subj": ["bix"], "pos": [1.35, 2.55, 1.9]},
+            {"t": "B+70", "kind": "wide", "subj": ["bix"], "pos": [-1.35, -2.85, 1.5]},
+            {"t": "B+100", "kind": "wide", "subj": ["bix"], "pos": [-0.9, -2.6, 1.5]},
             {"t": "L0-2", "kind": "close", "subj": ["bix"], "az": 10}]})
 # 3 - Exhibit A: tweezers lift a bitten crust; Bix zips the hood strings over his mouth
 B.append({"id": 3, "min": 150, "temp": 7000,

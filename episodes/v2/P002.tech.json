@@ -535,28 +535,37 @@
      "t": "B+44",
      "kind": "wide",
      "subj": [
-      "bix",
-      "brutus"
+      "bix"
      ],
-     "az": 0
+     "pos": [
+      1.35,
+      2.55,
+      1.9
+     ]
     },
     {
      "t": "B+70",
      "kind": "wide",
      "subj": [
-      "bix",
-      "brutus"
+      "bix"
      ],
-     "az": 20
+     "pos": [
+      -1.35,
+      -2.85,
+      1.5
+     ]
     },
     {
      "t": "B+100",
      "kind": "wide",
      "subj": [
-      "bix",
-      "brutus"
+      "bix"
      ],
-     "az": 0
+     "pos": [
+      -0.9,
+      -2.6,
+      1.5
+     ]
     },
     {
      "t": "L0-2",
