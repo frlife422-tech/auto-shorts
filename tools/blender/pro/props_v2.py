@@ -170,10 +170,20 @@ def crt(name, clip_path):
 # ---------------------------------------------------------------- supermarket cart, chairs, sign
 def cart(name):
     wire = M(f'{name}_wire', (0.75, 0.76, 0.78), 'metal'); red = M(f'{name}_red', (0.75, 0.08, 0.06), 'plastic')
-    root = _box(name, (0.55, 0.85, 0.02), (0, 0, 0.42), wire, bevel=0.004)          # basket floor
-    for sx in (-1, 1): _box(f'{name}_side{sx}', (0.02, 0.85, 0.42), (sx * 0.275, 0, 0.63), wire, parent=root, bevel=0.004)
-    for sy in (-1, 1): _box(f'{name}_end{sy}', (0.55, 0.02, 0.42), (0, sy * 0.425, 0.63), wire, parent=root, bevel=0.004)
-    for k in range(5): _box(f'{name}_rib{k}', (0.56, 0.86, 0.012), (0, 0, 0.5 + k * 0.08), wire, parent=root, bevel=0.002).scale = (1, 1, 1)
+    root = _box(name, (0.55, 0.014, 0.014), (0, 0, 0.42), wire, bevel=0.003); n = [0]                # wire basket: thin rods, see-through
+    def rod(size, loc): _box(f'{name}_rod{n[0]}', size, loc, wire, parent=root, bevel=0.003); n[0] += 1
+    t = 0.012
+    for k in range(-4, 5): rod((0.55, t, t), (0, k * 0.105, 0.42))
+    for k in range(-2, 3): rod((t, 0.85, t), (k * 0.13, 0, 0.42))
+    for z in (0.56, 0.70):                                                                             # side rails
+        for sx in (-1, 1): rod((t, 0.85, t), (sx * 0.275, 0, z))
+        for sy in (-1, 1): rod((0.55, t, t), (0, sy * 0.425, z))
+    for sx in (-1, 1): rod((0.024, 0.87, 0.024), (sx * 0.275, 0, 0.84))                                # top rim
+    for sy in (-1, 1): rod((0.55, 0.024, 0.024), (0, sy * 0.425, 0.84))
+    for sx in (-1, 1):
+        for k in range(-4, 5): rod((t, t, 0.42), (sx * 0.275, k * 0.105, 0.63))
+    for sy in (-1, 1):
+        for k in range(-2, 3): rod((t, t, 0.42), (k * 0.13, sy * 0.425, 0.63))
     _box(f'{name}_handle', (0.6, 0.04, 0.04), (0, 0.5, 0.92), red, parent=root, bevel=0.01)
     for sx in (-1, 1):
         _box(f'{name}_post{sx}', (0.02, 0.1, 0.5), (sx * 0.27, 0.46, 0.68), wire, parent=root, bevel=0.004)
@@ -245,7 +255,7 @@ def receipt_png(path, lines):
 
 
 def receipt(name, png):
-    return _tag(props.plane(name, 0.1, 0.17, (0, 0, 0), (math.pi / 2, 0, 0), props.img_mat(name, _img(png), emit=0.04, rough=0.85)))
+    return _tag(props.plane(name, 0.2, 0.35, (0, 0, 0), (math.pi / 2, 0, 0), props.img_mat(name, _img(png), emit=0.04, rough=0.85)))
 
 
 def blanket(name, size=(1.1, 0.9), color=(0.35, 0.3, 0.62)):

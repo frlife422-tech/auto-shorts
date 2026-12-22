@@ -273,6 +273,10 @@ for b in BEATS:
         act = clip_act(who, clip)
         spd, n = locomotion.stride_speed(ARM[who], act); spd /= play
         spd *= e.get('speed', 1.0)
+        if e.get('from') is not None:   # ellipsis on a cut: whatever was still walking stops there, the body restarts from a new mark
+            p_, y_ = pos_at(who, f0 - 1), yaw_at(who, f0 - 1); TR[who][:] = [k for k in TR[who] if k[0] < f0 - 1]
+            key_root(who, f0 - 1, p_, y_); q_ = P(e['from'], f0); n_ = P(e['to'][0], f0) - q_
+            key_root(who, f0, q_, yaw_to(n_) if n_.to_2d().length > 0.05 else y_, cut=True)
         p = pos_at(who, f0); yaw = yaw_at(who, f0); f = float(f0)
         if isinstance(e.get('frames'), str): e['frames'] = max(1, R(b, e['frames']) - f0)
         if e.get('frames'):   # fixed duration over the whole path
@@ -282,7 +286,7 @@ for b in BEATS:
         for q in e['to']:
             p1 = P(q, int(f)); d = p1 - p; d.z = 0; L = d.length
             if L < 1e-3: continue
-            ny = yaw_to(-d if e.get('back') else d); ny = yaw + ((ny - yaw + math.pi) % math.tau - math.pi)
+            ny = yaw if e.get('keep_yaw') else yaw_to(-d if e.get('back') else d); ny = yaw + ((ny - yaw + math.pi) % math.tau - math.pi)
             key_root(who, f + min(5, L / spd * 0.3), p + d * min(0.25, 5 * spd / L), ny)
             f += L / spd; p = p1; yaw = ny; key_root(who, f, p, yaw)
         f1 = int(round(f))
@@ -446,12 +450,43 @@ def child_of(ob, who, bone, f_on, f_off, rel, rot):
     return c
 
 
-def throw(ob, f, vel, frames=24, floor=0.0):
+def child_of_upright(ob, who, bone, f_on, f_off, rel, at_hand=None):
+    """Big props never inherit the hand's rotation. bone 'body': rides the character's root on the floor and turns with it
+    (cart, trolley); a hand bone: centred on the body at the hand's height + rel z, follows the hand's position only."""
+    if at_hand is not None:   # paper held up: stands at the hand with its text at a fixed euler (degrees), whatever it did before
+        ob.rotation_mode = 'XYZ'; ob.keyframe_insert('rotation_euler', frame=f_on - 1); ob.rotation_euler = [math.radians(a) for a in at_hand]; ob.keyframe_insert('rotation_euler', frame=f_on)
+        for fc in chars.fcurves(ob.animation_data.action):
+            if fc.data_path == 'rotation_euler':
+                for k in fc.keyframe_points:
+                    if k.co.x == f_on - 1: k.interpolation = 'CONSTANT'
+    pos, _ = bone_world(who, 'hand_r' if bone == 'body' else bone, f_on)
+    Ma = ARM[who].matrix_world.copy(); A = Ma.to_quaternion().to_matrix(); O = ob.matrix_basis.copy()
+    c = ob.constraints.new('CHILD_OF'); c.name = f'hold_{who}_{bone}_{f_on}'; c.target = ARM[who]; c.owner_space = c.target_space = 'WORLD'
+    if bone == 'body':
+        D = A.to_4x4(); D.translation = Vector((Ma.translation.x, Ma.translation.y, 0)) + A @ Vector(rel)
+        c.inverse_matrix = Ma.inverted() @ D @ O.inverted()
+    else:
+        c.subtarget = bone; c.use_rotation_x = c.use_rotation_y = c.use_rotation_z = False; c.use_scale_x = c.use_scale_y = c.use_scale_z = False
+        off = A @ Vector(rel); want = pos + off if at_hand is not None else Vector((Ma.translation.x + off.x, Ma.translation.y + off.y, pos.z + rel[2]))
+        c.inverse_matrix = Matrix.Translation(want - pos - O.translation)
+    for v, f in ((0.0, f_on - 1), (1.0, f_on)) + (((1.0, f_off - 1), (0.0, f_off)) if f_off is not None else ()):
+        c.influence = v; c.keyframe_insert('influence', frame=f)
+    for fc in chars.fcurves(ob.animation_data.action):
+        if 'influence' in fc.data_path:
+            for k in fc.keyframe_points: k.interpolation = 'CONSTANT'
+    sc.frame_set(f_on); bpy.context.view_layer.update(); z = ob.matrix_world.to_3x3() @ Vector((0, 0, 1))
+    if at_hand is None and z.normalized().z < 0.99: raise RuntimeError(f'{ob.name}: upright hold is tilted ({z.normalized().z:.2f})')
+    log(f'upright hold {ob.name} by {who}/{bone} at {tuple(round(x, 2) for x in ob.matrix_world.translation)}')
+
+
+def throw(ob, f, vel, frames=24, floor=0.0, land=None):
     p = ob.matrix_world.translation.copy(); v = Vector(vel); g = 9.8 / FPS / FPS
     for i in range(0, frames + 1, 3):
         q = p + v / FPS * i; q.z = max(floor + 0.02, p.z + v.z / FPS * i - 0.5 * g * i * i * 0.6)
         ob.location = q; ob.keyframe_insert('location', frame=f + i)
         ob.rotation_euler.x += 0.5; ob.rotation_euler.y += 0.3; ob.keyframe_insert('rotation_euler', frame=f + i)
+    if land is not None:   # comes to rest lying readable: euler in degrees
+        ob.rotation_euler = [r_ + ((math.radians(a) - r_ + math.pi) % math.tau - math.pi) for a, r_ in zip(land, ob.rotation_euler)]; ob.keyframe_insert('rotation_euler', frame=f + i)
 
 
 PROP_OBJ = {}
@@ -470,9 +505,10 @@ for pid, pd in PROPS.items():
         root.scale = (0, 0, 0); root.keyframe_insert('scale', frame=f_de); root.scale = (1, 1, 1)
     for h in s.get('hold', []) + ([s['worn']] if s.get('worn') else []):
         if h['who'] not in ARM: continue
+        if h.get('upright'): child_of_upright(root, h['who'], h.get('bone', 'body'), R(b, h['t']), R(b, h['off']) if h.get('off') else None, h.get('rel', (0, 0, 0)), h.get('euler')); continue
         child_of(root, h['who'], h.get('bone', 'hand_r'), R(b, h['t']), R(b, h['off']) if h.get('off') else None, h.get('rel', (0, 0, 0)), h.get('rot', (0, 0, 0)))
     if s.get('throw'):
-        th = s['throw']; throw(root, R(b, th['t']), th['vel'], th.get('frames', 24))
+        th = s['throw']; throw(root, R(b, th['t']), th['vel'], th.get('frames', 24), land=th.get('land'))
     if s.get('swap'):
         sw = s['swap']; f = R(b, sw['t'])
         sc.frame_set(f); M0 = root.matrix_world.copy(); c = M0.translation.copy()
@@ -753,19 +789,19 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
                     if v < 0.7:
                         L['bad'].add(ff)
                         if nm == subj[0]: L['foc'].add(ff)
-                for j, (k, pt, ig) in enumerate(pts):
-                    if k == 0:
-                        ok_ = camrig.los(sc, cp, pt, ig)[0]; L['nface'] += 1; L['face'] += ok_
-                        if not ok_:
-                            L['bad'].add(ff)
-                            if j < n0: L['foc'].add(ff)
-                    elif grid: L['nbody'] += 1; L['body'] += camrig.los(sc, cp, pt, ig)[0]
-                if bodies and min((cp - q).length for q in bodies) < 0.8: L['near'] += 1; L['bad'].add(ff)
                 if look is not None:   # faces and crowns inside the frame the rig will really show
                     if camrig.in_frame(cp, look, L['lens'], keep, pad=pad): L['frm'] += 1
                     else: L['bad'].add(ff)
                     if not camrig.in_frame(cp, look, L['lens'], keep0, pad=pad): L['foc'].add(ff)
                     H_ = (look - cp).length * 24.0 / L['lens'] / size; L['tight'] += max(0.0, 1.0 - H_) + 0.25 * max(0.0, H_ - 1.6)   # planned shot size
+                for j, (k, pt, ig) in enumerate(pts):
+                    if k == 0:
+                        ok_ = (grid or ff not in L['foc']) and camrig.los(sc, cp, pt, ig)[0]; L['nface'] += 1; L['face'] += ok_
+                        if not ok_:
+                            L['bad'].add(ff)
+                            if j < n0: L['foc'].add(ff)
+                    elif grid: L['nbody'] += 1; L['body'] += camrig.los(sc, cp, pt, ig)[0]
+                if bodies and min((cp - q).length for q in bodies) < 0.8: L['near'] += 1; L['bad'].add(ff)
                 if grid and aim is not None:
                     d = (aim - cp); dist = d.length
                     if dist > 1e-3:
@@ -958,7 +994,7 @@ if MODE == 'playblast':
     sh.light = 'STUDIO'; sh.color_type = 'TEXTURE'; sh.show_shadows = True; sh.show_cavity = True; sh.use_dof = True
     sh.cavity_type = 'BOTH'; sc.display.shadow_focus = 0.2
     sc.render.resolution_x, sc.render.resolution_y = map(int, os.environ.get('RES', '540x960').split('x'))
-    sc.view_settings.exposure = 0.9   # Workbench studio light reads dark through AgX
+    sh.shadow_intensity = 0.35; sc.view_settings.exposure = 1.5   # Workbench studio light reads dark through AgX
 else:
     sc.render.engine = 'CYCLES'; sc.cycles.samples = int(os.environ.get('SPP', '96')); sc.cycles.use_denoising = True
     import render_cfg; render_cfg.apply(sc); sc.render.use_motion_blur = True

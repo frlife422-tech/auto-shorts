@@ -9,7 +9,7 @@ import math
 import bpy
 from mathutils import Vector
 
-FRAME_H = {'wide': 3.4, 'low': 3.0, 'med': 1.8, 'ots': 1.8, 'close': 1.05, 'insert': 0.5}
+FRAME_H = {'wide': 3.4, 'low': 3.0, 'med': 1.8, 'ots': 1.8, 'close': 1.2, 'insert': 0.5}
 LENS = {'wide': 24, 'low': 24, 'med': 50, 'close': 85, 'insert': 85, 'ots': 50}
 EYE = {'wide': 1.35, 'low': 0.45, 'med': None, 'close': None, 'insert': None, 'ots': None}
 

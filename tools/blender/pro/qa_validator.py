@@ -118,7 +118,7 @@ def run_static(ep, path=None, abort=True):
 
 # ---------------------------------------------------------------- scene level
 def run_scene(ep, ctx, path, abort=True):
-    import bpy, math, camrig
+    import bpy, math, itertools, camrig
     from mathutils import Vector
     from bpy_extras.object_utils import world_to_camera_view as w2c
     import chars
@@ -260,8 +260,32 @@ def run_scene(ep, ctx, path, abort=True):
             if any(c.influence > 0.01 for c in carried): continue
             z = min((a.matrix_world @ a.pose.bones[f'foot_{s}'].head).z for s in ('l', 'r'))
             if z < -0.03: low.append((w, f, z))
+    # QA_08: bodies never pass through each other (torso boxes seen from above, 6 cm of contact allowed; a carried body is contact by design)
+    def box(o):
+        m = o.matrix_world; q = [m @ Vector(c) for c in o.bound_box]; ex = [(m.to_3x3() @ a).to_2d() for a in (Vector((1, 0, 0)), Vector((0, 1, 0)))]
+        return [v.to_2d() for v in q], [a.normalized() for a in ex if a.length > 1e-4], min(v.z for v in q), max(v.z for v in q)
+    torso = {w: bpy.data.objects.get(f'{w}_torso') for w in ARM}; torso = {w: o for w, o in torso.items() if o is not None}
+    linked = lambda x, y, f: any({x, y} == {e['who'], e['by']} and e['_f0'] - 6 <= f <= e['_f1'] + 14 for _, e in ctx['carry'] if e.get('_ok'))
+    hits, pairs = {}, list(itertools.combinations(sorted(torso), 2))
+    for f in range(FA, FB, 3) if pairs else ():
+        sc.frame_set(f); bx = {w: box(o) for w, o in torso.items() if ARM[w].matrix_world.translation.z > -10}
+        for x, y in pairs:
+            if x not in bx or y not in bx or linked(x, y, f): continue
+            (qa, ea, za, zb), (qb, eb, zc, zd) = bx[x], bx[y]
+            if (qa[0] - qb[0]).length > 2.5 or min(zb, zd) - max(za, zc) < 0.1: continue
+            dep = 9.0
+            for ax in ea + eb:
+                pa, pb_ = [v.dot(ax) for v in qa], [v.dot(ax) for v in qb]; dep = min(dep, min(max(pa), max(pb_)) - max(min(pa), min(pb_)))
+            if dep > 0.06: hits.setdefault((x, y), []).append((f, dep))
+    for (x, y), v in hits.items():
+        run = [v[0]]
+        for q in v[1:] + [(10 ** 9, 0)]:
+            if q[0] - run[-1][0] > 3:
+                if len(run) >= 2: r.fail('QA_08_CAMERA_LOS_AND_FLOOR', f'{x} and {y} pass through each other frames {run[0][0]}-{run[-1][0]} (up to {max(d for _, d in run):.2f} m)')
+                run = []
+            run.append(q)
     for w, f, z in low[:8]: r.fail('QA_08_CAMERA_LOS_AND_FLOOR', f'{w} foot at z={z:.3f} (below the floor) on frame {f}')
-    r.ok('QA_08_CAMERA_LOS_AND_FLOOR', f'{len(range(FA, FB, 3))} frames ray-cast, {len(blocked)} short occlusions tolerated (< 6 f); feet >= floor')
+    r.ok('QA_08_CAMERA_LOS_AND_FLOOR', f'{len(range(FA, FB, 3))} frames ray-cast, {len(blocked)} short occlusions tolerated (< 6 f); feet >= floor; {len(pairs)} body pairs apart')
     return r.finish(path, abort)
 
 

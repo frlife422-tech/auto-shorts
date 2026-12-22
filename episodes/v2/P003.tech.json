@@ -87,12 +87,12 @@
     1.75
    ],
    "bix_start": [
-    -0.45,
-    0.85
+    -0.38,
+    1.35
    ],
    "brutus_start": [
-    1.05,
-    0.85
+    0.98,
+    1.35
    ],
    "bix_air": [
     -0.25,
@@ -156,8 +156,8 @@
    ],
    "cam_low_sofa": [
     0.3,
-    0.2,
-    0.45
+    -2.4,
+    0.95
    ],
    "cam_top": [
     0.3,
@@ -192,12 +192,22 @@
     3.55
    ],
    "stack_front": [
-    1.3,
-    2.75
+    0.55,
+    3.2
    ],
    "brutus_stack": [
-    1.95,
-    2.7
+    2.2,
+    3.25
+   ],
+   "cam_cart_front": [
+    -0.25,
+    4.1,
+    1.5
+   ],
+   "cam_cart_close": [
+    0.8,
+    1.6,
+    1.7
    ],
    "cust_m": [
     -2.0,
@@ -209,9 +219,9 @@
     1.7
    ],
    "cam_low_stack": [
-    0.5,
-    1.4,
-    0.45
+    1.6,
+    0.9,
+    0.5
    ]
   },
   "street": {
@@ -232,19 +242,19 @@
     3.9
    ],
    "jury_in": [
-    -3.5,
+    -3.0,
     4.6
    ],
    "ped_h": [
-    0.0,
+    -2.4,
     4.9
    ],
    "ped_i": [
-    0.6,
+    -1.35,
     5.1
    ],
    "ped_j": [
-    1.2,
+    -0.3,
     5.0
    ],
    "walk_out": [
@@ -257,9 +267,9 @@
     1.2
    ],
    "cam_jury": [
-    1.0,
-    2.2,
-    1.4
+    -0.9,
+    1.2,
+    1.5
    ],
    "cam_top_lie": [
     2.5,
@@ -277,12 +287,12 @@
     {
      "who": "bix",
      "at": "bix_start",
-     "face": "sofa_mid"
+     "face": 55
     },
     {
      "who": "brutus",
      "at": "brutus_start",
-     "face": "sofa_mid"
+     "face": -55
     }
    ],
    "moves": [
@@ -294,7 +304,8 @@
      ],
      "style": "none",
      "frames": "L0.trig",
-     "face": "sofa_mid"
+     "face": 55,
+     "keep_yaw": true
     },
     {
      "who": "brutus",
@@ -304,7 +315,8 @@
      ],
      "style": "none",
      "frames": "L0.trig",
-     "face": "sofa_mid"
+     "face": -55,
+     "keep_yaw": true
     },
     {
      "who": "bix",
@@ -386,13 +398,13 @@
       "arm_l"
      ],
      "style": "walk",
-     "face": 90
+     "face": 45
     },
     {
      "who": "brutus",
      "t": "L0.end+60",
      "to": [
-      "arm_l+0.55,-0.55"
+      "arm_l+0.8,-0.2"
      ],
      "style": "walk",
      "face": "bix"
@@ -453,8 +465,8 @@
      "t": "L1.trig-6",
      "kind": "wide",
      "subj": [
-      "brutus",
-      "bix"
+      "bix",
+      "brutus"
      ],
      "az": 0
     }
@@ -468,12 +480,12 @@
     {
      "who": "bix",
      "at": "shake",
-     "face": 90
+     "face": 50
     },
     {
      "who": "brutus",
-     "at": "shake+0.75,0",
-     "face": "bix"
+     "at": "shake+0.85,0",
+     "face": -50
     }
    ],
    "acts": [
@@ -507,7 +519,7 @@
    "shots": [
     {
      "t": "B",
-     "kind": "med",
+     "kind": "wide",
      "subj": [
       "bix",
       "brutus"
@@ -638,15 +650,17 @@
      "spawn": "B",
      "rz": 180,
      "at": "cart_start",
+     "despawn": "b5:B",
      "hold": [
       {
        "who": "brutus",
-       "bone": "hand_r",
-       "t": "B+4",
+       "bone": "body",
+       "upright": true,
+       "t": "B+1",
        "rel": [
-        -0.25,
-        -0.65,
-        -0.35
+        0,
+        -0.95,
+        0
        ]
       }
      ]
@@ -688,13 +702,24 @@
      ]
     },
     {
+     "t": "L0.end+6",
+     "kind": "wide",
+     "subj": [
+      "bix",
+      "brutus"
+     ],
+     "pos": "cam_cart_front",
+     "lens": 28
+    },
+    {
      "t": "L1.trig-6",
      "kind": "wide",
      "subj": [
       "brutus",
       "bix"
      ],
-     "az": -20
+     "pos": "cam_cart_close",
+     "lens": 24
     }
    ]
   },
@@ -705,13 +730,13 @@
    "cast": [
     {
      "who": "bix",
-     "at": "cart_mid+0,1.0",
-     "face": "stack"
+     "at": "stack_front+-0.9,0.05",
+     "face": 90
     },
     {
      "who": "brutus",
-     "at": "cart_mid+1.0,0.5",
-     "face": "stack"
+     "at": "brutus_stack",
+     "face": -30
     }
    ],
    "moves": [
@@ -723,16 +748,7 @@
      ],
      "style": "walk",
      "speed": 0.8,
-     "face": "stack"
-    },
-    {
-     "who": "brutus",
-     "t": "B+30",
-     "to": [
-      "brutus_stack"
-     ],
-     "style": "walk",
-     "face": "stack"
+     "face": 30
     }
    ],
    "acts": [
@@ -784,11 +800,12 @@
       {
        "who": "brutus",
        "bone": "hand_r",
+       "upright": true,
        "t": "L1.trig",
        "rel": [
-        -0.3,
-        0.0,
-        0.1
+        0,
+        -0.08,
+        0.04
        ]
       }
      ]
@@ -862,7 +879,7 @@
    "cast": [
     {
      "who": "bix",
-     "at": "bix_post+-2.5,0.2",
+     "at": "bix_post+-0.8,0.0",
      "face": "post"
     },
     {
@@ -887,7 +904,7 @@
     {
      "who": "bix",
      "t": "L0-10",
-     "face": "brutus",
+     "face": -50,
      "dur": 6
     }
    ],
@@ -988,7 +1005,7 @@
     {
      "who": "bix",
      "at": "bix_post",
-     "face": "brutus"
+     "face": -50
     },
     {
      "who": "brutus",
@@ -996,19 +1013,19 @@
      "face": 0
     },
     {
-     "who": "ped_h",
-     "at": "jury_in",
-     "face": "ped_h"
+     "who": "ped_j",
+     "at": "jury_in+0,0.4",
+     "face": "ped_j"
     },
     {
      "who": "ped_i",
-     "at": "jury_in+-0.8,0.2",
+     "at": "jury_in+-1.1,0.4",
      "face": "ped_i"
     },
     {
-     "who": "ped_j",
-     "at": "jury_in+-1.6,0.1",
-     "face": "ped_j"
+     "who": "ped_h",
+     "at": "jury_in+-2.2,0.3",
+     "face": "ped_h"
     }
    ],
    "moves": [
@@ -1019,7 +1036,7 @@
       "ped_h"
      ],
      "style": "walk",
-     "face": "brutus"
+     "face": 15
     },
     {
      "who": "ped_i",
@@ -1028,7 +1045,7 @@
       "ped_i"
      ],
      "style": "walk",
-     "face": "brutus"
+     "face": 15
     },
     {
      "who": "ped_j",
@@ -1037,7 +1054,7 @@
       "ped_j"
      ],
      "style": "walk",
-     "face": "brutus"
+     "face": 10
     },
     {
      "who": "ped_h",
@@ -1195,13 +1212,13 @@
    "cast": [
     {
      "who": "bix",
-     "at": "bix_lie+-0.3,-0.4",
+     "at": "bix_lie+0.25,-0.2",
      "face": 0
     },
     {
      "who": "brutus",
      "at": "brutus_sq+0.2,0",
-     "face": "bix"
+     "face": 20
     }
    ],
    "acts": [
@@ -1437,12 +1454,12 @@
     },
     {
      "who": "brutus",
-     "at": "hall",
+     "at": "hall+-2.6,-0.1",
      "face": "vo"
     },
     {
      "who": "bix",
-     "at": "hall+-0.5,-0.4",
+     "at": "hall+-3.75,0",
      "face": "vo"
     }
    ],
@@ -1454,13 +1471,13 @@
       "vo_lift"
      ],
      "style": "walk",
-     "face": "sofa_mid"
+     "face": 0
     },
     {
      "who": "vo",
      "t": "L0.end+10",
      "to": [
-      "hall+0.6,0.3",
+      "hall+0.3,0.2",
       "door_in",
       "door_out"
      ],
@@ -1613,11 +1630,11 @@
     },
     {
      "t": "L0.trig-12",
-     "kind": "med",
+     "kind": "wide",
      "subj": [
       "vo"
      ],
-     "az": 10
+     "az": 0
     },
     {
      "t": "L0.end+8",
@@ -1627,12 +1644,12 @@
      ],
      "pos": [
       0.9,
-      -2.2,
+      -2.3,
       1.35
      ]
     },
     {
-     "t": "L0.end+42",
+     "t": "L0.end+30",
      "kind": "med",
      "subj": [
       "brutus",

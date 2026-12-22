@@ -12,6 +12,7 @@ parent-first from the rest matrices, so no depsgraph update is needed per bone.
 
 extract(path) -> clip dict (cached as JSON next to the FBX), bake(arm, clip, name, ...) -> bpy Action.
 """
+import contextlib
 import os, json, math, bpy
 from mathutils import Matrix, Quaternion, Vector
 
@@ -388,7 +389,27 @@ def available(key):
     return os.path.exists(p) or os.path.exists(p[:-4] + '.clip.json')
 
 
+@contextlib.contextmanager
+def solo(arm):
+    """Bake inside a scene that holds only this character: every pose update then re-evaluates one rig, not the whole
+    street (thousands of meshes and a crowd). Same rig, same numbers."""
+    win = bpy.context.window
+    if win is None or os.environ.get('MX_NOSOLO'): yield; return
+    main = win.scene; tmp = bpy.data.scenes.new('mx_bake'); tmp.render.fps = main.render.fps; f = main.frame_current
+    todo = [arm] + list(arm.children_recursive); p = arm.parent
+    while p is not None: todo.append(p); p = p.parent
+    for o in todo: tmp.collection.objects.link(o)
+    try:
+        win.scene = tmp; bpy.context.view_layer.update(); yield
+    finally:
+        win.scene = main; bpy.data.scenes.remove(tmp); main.frame_set(f)
+
+
 def action(arm, key, fps=24, **kw):
+    with solo(arm): return _action(arm, key, fps=fps, **kw)
+
+
+def _action(arm, key, fps=24, **kw):
     if key == 'jump': return jump(arm, fps=fps, **kw)
     f, t0, t1, opt = LIB[key]
     clip = extract(f)

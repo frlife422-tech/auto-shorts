@@ -74,8 +74,8 @@
     0.94
    ],
    "interrog": [
-    -2.75,
-    -1.35
+    -2.6,
+    -0.95
    ],
    "crt": [
     -3.16,
@@ -83,16 +83,16 @@
     0.94
    ],
    "crt_front": [
-    -2.2,
-    0.78
+    -2.35,
+    1.45
    ],
    "bix_crt": [
-    -2.55,
-    0.25
+    -1.55,
+    0.75
    ],
    "brutus_back": [
-    -1.75,
-    1.05
+    -2.2,
+    1.4
    ],
    "fridge_hit": [
     -2.38,
@@ -122,6 +122,21 @@
    "hall": [
     1.7,
     -1.6
+   ],
+   "cam_rcpt": [
+    1.75,
+    -1.0,
+    0.85
+   ],
+   "cam_read": [
+    1.8,
+    0.1,
+    0.4
+   ],
+   "cam_boxB": [
+    -0.1,
+    0.55,
+    0.45
    ],
    "boxB_under": [
     0.3,
@@ -156,9 +171,9 @@
     1.5
    ],
    "cam_crt": [
-    -1.35,
-    0.2,
-    1.75
+    -1.5,
+    -0.7,
+    1.6
    ],
    "cam_floor": [
     1.9,
@@ -342,14 +357,6 @@
      "at": "B+124"
     }
    ],
-   "cast": [
-    {
-     "who": "brutus",
-     "t": "B+100",
-     "at": "interrog+0.4,0.15",
-     "face": "lamp"
-    }
-   ],
    "moves": [
     {
      "who": "brutus",
@@ -364,8 +371,17 @@
      "who": "brutus",
      "t": "B+44",
      "to": [
-      "chair+0.7,0.2",
-      "chair+0.55,-0.45"
+      "chair+0.7,0.2"
+     ],
+     "style": "walk",
+     "face": "chair"
+    },
+    {
+     "who": "brutus",
+     "t": "B+70",
+     "from": "chair+1.3,0.3",
+     "to": [
+      "chair+0.75,-0.1"
      ],
      "style": "walk",
      "face": "chair"
@@ -373,6 +389,7 @@
     {
      "who": "brutus",
      "t": "B+100",
+     "from": "interrog+0.1,-0.4",
      "to": [
       "interrog"
      ],
@@ -444,7 +461,7 @@
      ],
      "step": 10,
      "drop": "chair",
-     "drop_face": "interrog"
+     "drop_face": -15
     }
    ],
    "face": [
@@ -473,7 +490,7 @@
      "kind": "chair",
      "at": "chair",
      "spawn": "B",
-     "rz": -41,
+     "rz": -15,
      "args": {
       "color": [
        0.2,
@@ -524,11 +541,20 @@
      "az": 0
     },
     {
-     "t": "B+100",
-     "kind": "med",
+     "t": "B+70",
+     "kind": "wide",
      "subj": [
-      "brutus",
-      "bix"
+      "bix",
+      "brutus"
+     ],
+     "az": 20
+    },
+    {
+     "t": "B+100",
+     "kind": "wide",
+     "subj": [
+      "bix",
+      "brutus"
      ],
      "az": 0
     },
@@ -620,9 +646,9 @@
        "bone": "hand_r",
        "t": "B+1",
        "rel": [
-        0,
-        -0.12,
-        -0.2
+        0.02,
+        -0.22,
+        0.1
        ]
       }
      ]
@@ -786,7 +812,7 @@
     {
      "who": "bix",
      "t": "L0.trig-8",
-     "face": "brutus",
+     "face": -50,
      "dur": 5
     }
    ],
@@ -1043,19 +1069,30 @@
        "t": "b9:B+30",
        "rel": [
         0,
-        -0.06,
-        -0.12
+        -0.1,
+        0.16
+       ],
+       "upright": true,
+       "euler": [
+        90,
+        0,
+        90
        ]
       }
      ],
      "throw": {
       "t": "B+14",
       "vel": [
-       0.25,
-       -0.1,
-       0.4
+       1.15,
+       -0.65,
+       0.9
       ],
-      "frames": 30
+      "frames": 30,
+      "land": [
+       0,
+       0,
+       55
+      ]
      }
     }
    ],
@@ -1085,8 +1122,8 @@
      "subj": [
       "prop:rcpt"
      ],
-     "az": 60,
-     "lens": 50
+     "pos": "cam_rcpt",
+     "lens": 35
     },
     {
      "t": "B+46",
@@ -1094,7 +1131,8 @@
      "subj": [
       "brutus"
      ],
-     "az": 0
+     "pos": "cam_read",
+     "lens": 50
     }
    ],
    "set": "apartment"
@@ -1222,6 +1260,11 @@
      "who": "brutus",
      "emo": "tired",
      "t": "B"
+    },
+    {
+     "who": "bix",
+     "emo": "scheming",
+     "t": "B"
     }
    ],
    "moves": [
@@ -1229,21 +1272,29 @@
      "who": "bix",
      "t": "B+40",
      "to": [
-      "hall",
-      "door_in+0,0.5"
+      "hall"
+     ],
+     "style": "walk"
+    },
+    {
+     "who": "bix",
+     "t": "B+56",
+     "from": "door_in+0,1.1",
+     "to": [
+      "door_in+0,0.6"
      ],
      "style": "walk",
-     "speed": 0.8,
-     "face": "door_out"
+     "face": -45
     },
     {
      "who": "courier",
-     "t": "B+50",
+     "t": "B+56",
+     "from": "door_in+0,-0.7",
      "to": [
-      "door_in+0,-0.15"
+      "door_in+0,-0.3"
      ],
      "style": "walk",
-     "face": "bix"
+     "face": -135
     },
     {
      "who": "courier",
@@ -1419,13 +1470,12 @@
     },
     {
      "t": "B+56",
-     "kind": "med",
+     "kind": "wide",
      "subj": [
       "bix",
       "courier"
      ],
-     "pos": "cam_door",
-     "lens": 35,
+     "az": 0,
      "whip": 5
     },
     {
@@ -1466,11 +1516,11 @@
     {
      "who": "brutus",
      "at": "lift_spot",
-     "face": "sofa_seat"
+     "face": -40
     },
     {
      "who": "bix",
-     "at": "lift_spot+-1.2,-0.4",
+     "at": "lift_spot+-1.95,-0.3",
      "face": "brutus"
     }
    ],
@@ -1527,7 +1577,8 @@
      "who": "bix",
      "t": "B+18",
      "to": [
-      "hall"
+      "table_front+-1.0,-0.1",
+      "table_front+0.2,-0.5"
      ],
      "style": "walk",
      "speed": 0.6,
@@ -1537,20 +1588,23 @@
      "who": "bix",
      "t": "L0.end+10",
      "to": [
-      "chase_a",
-      "lift_spot+0.6,-1.4",
-      "chase_b",
-      "boxA+-0.6,-0.9"
+      "hall+0,0.7",
+      "hall",
+      "hall+-1.5,-0.3",
+      "hall+-2.9,0.4",
+      "table_front+-1.2,0"
      ],
      "style": "run"
     },
     {
      "who": "brutus",
-     "t": "L0.end+24",
+     "t": "L0.end+28",
      "to": [
-      "chase_a",
-      "lift_spot+0.6,-1.4",
-      "chase_b"
+      "lift_spot+0.2,-1.2",
+      "hall+0,0.7",
+      "hall",
+      "hall+-1.5,-0.3",
+      "hall+-2.9,0.4"
      ],
      "style": "run"
     }
@@ -1604,8 +1658,8 @@
      "subj": [
       "prop:boxB"
      ],
-     "az": 0,
-     "lens": 50
+     "pos": "cam_boxB",
+     "lens": 35
     },
     {
      "t": "L0.trig-4",
@@ -1620,11 +1674,17 @@
      "t": "L0.end+10",
      "kind": "wide",
      "subj": [
-      "bix",
+      "bix"
+     ],
+     "az": 0
+    },
+    {
+     "t": "L0.end+42",
+     "kind": "wide",
+     "subj": [
       "brutus"
      ],
-     "pos": "cam_sofa",
-     "lens": 24
+     "az": 0
     }
    ],
    "set": "apartment"
