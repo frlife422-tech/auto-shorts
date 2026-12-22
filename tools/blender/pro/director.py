@@ -558,6 +558,16 @@ for b, e in CARRY:
         pb.location = (0, 0.03 if i % 2 else -0.02, 0); pb.keyframe_insert('location', index=1, frame=f + 1)
     pb.location = (0, 0, 0); ad.action = keep
     tr2 = ad.nla_tracks.new(); tr2.name = f'bob_{f0c}'; s2 = tr2.strips.new(tr2.name, f0c, bob); s2.blend_type = 'COMBINE'
+    # the carried rig's Root must not travel while the Child Of holds it (it would drag the body off the carrier)
+    sc.frame_set(f0c); r0 = ROOT[who].location.copy(); rz0 = ROOT[who].rotation_euler.z
+    for ff in (f0c, min(f1, FB) - 1):
+        ROOT[who].location = r0; ROOT[who].keyframe_insert('location', frame=ff)
+        ROOT[who].rotation_euler.z = rz0; ROOT[who].keyframe_insert('rotation_euler', index=2, frame=ff)
+    ad_r = ROOT[who].animation_data
+    for fc in (chars.fcurves(ad_r.action) if ad_r and ad_r.action else []):
+        if fc.data_path in ('location', 'rotation_euler'):
+            for kp in [k for k in fc.keyframe_points if f0c < k.co.x < min(f1, FB) - 1][::-1]: fc.keyframe_points.remove(kp)
+            fc.update()
     # the Child Of itself: pelvis (Hips) to the carrier's bone; rel/rot in the carrier's frame
     D, Mb = holder_matrix(by, bone, f0c, e.get('rel', (0, -0.45, -0.1)), e.get('rot', (0, 0, 0)))
     sc.frame_set(f0c); A = arm.matrix_world; O = A @ pb.matrix   # pelvis world before the constraint
@@ -647,7 +657,7 @@ def inside(p, m=0.3):
     return x0 + m < p.x < x1 - m and y0 + m < p.y < y1 - m and 0.2 < p.z < zt - 0.15
 
 
-def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0):
+def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0, aimf=None, kind='med', lens0=None):
     """Score candidate cameras on sampled frames of the shot:
     - rays to face (main) and crown / chest / hips of every subject, each subject may be hidden by the others;
     - frontality per subject from the posed head (the audience must see faces, not napes);
@@ -679,7 +689,7 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
     dg = bpy.context.evaluated_depsgraph_get()
 
     def evaluate(Ls, frs, grid):
-        for L in Ls: L.update(face=0, nface=0, body=0, nbody=0, fr={}, near=0, fg=0.0, bad=set(), nf=len(frs))
+        for L in Ls: L.update(face=0, nface=0, body=0, nbody=0, fr={}, near=0, fg=0.0, bad=set(), nf=len(frs), frm=0)
         for ff in frs:
             pts = [(k, pt, IG[nm]) for nm in subj for k, pt in enumerate(probe_points(nm, ff))]
             fronts = []
@@ -689,6 +699,8 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
                     if fd is not None: fronts.append((nm, a_.matrix_world @ a_.pose.bones['Head'].tail, fd))
             sc.frame_set(ff)
             faces = [pt for k, pt, ig in pts if k == 0]; aim = sum(faces, Vector()) / len(faces) if faces else None
+            look = aimf(ff) if aimf else aim                       # where the rig will actually point
+            keep = [pt for k, pt, ig in pts if k == 0 or (k == 1 and kind not in ('close', 'insert'))]   # face (+ crown) of each subject in frame
             bodies = [ARM[w].matrix_world @ ARM[w].pose.bones[bn].head for w in ARM for bn in ('pelvis', 'spine_03', 'Head') if bn in ARM[w].pose.bones]
             for L in Ls:
                 cp = base[ff] + L['off'] if follow else L['c']
@@ -703,6 +715,16 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
                         if not ok_: L['bad'].add(ff)
                     elif grid: L['nbody'] += 1; L['body'] += camrig.los(sc, cp, pt, ig)[0]
                 if bodies and min((cp - q).length for q in bodies) < 0.85: L['near'] += 1; L['bad'].add(ff)
+                if look is not None:
+                    d0 = look - cp
+                    if d0.length > 1e-3:
+                        d0.normalize(); r0 = d0.cross(Vector((0, 0, 1))); r0 = r0.normalized() if r0.length > 1e-3 else Vector((1, 0, 0)); u0 = r0.cross(d0)
+                        ty0 = 12.0 / L['lens']; fit = True
+                        for pt in keep:
+                            v = pt - cp; dd = v.dot(d0)
+                            if dd < 0.2 or abs(v.dot(r0) / dd) > 0.5625 * ty0 * 0.9 or not (-ty0 * 0.9 < v.dot(u0) / dd < ty0 * 0.93): fit = False; break
+                        if fit: L['frm'] += 1
+                        else: L['bad'].add(ff)
                 if grid and aim is not None:
                     d = (aim - cp); dist = d.length
                     if dist > 1e-3:
@@ -721,7 +743,8 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
     def score(L):
         nf = max(1, L['nf'])
         return (0.85 * L['face'] / max(1, L['nface']) + 0.15 * (L['body'] / L['nbody'] if L['nbody'] else 1.0) + 0.5 * min(front(L), 0.5)
-                - (2.0 if front(L) < -0.1 else 0.0) - 1.5 * L['near'] / nf - 1.2 * L['fg'] / nf - 0.6 * len(L['bad']) / nf - L['i'] * 0.0005 + (0.35 if L['i'] < n_pref else 0.0))
+                + 0.9 * L['frm'] / nf - (0.06 if lens0 and L['lens'] != lens0 else 0.0)
+                - (2.0 if front(L) < -0.1 else 0.0) - 1.5 * L['near'] / nf - 1.2 * L['fg'] / nf - 0.6 * len(L['bad']) / nf - L['i'] * 0.0005 + (0.35 if L['i'] < n_pref and not L['bad'] else 0.0))
     if len(live) > 28 and len(frames) > 6:
         evaluate(live, frames[::max(1, len(frames) // 6)], False)
         live = sorted(live, key=score, reverse=True)[:28]
@@ -733,7 +756,10 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
     return L['c'], L['lens'], sorted(L['bad'])
 
 SUBJ = {w: (ARM[w], 'Head', 1.0) for w in ARM}
-for pid, (root, pieces, a, b_) in PROP_OBJ.items(): SUBJ['prop:' + pid] = root
+for pid, (root, pieces, a, b_) in PROP_OBJ.items():   # aim / focus at the prop's visual centre, not its root origin
+    sc.frame_set(max(a, FA)); c_ = camrig.prop_center(root)
+    e_ = bpy.data.objects.new(f'aimpt_{pid}', None); sc.collection.objects.link(e_); e_.parent = root
+    e_.matrix_parent_inverse = root.matrix_world.inverted(); e_.location = c_; e_['prop'] = pid; SUBJ['prop:' + pid] = e_
 for b, s_ in SHOTS:
     if not in_seg(R(b, s_['t'])): continue
     for nm in (s_['subj'] if isinstance(s_['subj'], list) else [s_['subj']]) + [s_.get('focus', '')]:
@@ -771,21 +797,30 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
     if s.get('pos'):   # a fixed set-up is preferred; the solver's own angles stand by in case it fails
         p0 = P(s['pos'], f); L0 = s.get('lens', camrig.LENS[s.get('kind', 'med')])
         cands = [(p0 + Vector((dx, dy, dz)), L0) for dz in (0, 0.3, 0.6) for dx in (0, 0.5, -0.5) for dy in (0, 0.5)]; n_pref = len(cands)
-    if True:
-        kind = s.get('kind', 'med')
+    kind = s.get('kind', 'med'); lens0 = s.get('lens') or camrig.LENS[kind]
+    two_ = len([x for x in subj if x in ARM]) > 1
+    lens_opts = [lens0] if s.get('lens') else {'med': [50, 35] + ([28] if len(subj) > 1 else []), 'close': [85, 50], 'insert': [85, 50],
+                                               'wide': [24, 28], 'low': [24], 'ots': [50, 35]}.get(kind, [lens0])
+    adz = s.get('aim_dz', -0.05 if kind in ('med', 'wide') else 0.0)
+    def aim_pt(ff, subj=subj, adz=adz):   # the rig's aim: first subject, or midpoint with the second (chain order)
+        def tgt(nm): return ARM[nm].matrix_world @ ARM[nm].pose.bones['Head'].tail if nm in ARM else SUBJ[nm].matrix_world.translation.copy()
+        p_ = tgt(subj[0])
+        if len(subj) > 1 and rig.order.index(subj[1]) > rig.order.index(subj[0]): p_ = (p_ + tgt(subj[1])) / 2
+        return p_ + Vector((0, 0, adz))
+    for L1 in lens_opts:
         for dz in ((0.0, 0.35, 0.7, 1.05) if len(subj) > 1 else (0.0, 0.35, 0.7)):   # two-shots may look over the big one's shoulder
-            two = len([x for x in subj if x in ARM]) > 1   # 180-degree rule: two-character shots stay on their side of the line
-            for da in (0, 10, -10, 20, -20, 35, -35, 50, -50, 70, -70) + (() if two else (95, -95, 125, -125, 155, -155, 180)):
-                for kd in (1.0, 0.85, 1.2, 1.45):   # the lens stays the kind's lens (24/28 wides, 50/85 closes): distance varies
-                    L0 = s.get('lens') or camrig.LENS[kind]
-                    pp, _ = camrig.place(kind, hp, fwd, s.get('az', 20) + da, (s.get('dist') or (camrig.FRAME_H[kind] / 2) * L0 / 12.0) * kd, L0, s.get('h'), None)
-                    cands.append((pp + Vector((0, 0, dz)), L0))
-    pos, lens, bad = best_view(cands, [x for x in subj], f, f_next, s.get('follow') and subj[0], n_pref=n_pref)
+            # 180-degree rule: two-character shots stay on their side of the line
+            for da in (0, 10, -10, 20, -20, 35, -35, 50, -50, 70, -70) + (() if two_ else (95, -95, 125, -125, 155, -155, 180)):
+                for kd in (1.0, 0.85, 1.2, 1.45):   # 24/28 wides, 35/50 mids, 50/85 closes; distance scales with the lens
+                    d_ = (s.get('dist') or (camrig.FRAME_H[kind] / 2) * lens0 / 12.0) * L1 / lens0 * kd
+                    pp, _ = camrig.place(kind, hp, fwd, s.get('az', 20) + da, d_, L1, s.get('h'), None)
+                    cands.append((pp + Vector((0, 0, dz)), L1))
+    pos, lens, bad = best_view(cands, [x for x in subj], f, f_next, s.get('follow') and subj[0], n_pref=n_pref, aimf=aim_pt, kind=kind, lens0=lens0)
     piece = s.get('_piece', 0); cut = None
     if bad and piece < 4 and f_next - f >= 36:
         if bad[0] - f >= 18: cut = bad[0] - 2                       # keep the clean start, cut before the trouble
         else:                                                       # trouble right away: best angle for the next second only
-            pos, lens, _ = best_view(cands, [x for x in subj], f, f + 24, s.get('follow') and subj[0], n_max=6, n_pref=n_pref); cut = f + 24
+            pos, lens, _ = best_view(cands, [x for x in subj], f, f + 24, s.get('follow') and subj[0], n_max=6, n_pref=n_pref, aimf=aim_pt, kind=kind, lens0=lens0); cut = f + 24
         if f_next - cut < 14 or cut <= f: cut = None
     if cut:
         log(f'coverage cut @{cut} in shot @{f} on {subj} (trouble at {bad[:4]})')
@@ -794,7 +829,7 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
     if len(subj) > 1: weights[subj[1]] = 0.5
     end = None; fe = None
     if s.get('dolly') and not cut: fe = R(b, s.get('dolly_end', 'B.end')); end = pos + Vector(s['dolly'])
-    rig.shot(f, pos, weights, focus, lens, s.get('aim_dz', -0.05 if s.get('kind') in ('med', 'wide') else 0.0), end, fe)
+    rig.shot(f, pos, weights, focus, lens, adz, end, fe)
     if s.get('follow'):   # lateral tracking: keep the start offset to the subject every 6 frames
         fe = R(b, s.get('follow_end', 'B.end')); off = pos - pos_at(subj[0], f)
         for ff in range(f + 6, min(fe, FB, cut or f_next), 6):

@@ -1300,8 +1300,8 @@
    "cast": [
     {
      "who": "brutus",
-     "at": "door_out",
-     "face": "door_in"
+     "at": "door_in+0,0.3",
+     "face": "hall"
     },
     {
      "who": "vo",
@@ -1314,7 +1314,6 @@
      "who": "brutus",
      "t": "B+4",
      "to": [
-      "door_in",
       "hall"
      ],
      "style": "walk",
@@ -1411,7 +1410,7 @@
      "kind": "med",
      "subj": [
       "bix",
-      "brutus"
+      "vo"
      ],
      "az": 0
     }
@@ -1599,7 +1598,8 @@
      "t": "L0-4",
      "kind": "med",
      "subj": [
-      "brutus"
+      "brutus",
+      "vo"
      ],
      "az": 15
     },
@@ -1611,7 +1611,16 @@
      ],
      "az": 30,
      "follow": true,
-     "follow_end": "B.end"
+     "follow_end": "L0.end+40"
+    },
+    {
+     "t": "L0.end+42",
+     "kind": "med",
+     "subj": [
+      "brutus",
+      "bix"
+     ],
+     "az": 0
     }
    ]
   },
