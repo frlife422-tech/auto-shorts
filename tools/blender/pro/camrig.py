@@ -9,7 +9,7 @@ import math
 import bpy
 from mathutils import Vector
 
-FRAME_H = {'wide': 3.4, 'low': 3.0, 'med': 1.55, 'close': 0.72, 'insert': 0.42, 'ots': 1.6}
+FRAME_H = {'wide': 3.4, 'low': 3.0, 'med': 1.8, 'ots': 1.8, 'close': 0.95, 'insert': 0.5}
 LENS = {'wide': 24, 'low': 24, 'med': 50, 'close': 85, 'insert': 85, 'ots': 50}
 EYE = {'wide': 1.35, 'low': 0.45, 'med': None, 'close': None, 'insert': None, 'ots': None}
 
@@ -137,6 +137,30 @@ def prop_center(ob):
     if not ms: return ob.matrix_world.translation.copy()
     pts = [o.matrix_world @ Vector(c) for o in ms for c in o.bound_box]
     return Vector([(min(p[i] for p in pts) + max(p[i] for p in pts)) / 2 for i in range(3)])
+
+
+def prop_face(ob, signed=False):
+    """Readable direction of a prop: (unit world normal, one_sided). `signed` props (screens, signs) face the root's local
+    -Y; paper-thin props (receipt, card, ticket) read from both sides of their thinnest axis; None for solid ones."""
+    if signed: return (ob.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized(), True
+    ms = [o for o in [ob] + list(ob.children_recursive) if o.type == 'MESH' and not o.hide_render and max(o.matrix_world.to_scale()) > 1e-4]
+    if not ms: return None
+    o = max(ms, key=lambda q: q.dimensions.length); d = [o.dimensions[i] for i in range(3)]; i = d.index(min(d)); rest = sorted(d)[1]
+    if rest < 1e-4 or d[i] > 0.2 * rest: return None
+    v = Vector((0, 0, 0)); v[i] = 1.0
+    return (o.matrix_world.to_3x3() @ v).normalized(), False
+
+
+def in_frame(cam_pos, look, lens, pts, mx=0.92, my=0.92):
+    """True when every world point is inside the 9:16 frame of a camera at cam_pos looking at `look` (24 mm tall sensor)."""
+    d = Vector(look) - Vector(cam_pos)
+    if d.length < 1e-3: return False
+    d.normalize(); r = d.cross(Vector((0, 0, 1))); r = r.normalized() if r.length > 1e-3 else Vector((1, 0, 0)); u = r.cross(d)
+    ty = 12.0 / lens; tx = 0.5625 * ty
+    for p in pts:
+        v = Vector(p) - Vector(cam_pos); k = v.dot(d)
+        if k < 0.2 or abs(v.dot(r) / k) > tx * mx or abs(v.dot(u) / k) > ty * my: return False
+    return True
 
 
 def los(scene, cam_pos, target, ignore=()):

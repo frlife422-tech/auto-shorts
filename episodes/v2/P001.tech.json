@@ -720,8 +720,7 @@
      "t": "L0.end+8",
      "kind": "wide",
      "subj": [
-      "tony",
-      "bix"
+      "tony"
      ],
      "az": 0
     }
@@ -1394,12 +1393,11 @@
     },
     {
      "t": "L0.end+4",
-     "kind": "insert",
+     "kind": "med",
      "subj": [
       "bix"
      ],
-     "az": 10,
-     "lens": 50
+     "az": 10
     },
     {
      "t": "L0.end+34",

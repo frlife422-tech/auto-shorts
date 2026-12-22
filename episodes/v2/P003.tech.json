@@ -1751,6 +1751,14 @@
      "subj": [
       "bix"
      ],
+     "az": 20
+    },
+    {
+     "t": "B+26",
+     "kind": "wide",
+     "subj": [
+      "bix"
+     ],
      "pos": "cam_top",
      "lens": 24
     },

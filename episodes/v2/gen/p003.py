@@ -152,6 +152,7 @@ B.append({"id": 11, "set": A, "min": 210,
   "props": [{"id": "outline", "kind": "dust_outline", "at": "outline", "spawn": "B", "args": {"x0": -0.7, "x1": 1.3, "y0": 2.0, "y1": 2.95}}],
   "lines": [{"show": ["bix", "outline"], "at": "B+60"}, {"show": ["brutus"]}],
   "cards": [{"text": {"pt": "QUEM GANHOU A APOSTA? COMENTA!", "en": "WHO WON THE BET? COMMENT!"}, "t": "B.end-40", "dur": 40}],
-  "shots": [{"t": "B", "kind": "wide", "subj": ["bix"], "pos": "cam_top", "lens": 24}, {"t": "L1-4", "kind": "med", "subj": ["brutus"], "az": 10}]})
+  "shots": [{"t": "B", "kind": "wide", "subj": ["bix"], "az": 20},
+            {"t": "B+26", "kind": "wide", "subj": ["bix"], "pos": "cam_top", "lens": 24}, {"t": "L1-4", "kind": "med", "subj": ["brutus"], "az": 10}]})
 for b in B: b.pop("moves_2", None)
 json.dump(T, open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'P003.tech.json'), 'w'), ensure_ascii=False, indent=1)

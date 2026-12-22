@@ -681,7 +681,7 @@ def inside(p, m=0.3):
 FRONT_PROPS = {'crt', 'chair_stack'}   # props whose readable front is the root's local -Y
 
 
-def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0, aimf=None, kind='med', lens0=None):
+def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0, aimf=None, kind='med', lens0=None, min_front=0.3):
     """Score candidate cameras on sampled frames of the shot:
     - rays to face (main) and crown / chest / hips of every subject, each subject may be hidden by the others;
     - frontality per subject from the posed head (the audience must see faces, not napes);
@@ -722,13 +722,15 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
                     fset(ff); a_ = ARM[nm]; fd = camrig.face_dir(a_)
                     if fd is not None: fronts.append((nm, a_.matrix_world @ a_.pose.bones['Head'].tail, fd))
             fset(ff)
-            for nm in subj:   # screens, signs and printed props have a readable front: the root's local -Y
-                if nm.startswith('prop:') and PROPS.get(nm[5:], {}).get('spec', {}).get('kind') in FRONT_PROPS:
-                    r_ = PROP_OBJ[nm[5:]][0]; fv = r_.matrix_world.to_3x3() @ Vector((0, -1, 0)); fv.z = 0
-                    if fv.length > 0.3: fronts.append((nm, camrig.prop_center(r_), fv.normalized()))
+            flats = []
+            for nm in subj:   # screens and signs must face the lens; paper must not be seen edge-on
+                if nm.startswith('prop:'):
+                    r_ = PROP_OBJ[nm[5:]][0]; pf_ = camrig.prop_face(r_, PROPS.get(nm[5:], {}).get('spec', {}).get('kind') in FRONT_PROPS)
+                    if pf_: flats.append((nm, camrig.prop_center(r_), pf_[0], pf_[1]))
             faces = [pt for k, pt, ig in pts if k == 0]; aim = sum(faces, Vector()) / len(faces) if faces else None
             look = aimf(ff) if aimf else aim                       # where the rig will actually point
             keep = [pt for k, pt, ig in pts if k == 0 or (k == 1 and kind not in ('close', 'insert'))]   # face (+ crown) of each subject in frame
+            keep0 = [pt for j_, (k, pt, ig) in enumerate(pts) if j_ < n0 and (k == 0 or (k == 1 and kind != 'insert'))]   # the focus subject alone
             bodies = [ARM[w].matrix_world @ ARM[w].pose.bones[bn].head for w in ARM for bn in ('pelvis', 'spine_03', 'Head') if bn in ARM[w].pose.bones]
             for L in Ls:
                 cp = base[ff] + L['off'] if follow else L['c']
@@ -736,9 +738,14 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
                     v = (cp - hc); v.z = 0
                     if v.length > 1e-3:
                         dt = v.normalized().dot(fw); L['fr'].setdefault(nm, []).append(dt)
-                        if dt < -0.15:
+                        if dt < (min_front if nm == subj[0] else -0.15):
                             L['bad'].add(ff)
                             if nm == subj[0]: L['foc'].add(ff)
+                for nm, pc_, n_v, one in flats:
+                    v = (cp - pc_).normalized().dot(n_v); v = v if one else abs(v); L['fr'].setdefault(nm, []).append(v)
+                    if v < 0.5:
+                        L['bad'].add(ff)
+                        if nm == subj[0]: L['foc'].add(ff)
                 for j, (k, pt, ig) in enumerate(pts):
                     if k == 0:
                         ok_ = camrig.los(sc, cp, pt, ig)[0]; L['nface'] += 1; L['face'] += ok_
@@ -747,16 +754,10 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
                             if j < n0: L['foc'].add(ff)
                     elif grid: L['nbody'] += 1; L['body'] += camrig.los(sc, cp, pt, ig)[0]
                 if bodies and min((cp - q).length for q in bodies) < 0.85: L['near'] += 1; L['bad'].add(ff)
-                if look is not None:
-                    d0 = look - cp
-                    if d0.length > 1e-3:
-                        d0.normalize(); r0 = d0.cross(Vector((0, 0, 1))); r0 = r0.normalized() if r0.length > 1e-3 else Vector((1, 0, 0)); u0 = r0.cross(d0)
-                        ty0 = 12.0 / L['lens']; fit = True
-                        for pt in keep:
-                            v = pt - cp; dd = v.dot(d0)
-                            if dd < 0.2 or abs(v.dot(r0) / dd) > 0.5625 * ty0 * 0.9 or not (-ty0 * 0.9 < v.dot(u0) / dd < ty0 * 0.93): fit = False; break
-                        if fit: L['frm'] += 1
-                        else: L['bad'].add(ff)
+                if look is not None:   # faces and crowns inside the frame the rig will really show
+                    if camrig.in_frame(cp, look, L['lens'], keep): L['frm'] += 1
+                    else: L['bad'].add(ff)
+                    if not camrig.in_frame(cp, look, L['lens'], keep0): L['foc'].add(ff)
                 if grid and aim is not None:
                     d = (aim - cp); dist = d.length
                     if dist > 1e-3:
@@ -774,7 +775,7 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
     def front(L): return min((sum(v) / len(v) for v in L['fr'].values()), default=1.0)   # worst subject: 1 frontal, 0 profile, <0 nape
     def score(L):
         nf = max(1, L['nf'])
-        return (0.85 * L['face'] / max(1, L['nface']) + 0.15 * (L['body'] / L['nbody'] if L['nbody'] else 1.0) + 0.5 * min(front(L), 0.5)
+        return (0.85 * L['face'] / max(1, L['nface']) + 0.15 * (L['body'] / L['nbody'] if L['nbody'] else 1.0) + 0.6 * min(front(L), 0.8)
                 + 0.9 * L['frm'] / nf - (0.06 if lens0 and L['lens'] != lens0 else 0.0)
                 - (2.0 if front(L) < -0.1 else 0.0) - 1.5 * L['near'] / nf - 1.2 * L['fg'] / nf - 0.6 * len(L['bad']) / nf - 2.0 * len(L['foc']) / nf - L['i'] * 0.0005 + (0.35 if L['i'] < n_pref and not L['bad'] else 0.0))
     if len(live) > 28 and len(frames) > 6:
@@ -785,7 +786,7 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
     if L['face'] < L['nface']: log(f'WARN shot @{f0} on {subj}: best view faces clear {L["face"]}/{L["nface"]}')
     if front(L) < 0.2: log(f'WARN shot @{f0} on {subj}: faces seen from the side/back (front {front(L):.2f})')
     if L['near'] or L['fg']: log(f'WARN shot @{f0} on {subj}: lens crowded near {L["near"]} fg {L["fg"]:.1f} of {len(frames)} frames')
-    return L['c'], L['lens'], sorted(L['bad']), len(L['foc']) / max(1, L['nf']), score(L), sorted(L['foc'])
+    return L['c'], L['lens'], sorted(L['bad']), len(L['foc']) / max(1, L['nf']), score(L), sorted(L['foc']), L['frm'] / max(1, L['nf'])
 
 SUBJ = {w: (ARM[w], 'Head', 1.0) for w in ARM}
 for pid, (root, pieces, a, b_) in PROP_OBJ.items():   # aim / focus at the prop's visual centre, not its root origin
@@ -812,6 +813,8 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
         for ln in b['lines']:
             if ln['start'] < f_end and ln['end'] > f:
                 miss = [x for x in ln.get('show', []) if x in PROP_OBJ and 'prop:' + x not in subj and PROP_OBJ[x][2] <= f and PROP_OBJ[x][3] > f_end]
+                fm_ = min((f + f_end) // 2, FB - 1); hp_ = head_pos(subj[0], fm_)
+                miss = [x for x in miss if (camrig.prop_center(PROP_OBJ[x][0]) - hp_).length < 1.1]   # farther away it needs its own shot
                 if miss: subj = subj + ['prop:' + miss[0]]; s = dict(s, subj=subj); break
     focus = s.get('focus', subj[0])
 
@@ -834,11 +837,11 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
         s0 = s; seen = []
         for f in dict.fromkeys((min(f0 + 2, f1 - 1), (f0 + f1) // 2)):   # props are in the hand from frame +1 on
             s = s0
-            if foc_.startswith('prop:') or foc_.startswith('mark:'):
-                fset(f); hp = SUBJ[foc_].matrix_world.translation.copy(); fwd = Vector([math.sin(math.radians(s.get('face', 0))), -math.cos(math.radians(s.get('face', 0))), 0])
+            if focus.startswith('prop:') or focus.startswith('mark:'):
+                fset(f); hp = SUBJ[focus].matrix_world.translation.copy(); fwd = Vector([math.sin(math.radians(s.get('face', 0))), -math.cos(math.radians(s.get('face', 0))), 0])
             else:
-                hp = head_pos(foc_, f); yv = yaw_at(foc_, f); fwd = Vector((math.sin(yv), -math.cos(yv), 0))
-                fset(f); fd_ = camrig.face_dir(ARM[foc_]) if foc_ in ARM else None
+                hp = head_pos(focus, f); yv = yaw_at(focus, f); fwd = Vector((math.sin(yv), -math.cos(yv), 0))
+                fset(f); fd_ = camrig.face_dir(ARM[focus]) if focus in ARM else None
                 if fd_ is not None: fwd = fd_   # where the face really points (push-ups, falls, carried, sitting)
             if len(subj) > 1:   # two-shot: frame the midpoint, look across the pair axis from the side both faces favour
                 hp1 = hp.copy(); hp2 = head_pos(subj[1], f) if subj[1] in ARM else camrig.prop_center(SUBJ[subj[1]])
@@ -867,15 +870,16 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
                                 d_ = (s.get('dist') or (camrig.FRAME_H[kind] / 2) * lens0 / 12.0) * L1 / lens0 * kd
                                 pp, _ = camrig.place(kind, hp, fwd, s.get('az', 20) + da, d_, L1, s.get('h'), None)
                                 cands.append((pp + Vector((0, 0, dz)), L1))
-        r = best_view(cands, list(subj), f0, f1, s0.get('follow') and subj[0], n_max=n_max, n_pref=n_pref, aimf=aim_pt, kind=kind, lens0=lens0)
-        return dict(pos=r[0], lens=r[1], bad=r[2], foc=r[3], score=r[4], trouble=r[5] or (r[2] if len(r[2]) > 0.4 * max(1, min(n_max, (f1 - f0) // 3)) else []), subj=list(subj), adz=adz)
+        r = best_view(cands, list(subj), f0, f1, s0.get('follow') and subj[0], n_max=n_max, n_pref=n_pref, aimf=aim_pt, kind=kind, lens0=lens0, min_front=-0.1 if s0.get('follow') else 0.3)
+        return dict(pos=r[0], lens=r[1], bad=r[2], foc=r[3], score=r[4], trouble=r[5] or (r[2] if len(r[2]) > 0.4 * max(1, min(n_max, (f1 - f0) // 3)) else []), subj=list(subj), adz=adz, frm=r[6])
 
     def solve_best(f0, f1, n_max=24):
         """The authored subjects first; when the focus face is still hidden or turned away, the focus subject alone."""
         v = solve(subj, f0, f1, n_max)
-        if v['foc'] > 0.08 and len(subj) > 1:
+        if len(subj) > 1 and (v['foc'] > 0.08 or v['frm'] < 0.6):
             w = solve(subj[:1], f0, f1, n_max, s={k: x for k, x in s.items() if k not in ('dist',)})
-            if w['foc'] < v['foc'] - 0.05: log(f'shot @{f0}: {subj} cannot be covered (focus face lost {v["foc"]:.0%}), single on {subj[0]} ({w["foc"]:.0%})'); return w
+            if w['foc'] < v['foc'] + 0.5 * (1 - v['frm']) - 0.05:
+                log(f'shot @{f0}: {subj} does not fit (focus lost {v["foc"]:.0%}, both framed {v["frm"]:.0%}), single on {subj[0]} ({w["foc"]:.0%})'); return w
         return v
 
     V = solve_best(f, f_next); bad = V['trouble']   # frames that force a new angle: the focus face lost, or the framing failing most of the time

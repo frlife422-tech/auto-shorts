@@ -9,7 +9,7 @@ T = {
                         "hair": 0x1A1A1A, "acc": ["cap"], "seed": 21}},
  "marks": {"apartment": {
    "boxA": [0.3, 0.98, 0.39], "table_front": [0.3, 0.32], "sofa_seat": [1.05, 2.05], "sofa_front": [1.05, 1.45],
-   "chair": [-1.75, -0.4], "lamp": [-3.08, -0.4, 0.94], "interrog": [-2.45, -1.2],
+   "chair": [-1.75, -0.4], "lamp": [-3.08, -0.4, 0.94], "interrog": [-2.75, -1.35],
    "crt": [-3.16, 0.78, 0.94], "crt_front": [-2.2, 0.78], "bix_crt": [-2.55, 0.25], "brutus_back": [-1.75, 1.05],
    "fridge_hit": [-2.38, 2.0], "push": [-0.6, 0.55], "rcpt_floor": [-1.15, 0.55, 0.01],
    "armchair": [2.25, 1.15], "door_in": [2.4, -2.45], "door_out": [2.4, -3.6], "hall": [1.7, -1.6],
@@ -33,7 +33,7 @@ B.append({"id": 1, "min": 86, "lead": 10,
             {"t": "L0", "kind": "med", "subj": ["brutus"], "az": 15}]})
 # 2 - hood lift from the couch, carried to the kitchen chair, lamp turned onto Bix
 B.append({"id": 2, "min": 176,
-  "lines": [{"show": ["bix", "lamp"], "at": "B+124"}],
+  "lines": [{"show": ["bix"], "at": "B+124"}],
   "moves": [{"who": "brutus", "t": "B+2", "to": ["sofa_front"], "style": "walk", "face": "bix"},
             {"who": "brutus", "t": "B+44", "to": ["chair+0.7,0.2", "chair+0.55,-0.45"], "style": "walk", "face": "chair"},
             {"who": "brutus", "t": "B+100", "to": ["interrog"], "style": "walk", "face": "lamp"}],
@@ -51,7 +51,7 @@ B.append({"id": 2, "min": 176,
              "keys": [{"t": "B+114", "rz": 180}, {"t": "B+118", "rz": 90}]}],
   "temp": 7000,
   "shots": [{"t": "B", "kind": "wide", "subj": ["brutus", "bix"], "az": 0},
-            {"t": "B+44", "kind": "wide", "subj": ["brutus"], "az": 30, "follow": True, "follow_end": "B+96"},
+            {"t": "B+44", "kind": "wide", "subj": ["bix", "brutus"], "az": 0},
             {"t": "B+100", "kind": "med", "subj": ["brutus", "bix"], "az": 0},
             {"t": "L0-2", "kind": "close", "subj": ["bix"], "az": 10}]})
 # 3 - Exhibit A: tweezers lift a bitten crust; Bix zips the hood strings over his mouth
