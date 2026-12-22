@@ -17,7 +17,7 @@ Organic animation rules implemented here (see docs/biblia_producao.md):
     destruction = mesh swap on the exact impact frame (intact hidden + scale 0, pieces + matte-sphere dust on);
   * carried characters: Child Of on their pelvis (Hips) to the carrier's bone, flail layer + bob on the carrier's steps.
 """
-import json, math, os, random, sys
+import json, math, os, random, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Vector, Matrix, Euler
@@ -230,7 +230,7 @@ CARRY = []
 SHOTS = []
 EXTRA_IDLE = []
 ANTIC = []
-rnd = random.Random(hash(EP) % 1000)
+rnd = random.Random(zlib.crc32(EP.encode()) % 1000)
 
 for b in BEATS:   # props of every beat: a prop spawned in an earlier segment of the same set lives on here
     for e in b.get('props', []): PROPS[e['id']] = dict(spec=e, beat=b)
@@ -522,7 +522,9 @@ for b in BEATS:
         ob.location = Vector(ob['home']) + Vector(e.get('dloc', (0, 0, 0)))
         ob.rotation_euler = Euler([ob['home_r'][i] + math.radians(v) for i, v in enumerate(e.get('drot', (0, 0, 0)))])
         ob.keyframe_insert('location', frame=f); ob.keyframe_insert('rotation_euler', frame=f)
-        if e.get('hide') is not None: key_vis(ob, f, not e['hide'])
+        if e.get('hide') is not None:
+            if f > FA and not ob.get('vis_keyed'): key_vis(ob, FA, True)   # visible until its first key says otherwise
+            ob['vis_keyed'] = True; key_vis(ob, f, not e['hide'])
 
 FLOURED = {}
 for b in BEATS:   # flour coating: every material of the character mixed toward white from frame t
@@ -629,7 +631,7 @@ def face_states(who):
     for f0, f1, ln in SPEAK[who]:
         vis.update(lipsync.visemes(ln['words'], ln['wav'], LANG, FPS, 0.0, frame0=f0))
     frames = list(range(FA, FB))
-    r = random.Random(hash(who) % 777); nb = FA + r.randint(10, 50)
+    r = random.Random(zlib.crc32(who.encode())); nb = FA + r.randint(10, 50)
     blinks = set()
     while nb < FB:
         blinks.update({nb: 0.5, nb + 1: 1.0, nb + 2: 1.0, nb + 3: 0.5}.keys()); nb += r.randint(50, 100)
@@ -669,6 +671,7 @@ def probe_points(nm, f):
         fset(f); a = ARM[nm]; M = a.matrix_world; y = yaw_at(nm, f); fw = Vector((math.sin(y), -math.cos(y), 0))
         return [M @ a.pose.bones['Head'].tail + fw * 0.2, M @ a.pose.bones['Head'].tail + Vector((0, 0, 0.22)),
                 M @ a.pose.bones['spine_03'].head + fw * 0.25, M @ a.pose.bones['pelvis'].head + fw * 0.2]
+    if nm.startswith('prop:') and PROPS.get(nm[5:], {}).get('spec', {}).get('kind') in FRONT_PROPS: fset(f); return camrig.front_corners(PROP_OBJ[nm[5:]][0])
     fset(f); return [camrig.prop_center(SUBJ[nm]) if nm.startswith('prop:') else SUBJ[nm].matrix_world.translation.copy()]
 
 
@@ -696,6 +699,9 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
     base = {ff: pos_at(follow, ff) for ff in frames} if follow else {}
     def ok_all(c, off): return all(inside(base[ff] + off if follow else c) for ff in frames)
     def new(i, c, lens, off): return dict(i=i, c=c, lens=lens, off=off)
+    pad = 0.2 if subj[0] in ARM else 0.0; size = camrig.FRAME_H[kind]
+    if subj[0] not in ARM:   # objects set their own size
+        fset((f0 + f1) // 2); size = max(size, max(camrig.prop_size(PROP_OBJ[subj[0][5:]][0])) * 1.3) if subj[0].startswith('prop:') else size
     live = []
     tgt = sum((probe_points(nm, frames[0])[0] for nm in subj), Vector()) / len(subj)
     for i, (c, lens) in enumerate(cands):
@@ -713,7 +719,7 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
     if not live: raise RuntimeError(f'shot @{f0} on {subj}: no camera position inside the set')
 
     def evaluate(Ls, frs, grid):
-        for L in Ls: L.update(face=0, nface=0, body=0, nbody=0, fr={}, near=0, fg=0.0, bad=set(), foc=set(), nf=len(frs), frm=0)
+        for L in Ls: L.update(face=0, nface=0, body=0, nbody=0, fr={}, near=0, fg=0.0, bad=set(), foc=set(), nf=len(frs), frm=0, tight=0.0)
         for ff in frs:
             pts = [(k, pt, IG[nm]) for nm in subj for k, pt in enumerate(probe_points(nm, ff))]; n0 = len(probe_points(subj[0], ff))
             fronts = []
@@ -727,11 +733,12 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
                 if nm.startswith('prop:'):
                     r_ = PROP_OBJ[nm[5:]][0]; pf_ = camrig.prop_face(r_, PROPS.get(nm[5:], {}).get('spec', {}).get('kind') in FRONT_PROPS)
                     if pf_: flats.append((nm, camrig.prop_center(r_), pf_[0], pf_[1]))
+            pts = [(0 if nm_p else k, pt, ig) for (k, pt, ig), nm_p in zip(pts, [nm.startswith('prop:') for nm in subj for _ in probe_points(nm, ff)])]   # every corner of a screen counts as its face
             faces = [pt for k, pt, ig in pts if k == 0]; aim = sum(faces, Vector()) / len(faces) if faces else None
             look = aimf(ff) if aimf else aim                       # where the rig will actually point
             keep = [pt for k, pt, ig in pts if k == 0 or (k == 1 and kind not in ('close', 'insert'))]   # face (+ crown) of each subject in frame
             keep0 = [pt for j_, (k, pt, ig) in enumerate(pts) if j_ < n0 and (k == 0 or (k == 1 and kind != 'insert'))]   # the focus subject alone
-            bodies = [ARM[w].matrix_world @ ARM[w].pose.bones[bn].head for w in ARM for bn in ('pelvis', 'spine_03', 'Head') if bn in ARM[w].pose.bones]
+            bodies = [ARM[w].matrix_world @ ARM[w].pose.bones[bn].head for w in ARM for bn in ('pelvis', 'spine_03', 'Head', 'lowerarm_l', 'lowerarm_r', 'hand_l', 'hand_r') if bn in ARM[w].pose.bones]
             for L in Ls:
                 cp = base[ff] + L['off'] if follow else L['c']
                 for nm, hc, fw in fronts:
@@ -743,7 +750,7 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
                             if nm == subj[0]: L['foc'].add(ff)
                 for nm, pc_, n_v, one in flats:
                     v = (cp - pc_).normalized().dot(n_v); v = v if one else abs(v); L['fr'].setdefault(nm, []).append(v)
-                    if v < 0.5:
+                    if v < 0.7:
                         L['bad'].add(ff)
                         if nm == subj[0]: L['foc'].add(ff)
                 for j, (k, pt, ig) in enumerate(pts):
@@ -753,11 +760,12 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
                             L['bad'].add(ff)
                             if j < n0: L['foc'].add(ff)
                     elif grid: L['nbody'] += 1; L['body'] += camrig.los(sc, cp, pt, ig)[0]
-                if bodies and min((cp - q).length for q in bodies) < 0.85: L['near'] += 1; L['bad'].add(ff)
+                if bodies and min((cp - q).length for q in bodies) < 0.8: L['near'] += 1; L['bad'].add(ff)
                 if look is not None:   # faces and crowns inside the frame the rig will really show
-                    if camrig.in_frame(cp, look, L['lens'], keep): L['frm'] += 1
+                    if camrig.in_frame(cp, look, L['lens'], keep, pad=pad): L['frm'] += 1
                     else: L['bad'].add(ff)
-                    if not camrig.in_frame(cp, look, L['lens'], keep0): L['foc'].add(ff)
+                    if not camrig.in_frame(cp, look, L['lens'], keep0, pad=pad): L['foc'].add(ff)
+                    H_ = (look - cp).length * 24.0 / L['lens'] / size; L['tight'] += max(0.0, 1.0 - H_) + 0.25 * max(0.0, H_ - 1.6)   # planned shot size
                 if grid and aim is not None:
                     d = (aim - cp); dist = d.length
                     if dist > 1e-3:
@@ -776,7 +784,7 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
     def score(L):
         nf = max(1, L['nf'])
         return (0.85 * L['face'] / max(1, L['nface']) + 0.15 * (L['body'] / L['nbody'] if L['nbody'] else 1.0) + 0.6 * min(front(L), 0.8)
-                + 0.9 * L['frm'] / nf - (0.06 if lens0 and L['lens'] != lens0 else 0.0)
+                + 0.9 * L['frm'] / nf - 0.6 * L['tight'] / nf - (0.06 if lens0 and L['lens'] != lens0 else 0.0)
                 - (2.0 if front(L) < -0.1 else 0.0) - 1.5 * L['near'] / nf - 1.2 * L['fg'] / nf - 0.6 * len(L['bad']) / nf - 2.0 * len(L['foc']) / nf - L['i'] * 0.0005 + (0.35 if L['i'] < n_pref and not L['bad'] else 0.0))
     if len(live) > 28 and len(frames) > 6:
         evaluate(live, frames[::max(1, len(frames) // 6)], False)
@@ -822,7 +830,7 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
         """Best view of `subj` over frames f0..f1: candidates around the subject as it stands early and midway in the window."""
         focus = s.get('focus', subj[0]); kind = s.get('kind', 'med'); lens0 = s.get('lens') or camrig.LENS[kind]
         two_ = len([x for x in subj if x in ARM]) > 1
-        lens_opts = [lens0] if s.get('lens') else {'med': [50, 35] + ([28, 24] if len(subj) > 1 else []), 'close': [85, 50], 'insert': [85, 50],
+        lens_opts = [lens0] if s.get('lens') else {'med': [50, 35, 28, 24], 'close': [85, 50, 35], 'insert': [85, 50, 35] + ([28] if subj[0].startswith('prop:') else []),
                                                    'wide': [24, 28], 'low': [24], 'ots': [50, 35]}.get(kind, [lens0])
         adz = s.get('aim_dz', -0.05 if kind in ('med', 'wide') else 0.0)
         def aim_pt(ff):   # the rig's aim: first subject, or midpoint with the second (chain order)
@@ -838,7 +846,10 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
         for f in dict.fromkeys((min(f0 + 2, f1 - 1), (f0 + f1) // 2)):   # props are in the hand from frame +1 on
             s = s0
             if focus.startswith('prop:') or focus.startswith('mark:'):
-                fset(f); hp = SUBJ[focus].matrix_world.translation.copy(); fwd = Vector([math.sin(math.radians(s.get('face', 0))), -math.cos(math.radians(s.get('face', 0))), 0])
+                fset(f)
+                if focus.startswith('prop:') and len(subj) == 1 and not s.get('dist'):   # the whole object fits the 9:16 frame
+                    w_, h_ = camrig.prop_size(PROP_OBJ[focus[5:]][0]); s = dict(s, dist=max((camrig.FRAME_H[kind] / 2) * lens0 / 12.0, w_ * 1.25 * lens0 / 13.5, h_ * 1.3 * lens0 / 24.0))
+                hp = SUBJ[focus].matrix_world.translation.copy(); fwd = Vector([math.sin(math.radians(s.get('face', 0))), -math.cos(math.radians(s.get('face', 0))), 0])
             else:
                 hp = head_pos(focus, f); yv = yaw_at(focus, f); fwd = Vector((math.sin(yv), -math.cos(yv), 0))
                 fset(f); fd_ = camrig.face_dir(ARM[focus]) if focus in ARM else None
@@ -855,6 +866,9 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
                 if not s.get('pos') and not s.get('dist'):   # both must fit: 24 mm tall sensor, 9:16 frame (13.5 mm wide)
                     k_ = s.get('kind', 'med'); L_ = s.get('lens') or camrig.LENS[k_]
                     s = dict(s, dist=max((camrig.FRAME_H[k_] / 2) * L_ / 12.0, (ax.length * 1.25 + 0.7) * L_ / 13.5, (abs(hp2.z - hp1.z) * 1.3 + 0.55) * L_ / 24.0))
+            if focus.startswith('prop:') and len(subj) == 1:   # a readable face (screen, sign, paper) sets the camera axis
+                pf_ = camrig.prop_face(PROP_OBJ[focus[5:]][0], PROPS.get(focus[5:], {}).get('spec', {}).get('kind') in FRONT_PROPS)
+                if pf_ and Vector((pf_[0].x, pf_[0].y, 0)).length > 0.4: fwd = Vector((pf_[0].x, pf_[0].y, 0)).normalized()
             if any((hp - h_).length < 0.35 and fwd.dot(w_) > 0.94 for h_, w_ in seen): continue
             seen.append((hp.copy(), fwd.copy()))
             fwds = [fwd]
@@ -866,7 +880,7 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
                     for dz in ((0.0, 0.35, 0.7, 1.05) if len(subj) > 1 else (0.0, 0.35, 0.7)):   # two-shots may look over the big one's shoulder
                         # 180-degree rule: two-character shots stay on their side of the line
                         for da in (0, 10, -10, 20, -20, 35, -35, 50, -50, 70, -70) + (() if two_ else (95, -95, 125, -125, 155, -155, 180)):
-                            for kd in (1.0, 0.85, 1.2, 1.45):   # 24/28 wides, 35/50 mids, 50/85 closes; distance scales with the lens
+                            for kd in (1.0, 0.85, 1.2, 0.65, 1.45):   # 24/28 wides, 35/50 mids, 50/85 closes; distance scales with the lens
                                 d_ = (s.get('dist') or (camrig.FRAME_H[kind] / 2) * lens0 / 12.0) * L1 / lens0 * kd
                                 pp, _ = camrig.place(kind, hp, fwd, s.get('az', 20) + da, d_, L1, s.get('h'), None)
                                 cands.append((pp + Vector((0, 0, dz)), L1))

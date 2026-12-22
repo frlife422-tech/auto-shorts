@@ -2,6 +2,7 @@
 # Usage: SET=pizzeria python3 scene.py -- OUT EP LANG idx,idx,... [pct=100] [spp=16]
 #   RANGE=a,b renders a sub-range (timing stays on the whole scene); STILL=f,f renders stills; QA=1|only runs qa_scene.
 #   Writes OUT/timeline.json (line start times, audio files) for scene_audio.py.
+import zlib
 import bpy, sys, os, math, json, random
 sys.path.insert(0, os.path.dirname(__file__))
 A = sys.argv[sys.argv.index('--') + 1:]
@@ -661,7 +662,7 @@ def shot(name, start, end, loc0, loc1, aim, lens, fstop):
     # handheld: slow noise on the aim point (~0.25 deg), so no shot is a dead tripod frame
     dist = (Vector(loc0) - Vector(aim)).length; t_.keyframe_insert('location', frame=start)
     for i, fc in enumerate(chars.fcurves(t_.animation_data.action)):
-        m = fc.modifiers.new('NOISE'); m.scale = 38; m.strength = dist * (0.009 if i < 2 else 0.006); m.phase = (hash(name) % 97) + i * 13
+        m = fc.modifiers.new('NOISE'); m.scale = 38; m.strength = dist * (0.009 if i < 2 else 0.006); m.phase = (zlib.crc32(name.encode()) % 97) + i * 13
     return c
 
 

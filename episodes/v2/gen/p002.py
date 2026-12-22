@@ -29,11 +29,12 @@ B.append({"id": 1, "min": 86, "lead": 10,
                       {"t": "B+8", "part": "lid", "rx": 95, "loc": [0, 0.24, 0.24]}, {"t": "B+11", "part": "lid", "rx": 80, "loc": [0, 0.23, 0.25]}]}],
   "dust": [{"at": "boxA+0,0,0.08", "t": "B+6", "n": 14, "radius": 0.3, "up": 0.35, "life": 18, "size": [0.015, 0.035], "color": [0.82, 0.58, 0.28]}],
   "lines": [{"show": ["brutus", "boxA"]}],
-  "shots": [{"t": "B", "kind": "insert", "subj": ["prop:boxA"], "pos": "cam_box_top", "lens": 28, "dolly": [0, 0.12, -0.35], "dolly_end": "B+10"},
-            {"t": "L0", "kind": "med", "subj": ["brutus"], "az": 15}]})
+  "shots": [{"t": "B", "kind": "insert", "subj": ["prop:boxA"], "pos": "cam_box_top", "lens": 28, "dolly": [0, 0.12, -0.35], "dolly_end": "B+18"},
+            {"t": "B+20", "kind": "med", "subj": ["brutus"], "az": 15}]})
 # 2 - hood lift from the couch, carried to the kitchen chair, lamp turned onto Bix
 B.append({"id": 2, "min": 176,
   "lines": [{"show": ["bix"], "at": "B+124"}],
+  "cast": [{"who": "brutus", "t": "B+100", "at": "interrog+0.4,0.15", "face": "lamp"}],
   "moves": [{"who": "brutus", "t": "B+2", "to": ["sofa_front"], "style": "walk", "face": "bix"},
             {"who": "brutus", "t": "B+44", "to": ["chair+0.7,0.2", "chair+0.55,-0.45"], "style": "walk", "face": "chair"},
             {"who": "brutus", "t": "B+100", "to": ["interrog"], "style": "walk", "face": "lamp"}],
@@ -72,7 +73,7 @@ B.append({"id": 4, "min": 130,
   "props": [{"id": "crt", "kind": "crt", "at": "crt", "spawn": "B", "rz": 90, "args": {"clip": "assets/generated/p002_cam_0307.mp4"}}],
   "shots": [{"t": "B", "kind": "med", "subj": ["brutus"], "az": 40, "follow": True, "follow_end": "B+46"},
             {"t": "B+48", "kind": "med", "subj": ["brutus", "prop:crt"], "pos": "cam_crt", "lens": 35},
-            {"t": "L0.trig+3", "kind": "insert", "subj": ["prop:crt"], "az": 0, "lens": 50}]})
+            {"t": "L0.end+9", "kind": "insert", "subj": ["prop:crt"], "az": 0}]})
 # 5 - Bix walks up, looks screen / Brutus / screen, points at the headband
 B.append({"id": 5, "min": 120,
   "lines": [{"show": ["bix", "crt", "brutus"], "at": "B+40"}],
@@ -82,7 +83,7 @@ B.append({"id": 5, "min": 120,
   "acts": [{"who": "bix", "act": "point", "t": "B+44", "end": "L0.trig-8"},
            {"who": "bix", "act": "point_two", "t": "L0.trig-8", "end": "L0.end+10", "antic": "L0.trig-5", "impact": "L0.trig", "hitstop": 2, "line": 0, "emo": "smug", "sfx": "pop"}],
   "shots": [{"t": "B", "kind": "wide", "subj": ["bix", "brutus"], "az": 0},
-            {"t": "B+42", "kind": "insert", "subj": ["prop:crt"], "az": 0, "lens": 50},
+            {"t": "B+42", "kind": "insert", "subj": ["prop:crt"], "az": 0},
             {"t": "L0.trig-6", "kind": "med", "subj": ["bix", "brutus"], "az": 0}]})
 # 6 - shock: Brutus staggers back into the fridge, a magnet drops (cover moment)
 B.append({"id": 6, "min": 96, "silence": ["L0.trig", "L0.trig+10"],
@@ -167,6 +168,6 @@ B.append({"id": 11, "min": 176, "lead": 30,
   "shots": [{"t": "B", "kind": "low", "subj": ["brutus"], "az": 20},
             {"t": "B+20", "kind": "insert", "subj": ["prop:boxB"], "az": 0, "lens": 50},
             {"t": "L0.trig-4", "kind": "med", "subj": ["bix"], "az": 0, "whip": 5},
-            {"t": "L0.end+10", "kind": "wide", "subj": ["brutus", "bix"], "pos": "cam_sofa", "lens": 24}]})
+            {"t": "L0.end+10", "kind": "wide", "subj": ["bix", "brutus"], "pos": "cam_sofa", "lens": 24}]})
 for b in B: b.setdefault("set", "apartment")
 json.dump(T, open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'P002.tech.json'), 'w'), ensure_ascii=False, indent=1)

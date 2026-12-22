@@ -9,7 +9,7 @@ import math
 import bpy
 from mathutils import Vector
 
-FRAME_H = {'wide': 3.4, 'low': 3.0, 'med': 1.8, 'ots': 1.8, 'close': 0.95, 'insert': 0.5}
+FRAME_H = {'wide': 3.4, 'low': 3.0, 'med': 1.8, 'ots': 1.8, 'close': 1.05, 'insert': 0.5}
 LENS = {'wide': 24, 'low': 24, 'med': 50, 'close': 85, 'insert': 85, 'ots': 50}
 EYE = {'wide': 1.35, 'low': 0.45, 'med': None, 'close': None, 'insert': None, 'ots': None}
 
@@ -97,7 +97,8 @@ class Rig:
                 ks = fc.keyframe_points
                 for i, k in enumerate(ks):
                     nxt = int(round(ks[i + 1].co.x)) if i + 1 < len(ks) else None
-                    if fc.data_path.endswith('influence') or fc.data_path == 'lens':
+                    if fc.data_path == 'lens': k.interpolation = 'CONSTANT'   # the lens changes on the cut, it never slides to the next shot's
+                    elif fc.data_path.endswith('influence'):
                         if k.interpolation != 'BEZIER': k.interpolation = 'CONSTANT'
                     elif nxt in cut_frames and ob in (self.root, self.aim_off):
                         k.interpolation = 'CONSTANT'
@@ -151,16 +152,34 @@ def prop_face(ob, signed=False):
     return (o.matrix_world.to_3x3() @ v).normalized(), False
 
 
-def in_frame(cam_pos, look, lens, pts, mx=0.92, my=0.92):
-    """True when every world point is inside the 9:16 frame of a camera at cam_pos looking at `look` (24 mm tall sensor)."""
+def in_frame(cam_pos, look, lens, pts, mx=0.96, my=0.92, pad=0.0):
+    """True when every world point is inside the 9:16 frame of a camera at cam_pos looking at `look` (24 mm tall sensor).
+    pad: half width in metres kept inside on both sides (half a head)."""
     d = Vector(look) - Vector(cam_pos)
     if d.length < 1e-3: return False
     d.normalize(); r = d.cross(Vector((0, 0, 1))); r = r.normalized() if r.length > 1e-3 else Vector((1, 0, 0)); u = r.cross(d)
     ty = 12.0 / lens; tx = 0.5625 * ty
     for p in pts:
         v = Vector(p) - Vector(cam_pos); k = v.dot(d)
-        if k < 0.2 or abs(v.dot(r) / k) > tx * mx or abs(v.dot(u) / k) > ty * my: return False
+        if k < 0.2 or (abs(v.dot(r)) + pad) / k > tx * mx or abs(v.dot(u) / k) > ty * my: return False
     return True
+
+
+def prop_size(ob):
+    """World size of a prop's visible meshes: (widest horizontal extent, height)."""
+    pts = [o.matrix_world @ Vector(c) for o in [ob] + list(ob.children_recursive)
+           if o.type == 'MESH' and not o.hide_render and max(o.matrix_world.to_scale()) > 1e-4 for c in o.bound_box]
+    if not pts: return 0.0, 0.0
+    e = [max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3)]
+    return max(e[0], e[1]), e[2]
+
+
+def front_corners(ob):
+    """Centre and four corners (75 %) of the readable front (local -Y side) of a screen / sign prop, in world space."""
+    inv = ob.matrix_world.inverted(); ms = [o for o in [ob] + list(ob.children_recursive) if o.type == 'MESH']
+    ps = [inv @ (o.matrix_world @ Vector(c)) for o in ms for c in o.bound_box]; lo = [min(p[i] for p in ps) for i in range(3)]; hi = [max(p[i] for p in ps) for i in range(3)]
+    cx, cz, y = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2, lo[1] - 0.02; wx, wz = (hi[0] - lo[0]) * 0.375, (hi[2] - lo[2]) * 0.375
+    return [ob.matrix_world @ Vector(p) for p in [(cx, y, cz)] + [(cx + a * wx, y, cz + b * wz) for a in (-1, 1) for b in (-1, 1)]]
 
 
 def los(scene, cam_pos, target, ignore=()):

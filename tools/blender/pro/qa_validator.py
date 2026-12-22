@@ -198,6 +198,13 @@ def run_scene(ep, ctx, path, abort=True):
             if ARM[im['who']].animation_data and ARM[im['who']].animation_data.action else {}
         if abs(sq.get(im['impact'], 0) - 1.08) > 1e-3: r.fail('QA_04_TIMING_SYNC', f'{im["who"]} {im["act"]}: no 1.08 stretch key on the impact frame')
     r.ok('QA_04_TIMING_SYNC', f'{sum(FA <= i["impact"] < FB for i in ctx["impacts"])} impacts keyed (0.92 -> 1.08 -> 1.0)')
+    # QA_05: the lens belongs to the shot (it changes on the cut, never slides toward the next one)
+    sh_ = ctx['rig'].shots
+    for i_, x_ in enumerate(sh_):
+        n_ = sh_[i_ + 1]['f'] if i_ + 1 < len(sh_) else ctx['fb']
+        for f_ in {(x_['f'] + n_) // 2, n_ - 1}:
+            sc.frame_set(f_)
+            if abs(sc.camera.data.lens - x_['lens']) > 0.5: r.fail('QA_05_BEZIER_AND_SHAKE', f'shot @{x_["f"]}: lens {sc.camera.data.lens:.0f} mm at frame {f_}, planned {x_["lens"]:.0f}'); break
     # QA_05: no LINEAR; shake noise
     lin = []
     for a in bpy.data.actions:
@@ -233,7 +240,8 @@ def run_scene(ep, ctx, path, abort=True):
             fw = camrig.face_dir(tgt); v = cam.matrix_world.translation - p; v.z = 0
             if fw is not None and v.length > 1e-3 and v.normalized().dot(fw) < -0.1: blocked.append((f, c.name, 'the camera behind the head'))
             up = p + Vector((0, 0, 0.2)); q1, q2 = w2c(sc, cam, p), w2c(sc, cam, up)
-            if not all(0.02 < q.x < 0.98 and 0.02 < q.y < 0.99 and q.z > 0 for q in (q1, q2)): blocked.append((f, c.name, 'the edge of the frame'))
+            rt_ = cam.matrix_world.to_3x3() @ Vector((0.15, 0, 0)); sd = (w2c(sc, cam, p - rt_), w2c(sc, cam, p + rt_))   # most of the head's width too
+            if not all(0.0 < q.x < 1.0 and 0.02 < q.y < 0.99 and q.z > 0 for q in (q1, q2) + sd): blocked.append((f, c.name, 'the edge of the frame'))
         else:
             q1 = w2c(sc, cam, pf)
             if not (0.02 < q1.x < 0.98 and 0.02 < q1.y < 0.98 and q1.z > 0): blocked.append((f, c.name, 'the edge of the frame'))

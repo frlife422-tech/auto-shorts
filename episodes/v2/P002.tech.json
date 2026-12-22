@@ -318,10 +318,10 @@
       0.12,
       -0.35
      ],
-     "dolly_end": "B+10"
+     "dolly_end": "B+18"
     },
     {
-     "t": "L0",
+     "t": "B+20",
      "kind": "med",
      "subj": [
       "brutus"
@@ -340,6 +340,14 @@
       "bix"
      ],
      "at": "B+124"
+    }
+   ],
+   "cast": [
+    {
+     "who": "brutus",
+     "t": "B+100",
+     "at": "interrog+0.4,0.15",
+     "face": "lamp"
     }
    ],
    "moves": [
@@ -721,13 +729,12 @@
      "lens": 35
     },
     {
-     "t": "L0.trig+3",
+     "t": "L0.end+9",
      "kind": "insert",
      "subj": [
       "prop:crt"
      ],
-     "az": 0,
-     "lens": 50
+     "az": 0
     }
    ],
    "set": "apartment"
@@ -819,8 +826,7 @@
      "subj": [
       "prop:crt"
      ],
-     "az": 0,
-     "lens": 50
+     "az": 0
     },
     {
      "t": "L0.trig-6",
@@ -1614,8 +1620,8 @@
      "t": "L0.end+10",
      "kind": "wide",
      "subj": [
-      "brutus",
-      "bix"
+      "bix",
+      "brutus"
      ],
      "pos": "cam_sofa",
      "lens": 24

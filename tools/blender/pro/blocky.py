@@ -426,10 +426,9 @@ def face_track(arm, states, out_dir, frames):
         st = states[max([k for k in keys if k <= f] or keys[:1])]
         key = tuple(sorted((k, tuple(v) if isinstance(v, (list, tuple)) else v) for k, v in st.items()))
         path = os.path.join(out_dir, f'{arm.name}_face_{f:04d}.png')
-        if key not in cache:
-            faces.draw(arm.name, **st).save(path); cache[key] = path
-        elif not os.path.exists(path):
-            os.link(cache[key], path)
+        if os.path.lexists(path): os.remove(path)   # a leftover of an earlier run is a hard link: saving over it would repaint every frame it shares
+        if key not in cache: faces.draw(arm.name, **st).save(path); cache[key] = path
+        else: os.link(cache[key], path)
         first = first or path
     m = bpy.data.materials[arm['face_node']]
     t = m.node_tree.nodes['FACE']

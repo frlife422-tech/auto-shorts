@@ -7,6 +7,7 @@ look keys: base ('small' | 'mid' | 'big' | 'old'), scale (overall height factor)
 hair, acc ('cap' | 'glasses' | 'hair_long' | 'bald' | 'bun' | 'chef' | 'mustache' list allowed), apron (hex), seed.
 Every extra is registered in blocky.SPEC and faces.LOOK under its own name (face_track / acting read those).
 """
+import zlib
 import random
 import bpy
 from mathutils import Vector
@@ -26,7 +27,7 @@ EYES = [(52, 32, 20), (40, 64, 96), (30, 90, 60), (60, 40, 30)]
 
 
 def spec_for(name, look):
-    rnd = random.Random(look.get('seed', hash(name) % 9973))
+    rnd = random.Random(look.get('seed', zlib.crc32(name.encode()) % 9973))
     s = dict(BASES[look.get('base', 'mid')])
     k = look.get('scale', 1.0)
     for key in ('legLen', 'torsoH', 'armLen'): s[key] *= k
