@@ -104,7 +104,8 @@ B.append({"id": 7, "set": R, "min": 190,
   "lines": [{"show": ["brutus", "ped_h"], "at": "B+150"}],
   "shots": [{"t": "B", "kind": "wide", "subj": ["ped_i", "brutus"], "pos": "cam_jury", "lens": 24},
             {"t": "B+84", "kind": "med", "subj": ["ped_h"], "az": 0}, {"t": "B+110", "kind": "med", "subj": ["ped_i"], "az": 0},
-            {"t": "B+136", "kind": "med", "subj": ["ped_j"], "az": 0}, {"t": "L0-4", "kind": "med", "subj": ["brutus"], "az": 15}]})
+            {"t": "B+136", "kind": "med", "subj": ["ped_j"], "az": 0}, {"t": "L0-4", "kind": "med", "subj": ["brutus"], "az": 15},
+            {"t": "L0.end-12", "kind": "wide", "subj": ["ped_i", "ped_h"], "pos": "cam_jury"}]})
 B.append({"id": 8, "set": R, "min": 120,
   "cast": [{"who": "bix", "at": "bix_lie+0.25,-0.2", "face": 0}, {"who": "brutus", "at": "brutus_sq+0.2,0", "face": 20}],
   "acts": [{"who": "bix", "act": "mx:flop", "t": "L0.trig-14", "end": "B.end", "antic": "L0.trig-5", "impact": "L0.trig", "hitstop": 2, "line": 0, "hold": True, "emo": "tired", "sfx": "thud"},

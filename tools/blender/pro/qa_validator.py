@@ -220,7 +220,7 @@ def run_scene(ep, ctx, path, abort=True):
     import camrig, fastray
     fastray.world(sc, rebuild=True)
     whip = set(f for a, b in rig.whips for f in range(a, b + 1))
-    blocked = []
+    blocked, half = [], []
     for f in range(FA, FB, 3):
         if f in whip: continue
         sc.frame_set(f)
@@ -236,6 +236,7 @@ def run_scene(ep, ctx, path, abort=True):
             pf = camrig.prop_center(tgt); ig = {tgt.name} | {o.name for o in tgt.children_recursive}
         okk, ob = camrig.los(sc, cam.matrix_world.translation, pf, ig)
         if not okk: blocked.append((f, c.name, ob))
+        elif tgt.type == 'ARMATURE' and not camrig.eyes_clear(sc, cam.matrix_world.translation, pf, ig): half.append((f, c.name))
         if tgt.type == 'ARMATURE':   # the focused face must not be seen from behind (nape shots)
             fw = camrig.face_dir(tgt); v = cam.matrix_world.translation - p; v.z = 0
             if fw is not None and v.length > 1e-3 and v.normalized().dot(fw) < -0.1: blocked.append((f, c.name, 'the camera behind the head'))
@@ -251,6 +252,12 @@ def run_scene(ep, ctx, path, abort=True):
         else: runs.append([f, f, w, ob])
     for a, b, w, ob in runs:
         if b - a >= 6: r.fail('QA_08_CAMERA_LOS_AND_FLOOR', f'face of {w} hidden by {ob} frames {a}-{b}')
+    runs = []
+    for f, w in half:
+        if runs and f - runs[-1][1] <= 3 and runs[-1][2] == w: runs[-1][1] = f
+        else: runs.append([f, f, w])
+    for a, b, w in runs:
+        if b - a >= 12: r.fail('QA_08_CAMERA_LOS_AND_FLOOR', f'half of the face of {w} hidden frames {a}-{b}')
     low = []
     for w, a in ARM.items():
         carried = [c for c in a.pose.bones['pelvis'].constraints if c.type == 'CHILD_OF']

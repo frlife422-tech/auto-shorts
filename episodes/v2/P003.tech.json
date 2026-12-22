@@ -1202,6 +1202,15 @@
       "brutus"
      ],
      "az": 15
+    },
+    {
+     "t": "L0.end-12",
+     "kind": "wide",
+     "subj": [
+      "ped_i",
+      "ped_h"
+     ],
+     "pos": "cam_jury"
     }
    ]
   },

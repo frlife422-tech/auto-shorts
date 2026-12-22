@@ -307,11 +307,14 @@ for b in BEATS:
             t = f0 + n * play / 4
             while t < f1: SQ[who] += [(int(t), 1.0), (int(t + 2), 1 - sqs), (int(t + 5), 1.0)]; t += n * play / 2
     # turns in place
-    for e in b.get('turns', []):
+    for e in sorted(b.get('turns', []), key=lambda q: R(b, q['t'])):
         who = e['who']; f0 = R(b, e['t'])
         if who not in ARM or set_at(f0) != SET: continue
         y0 = yaw_at(who, f0); y1 = face_yaw(who, e['face'], f0); y1 = y0 + ((y1 - y0 + math.pi) % math.tau - math.pi)
-        key_root(who, f0, pos_at(who, f0), y0); key_root(who, f0 + e.get('dur', 8), pos_at(who, f0), y1)
+        p0 = pos_at(who, f0); nc = min([k[0] for k in TR[who] if k[3] and k[0] > f0], default=10 ** 9)
+        if all((k[1] - p0).length < 0.02 for k in TR[who] if f0 < k[0] < nc):   # standing: the turn replaces any older turn still pending
+            TR[who][:] = [k for k in TR[who] if not f0 < k[0] < nc]
+        key_root(who, f0, p0, y0); key_root(who, f0 + e.get('dur', 8), p0, y1)
     # acts
     for e in b.get('acts', []):
         who = e['who']; f0 = R(b, e['t'])
@@ -808,6 +811,7 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
                         if not ok_:
                             L['bad'].add(ff)
                             if j < n0: L['foc'].add(ff)
+                        elif grid and j < n0 and subj[0] in ARM and not camrig.eyes_clear(sc, cp, pt, ig): L['bad'].add(ff); L['face'] -= 0.6
                     elif grid: L['nbody'] += 1; L['body'] += camrig.los(sc, cp, pt, ig)[0]
                 if bodies and min((cp - q).length for q in bodies) < 0.8: L['near'] += 1; L['bad'].add(ff)
                 if grid and aim is not None:
