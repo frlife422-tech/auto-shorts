@@ -10,6 +10,9 @@ TEXTURES = [
     'rubber_tiles', 'painted_brick', 'concrete_wall_006', 'metal_plate', 'leather_red_02', 'brushed_concrete',
     'asphalt_02', 'concrete_pavement', 'red_brick_03', 'worn_brick_wall', 'painted_metal_shutter', 'kitchen_wood', 'fabric_leather_02',
     'denim_fabric', 'interior_tiles', 'terrazzo_tiles', 'checkered_pavement_tiles',
+    # city exteriors
+    'leafy_grass', 'herringbone_pavement', 'cobblestone_floor_04', 'square_concrete_pavers', 'clay_roof_tiles_02', 'grey_roof_tiles_02',
+    'bark_brown_02', 'white_stucco', 'white_sandstone_bricks', 'granite_tile', 'corrugated_iron', 'weathered_plank_siding', 'wooden_planks',
 ]
 MODELS = [
     # apartment
@@ -30,6 +33,9 @@ MODELS = [
     'round_wooden_table_01', 'dining_chair_02', 'painted_wooden_chair_01', 'wine_bottles_01', 'wine_barrel_01', 'potted_plant_02',
     'wooden_crate_01', 'wooden_crate_02', 'food_apple_01', 'food_lime_01', 'food_avocado_01', 'food_pears_asian_01', 'food_kiwi_01',
     'plastic_crate_01', 'russian_food_cans_01', 'long_life_food', 'wicker_basket_01', 'trashbag', 'brass_pan_01',
+    # city exteriors
+    'standing_chalkboard_01', 'outdoor_table_chair_set_01', 'planter_box_01', 'planter_box_03', 'planter_pot_clay', 'wooden_picnic_table',
+    'shrub_sorrel_01', 'anthurium_botany_01', 'flower_empodium', 'fern_02', 'football', 'garden_gnome', 'old_tyre', 'hand_truck',
 ]
 HDRIS = []   # filled from the command line list below if wanted
 
