@@ -2,8 +2,11 @@
 P001_pt_s0a LANGV=pt EP=P001 SEG=0 QA=warn WORKERS=2 RANGE=1,250 python3 director.py
 P001_pt_s0b LANGV=pt EP=P001 SEG=0 QA=warn WORKERS=2 RANGE=251,500 python3 director.py
 P001_pt_s0c LANGV=pt EP=P001 SEG=0 QA=warn WORKERS=2 RANGE=501,751 python3 director.py
-P001_pt_s1 LANGV=pt EP=P001 SEG=1 QA=warn WORKERS=2 python3 director.py
+P001_pt_s1a LANGV=pt EP=P001 SEG=1 QA=warn WORKERS=2 RANGE=752,843 python3 director.py
+P001_pt_s1b LANGV=pt EP=P001 SEG=1 QA=warn WORKERS=2 RANGE=844,934 python3 director.py
+P001_pt_s1c LANGV=pt EP=P001 SEG=1 QA=warn WORKERS=2 RANGE=935,1025 python3 director.py
 P001_pt_s2 LANGV=pt EP=P001 SEG=2 QA=warn WORKERS=2 python3 director.py
 P001_pt_s3 LANGV=pt EP=P001 SEG=3 QA=warn WORKERS=2 python3 director.py
 P001_pt_s4 LANGV=pt EP=P001 SEG=4 QA=warn WORKERS=2 python3 director.py
-P001_pt_s5 LANGV=pt EP=P001 SEG=5 QA=warn WORKERS=2 python3 director.py
+P001_pt_s5a LANGV=pt EP=P001 SEG=5 QA=warn WORKERS=2 RANGE=1454,1541 python3 director.py
+P001_pt_s5b LANGV=pt EP=P001 SEG=5 QA=warn WORKERS=2 RANGE=1542,1629 python3 director.py

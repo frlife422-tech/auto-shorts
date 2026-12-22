@@ -276,6 +276,8 @@ def run_scene(ep, ctx, path, abort=True):
             dep = 9.0
             for ax in ea + eb:
                 pa, pb_ = [v.dot(ax) for v in qa], [v.dot(ax) for v in qb]; dep = min(dep, min(max(pa), max(pb_)) - max(min(pa), min(pb_)))
+            seen = [w2c(sc, cam, sum((v.to_3d() for v in q_), Vector()) / 8 + Vector((0, 0, z_))) for q_, z_ in ((qa, (za + zb) / 2), (qb, (zc + zd) / 2))]
+            if not any(-0.05 < q_.x < 1.05 and -0.05 < q_.y < 1.05 and q_.z > 0 for q_ in seen): continue   # off camera
             if dep > 0.06: hits.setdefault((x, y), []).append((f, dep))
     for (x, y), v in hits.items():
         run = [v[0]]

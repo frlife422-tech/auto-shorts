@@ -33,7 +33,7 @@ class RayWorld:
             if not i.show_self: continue
             it = self._item(ob, i.matrix_world.copy(), dg)
             if it: st.append(it)
-        self.static = st; self.sbox = self._boxes(st)
+        self.static = st; self.sbox = self._boxes(st); self.cells = {}
 
     def _item(self, ev, M, dg):
         o = ev.original; key = o.name
@@ -60,25 +60,44 @@ class RayWorld:
             if ev.hide_viewport or not o.visible_get(): continue
             it = self._item(ev, ev.matrix_world.copy(), dg)
             if it: its.append(it)
-        self.items = self.static + its; d = self._boxes(its)
-        self.lo = np.concatenate([self.sbox[0], d[0]]); self.hi = np.concatenate([self.sbox[1], d[1]]); self.frame = f
+        self.dynamic = its; d = self._boxes(its); self.dcol = np.concatenate([d[0], d[1]], 1).T; self.near = {}; self.frame = f
+
+    REACH = 9.0   # rays up to this length only look at the still boxes around their 4 m cell
+
+    def _local(self, on, distance):
+        """Boxes a ray from `on` can touch: (6 x n columns, items). Long rays see everything."""
+        key = tuple(np.round(on / 4.0).astype(int)) if distance <= self.REACH else None
+        if key not in self.near:
+            if key is None: k = np.arange(len(self.static))
+            else:
+                if key not in self.cells:
+                    c = np.array(key) * 4.0; r = self.REACH + 2.01
+                    self.cells[key] = np.nonzero(np.all((self.sbox[0] <= c + r) & (self.sbox[1] >= c - r), axis=1))[0]
+                k = self.cells[key]
+            col = np.concatenate([self.sbox[0][k], self.sbox[1][k]], 1).T
+            self.near[key] = (np.concatenate([col, self.dcol], 1), k)
+        return self.near[key]
 
     def ray_cast(self, origin, direction, distance=1e9):
         """-> (hit, location, normal, object)"""
         self._refresh(); o = Vector(origin); d = Vector(direction).normalized()
-        if distance <= 0 or not len(self.lo): return False, None, None, None
+        if distance <= 0 or not (len(self.static) + len(self.dynamic)): return False, None, None, None
         on = np.array(o); dn = np.array(d); dn = np.where(np.abs(dn) < 1e-9, 1e-9, dn)
-        a = (self.lo - on) / dn; b = (self.hi - on) / dn
-        t0 = np.minimum(a, b).max(1); t1 = np.maximum(a, b).min(1)
+        col, k = self._local(on, distance); ns = len(k)
+        t0 = np.zeros(col.shape[1]); t0 -= 1e18; t1 = -t0
+        for ax in range(3):
+            a = (col[ax] - on[ax]) / dn[ax]; b = (col[ax + 3] - on[ax]) / dn[ax]
+            if dn[ax] < 0: a, b = b, a
+            np.maximum(t0, a, out=t0); np.minimum(t1, b, out=t1)
         idx = np.nonzero((t1 >= np.maximum(t0, 0)) & (t0 <= distance))[0]
         best = distance; res = (False, None, None, None)
         for i in idx[np.argsort(t0[idx])]:
             if t0[i] > best: break
-            ob, bvh, M, Mi, _, _ = self.items[i]
-            R = Mi.to_3x3(); dl = R @ d; k = dl.length
-            loc, nrm, _, dist = bvh.ray_cast(Mi @ o, dl, best * k)
+            ob, bvh, M, Mi, _, _ = self.static[k[i]] if i < ns else self.dynamic[i - ns]
+            R = Mi.to_3x3(); dl = R @ d; kl = dl.length
+            loc, nrm, _, dist = bvh.ray_cast(Mi @ o, dl, best * kl)
             if loc is None: continue
-            t = dist / k
+            t = dist / kl
             if t <= best: best = t; res = (True, M @ loc, (R.transposed() @ nrm).normalized(), ob)
         return res
 

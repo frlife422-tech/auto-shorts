@@ -129,9 +129,14 @@ def ticket_png(path, number='#900', lang='pt'):
     im.save(path); return path
 
 
-def ticket(name, png):
-    root = props.plane(name, 0.12, 0.19, (0, 0, 0), (math.pi / 2, 0, 0), props.img_mat(name, _img(png), emit=0.04, rough=0.8))
+def _paper(name, w, h, mat):
+    """Sheet printed on both sides: the text is never mirrored, whichever side the camera is on."""
+    root = props.plane(name, w, h, (0, 0, 0), (math.pi / 2, 0, 0), mat)
+    props.plane(f'{name}_back', w, h, (0, 0, -0.002), (0, math.pi, 0), mat, parent=root)
     return _tag(root)
+
+
+def ticket(name, png): return _paper(name, 0.12, 0.19, props.img_mat(name, _img(png), emit=0.04, rough=0.8))
 
 
 def bell(name):
@@ -250,12 +255,14 @@ def crust(name):
 def receipt_png(path, lines):
     im = Image.new('RGB', (300, 520), (250, 249, 244)); d = ImageDraw.Draw(im); y = 24
     for i, t in enumerate(lines):
-        sz = 52 if i == 0 else 40; d.text((24, y), t, font=_font(sz), fill=(30, 30, 30) if i else (190, 30, 30)); y += sz + 14
+        sz = 52 if i == 0 else 40
+        while d.textlength(t, font=_font(sz)) > 256: sz -= 1   # the whole line fits the paper
+        d.text((24, y), t, font=_font(sz), fill=(30, 30, 30) if i else (190, 30, 30)); y += sz + 14
     im.save(path); return path
 
 
 def receipt(name, png):
-    return _tag(props.plane(name, 0.2, 0.35, (0, 0, 0), (math.pi / 2, 0, 0), props.img_mat(name, _img(png), emit=0.04, rough=0.85)))
+    return _paper(name, 0.2, 0.35, props.img_mat(name, _img(png), emit=0.04, rough=0.85))
 
 
 def blanket(name, size=(1.1, 0.9), color=(0.35, 0.3, 0.62)):

@@ -263,7 +263,7 @@ for b in BEATS:
     for e in b.get('carry', []): CARRY.append((b, e))
     for e in b.get('idle', []): EXTRA_IDLE.append((b, e))
     # moves (after the placements of this beat)
-    for e in b.get('moves', []):
+    for e in sorted(b.get('moves', []), key=lambda q: R(b, q['t'])):
         who = e['who']; f0 = R(b, e['t'])
         if who not in ARM or set_at(f0) != SET: continue
         style = e.get('style', 'walk')   # 'none': root travel only (stumble / slide / dragged), the body comes from an act
@@ -274,7 +274,8 @@ for b in BEATS:
         spd, n = locomotion.stride_speed(ARM[who], act); spd /= play
         spd *= e.get('speed', 1.0)
         if e.get('from') is not None:   # ellipsis on a cut: whatever was still walking stops there, the body restarts from a new mark
-            p_, y_ = pos_at(who, f0 - 1), yaw_at(who, f0 - 1); TR[who][:] = [k for k in TR[who] if k[0] < f0 - 1]
+            p_, y_ = pos_at(who, f0 - 1), yaw_at(who, f0 - 1); nc = min([k[0] for k in TR[who] if k[3] and k[0] > f0], default=10 ** 9)
+            TR[who][:] = [k for k in TR[who] if k[0] < f0 - 1 or k[0] >= nc]
             key_root(who, f0 - 1, p_, y_); q_ = P(e['from'], f0); n_ = P(e['to'][0], f0) - q_
             key_root(who, f0, q_, yaw_to(n_) if n_.to_2d().length > 0.05 else y_, cut=True)
         p = pos_at(who, f0); yaw = yaw_at(who, f0); f = float(f0)
@@ -282,6 +283,8 @@ for b in BEATS:
         if e.get('frames'):   # fixed duration over the whole path
             pts_ = [p] + [P(q, f0) for q in e['to']]
             spd = max(1e-4, sum((pts_[i + 1] - pts_[i]).to_2d().length for i in range(len(pts_) - 1)) / e['frames'])
+        nc = min([k[0] for k in TR[who] if k[3] and k[0] > f0], default=10 ** 9)
+        TR[who][:] = [k for k in TR[who] if not (f0 <= k[0] < nc and not (k[3] and k[0] == f0))]   # a new move cancels what was left of the one before
         key_root(who, f0, p, yaw)
         for q in e['to']:
             p1 = P(q, int(f)); d = p1 - p; d.z = 0; L = d.length

@@ -856,12 +856,16 @@
     },
     {
      "t": "L0.trig-6",
-     "kind": "med",
+     "kind": "wide",
      "subj": [
       "bix",
       "brutus"
      ],
-     "az": 0
+     "pos": [
+      -1.0,
+      -2.3,
+      1.5
+     ]
     }
    ],
    "set": "apartment"
@@ -1006,7 +1010,7 @@
       0,
       0
      ],
-     "drop": "push+0.75,0.35",
+     "drop": "push+0.5,-1.0",
      "drop_face": "brutus"
     }
    ],
@@ -1083,11 +1087,11 @@
      "throw": {
       "t": "B+14",
       "vel": [
-       1.15,
-       -0.65,
-       0.9
+       1.5,
+       -0.95,
+       1.0
       ],
-      "frames": 30,
+      "frames": 24,
       "land": [
        0,
        0,
@@ -1244,9 +1248,15 @@
      "face": "brutus"
     },
     {
+     "who": "bix",
+     "t": "B+56",
+     "at": "door_in+-0.55,0.6",
+     "face": -40
+    },
+    {
      "who": "courier",
-     "at": "door_out",
-     "face": "door_in"
+     "at": "door_in+0,-0.05",
+     "face": -100
     },
     {
      "who": "bix",
@@ -1275,34 +1285,6 @@
       "hall"
      ],
      "style": "walk"
-    },
-    {
-     "who": "bix",
-     "t": "B+56",
-     "from": "door_in+0,1.1",
-     "to": [
-      "door_in+0,0.6"
-     ],
-     "style": "walk",
-     "face": -45
-    },
-    {
-     "who": "courier",
-     "t": "B+56",
-     "from": "door_in+0,-0.7",
-     "to": [
-      "door_in+0,-0.3"
-     ],
-     "style": "walk",
-     "face": -135
-    },
-    {
-     "who": "courier",
-     "t": "B+96",
-     "to": [
-      "door_out"
-     ],
-     "style": "walk"
     }
    ],
    "acts": [
@@ -1328,13 +1310,13 @@
     {
      "who": "bix",
      "act": "hold_up",
-     "t": "B+70",
+     "t": "B+60",
      "end": "B+90"
     },
     {
      "who": "courier",
      "act": "hold_up",
-     "t": "B+70",
+     "t": "B+64",
      "end": "B+90"
     },
     {
@@ -1475,7 +1457,11 @@
       "bix",
       "courier"
      ],
-     "az": 0,
+     "pos": [
+      -0.3,
+      -1.8,
+      1.45
+     ],
      "whip": 5
     },
     {
@@ -1490,12 +1476,16 @@
     },
     {
      "t": "L0-4",
-     "kind": "med",
+     "kind": "wide",
      "subj": [
       "bix",
       "brutus"
      ],
-     "az": 0
+     "pos": [
+      2.9,
+      -1.9,
+      1.6
+     ]
     }
    ],
    "set": "apartment"
@@ -1594,7 +1584,8 @@
       "hall+-2.9,0.4",
       "table_front+-1.2,0"
      ],
-     "style": "run"
+     "style": "run",
+     "speed": 1.3
     },
     {
      "who": "brutus",
@@ -1653,13 +1644,21 @@
      "az": 20
     },
     {
-     "t": "B+20",
+     "t": "B+14",
      "kind": "insert",
      "subj": [
       "prop:boxB"
      ],
      "pos": "cam_boxB",
-     "lens": 35
+     "lens": 28
+    },
+    {
+     "t": "L0+9",
+     "kind": "med",
+     "subj": [
+      "brutus"
+     ],
+     "az": 0
     },
     {
      "t": "L0.trig-4",

@@ -210,8 +210,8 @@
     1.7
    ],
    "cust_m": [
-    -2.0,
-    1.4
+    -2.2,
+    -1.3
    ],
    "cam_aisle": [
     -0.3,
@@ -573,7 +573,7 @@
      "who": "bix",
      "t": "B+4",
      "to": [
-      "cart_mid+0.7,-0.2"
+      "cart_mid+0.95,0.15"
      ],
      "style": "walk",
      "face": "brutus"
@@ -712,7 +712,7 @@
      "lens": 28
     },
     {
-     "t": "L1.trig-6",
+     "t": "L1.trig+2",
      "kind": "wide",
      "subj": [
       "brutus",

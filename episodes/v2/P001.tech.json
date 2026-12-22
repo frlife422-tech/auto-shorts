@@ -472,7 +472,7 @@
     {
      "who": "tony",
      "at": [
-      -1.35,
+      -1.1,
       0.95
      ],
      "face": "bix"
@@ -484,6 +484,14 @@
       0.3
      ],
      "face": "tony"
+    },
+    {
+     "who": "cust_a",
+     "at": "door_out+-1.5,1.0"
+    },
+    {
+     "who": "cust_b",
+     "at": "door_out+-3.0,1.0"
     }
    ],
    "props": [
@@ -675,7 +683,7 @@
      "who": "tony",
      "t": "L0.end+14",
      "to": [
-      "mid+-1.2,-0.4",
+      "mid+-0.9,-0.6",
       "door_in",
       "door_out"
      ],
@@ -1103,7 +1111,7 @@
      "t": "B+2",
      "to": [
       "cust_wait",
-      "door_in+1.3,0.5"
+      "door_in+1.5,1.0"
      ],
      "style": "walk",
      "speed": 0.7
@@ -1112,12 +1120,18 @@
      "who": "bix",
      "t": "B",
      "to": [
-      "behind+1.8,-0.2",
-      "count+0.4,-0.6",
-      "door_in+0.25,0"
+      [
+       -1.2,
+       -1.5
+      ],
+      "door_in+0.25,-0.1"
      ],
      "style": "run",
-     "face": "cust_c"
+     "face": "cust_c",
+     "from": [
+      1.9,
+      0.3
+     ]
     }
    ],
    "acts": [
@@ -1215,7 +1229,7 @@
    "cast": [
     {
      "who": "brutus",
-     "at": "door_in+1.6,0.4",
+     "at": "door_in+2.0,0.5",
      "face": "cust_c"
     },
     {
@@ -1225,7 +1239,7 @@
     },
     {
      "who": "bix",
-     "at": "door_in+0.4,1.0",
+     "at": "door_in+0.3,1.5",
      "face": "cust_c"
     },
     {
