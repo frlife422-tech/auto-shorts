@@ -1,6 +1,6 @@
 # Plano: a cidade primeiro, os vídeos depois
 
-**Status: aprovado em 2026-12-22, com as exigências da seção 8. Etapa 1 em andamento.**
+**Status: Etapa 1 aprovada em 2026-12-22. Etapa 2 em andamento, com os 8 pilares da seção 10.**
 
 ## 1. O que estava errado (medido no P001, P002 e P003)
 
@@ -123,5 +123,39 @@ Texturas PBR com relevo em chão, parede, madeira e metal. Vitrine tem espaço r
 
 ## 9. Andamento
 
-- **Etapa 1 (2026-12-22): entregue, aguardando aprovação.** Código em `tools/blender/pro/city/` (`python3 -m city.shots build cidade.blend`). Mapa, avenida, praça, frente das lojas; dia, noite e chuva; Bix 1,27 m e Brutus 2,29 m (1,8x). `python3 -m city.qa_static cidade.blend`: zero toques entre pessoas, veículos, móveis e plantas.
+- **Etapa 1: aprovada em 2026-12-22.** Código em `tools/blender/pro/city/` (`python3 -m city.shots build cidade.blend`). Mapa, avenida, praça, frente das lojas; dia, noite e chuva; Bix 1,27 m e Brutus 2,29 m (1,8x). `python3 -m city.qa_static cidade.blend`: zero toques entre pessoas, veículos, móveis e plantas.
 - Pessoas da etapa 1 são provisórias; o elenco único vem na etapa 3 (inclui pernas na altura certa dos bancos).
+
+## 10. Os 8 pilares: quando entram e como são medidos
+
+Texto completo na `biblia_producao.md`, Parte II. Um pilar só conta como cumprido quando a coluna "prova" existe.
+
+| Pilar | Etapa | O que será feito | Prova na entrega |
+|---|---|---|---|
+| 1. Cidade 100 % detalhada | 2B, logo após os interiores da leva 1 | placas de trânsito, fiação, lixo nos becos, faixa gasta, folha acumulada no canto, vitrine e neon nas ruas afastadas | mesma câmera em 6 ruas secundárias, lado a lado com a avenida |
+| 2. Interiores em 3 camadas | 2 (leva 1) e 6 (levas 2 e 3) | 12 ambientes em 360°, portas que abrem, SNAP points | 4 ângulos de cada; medição de cor; checagem de toque |
+| 3. Elenco e rotinas | 3 | 10 fixos, 24 moradores, tiques, física secundária, pés no chão | imagem do elenco, clipe, medição pé-chão |
+| 4. Objetos e efeitos | 4 | 80+ objetos com close e tela animada; 6 efeitos | folha de closes, clipe |
+| 5. Câmera e retenção | 4 (presets) e 7 (roteiro) | presets por cenário, gancho de 1,5 s, loop | cada preset renderizado; checagem no roteiro |
+| 6. Áudio e atuação | até a 7 | roteiro com tags, silence cut, catálogo de foley | `docs/foley.md`; verificador de fala |
+| 7. Validação em 3 passos | 7 e 8 | sinopse, animatic sem voz, voz | sua aprovação em cada passo |
+| 8. QA expandido | 2 (parado) e 4 (movimento) | todos os quadros críticos | relatório com número de quadros e de toques |
+
+**Assinatura de luz dos 12 interiores**
+
+| Ambiente | Cor dominante | Luz |
+|---|---|---|
+| Apartamento | azul-petróleo e mostarda | sol pela janela de dia; abajur e TV azulada à noite |
+| Pizzaria do Tony | creme, vermelho e verde | quente e acolhedora, branco neutro nas paredes |
+| Supermercado | branco, verde e azul | fria, limpa e uniforme |
+| Academia | grafite, amarelo e azul | alto contraste, feixes de cima |
+| Banco | mármore, verde-escuro e dourado | alta, solene |
+| Delegacia | azul-cinza | dura, com persiana riscando a parede |
+| Lavanderia | turquesa e rosa | neon e tubo frio |
+| Barbearia | verde-menta, preto e cromado | neutra, espelhos com lâmpadas |
+| Hospital | branco e azul-claro | fria e limpa |
+| Escola | amarelo-claro e azul | dia aberto pelas janelas |
+| Escritório | cinza-claro e lima | tubo frio, tédio cômico |
+| Casa da Vó | rosa-antigo, creme e verde | quente e acolhedora |
+
+**Um ponto técnico do pilar 3:** nossos personagens são de blocos rígidos presos aos ossos, então o tronco não estica nem pinça como em malha macia. Preserve Volume e shape keys corretivas não têm onde agir. O equivalente aqui é calibrar o encaixe dos blocos de ombro, peito e dorsal nas poses extremas, e é isso que será feito e testado na Etapa 3.

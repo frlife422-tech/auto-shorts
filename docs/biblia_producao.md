@@ -65,3 +65,74 @@ Você é o Showrunner, Diretor de Animação 3D e Arquiteto de Pipeline (Blender
 - **P002 (Exhibit B):** monitor de segurança na parede com vídeo real (P&B granulado) -> Prova A (caixa vazia com farelos) vs. Prova B (recibo fiscal / segunda caixa escondida enquanto Bix foge de fininho) -> o flashback do Bix usando o cartão do Brutus acontece **no final**, como segunda reviravolta.
 - **P003 (Promoção e a Vó):** cadeiras empilhadas fisicamente com placa "50% OFF" -> aperto de mão físico real (Brutus esmaga a mão do Bix) -> a Vó aparece fisicamente em cena (figurante muda) interagindo com a dupla.
 - **Novos episódios (P004+):** premissa visual -> 8 a 12 beats mudos -> props físicos e figurantes -> só então diálogos curtos, rápidos e com palavras-gatilho claras.
+
+---
+
+# Parte II: os 8 pilares de expansão e pré-produção
+
+Recebidos do dono do canal em 22/12/2026. Valem junto com a Parte I. Onde as duas divergem, **vale esta** (exemplo: o gancho passa de 2 s para 1,5 s). Etapa, medição e situação de cada item estão em `docs/plano_cidade.md`, seção 10.
+
+## Pilar 1. Expansão total da cidade: 100 % do mapa no nível de detalhe máximo
+Nenhuma rua secundária ou beco pode parecer menos detalhado que a avenida principal ou a praça.
+- **Imperfeição e realismo urbano:** tampas de bueiro, rachaduras sutis no asfalto, faixas de pedestre desgastadas, hidrantes, lixeiras, placas de trânsito variadas, postes com fiação e luminárias, bicicletas presas, caixas de correio e sacos de lixo em becos.
+- **Arquitetura e vitrines vivas:** todas as fachadas, inclusive das ruas afastadas, com profundidade visível atrás dos vidros, cortinas, ar-condicionado externo, toldos, letreiros luminosos (neon/LED) e reflexos reais.
+- **Vegetação densa e natural:** grama com variação de cor e altura, pinheiros e árvores encorpadas, canteiros floridos na praça, folhas caídas acumuladas nos cantos das calçadas.
+
+## Pilar 2. Os 12 interiores cinematográficos: regra das 3 camadas
+Apartamento, Pizzaria do Tony, Supermercado, Academia, Banco, Delegacia, Lavanderia, Barbearia, Hospital, Escola, Escritório e Casa da Vó, todos em 360° completos.
+- **Macro (arquitetura e luz calibrada):** eliminar totalmente o excesso de laranja. Cada ambiente tem assinatura própria de cor e luz: fria e limpa no Hospital e no Supermercado; quente e acolhedora na Pizzaria e na Casa da Vó; dramática, com alto contraste, na Academia e na Delegacia.
+- **Média (mobiliário funcional):** balcões, estantes, aparelhos, cadeiras e portas com articulação real (abrir e fechar) e pontos de encaixe (`SNAP Points`), para qualquer personagem interagir sem atravessar nada.
+- **Micro (bagunça realista):** nenhum balcão ou mesa vazio. Cardápios, saleiros, pilhas de papel, canecas, quadros, relógios, tomadas, interruptores, rodapés e texturas PBR com relevo e marcas sutis de uso.
+
+## Pilar 3. Elenco vivo, rigging de cinema e rotinas autônomas
+- **Escala oficial:** Bix 1,27 m, Brutus 2,29 m (1,8×).
+- **Deformação limpa:** peitoral, ombros e dorsais calibrados (Preserve Volume + Corrective Shape Keys): levantar os braços ou fazer força nunca estica nem pinça o tronco.
+- **Física secundária:** movimento sutil em roupas (moletom, avental), cabelos, bonés e acessórios em corridas, pulos e paradas bruscas.
+- **Os 10 fixos:** silhueta única, roupa texturizada e um tique próprio (Tony limpa as mãos no avental; a Vó ajeita os óculos; a policial segura o café).
+- **Os 24 moradores, zero clones:** altura, biotipo, penteado, roupa e acessório variados (mochila, fone, bolsa, guarda-chuva na chuva).
+- **Cidade viva:** ninguém parado como estátua. Conversar na praça, olhar vitrine, esperar ônibus, passear com cachorro, carregar sacola.
+- **Contato físico absoluto:** 100 % com os pés firmes no chão e as costas no encosto quando sentados.
+
+## Pilar 4. Arsenal de 80+ objetos interativos e efeitos físicos
+- **Qualidade de close-up:** bordas chanfradas, texturas PBR nítidas e telas com conteúdo gráfico real e animado. Proibido tela cinza ou texto genérico.
+- **Efeitos reutilizáveis, prontos e calibrados:** fumaça de comida quente, vapor de café, respingo de chuva no chão, poeira de impacto e queda, migalhas e estilhaços, faíscas e brilhos cômicos.
+
+## Pilar 5. Câmera, ritmo visual e retenção
+- **Abertura e corpo inteiro:** todo ambiente abre com plano aberto; pelo menos 50 % do vídeo mostra corpo inteiro e cenário vivo.
+- **Linguagem:** presets por cenário. Contra-plongée para o tamanho do Brutus, câmera baixa para o Bix, over-the-shoulder nos diálogos, whip pan nos cortes cômicos, profundidade de campo suave nos closes.
+- **Gancho de 1,5 s:** o episódio começa no meio de uma ação física, de um movimento de câmera ou de uma expressão extrema.
+- **Loop invisível:** a última frase ou ação conecta naturalmente com a primeira.
+
+## Pilar 6. Pré-produção de áudio e atuação (antes de gastar créditos)
+1. **Pingue-pongue, fim dos monólogos:** nenhuma fala passa de 12 a 15 palavras (cerca de 3 s). Fala longa é quebrada por reação visual ou interrupção do outro.
+2. **Direção de atuação em toda fala, PT e EN:** emoção, pausa e respiração (`...`, `—`) e sons humanos (suspiro, grunhido de esforço do Brutus, risada nervosa do Bix, engolir em seco, ofegar).
+3. **Antecipação facial:** a expressão muda 0,2 s antes da voz; a boca abre conforme vogais e consoantes; a cabeça se move sutilmente.
+4. **Silence cuts:** corte seco e total da música, 0,3 a 0,5 s de silêncio absoluto, imediatamente antes da punchline final, seguido de efeito sonoro exagerado.
+5. **Foley e ambiência mapeados:** som ambiente de cada local (dia, noite, chuva), passo pesado do Brutus e leve do Bix, e o som de cada um dos 80+ objetos.
+
+### Como isso vira roteiro
+Formato obrigatório de cada fala, nos dois idiomas:
+
+| Campo | Exemplo EN | Exemplo PT |
+|---|---|---|
+| Quem | BIX | BIX |
+| Emoção (tag de voz) | `[nervous laugh]` | `[risada nervosa]` |
+| Fala com respiração | "It's empty... — RUN!" | "Tá vazia... — CORRE!" |
+| Rosto (0,2 s antes) | olhos arregalados, boca torta | igual |
+| Corpo | esconde a caixa nas costas | igual |
+| Quem corta e como | BRUTUS levanta a caixa | igual |
+
+- O roteiro PT é escrito em português falado, não traduzido.
+- **Contagem:** 12 a 15 palavras em ritmo normal costumam passar de 3 s. Por isso o verificador usa os dois limites: até 12 palavras como meta, 15 como teto, e a duração real medida depois de gerar. Se passar de 3,5 s, a fala é quebrada.
+- Som agudo ou estridente continua proibido, mesmo no efeito exagerado da punchline.
+- As tags de voz só são confirmadas com o modelo de voz escolhido, num teste curto autorizado.
+
+## Pilar 7. Validação em 3 passos antes da voz
+1. **Sinopse em 5 linhas:** um objetivo só, em ordem cronológica, que faça sentido no mudo.
+2. **Animatic colorido sem voz:** render rápido, iluminado, com o tempo das cenas e legendas guia, para validar o ritmo físico e a comédia visual.
+3. **Vozes:** só depois do animatic aprovado, com o elenco aprovado em `docs/vozes_elenco.md`.
+
+Isto substitui a etapa 3 do workflow da Parte I (playblast com áudio real): o animatic vem primeiro, sem voz.
+
+## Pilar 8. QA automático expandido, parado e em movimento
+Valida 100 % dos quadros críticos: personagem contra personagem, personagem contra móveis e paredes, pés flutuando ou afundando, mãos atravessando objetos, objetos soltos no ar, rosto tapado, cabeça cortada e áreas seguras da interface vertical (9:16).
