@@ -560,6 +560,8 @@ for b, e in CARRY:
     tr2 = ad.nla_tracks.new(); tr2.name = f'bob_{f0c}'; s2 = tr2.strips.new(tr2.name, f0c, bob); s2.blend_type = 'COMBINE'
     # the carried rig's Root must not travel while the Child Of holds it (it would drag the body off the carrier)
     sc.frame_set(f0c); r0 = ROOT[who].location.copy(); rz0 = ROOT[who].rotation_euler.z
+    if r0.z < -10:   # carried in from off-screen: the root waits under the carrier, not in the AWAY park
+        r0 = ROOT[by].location.copy(); r0.z = 0.0; rz0 = ROOT[by].rotation_euler.z
     for ff in (f0c, min(f1, FB) - 1):
         ROOT[who].location = r0; ROOT[who].keyframe_insert('location', frame=ff)
         ROOT[who].rotation_euler.z = rz0; ROOT[who].keyframe_insert('rotation_euler', index=2, frame=ff)
@@ -657,6 +659,9 @@ def inside(p, m=0.3):
     return x0 + m < p.x < x1 - m and y0 + m < p.y < y1 - m and 0.2 < p.z < zt - 0.15
 
 
+FRONT_PROPS = {'crt', 'chair_stack'}   # props whose readable front is the root's local -Y
+
+
 def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0, aimf=None, kind='med', lens0=None):
     """Score candidate cameras on sampled frames of the shot:
     - rays to face (main) and crown / chest / hips of every subject, each subject may be hidden by the others;
@@ -698,6 +703,10 @@ def best_view(cands, subj, f0, f1, follow=None, want_az=None, n_max=24, n_pref=0
                     sc.frame_set(ff); a_ = ARM[nm]; fd = camrig.face_dir(a_)
                     if fd is not None: fronts.append((nm, a_.matrix_world @ a_.pose.bones['Head'].tail, fd))
             sc.frame_set(ff)
+            for nm in subj:   # screens, signs and printed props have a readable front: the root's local -Y
+                if nm.startswith('prop:') and PROPS.get(nm[5:], {}).get('spec', {}).get('kind') in FRONT_PROPS:
+                    r_ = PROP_OBJ[nm[5:]][0]; fv = r_.matrix_world.to_3x3() @ Vector((0, -1, 0)); fv.z = 0
+                    if fv.length > 0.3: fronts.append((nm, camrig.prop_center(r_), fv.normalized()))
             faces = [pt for k, pt, ig in pts if k == 0]; aim = sum(faces, Vector()) / len(faces) if faces else None
             look = aimf(ff) if aimf else aim                       # where the rig will actually point
             keep = [pt for k, pt, ig in pts if k == 0 or (k == 1 and kind not in ('close', 'insert'))]   # face (+ crown) of each subject in frame
@@ -776,19 +785,23 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
     if len(subj) == 1 and subj[0] in ARM:   # a prop the line mentions joins a single-character shot (everything said is seen)
         for ln in b['lines']:
             if ln['start'] < f_end and ln['end'] > f:
-                miss = [x for x in ln.get('show', []) if x in PROP_OBJ and 'prop:' + x not in subj]
+                miss = [x for x in ln.get('show', []) if x in PROP_OBJ and 'prop:' + x not in subj and PROP_OBJ[x][2] <= f and PROP_OBJ[x][3] > f_end]
                 if miss: subj = subj + ['prop:' + miss[0]]; s = dict(s, subj=subj); break
     focus = s.get('focus', subj[0])
     if focus.startswith('prop:') or focus.startswith('mark:'):
         sc.frame_set(f); hp = SUBJ[focus].matrix_world.translation.copy(); fwd = Vector([math.sin(math.radians(s.get('face', 0))), -math.cos(math.radians(s.get('face', 0))), 0])
     else:
         hp = head_pos(focus, f); yv = yaw_at(focus, f); fwd = Vector((math.sin(yv), -math.cos(yv), 0))
+        sc.frame_set(f); fd_ = camrig.face_dir(ARM[focus]) if focus in ARM else None
+        if fd_ is not None: fwd = fd_   # where the face really points (push-ups, falls, carried, sitting)
     if len(subj) > 1:   # two-shot: frame the midpoint, look across the pair axis from the side both faces favour
         hp1 = hp.copy(); hp2 = head_pos(subj[1], f) if subj[1] in ARM else camrig.prop_center(SUBJ[subj[1]])
         hp = (hp1 + hp2) / 2; ax = Vector((hp2.x - hp1.x, hp2.y - hp1.y, 0))
         if ax.length > 0.05:
             nrm = Vector((-ax.y, ax.x, 0)).normalized(); sumf = fwd.copy()
-            if subj[1] in ARM: y2 = yaw_at(subj[1], f); sumf += Vector((math.sin(y2), -math.cos(y2), 0))
+            if subj[1] in ARM:
+                sc.frame_set(f); f2_ = camrig.face_dir(ARM[subj[1]]); y2 = yaw_at(subj[1], f)
+                sumf += f2_ if f2_ is not None else Vector((math.sin(y2), -math.cos(y2), 0))
             fwd = nrm if nrm.dot(sumf) >= 0 else -nrm
         if not s.get('pos') and not s.get('dist'):   # both must fit: 24 mm tall sensor, 9:16 frame (13.5 mm wide)
             k_ = s.get('kind', 'med'); L_ = s.get('lens') or camrig.LENS[k_]

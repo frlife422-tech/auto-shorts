@@ -122,7 +122,7 @@ B.append({"id": 9, "min": 118, "lead": 34,
             {"t": "L0.trig-6", "kind": "wide", "subj": ["brutus", "bix"], "az": 0}]})
 # 10 - flashback 03:15 (washed colours): card from the sleeping Brutus's wallet, courier swap, Bix eats under a blanket, hides box B
 B.append({"id": 10, "min": 210, "grade": "flash", "temp": 4200, "lead": 40,
-  "lines": [{"show": ["bix", "card"], "at": "B+150"}],
+  "lines": [{"show": ["bix", "brutus"], "at": "B+150"}],
   "cards": [{"text": {"pt": "03:15 — FLASHBACK", "en": "3:15 AM — FLASHBACK"}, "t": "B", "dur": 30}],
   "cast": [{"who": "brutus", "at": "armchair", "face": "hall"}, {"who": "bix", "at": "armchair+-0.9,-0.6", "face": "brutus"},
            {"who": "courier", "at": "door_out", "face": "door_in"},
@@ -150,7 +150,7 @@ B.append({"id": 10, "min": 210, "grade": "flash", "temp": 4200, "lead": 40,
   "shots": [{"t": "B", "kind": "med", "subj": ["bix", "brutus"], "az": 0, "whip": 5},
             {"t": "B+56", "kind": "med", "subj": ["bix", "courier"], "pos": "cam_door", "lens": 35, "whip": 5},
             {"t": "B+112", "kind": "med", "subj": ["bix"], "pos": "cam_sofa", "lens": 35, "whip": 5},
-            {"t": "L0-4", "kind": "close", "subj": ["bix"], "az": 0}]})
+            {"t": "L0-4", "kind": "med", "subj": ["bix", "brutus"], "az": 0}]})
 # 11 - present: one-hand couch lift reveals box B; Bix tiptoes to the door; chase around the couch
 B.append({"id": 11, "min": 176, "lead": 30,
   "lines": [{"show": ["brutus", "boxB"]}],

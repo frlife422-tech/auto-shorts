@@ -1167,7 +1167,7 @@
     {
      "show": [
       "bix",
-      "card"
+      "brutus"
      ],
      "at": "B+150"
     }
@@ -1428,9 +1428,10 @@
     },
     {
      "t": "L0-4",
-     "kind": "close",
+     "kind": "med",
      "subj": [
-      "bix"
+      "bix",
+      "brutus"
      ],
      "az": 0
     }
