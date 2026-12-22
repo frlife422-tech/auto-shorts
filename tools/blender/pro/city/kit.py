@@ -84,6 +84,13 @@ class Batch:
         R = rotz(math.radians(rz)) if R is None else R
         self.M = (R, np.array(off, float)); return self
 
+    def push(self, off=(0, 0, 0), rz=0.0, R=None):
+        """Nested local frame on top of the current one; pop() goes back."""
+        self.st = getattr(self, 'st', []); self.st.append(self.M); R = rotz(math.radians(rz)) if R is None else R; o = np.array(off, float)
+        self.M = (R, o) if self.M is None else (self.M[0] @ R, self.M[0] @ o + self.M[1]); return self
+
+    def pop(self): self.M = self.st.pop(); return self
+
     def _mi(self, m):
         if m not in self.mats: self.mats.append(m)
         return self.mats.index(m)

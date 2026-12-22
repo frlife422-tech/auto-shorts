@@ -1,32 +1,102 @@
-# Vozes do elenco: para aprovar
+# Elenco de vozes, 2ª seleção (dez/2026)
 
-**Status: esperando sua escolha. Nenhum crédito foi gasto.** As amostras são as prévias gratuitas da biblioteca do ElevenLabs. Ouça em `audicao_vozes_pt.mp4` e `audicao_vozes_en.mp4`.
+Refeita a pedido do usuário: vozes de **personagem de desenho**, não de locutor. **Nenhum crédito foi gasto**: só busca, amostras públicas da biblioteca e medição.
 
-Não consigo ouvir as vozes. Separei pela descrição da biblioteca, idade, sotaque e altura medida (Hz: menor é mais grave). A sugestão é a opção A, e seu ouvido decide.
+**Regra:** nada é gerado no ElevenLabs antes de o usuário aprovar esta tabela e antes do animatic aprovado (Pilar 7).
 
-| # | Personagem | Perfil da voz | PT: opção A | PT: opção B | EN: opção A | EN: opção B |
-|---|---|---|---|---|---|---|
-| 1 | Tony, pizzaria | meia-idade, esquentado, sotaque italiano | Cristiano Bredda, ítalo-brasileiro (120 Hz) | Brian, expressivo (122) | Antonio, avô italiano rabugento (123) | Jerry B., italiano de Nova York (173) |
-| 2 | Vó | idosa, doce, mas manda em todos | Lucinda, rouca e sábia (250) | Ester, serena (188) | Nana Margaret, velhinha (246) | Carol, avó simpática (170) |
-| 3 | Síndico | mais velho, seco, cobra tudo | Papai Noel, 60 anos, rouco (96) | Manoel Lopes, idoso (188) | Grampa Werthers, rabugento (213) | Connery, irritado (266) |
-| 4 | Policial | mulher, firme, desconfia de todos | Aline Mota, firme (197) | Karine Janiques, séria (225) | Eryn, comandante (285) | Vivie, autoridade (167) |
-| 5 | Entregador | jovem, apressado, gíria | Rafael, carioca (134) | Alan Weslley, animado (285) | Jerry B, surfista (164) | Tee, seco e cômico (123) |
-| 6 | Gerente do mercado | mulher, voz de locutora de oferta | Betina, comercial (228) | Larissa, animada (251) | Emma, comercial (210) | Luna, borbulhante (285) |
-| 7 | Rival da academia | arrogante, competitivo | Otto, intimidador (177) | Felipe Leão, potente (280) | Brock, ego de influenciador (103) | Knox, filósofo de academia (111) |
-| 8 | Vizinha de baixo | reclama do barulho, fofoqueira | Amandoca, divertida (210) | Jenifer, interior de SP (202) | Jen Frankie, mimada (262) | Ivanna, rainha da fofoca (210) |
-| 9 | Barbeiro | sabe da vida de todos | Anderson Carlos, nordestino animado (134) | Eduardo Monteiro, alagoano (132) | Zachary Zink, conversador (109) | Uncle Rio, jamaicano brincalhão (131) |
-| 10 | Cachorro de rua | latido, ganido, rosnado | efeito sonoro | | efeito sonoro | |
-| F1 | Figurante homem | frases de rua | Victor Pinho (142) | Carlos Daniel, carioca (121) | Matthew (91) | |
-| F2 | Figurante mulher | frases de rua | Dani, carioca (219) | Juliana Barbieri (207) | Nayva (186) | Veda Sky (225) |
-| F3 | Figurante idoso | frases de rua | Jairo Moraes, interior de SP (161) | Moutella (125) | Alden, cansado (380, medida pouco confiável) | Matthew Schmitz, montanhês (125) |
+## Como foi escolhido
 
-Os 24 moradores dividem essas três vozes de figurante, com reações curtas ("ei!", "olha isso", "de novo?").
+- Busca ampliada de 2.515 para 4.843 vozes, com os filtros Characters & Animation e as palavras raspy, italian, elderly, grumpy, energetic, cartoon.
+- 1.671 amostras que antes não abriam agora abrem, inclusive centenas de vozes de personagem com amostra **falando português**.
+- Descrição do autor da voz + medida do áudio: altura (Hz), variação de entonação (semitons; locutor costuma ficar em 4 a 6) e limpeza (dB; quanto menor, mais rouca).
+- Limite honesto: Claude não ouve áudio. O ouvido final é o do usuário. Voz estrangeira falando PT pode ter sotaque.
+- **Custo**: 1x é o normal da biblioteca; 2x e 3x gastam o dobro e o triplo de créditos por letra. **Aviso** é o prazo que o dono dá se retirar a voz.
 
-## Regras de fala
-- Secundários falam pouco: no máximo 1 ou 2 frases curtas por episódio, até 8 palavras cada.
-- Bix e Brutus continuam conduzindo a história, e ela ainda precisa ser entendida sem som.
 
-## Antes de gastar
-- Matthew Schmitz custa o dobro de créditos por letra; as outras vozes da tabela custam o normal.
-- Uma voz da biblioteca pode ser retirada pelo dono depois de um prazo de aviso. Várias não informam prazo.
-- O plano da conta tem limite de 10 vozes próprias. Falta confirmar se as da biblioteca entram nessa conta.
+## Português
+
+| Personagem | Opção | Voz | Origem | Altura | Variação | Limpeza | Custo | Aviso | voice_id |
+|---|---|---|---|---|---|---|---|---|---|
+| Tony | A | Giovanni - Expressive and animated | italiano nativo | 117 | 8.5 | 6.6 | 1x | 4015 dias | `HyHGxQiODYfIg9zwQxeO` |
+| Tony | B | Stefano Ca -Energic & Friendly | italiano nativo | 158 | 13.7 | 8.6 | 1x | 180 dias | `CEZqCqfrPU34IkHzkV30` |
+| Tony | C | Jerry B. - New York Italian Mobster | ítalo-americano de Nova York | 122 | 9.7 | 7.8 | 1x | 730 dias | `QzTKubutNn9TjrB7Xb2Q` |
+| Vó | A | Edna - Warm, Motherly and Calm | brasileira nativa | 174 | 14.8 | 8.0 | 2x | 90 dias | `FrCDCQwye0euHmliGxP9` |
+| Vó | B | Bianca - Raspy and Animated | brasileira nativa | 205 | 9.4 | 11.3 | 1x | 4015 dias | `HReOQZPV9tH5iTEnSbGo` |
+| Vó | C | Johanna - Calm, Friendly and Inviting | estrangeira falando PT | 246 | 5.4 | 14.3 | 1x | 730 dias | `F6nGuJbivpy6qJE45XFS` |
+| Síndico | A | Sergio - Friendly and Encouraging | brasileiro nativo | 340 | 8.8 | 10.6 | 1x | 730 dias | `RGbeQtiShYRDVCrd9b9w` |
+| Síndico | B | Grampa Werthers - Old & Cranky | o Grampa Werthers em PT | 213 | 10.2 | 10.4 | 1x | 730 dias | `MKlLqCItoCkvdhrxgtLv` |
+| Síndico | C | Gaspar - Raspy, Grumpy Spanish Man | espanhol falando PT | 95 | 5.3 | 7.6 | 1x | 730 dias | `nMvZRihyU408YNgNXHuX` |
+| Policial | A | Klara - Angry & Powerful | alemã falando PT | 262 | 8.0 | 13.3 | 1x | 730 dias | `vPFocGjG5CEBbSByU2UY` |
+| Policial | B | Nora Vale - Mission Control | alemã falando PT | 176 | 8.1 | 11.8 | 1x | 730 dias | `iV1OKYxbmgRtpzJ2q8kx` |
+| Policial | C | Maria | brasileira nativa | 165 | 10.6 | 12.0 | 1x | 730 dias | `A9cobG3xDLsfb3wUEiin` |
+| Entregador | A | Zozo | brasileiro nativo | 166 | 14.6 | 7.1 | 1x | 730 dias | `4dlXQwYXFHlCAUmQAu9j` |
+| Entregador | B | Inácio Cornelius - Brazilian | brasileiro nativo | 184 | 13.3 | 9.2 | 1x | 730 dias | `QuwpfKTDc6ovDGxHChRI` |
+| Entregador | C | Snorre - Nervous & Eccentric | alemão falando PT | 158 | 11.3 | 6.2 | 1x | 730 dias | `JSV4pJFuHRMCWZTxkpoQ` |
+| Gerente | A | Carla - Playful, Spirited and Fun | brasileira nativa | 296 | 9.3 | 11.1 | 3x | 90 dias | `y9CNRBALdlEecGD3RnmT` |
+| Gerente | B | Sissi - Enthusiastic and Cheerful | austríaca falando PT | 286 | 14.3 | 9.1 | 2x | 730 dias | `Nzx4EODwcRtz5xESEixO` |
+| Gerente | C | Olive - Cartoon & 2D / 3D Animation Pro | americana falando PT | 237 | 11.1 | 14.4 | 1x | 730 dias | `IJJySUEVLg9C7TLap4r6` |
+| Rival | A | Chadwitch  — The Ultimate Bro | americano falando PT | 115 | 8.0 | 7.9 | 1x | 730 dias | `eadgjmk4R4uojdsheG9t` |
+| Rival | B | Knox - Philosophical Gym Bro | americano falando PT | 96 | 4.0 | 9.5 | 1x | 730 dias | `cgLpYGyXZhkyalKZ0xeZ` |
+| Rival | C | Rannox Elion - Dark Villain Cinematic | brasileiro nativo | 78 | 4.7 | 5.4 | 1x | 730 dias | `NvHN9pLXN2C3JhUv7ZCi` |
+| Vizinha | A | Aisyah - Village Aunty Character | tia fofoqueira, malaia falando PT | 246 | 9.3 | 13.0 | 1x | 730 dias | `R5Pj1vxNktCtsUcB5HTK` |
+| Vizinha | B | Ailra - Whiny, Dynamic, Sassy, Tearful | romena falando PT | 262 | 10.6 | 10.0 | 1x | 30 dias | `XtDNqqtU5YUpm1etgl1C` |
+| Vizinha | C | Carla - Rural, Dynamic and Articulate | brasileira nativa, interior | 235 | 14.7 | 9.1 | 3x | 90 dias | `x8FWrDHAK5xiFTJLpnHq` |
+| Barbeiro | A | Rafael - Carioca Accent | carioca nativo | 132 | 14.9 | 8.8 | 1x | 730 dias | `OnbWuebEBkyajRrZM9LQ` |
+| Barbeiro | B | Lax - Funny, Sarcastic and Smooth | brasileiro nativo | 105 | 7.1 | 7.0 | 1x | 730 dias | `tS45q0QcrDHqHoaWdCDR` |
+| Barbeiro | C | Caio - Conversational, Witty, Brazilian | brasileiro nativo | 133 | 4.7 | 9.7 | 1x | 730 dias | `Vo3lgHqRkD6mBfAYzAGm` |
+| Figurante homem | A | Silas Lemos - Rural, Country & Regional | caipira nativo | 140 | 14.7 | 10.9 | 1x | 730 dias | `mP51FBaz7jxNEIeFJwxX` |
+| Figurante homem | B | Dagozin - Casual | mineiro nativo | 118 | 6.6 | 11.6 | 1x | 730 dias | `3gem3OI2VZ4v8d4ra5sM` |
+| Figurante mulher | A | Rebeca - Expressive and Engaging | carioca nativa | 184 | 6.2 | 9.5 | 1x | 730 dias | `0cbJtWrvYRsXFL9VQf9b` |
+| Figurante mulher | B | Sofia - Melodic and Expressive | brasileira nativa | 219 | 6.5 | 10.0 | 1x | 4015 dias | `MTAejQCmgXMzsj4Dgq5O` |
+| Figurante idoso | A | Noel Natal - Animated Santa Claus | brasileiro nativo | 140 | 15.8 | 8.4 | 2x | 730 dias | `oQL5kq26ctJzupM0mJot` |
+| Figurante idoso | B | Georg - Funny and Emotional | avô de 90 anos, alemão | 291 | 7.3 | 11.0 | 1x | 730 dias | `LRpNiUBlcqgIsKUzcrlN` |
+
+## Inglês
+
+| Personagem | Opção | Voz | Origem | Altura | Variação | Limpeza | Custo | Aviso | voice_id |
+|---|---|---|---|---|---|---|---|---|---|
+| Tony | A | Antonio - Grumpy Grandpa | você já gostou | 107 | 10.7 | 7.9 | 1x | 90 dias | `s2wvuS7SwITYg8dqsJdn` |
+| Vó | A | Grandma Rachel - Wise Southern Senior | avó sulista | 150 | 15.3 | 17.9 | 1x | 730 dias | `0rEo3eAjssGDUCXHYENf` |
+| Vó | B | Nana Margaret - Little Old Lady | velhinha | 246 | 13.8 | 8.0 | 1x | 730 dias | `xIzR6egd3S3LJZbVW0c1` |
+| Síndico | A | Grampa Werthers - Old & Cranky | você já gostou | 180 | 8.7 | 9.8 | 1x | 730 dias | `MKlLqCItoCkvdhrxgtLv` |
+| Policial | A | Eryn – Strong Female Military Commander | comandante | 286 | 11.6 | 7.7 | 1x | 730 dias | `wa4sQVgbDDzUDEzJwch3` |
+| Policial | B | Elisabeth - Clear, Expressive, Explainer | chefona de NY | 145 | 12.9 | 8.3 | 1x | 730 dias | `vuw8rJElcMQRFPMdcL7R` |
+| Policial | C | George - War-torn Seargant | se for sargento homem | 111 | 7.0 | 7.6 | 1x | 730 dias | `GLSWsaquVBsIPLPPRi2s` |
+| Entregador | A | Nelson - High-Pitched, Anxious Nerd | ansioso | 125 | 8.6 | 5.7 | 1x | 730 dias | `EaX6rnyDKjJx35tchi80` |
+| Entregador | B | Nolan – Nerdy, Energetic, Comedy | elétrico | 151 | 14.4 | 9.1 | 1x | 730 dias | `R9EZoy8pXSL8Yh4yxiew` |
+| Gerente | A | Olive - Cartoon & 2D / 3D Animation Pro | desenho antigo | 271 | 15.0 | 12.8 | 1x | 730 dias | `IJJySUEVLg9C7TLap4r6` |
+| Gerente | B | Ayla - Bubbly, Cute & Expressive | animada demais | 276 | 12.7 | 6.7 | 1x | 730 dias | `b8JMPeNuVrqqWExQc8e9` |
+| Rival | A | Brock - Alpha Ego Influencer | ego de academia | 91 | 5.9 | 6.4 | 1x | 730 dias | `UXrpoYalpW5MpGiFHq3z` |
+| Rival | B | Chadwitch  — The Ultimate Bro | o "bro" definitivo | 99 | 7.0 | 6.9 | 1x | 730 dias | `eadgjmk4R4uojdsheG9t` |
+| Rival | C | Jabari - Macho, Deep, Quirky | machão rouco | 131 | 13.1 | 2.5 | 1x | 730 dias | `UuWweGycRv1KGSiyFhBn` |
+| Vizinha | A | Rhea - Animated & Angry Character | irritada | 381 | 9.5 | 10.0 | 1x | 730 dias | `mjwSAUFsaHgYR1XrWn2h` |
+| Vizinha | B | Canny - Versatile | vizinha tagarela | 286 | 10.4 | 13.0 | 1x | 730 dias | `lYz97gZSO1IVncLkczs4` |
+| Vizinha | C | Aerisita - Sassy and Comedic | sem filtro | 308 | 11.3 | 9.5 | 1x | 730 dias | `03vEurziQfq3V8WZhQvn` |
+| Barbeiro | A | Jamal - Deep & Goofy | grave e brincalhão | 88 | 5.6 | 12.0 | 1x | 730 dias | `gEbPipggTRT0KI7IMYvs` |
+| Barbeiro | B | Chicago Mike - Tour Guide Storyteller | Chicago | 94 | 9.0 | 8.6 | 1x | 730 dias | `erLaZvTFBCJD969knK8N` |
+| Figurante homem | A | Joe - Funny Midwestern Truck Driver | caminhoneiro | 139 | 15.1 | 10.6 | 1x | 180 dias | `sMeokm2JRizE4WimYqfK` |
+| Figurante homem | B | Timmy - Anxious Nerd | nerd ansioso | 144 | 5.9 | 6.5 | 1x | 730 dias | `mrQhZWGbb2k9qWJb5qeA` |
+| Figurante mulher | A | Dusty Garner - Sarcastic Southern Mom | mãe sarcástica | 225 | 9.9 | 10.0 | 1x | 730 dias | `EMYWJ6jws25NB7xJgDxG` |
+| Figurante mulher | B | Zibby - Quirky, Nerdy & Dorky Sidekick | desajeitada | 225 | 10.2 | 11.8 | 1x | 730 dias | `wIzYfKZE8c87XZD7bDLH` |
+| Figurante idoso | A | Rusty Wade - Cowboy / Prospector | velho do oeste | 180 | 16.6 | 9.9 | 1x | 730 dias | `B5nXKjaYRMU7hmcu1Fhk` |
+| Figurante idoso | B | Herbie - Lispy, Gentle and Whispery | velhinho de língua presa | 216 | 6.7 | 16.1 | 1x | 730 dias | `Kz0DA4tCctbPjLay2QT1` |
+
+## Perfis pedidos
+
+- **Tony**: sotaque italiano, expressivo, caloroso, dramático.
+- **Vó**: idosa, doce, trêmula.
+- **Síndico**: grave, rouco, cansado, reclamão.
+- **Policial**: firme, seca, desconfiada.
+- **Entregador**: jovem, acelerado, ofegante.
+- **Gerente**: simpatia forçada, aguda.
+- **Rival**: grave, marrento, arrogante.
+- **Vizinha**: fina, estridente ou anasalada, indignada.
+- **Barbeiro**: malandro, com ginga.
+- **Figurante homem**: natural, do dia a dia.
+- **Figurante mulher**: natural, do dia a dia.
+- **Figurante idoso**: idoso bem marcado.
+
+## Já decididas
+
+- Bix e Brutus: seguem as vozes atuais.
+- Tony EN = Antonio e Síndico EN = Grampa Werthers (aprovados pelo usuário na 1ª audição).
