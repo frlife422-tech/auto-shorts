@@ -14,7 +14,7 @@ T = {
    "fridge_hit": [-2.38, 2.0], "push": [-0.6, 0.55], "rcpt_floor": [-1.15, 0.55, 0.01],
    "armchair": [2.25, 1.15], "door_in": [2.4, -2.45], "door_out": [2.4, -3.6], "hall": [1.7, -1.6],
    "boxB_under": [0.3, 2.35, 0.0], "boxB_floor": [0.3, 1.75, 0.0], "lift_spot": [1.25, 1.55], "chase_a": [2.1, 0.6], "chase_b": [-1.1, 1.0],
-   "cam_box_top": [0.3, 0.45, 1.55], "cam_kitchen": [-0.2, -1.9, 1.5], "cam_crt": [-1.35, 0.2, 1.75], "cam_floor": [0.5, 0.0, 0.35],
+   "cam_box_top": [0.3, 0.45, 1.55], "cam_kitchen": [-0.2, -1.9, 1.5], "cam_crt": [-1.35, 0.2, 1.75], "cam_floor": [1.9, -0.1, 0.45],
    "cam_door": [1.2, -1.2, 1.4], "cam_sofa": [0.3, -1.2, 1.3]}},
  "beats": []}
 B = T["beats"]
@@ -43,9 +43,10 @@ B.append({"id": 2, "min": 176,
            {"who": "brutus", "act": "tap_down", "t": "B+110", "end": "B+122", "antic": "B+111", "impact": "B+116", "sfx": "scratch"},
            {"who": "bix", "act": "x_arms", "t": "L0.trig-8", "end": "L0.end+6", "antic": "L0.trig-5", "impact": "L0.trig", "hitstop": 2, "line": 0, "emo": "smug"}],
   "carry": [{"who": "bix", "by": "brutus", "bone": "hand_r", "t0": "B+38", "t1": "B+92", "rel": [0.0, 0.05, -0.32], "rot": [0, 0, 180], "step": 10,
-             "drop": "chair", "drop_face": "lamp"}],
+             "drop": "chair", "drop_face": "interrog"}],
   "face": [{"who": "bix", "emo": "shocked", "t": "B+34"}, {"who": "bix", "emo": "tired", "t": "B+117"}],
-  "props": [{"id": "chair", "kind": "chair", "at": "chair", "spawn": "B", "rz": -90, "args": {"color": [0.2, 0.35, 0.6]}},
+  "turns": [{"who": "brutus", "t": "B+120", "face": "bix", "dur": 6}],   # lamp on Bix, then the interrogator faces him
+  "props": [{"id": "chair", "kind": "chair", "at": "chair", "spawn": "B", "rz": -41, "args": {"color": [0.2, 0.35, 0.6]}},
             {"id": "lamp", "kind": "desk_lamp", "at": "lamp", "spawn": "B", "rz": 180, "args": {"temp": 7500},
              "keys": [{"t": "B+114", "rz": 180}, {"t": "B+118", "rz": 90}]}],
   "temp": 7000,

@@ -577,8 +577,23 @@ for b, e in CARRY:
     D = Matrix.Translation(D.translation) @ (D.to_3x3() @ Prel).to_4x4()
     c = pb.constraints.new('CHILD_OF'); c.name = f'carry_{by}_{f0c}'; c.target = ARM[by]; c.subtarget = bone
     c.set_inverse_pending = False
+    c.owner_space = c.target_space = 'WORLD'   # Blender 5 creates bone constraints in POSE space: the solve below is world-space
     # pose-bone Child Of works in world space: final = T @ inv @ O  ->  inv = T^-1 @ D @ O^-1
-    c.inverse_matrix = Mb.inverted() @ D @ O.inverted()
+    inv = Mb.inverted() @ D @ O.inverted(); c.inverse_matrix = inv
+    # measured correction: evaluate the rig with the constraint off (O_) and on (F_), then solve inv so that the
+    # evaluated pelvis lands exactly on D (T @ inv' @ O_ = F_ @ F_^-1 @ D); repeated until within 1 cm
+    def ev_pelvis():
+        dg = bpy.context.evaluated_depsgraph_get(); e_ = arm.evaluated_get(dg)
+        return e_.matrix_world @ e_.pose.bones['pelvis'].matrix
+    err = None
+    for _ in range(4):
+        c.influence = 0.0; sc.frame_set(f0c); O_ = ev_pelvis()
+        c.influence = 1.0; sc.frame_set(f0c); F_ = ev_pelvis()
+        err = (F_.translation - D.translation).length
+        if err < 0.01: break
+        inv = inv @ O_ @ F_.inverted() @ D @ O_.inverted(); c.inverse_matrix = inv
+    if err is not None and err > 0.05:
+        raise RuntimeError(f'carry {who} by {by}.{bone} @{f0c}: pelvis misses its hold point by {err:.2f} m')
     c.influence = 0.0; c.keyframe_insert('influence', frame=f0c - 1); c.influence = 1.0; c.keyframe_insert('influence', frame=f0c)
     if f1 < FB:
         c.keyframe_insert('influence', frame=f1 - 1); c.influence = 0.0; c.keyframe_insert('influence', frame=f1)
@@ -586,8 +601,8 @@ for b, e in CARRY:
         if drop is not None:   # visual handoff: the root lands where the body was put down
             ROOT[who].location = drop; ROOT[who].keyframe_insert('location', frame=f1)
             ROOT[who].rotation_euler.z = face_yaw(who, e.get('drop_face'), f1, drop); ROOT[who].keyframe_insert('rotation_euler', index=2, frame=f1)
-    log(f'carry {who} by {by}.{bone} {f0c}-{f1}')
-    e['_ok'] = True
+    log(f'carry {who} by {by}.{bone} {f0c}-{f1} (hold error {err:.3f} m)')
+    e['_ok'] = True; e['_f0'], e['_f1'], e['_bone'] = f0c, f1, bone
 
 # extra idle variations (watch / cross / crane), phase-offset so a crowd never moves in sync
 VAR = dict(watch=lambda arm, t=0.0: (dict(acting.reach(arm, 'l', (0.05, acting.body(arm)['front'] - 0.3, acting.chest(arm)['sh_z'] - 0.05)),

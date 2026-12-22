@@ -179,8 +179,14 @@ def run_scene(ep, ctx, path, abort=True):
             if any(p.hide_render for p in pieces): r.fail('QA_03_PROP_CONSTRAINTS', f'{pid}: pieces not visible at the swap frame {f}')
             sc.frame_set(f - 1)
             if root.hide_render: r.fail('QA_03_PROP_CONSTRAINTS', f'{pid}: intact mesh hidden before the impact ({f - 1})')
-    for b, e in ctx['carry']:
-        if e.get('_ok'): k += 1
+    for b, e in ctx['carry']:   # the carried body must really ride the carrier's bone (pelvis within 0.8 m of it)
+        if not e.get('_ok'): continue
+        k += 1; far = []
+        for f in range(max(e['_f0'], FA), min(e['_f1'], FB), 4):
+            sc.frame_set(f); a, c_ = ARM[e['who']], ARM[e['by']]
+            d = ((a.matrix_world @ a.pose.bones['pelvis'].head) - (c_.matrix_world @ c_.pose.bones[e['_bone']].head)).length
+            if d > 0.8: far.append((f, d))
+        if far: r.fail('QA_03_PROP_CONSTRAINTS', f'carry {e["who"]} by {e["by"]}.{e["_bone"]}: body {far[0][1]:.1f} m off the carrier at frames {far[0][0]}-{far[-1][0]}')
     r.ok('QA_03_PROP_CONSTRAINTS', f'{k} Child Of / swap / carry checks')
     # QA_04: impacts in this segment
     for im in ctx['impacts']:

@@ -161,9 +161,9 @@
     1.75
    ],
    "cam_floor": [
-    0.5,
-    0.0,
-    0.35
+    1.9,
+    -0.1,
+    0.45
    ],
    "cam_door": [
     1.2,
@@ -437,7 +437,7 @@
      ],
      "step": 10,
      "drop": "chair",
-     "drop_face": "lamp"
+     "drop_face": "interrog"
     }
    ],
    "face": [
@@ -452,13 +452,21 @@
      "t": "B+117"
     }
    ],
+   "turns": [
+    {
+     "who": "brutus",
+     "t": "B+120",
+     "face": "bix",
+     "dur": 6
+    }
+   ],
    "props": [
     {
      "id": "chair",
      "kind": "chair",
      "at": "chair",
      "spawn": "B",
-     "rz": -90,
+     "rz": -41,
      "args": {
       "color": [
        0.2,
