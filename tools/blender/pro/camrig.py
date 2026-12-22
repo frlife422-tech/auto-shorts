@@ -182,7 +182,7 @@ def front_corners(ob):
     return [ob.matrix_world @ Vector(p) for p in [(cx, y, cz)] + [(cx + a * wx, y, cz + b * wz) for a in (-1, 1) for b in (-1, 1)]]
 
 
-def eyes_clear(scene, cam_pos, face, ignore=(), half=0.17):
+def eyes_clear(scene, cam_pos, face, ignore=(), half=0.11):
     """Both sides of a face are visible (a lamp post in front of one eye still leaves the centre clear)."""
     d = Vector(face) - Vector(cam_pos); r = Vector((d.y, -d.x, 0))
     if r.length < 1e-3: return True

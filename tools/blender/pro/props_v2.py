@@ -119,13 +119,19 @@ def ribbon(name, pts, frame0, frame1, width=0.08):
     return ob
 
 
+def _fit(d, t, sz, w):
+    """Largest font up to `sz` that keeps the whole text inside `w` pixels."""
+    while d.textlength(t, font=_font(sz)) > w: sz -= 1
+    return _font(sz)
+
+
 def ticket_png(path, number='#900', lang='pt'):
-    im = Image.new('RGB', (360, 560), (250, 249, 244)); d = ImageDraw.Draw(im)
-    d.text((40, 30), "TONY'S PIZZA", font=_font(54), fill=(30, 30, 30))
-    d.line((30, 110, 330, 110), fill=(60, 60, 60), width=4)
-    d.text((40, 130), 'PEDIDO' if lang == 'pt' else 'ORDER', font=_font(48), fill=(40, 40, 40))
-    d.text((40, 190), number, font=_font(170), fill=(200, 30, 30))
-    for k in range(4): d.line((40, 420 + k * 30, 320 - (k % 2) * 80, 420 + k * 30), fill=(120, 120, 120), width=6)
+    im = Image.new('RGB', (360, 560), (250, 249, 244)); d = ImageDraw.Draw(im); what = 'PEDIDO' if lang == 'pt' else 'ORDER'
+    d.text((28, 24), "TONY'S PIZZA", font=_fit(d, "TONY'S PIZZA", 54, 304), fill=(30, 30, 30))
+    d.line((28, 92, 332, 92), fill=(60, 60, 60), width=4)
+    d.text((28, 110), what, font=_fit(d, what, 56, 304), fill=(40, 40, 40))
+    d.text((28, 178), number, font=_fit(d, number, 170, 304), fill=(200, 30, 30))
+    for k in range(5): d.line((28, 350 + k * 30, 332 - (k % 2) * 80, 350 + k * 30), fill=(120, 120, 120), width=6)
     im.save(path); return path
 
 
@@ -136,7 +142,7 @@ def _paper(name, w, h, mat):
     return _tag(root)
 
 
-def ticket(name, png): return _paper(name, 0.12, 0.19, props.img_mat(name, _img(png), emit=0.04, rough=0.8))
+def ticket(name, png): return _paper(name, 0.16, 0.25, props.img_mat(name, _img(png), emit=0.04, rough=0.8))
 
 
 def bell(name):

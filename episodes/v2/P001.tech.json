@@ -116,7 +116,7 @@
    ],
    "q0": [
     -0.8,
-    4.9
+    5.35
    ],
    "ped_d": [
     2.4,
@@ -147,6 +147,11 @@
     1.0,
     0.8,
     1.2
+   ],
+   "cam_queue": [
+    -2.0,
+    2.9,
+    1.7
    ]
   }
  },
@@ -667,7 +672,7 @@
    "turns": [
     {
      "who": "tony",
-     "t": "B+26",
+     "t": "B+19",
      "face": "sack_grab",
      "dur": 6
     },
@@ -714,7 +719,12 @@
      "subj": [
       "tony"
      ],
-     "az": 20
+     "pos": [
+      1.35,
+      1.5,
+      1.62
+     ],
+     "lens": 50
     },
     {
      "t": "L0-4",
@@ -730,7 +740,11 @@
      "subj": [
       "tony"
      ],
-     "az": 0
+     "pos": [
+      -3.0,
+      -2.7,
+      1.3
+     ]
     }
    ],
    "flour": [
@@ -1460,60 +1474,70 @@
     },
     {
      "who": "ped_d",
-     "at": "q0+0.8,0"
+     "at": "q0+0.8,0",
+     "face": "shop_door"
     },
     {
      "who": "ped_e",
-     "at": "q0+1.8,0"
+     "at": "q0+1.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q1",
      "t": "B+14",
-     "at": "q0+2.8,0"
+     "at": "q0+2.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q2",
      "t": "B+14",
-     "at": "q0+3.8,0"
+     "at": "q0+3.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q3",
      "t": "B+14",
-     "at": "q0+4.8,0"
+     "at": "q0+4.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q4",
      "t": "B+30",
-     "at": "q0+5.8,0"
+     "at": "q0+5.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q5",
      "t": "B+30",
-     "at": "q0+6.8,0"
+     "at": "q0+6.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q6",
      "t": "B+30",
-     "at": "q0+7.8,0"
+     "at": "q0+7.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q7",
      "t": "B+30",
-     "at": "q0+8.8,0.1"
+     "at": "q0+8.8,0.1",
+     "face": "shop_door"
     },
     {
      "who": "q8",
      "t": "B+30",
-     "at": "q0+9.8,-0.3"
+     "at": "q0+9.8,-0.3",
+     "face": "shop_door"
     },
     {
      "who": "cust_f",
-     "at": "pick+0.5,0.3",
+     "at": "pick+0.55,0.35",
      "face": "brutus"
     },
     {
      "who": "cust_g",
-     "at": "pick+-0.5,0.3",
+     "at": "pick+-0.55,0.35",
      "face": "brutus"
     }
    ],
@@ -1522,7 +1546,7 @@
      "who": "brutus",
      "t": "B",
      "to": [
-      "pick+0,-0.4"
+      "pick+0.05,-0.5"
      ],
      "style": "run",
      "face": "shop_door"
@@ -1606,9 +1630,27 @@
      "t": "B",
      "kind": "wide",
      "subj": [
-      "q3"
+      "ped_e"
      ],
-     "pos": "cam_facade",
+     "pos": "cam_queue",
+     "lens": 24
+    },
+    {
+     "t": "B+14",
+     "kind": "wide",
+     "subj": [
+      "q1"
+     ],
+     "pos": "cam_queue",
+     "lens": 28
+    },
+    {
+     "t": "B+30",
+     "kind": "wide",
+     "subj": [
+      "q2"
+     ],
+     "pos": "cam_queue",
      "lens": 24
     },
     {
@@ -1619,6 +1661,16 @@
      ],
      "az": 20,
      "whip": 5
+    }
+   ],
+   "sfx": [
+    {
+     "name": "pop",
+     "t": "B+14"
+    },
+    {
+     "name": "pop",
+     "t": "B+30"
     }
    ]
   },
@@ -1783,8 +1835,14 @@
        "t": "L0.trig-6",
        "rel": [
         0,
-        -0.1,
-        0.1
+        -0.09,
+        0.17
+       ],
+       "upright": true,
+       "euler": [
+        90,
+        0,
+        0
        ]
       }
      ]
@@ -1847,7 +1905,7 @@
      ],
      "focus": "prop:ticket",
      "az": 0,
-     "dist": 0.55,
+     "dist": 0.85,
      "lens": 50
     },
     {
@@ -1886,35 +1944,43 @@
     },
     {
      "who": "q1",
-     "at": "q0+2.8,0"
+     "at": "q0+2.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q2",
-     "at": "q0+3.8,0"
+     "at": "q0+3.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q3",
-     "at": "q0+4.8,0"
+     "at": "q0+4.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q4",
-     "at": "q0+5.8,0"
+     "at": "q0+5.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q5",
-     "at": "q0+6.8,0"
+     "at": "q0+6.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q6",
-     "at": "q0+7.8,0"
+     "at": "q0+7.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q7",
-     "at": "q0+8.8,0.1"
+     "at": "q0+8.8,0.1",
+     "face": "shop_door"
     },
     {
      "who": "q8",
-     "at": "q0+9.8,-0.3"
+     "at": "q0+9.8,-0.3",
+     "face": "shop_door"
     },
     {
      "who": "tony",
@@ -2203,27 +2269,33 @@
     },
     {
      "who": "q1",
-     "at": "q0+2.8,0"
+     "at": "q0+2.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q2",
-     "at": "q0+3.8,0"
+     "at": "q0+3.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q3",
-     "at": "q0+4.8,0"
+     "at": "q0+4.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q4",
-     "at": "q0+5.8,0"
+     "at": "q0+5.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q5",
-     "at": "q0+6.8,0"
+     "at": "q0+6.8,0",
+     "face": "shop_door"
     },
     {
      "who": "q6",
-     "at": "q0+7.8,0"
+     "at": "q0+7.8,0",
+     "face": "shop_door"
     }
    ],
    "moves": [

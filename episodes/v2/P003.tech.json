@@ -1014,17 +1014,17 @@
     },
     {
      "who": "ped_j",
-     "at": "jury_in+0,0.4",
+     "at": "jury_in+1.2,0.4",
      "face": "ped_j"
     },
     {
      "who": "ped_i",
-     "at": "jury_in+-1.1,0.4",
+     "at": "jury_in+0.1,0.45",
      "face": "ped_i"
     },
     {
      "who": "ped_h",
-     "at": "jury_in+-2.2,0.3",
+     "at": "jury_in+-0.95,0.3",
      "face": "ped_h"
     }
    ],

@@ -145,7 +145,11 @@ CUR = [0]   # index of the beat being planned: a cut placement drops keys that e
 
 def key_root(who, f, pos, yaw=None, cut=False):
     if yaw is None: yaw = yaw_at(who, f)
-    if cut: TR[who][:] = [k for k in TR[who] if not (k[0] >= f and k[4] < CUR[0])]
+    if cut:
+        late = [k for k in TR[who] if k[0] >= f and k[4] < CUR[0]]
+        if late and not late[0][3] and any(k[0] < f - 1 for k in TR[who]):   # still walking when the cut lands: freeze-frame the path there, not at the last key
+            TR[who].append((int(f) - 1, pos_at(who, f - 1), yaw_at(who, f - 1), False, CUR[0]))
+        TR[who][:] = [k for k in TR[who] if not (k[0] >= f and k[4] < CUR[0])]
     TR[who].append((int(f), Vector(pos), yaw, cut, CUR[0])); TR[who].sort(key=lambda k: k[0])
 
 
@@ -230,6 +234,7 @@ def emo(who, f, e):
 SQ = {w: [] for w in ARM}       # squash keys (frame, z)
 IMPSQ = {}
 SFX, CARDS, SILENCE, TEMPS, IMPACTS = [], [], [], [], []
+WALKS = []                      # (who, start, arrival, path length): QA_05 checks that every walk really travels
 PROPS = {}                      # id -> dict(root, pieces, spec, beat)
 CARRY = []
 SHOTS = []
@@ -283,7 +288,7 @@ for b in BEATS:
             TR[who][:] = [k for k in TR[who] if k[0] < f0 - 1 or k[0] >= nc]
             key_root(who, f0 - 1, p_, y_); q_ = P(e['from'], f0); n_ = P(e['to'][0], f0) - q_
             key_root(who, f0, q_, yaw_to(n_) if n_.to_2d().length > 0.05 else y_, cut=True)
-        p = pos_at(who, f0); yaw = yaw_at(who, f0); f = float(f0)
+        p = pos0 = pos_at(who, f0); yaw = yaw_at(who, f0); f = float(f0)
         if isinstance(e.get('frames'), str): e['frames'] = max(1, R(b, e['frames']) - f0)
         if e.get('frames'):   # fixed duration over the whole path
             pts_ = [p] + [P(q, f0) for q in e['to']]
@@ -302,7 +307,7 @@ for b in BEATS:
             ey = face_yaw(who, e['face'], f1, p); ey = yaw + ((ey - yaw + math.pi) % math.tau - math.pi); key_root(who, f1 + 8, p, ey)
         if e.get('at_least') and f1 > R(b, e['at_least']): log(f'WARN move {who} arrives {f1} after {e["at_least"]}')
         if style != 'none': strip(who, 'loco', f0 - 3, f1 + 3, act, 4, 4, scale=play)
-        e['_arrive'] = f1
+        e['_arrive'] = f1; WALKS.append((who, f0, f1, sum((P(b_, f0) - a_).to_2d().length for a_, b_ in zip([pos0] + [P(q, f0) for q in e['to'][:-1]], e['to']))))
         if sqs:
             t = f0 + n * play / 4
             while t < f1: SQ[who] += [(int(t), 1.0), (int(t + 2), 1 - sqs), (int(t + 5), 1.0)]; t += n * play / 2
@@ -332,6 +337,14 @@ for b in BEATS:
             IMPACTS.append(dict(who=who, act=e['act'], antic=fa, impact=fi, hitstop=e.get('hitstop', 0), beat=b['id'], line=e.get('line'), shake=e.get('shake', 1.4)))
         if e.get('sfx'): SFX.append(dict(name=e['sfx'], f=fi or f0, gain=e.get('sfx_gain', 0)))
         ANTIC.append((who, e['act'], b['id']))
+
+# a walk ended by a cut (or by the next move) stops its leg cycle there too: no walking on the spot after it
+for who_, f0_, f1_, L_ in WALKS:
+    stop = min([k[0] for k in TR[who_] if k[3] and k[0] > f0_] + [w[1] for w in WALKS if w[0] == who_ and w[1] > f0_], default=10 ** 9)
+    if stop < f1_:
+        for st in STR[who_]:
+            if st['layer'] == 'loco' and st['f0'] == f0_ - 3: st['f1'] = min(st['f1'], int(stop)); st['bo'] = min(st['bo'], 1)
+WALKS = [(w, a, min([b] + [k[0] - 1 for k in TR[w] if k[3] and k[0] > a] + [q[1] for q in WALKS if q[0] == w and q[1] > a]), L, b) for w, a, b, L in WALKS]
 
 # ------------------------------------------------------------------ write root keys
 for who, root in ROOT.items():
@@ -994,7 +1007,7 @@ json.dump(MAN, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1, default=
 import qa_validator
 if os.environ.get('SAVE_QA'): bpy.ops.wm.save_as_mainfile(filepath=os.environ['SAVE_QA']); log('saved', os.environ['SAVE_QA'])
 ok = qa_validator.run_scene(ep, dict(set=SET, fa=FA, fb=FB, arm=ARM, root=ROOT, props=PROP_OBJ, rig=rig, impacts=IMPACTS,
-                                     carry=CARRY, beats=BEATS, set_objs=SET_OBJS), os.path.join(OUT, 'qa_log.txt'),
+                                     carry=CARRY, beats=BEATS, set_objs=SET_OBJS, walks=WALKS), os.path.join(OUT, 'qa_log.txt'),
                             abort=os.environ.get('QA') != 'warn')
 if os.environ.get('QA') == 'only': sys.exit(0)
 

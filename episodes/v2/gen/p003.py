@@ -90,7 +90,7 @@ B.append({"id": 6, "set": R, "min": 190,
             {"t": "L0.trig-4", "kind": "med", "subj": ["bix"], "az": 0, "whip": 5}, {"t": "L1-4", "kind": "med", "subj": ["brutus"], "az": 20}]})
 B.append({"id": 7, "set": R, "min": 190,
   "cast": [{"who": "bix", "at": "bix_post", "face": -50}, {"who": "brutus", "at": "brutus_sq", "face": 0},
-           {"who": "ped_j", "at": "jury_in+0,0.4", "face": "ped_j"}, {"who": "ped_i", "at": "jury_in+-1.1,0.4", "face": "ped_i"}, {"who": "ped_h", "at": "jury_in+-2.2,0.3", "face": "ped_h"}],
+           {"who": "ped_j", "at": "jury_in+1.2,0.4", "face": "ped_j"}, {"who": "ped_i", "at": "jury_in+0.1,0.45", "face": "ped_i"}, {"who": "ped_h", "at": "jury_in+-0.95,0.3", "face": "ped_h"}],
   "moves": [{"who": "ped_h", "t": "B", "to": ["ped_h"], "style": "walk", "face": 15}, {"who": "ped_i", "t": "B+6", "to": ["ped_i"], "style": "walk", "face": 15},
             {"who": "ped_j", "t": "B+12", "to": ["ped_j"], "style": "walk", "face": 10},
             {"who": "ped_h", "t": "B.end-24", "to": ["walk_out"], "style": "walk"}, {"who": "ped_i", "t": "B.end-20", "to": ["walk_out"], "style": "walk"},

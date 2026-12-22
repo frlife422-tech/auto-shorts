@@ -219,6 +219,15 @@ def run_scene(ep, ctx, path, abort=True):
         for f_ in {(x_['f'] + n_) // 2, n_ - 1}:
             sc.frame_set(f_)
             if abs(sc.camera.data.lens - x_['lens']) > 0.5: r.fail('QA_05_BEZIER_AND_SHAKE', f'shot @{x_["f"]}: lens {sc.camera.data.lens:.0f} mm at frame {f_}, planned {x_["lens"]:.0f}'); break
+    # QA_05: every walk really travels (feet stepping on the spot = a move cancelled by mistake)
+    nwalk = 0
+    for w, f0, end, L, f1 in ctx.get('walks', []):
+        a0, a1 = max(f0, FA), min(end, FB - 1)
+        if a1 - a0 < 14 or L < 0.3 or f1 <= f0: continue
+        fcs = {fc.array_index: fc for fc in chars.fcurves(ctx['root'][w].animation_data.action) if fc.data_path == 'location'}
+        at = lambda f: Vector([fcs[i].evaluate(f) if i in fcs else 0.0 for i in (0, 1)])
+        went = sum((at(min(f + 4, a1)) - at(f)).length for f in range(a0, a1, 4)); want = L * (a1 - a0) / (f1 - f0); nwalk += 1
+        if went < 0.5 * want: r.fail('QA_05_BEZIER_AND_SHAKE', f'{w} walks on the spot frames {a0}-{a1}: {went:.2f} m of {want:.2f} m')
     # QA_05: no LINEAR; shake noise
     lin = []
     for a in bpy.data.actions:
@@ -229,7 +238,7 @@ def run_scene(ep, ctx, path, abort=True):
     noise = [m for fc in chars.fcurves(sh.animation_data.action) for m in fc.modifiers if m.type == 'NOISE' and not m.mute and m.strength > 0] if sh and sh.animation_data else []
     if len(noise) < 2: r.fail('QA_05_BEZIER_AND_SHAKE', 'Camera_Shake_Empty has no active NOISE modifiers')
     roots = [o for o in bpy.data.objects if o.name.endswith('_Root')]
-    r.ok('QA_05_BEZIER_AND_SHAKE', f'{sum(len(chars.fcurves(a)) for a in bpy.data.actions)} F-curves, 0 LINEAR; {len(noise)} noise channels; {len(roots)} Root_Empty')
+    r.ok('QA_05_BEZIER_AND_SHAKE', f'{sum(len(chars.fcurves(a)) for a in bpy.data.actions)} F-curves, 0 LINEAR; {len(noise)} noise channels; {nwalk} walks really travel; {len(roots)} Root_Empty')
     # QA_08: line of sight to the focused face (whip frames excluded) and feet above the floor
     import camrig, fastray
     fastray.world(sc, rebuild=True)
