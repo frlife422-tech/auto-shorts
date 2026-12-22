@@ -1,0 +1,100 @@
+# Plano: a cidade primeiro, os vídeos depois
+
+**Status: esperando aprovação.** Nada daqui começa antes do "ok".
+
+## 1. O que estava errado (medido no P001, P002 e P003)
+
+| Sua crítica | O que eu medi | Causa |
+|---|---|---|
+| Atravessam objetos | No P001, em cerca de metade dos quadros há uma parte visível do corpo dentro de um objeto (balcão, cadeira, parede do prédio, porta). A conta inclui alguns contatos normais, como a mão que segura um papel. | O QA só comparava personagem com personagem e pé com chão. Nunca comparou com móveis, paredes e objetos. |
+| Sem cor | 39 de 39 materiais com textura da pizzaria e 98 de 98 da rua apareciam brancos ou cinza. | A prévia usava um modo rápido que não mostra texturas nem luz. O cenário tem cor, mas o render real também precisa melhorar: interior laranja demais, rua escura demais e os dois heróis brancos de farinha em boa parte do episódio. |
+| Câmera perto demais | Dentro da pizzaria, a pessoa ocupa em geral 76–82 % da altura da tela. Conforme a cena, só 24–42 % dos quadros são abertos o bastante para ver o lugar. | Salas pequenas, sem parede removível, e regras que premiavam rosto grande. |
+| História sem nexo | O P001 começa pelo meio, volta "10 minutos", não explica de onde vêm 900 pedidos nem por que alguém paga para ser carregado. | Muitas ideias em 68 s, cada uma dependendo de uma explicação que o vídeo não dá. |
+
+O QA dizia "aprovado" porque não media nada disso. O erro foi meu.
+
+## 2. A cidade (nome provisório: Brickville)
+
+Uma cidade só, com mapa fixo. Cada lugar fica sempre no mesmo ponto, e dá para ir de um a outro sem corte.
+
+**Ruas e áreas abertas**
+- Avenida principal com lojas, faixa, semáforo, ponto de ônibus e estacionamento
+- Praça com fonte, bancos, árvores e coreto
+- Rua residencial com casas, jardins e o prédio do Bix e do Brutus
+- Beco dos fundos, com lixeiras e escada de incêndio
+- Parque com lago, quadra e trilha de corrida
+- Dia, fim de tarde, noite e chuva em todas elas
+
+**Interiores**
+
+| Leva | Lugar | Situação |
+|---|---|---|
+| 1 | Apartamento + corredor, escada e portaria do prédio | apartamento existe: ampliar e refazer; o resto é novo |
+| 1 | Pizzaria do Tony: salão e cozinha separados | existe: ampliar e refazer |
+| 1 | Supermercado: corredores, caixa e estoque | existe: ampliar |
+| 1 | Academia | existe: ampliar |
+| 2 | Banco, delegacia, lavanderia, barbearia | novos |
+| 3 | Hospital, escola, escritório, casa da Vó | novos |
+
+Todo interior terá 1,5 a 2 vezes o espaço atual, paredes que somem para a câmera recuar, passagem livre entre os móveis e uma cor dominante própria. Janela e porta dão para a rua verdadeira da cidade.
+
+## 3. As pessoas
+
+- **Bix e Brutus:** roupa e cor sempre reconhecíveis. O Brutus passa a ter 1,8× a altura do Bix, como manda a Bíblia (hoje tem cerca de 1,23×). Portas e móveis acompanham.
+- **Elenco fixo, cada um com lugar, rotina e uma vontade clara:** Tony (pizzaria), a Vó, o síndico que cobra o aluguel, a policial, o entregador, a gerente do supermercado, o rival da academia, a vizinha do andar de baixo, o barbeiro e um cachorro de rua.
+- **Moradores:** cerca de 24 figurantes com corpo, cabelo, roupa e idade diferentes. Eles têm o que fazer: passear com o cachorro, esperar o ônibus, varrer a calçada, comprar, conversar.
+- Continuam **mudos**, como na Bíblia, sem custo de voz.
+
+## 4. As coisas
+
+- Carros, ônibus, moto de entrega, bicicleta e carrinho de compras, com roda girando e trajeto na rua.
+- Cerca de 80 objetos de uso: comida, caixas, dinheiro, chaves, ferramentas, malas, guarda-chuva.
+- Cada objeto terá ponto certo de pegada, tamanho testado na mão dos dois e uma forma de entrar e sair de cena.
+- Efeitos refeitos: poeira, farinha, água, fumaça e chuva, em vez das bolas brancas atuais.
+
+## 5. As regras que mudam
+
+**Nada atravessa nada.** O QA passa a comparar cada personagem com todos os objetos, em **todos** os quadros. Só passa contato declarado (sentar, segurar, encostar). Os personagens andam por caminhos livres calculados no mapa.
+
+**Cor de verdade desde a prévia.** A prévia passa a usar textura e luz reais. Testei: cerca de 9 s por quadro aqui, viável se dividido entre as máquinas do GitHub. O QA reprova imagem escura demais, sem cor ou tomada por um tom só.
+
+**Câmera que mostra o lugar**
+- Todo lugar novo abre com plano aberto de 2 a 3 s.
+- Pelo menos metade do episódio com corpo inteiro e cenário visível.
+- Close só para reação ou objeto importante, no máximo 2 s seguidos e 25 % do episódio.
+- Movimentos de câmera pela cidade: grua, travelling e sobrevoo.
+
+**História que se entende**
+- Cabe em uma frase: *alguém quer X, mas Y atrapalha, e por isso Z*.
+- Um objetivo só, do começo ao fim, em ordem. Sem voltar no tempo.
+- No máximo 3 lugares por episódio, e o final usa algo que já estava à vista no início.
+- Você recebe primeiro a história em 5 linhas. Só depois do seu "ok" ela vira cena.
+- Prova final: a história tem que ser entendida só pelas imagens, sem som.
+
+**Exemplo do novo padrão: "A Entrega"**
+1. O Tony entrega uma caixa ao Bix e ao Brutus: 30 minutos para chegar na Vó, ou eles pagam. O Bix pega a caixa e sai correndo. **A pizza fica em cima do balcão, à vista de quem assiste.**
+2. O cachorro corre atrás da caixa pela praça. O Brutus a protege com o corpo.
+3. Vem a chuva, e um carro passa na poça. O Brutus vira guarda-chuva, e a caixa continua seca.
+4. O elevador quebrou. O Brutus sobe a escada com o Bix nas costas e a caixa na mão.
+5. Chegam faltando 1 segundo e comemoram como heróis. A Vó abre: vazia. Corte para o Tony, sozinho, olhando a pizza no balcão.
+
+## 6. Ordem do trabalho e o que você aprova
+
+| Etapa | O que eu entrego | Você aprova |
+|---|---|---|
+| 1 | Mapa da cidade, avenida e praça montadas, de dia e de noite, e Bix e Brutus na nova escala | imagens abertas |
+| 2 | Interiores da leva 1 | imagens de 4 ângulos de cada um |
+| 3 | Elenco fixo, moradores e veículos | imagem do elenco + clipe curto deles se movendo |
+| 4 | Objetos, efeitos e QA novo contra atravessar | clipe de teste com os dois usando objetos |
+| 5 | **Passeio pela cidade**, 30 a 40 s, colorido e sem voz | o vídeo |
+| 6 | Levas 2 e 3 dos interiores | imagens |
+| 7 | 10 histórias de 5 linhas; você escolhe 3 | as histórias |
+| 8 | Prévia colorida do primeiro episódio, depois o render final | cada uma |
+
+Nenhum episódio começa antes da etapa 7.
+
+## 7. O que fica e o que sai
+
+- **Fica:** personagens de bloco, bocas e expressões, movimentos do Mixamo, câmera, legendas, som, render no GitHub e as checagens que já existem.
+- **Sai:** P001, P002 e P003 como estão, a prévia cinza e as salas pequenas.
+- **Custo:** nenhum gasto com ElevenLabs ou Higgsfield nas etapas 1 a 7. As histórias novas vão precisar de vozes novas, e eu peço autorização antes.
