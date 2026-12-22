@@ -1,6 +1,6 @@
 # Plano: a cidade primeiro, os vídeos depois
 
-**Status: esperando aprovação.** Nada daqui começa antes do "ok".
+**Status: aprovado em 2026-12-22, com as exigências da seção 8. Etapa 1 em andamento.**
 
 ## 1. O que estava errado (medido no P001, P002 e P003)
 
@@ -43,7 +43,7 @@ Todo interior terá 1,5 a 2 vezes o espaço atual, paredes que somem para a câm
 - **Bix e Brutus:** roupa e cor sempre reconhecíveis. O Brutus passa a ter 1,8× a altura do Bix, como manda a Bíblia (hoje tem cerca de 1,23×). Portas e móveis acompanham.
 - **Elenco fixo, cada um com lugar, rotina e uma vontade clara:** Tony (pizzaria), a Vó, o síndico que cobra o aluguel, a policial, o entregador, a gerente do supermercado, o rival da academia, a vizinha do andar de baixo, o barbeiro e um cachorro de rua.
 - **Moradores:** cerca de 24 figurantes com corpo, cabelo, roupa e idade diferentes. Eles têm o que fazer: passear com o cachorro, esperar o ônibus, varrer a calçada, comprar, conversar.
-- Continuam **mudos**, como na Bíblia, sem custo de voz.
+- **Têm voz, com poucas falas** (pedido de 2026-12-22): no máximo 1 ou 2 frases curtas por episódio. Opções em `docs/vozes_elenco.md`; nada é gerado antes da sua escolha.
 
 ## 4. As coisas
 
@@ -98,3 +98,25 @@ Nenhum episódio começa antes da etapa 7.
 - **Fica:** personagens de bloco, bocas e expressões, movimentos do Mixamo, câmera, legendas, som, render no GitHub e as checagens que já existem.
 - **Sai:** P001, P002 e P003 como estão, a prévia cinza e as salas pequenas.
 - **Custo:** nenhum gasto com ElevenLabs ou Higgsfield nas etapas 1 a 7. As histórias novas vão precisar de vozes novas, e eu peço autorização antes.
+
+## 8. Exigências de qualidade (suas, de 2026-12-22)
+
+Uma etapa só é entregue quando passa nesta lista. O que não passar volta, ou é dito claramente na entrega.
+
+**8.1 Detalhe em 3 camadas.** Nenhum lugar pode parecer vazio ou um caixote.
+
+| Camada | Na rua | No interior |
+|---|---|---|
+| Grande | prédios com recuo, cornija e telhado; ruas com calçada e meio-fio | parede, piso, teto, colunas, portas e janelas |
+| Média | postes, hidrantes, lixeiras, árvores variadas, bancos, toldos, vitrines com profundidade | móveis, rodapé, moldura, luminárias, equipamentos |
+| Pequena | bueiro, folhas, papel, cartaz, rachadura, vaso, saco de lixo, fiação | tomada, interruptor, cabo, copo, papel, bagunça do dia a dia |
+
+Texturas PBR com relevo em chão, parede, madeira e metal. Vitrine tem espaço real atrás do vidro, com objetos dentro.
+
+**8.2 Personagens únicos, zero clones.** Os 10 fixos têm silhueta, roupa e rosto próprios, reconhecíveis até em sombra. Os 24 moradores variam altura, corpo, cabelo, roupa e acessório, e cada um tem uma rotina: andar, mexer no celular, carregar sacola, sentar na praça.
+
+**8.3 Veículos.** Modelos variados. A roda gira conforme a distância andada (volta = distância ÷ perímetro). Farol e lanterna acendem à noite e na chuva. Limpador funciona na chuva.
+
+**8.4 Luz calibrada, já nas etapas 1 e 2.** Cores vibrantes de animação de cinema. Noite azulada, iluminada pelos postes, sem breu. Asfalto que reflete na chuva. Interior sem o laranja atual. O QA mede brilho, saturação e domínio de um tom.
+
+**8.5 Vozes.** Tabela com o perfil de cada um, em PT e EN, aprovada por você antes de qualquer crédito.
