@@ -1,0 +1,2 @@
+# smoke test: does the Workbench playblast run on the GitHub runners? (P001 street segment, 56 frames)
+P001_pt_s3 LANGV=pt EP=P001 SEG=3 QA=warn WORKERS=2 python3 director.py
