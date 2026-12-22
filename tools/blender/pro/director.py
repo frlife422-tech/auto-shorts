@@ -295,6 +295,7 @@ for b in BEATS:
             spd = max(1e-4, sum((pts_[i + 1] - pts_[i]).to_2d().length for i in range(len(pts_) - 1)) / e['frames'])
         nc = min([k[0] for k in TR[who] if k[3] and k[0] > f0], default=10 ** 9)
         TR[who][:] = [k for k in TR[who] if not (f0 <= k[0] < nc and not (k[3] and k[0] == f0))]   # a new move cancels what was left of the one before
+        later = [k for k in TR[who] if k[0] >= nc]; TR[who][:] = [k for k in TR[who] if k[0] < nc]   # placements after the next cut are not this move's to change
         key_root(who, f0, p, yaw)
         for q in e['to']:
             p1 = P(q, int(f)); d = p1 - p; d.z = 0; L = d.length
@@ -305,6 +306,9 @@ for b in BEATS:
         f1 = int(round(f))
         if e.get('face') is not None:
             ey = face_yaw(who, e['face'], f1, p); ey = yaw + ((ey - yaw + math.pi) % math.tau - math.pi); key_root(who, f1 + 8, p, ey)
+        if any(k[0] >= nc for k in TR[who]):   # still moving when the cut lands: the path ends there
+            p_, y_ = pos_at(who, nc - 1), yaw_at(who, nc - 1); TR[who][:] = [k for k in TR[who] if k[0] < nc - 1]; key_root(who, nc - 1, p_, y_)
+        TR[who] += later; TR[who].sort(key=lambda k: k[0])
         if e.get('at_least') and f1 > R(b, e['at_least']): log(f'WARN move {who} arrives {f1} after {e["at_least"]}')
         if style != 'none': strip(who, 'loco', f0 - 3, f1 + 3, act, 4, 4, scale=play)
         e['_arrive'] = f1; WALKS.append((who, f0, f1, sum((P(b_, f0) - a_).to_2d().length for a_, b_ in zip([pos0] + [P(q, f0) for q in e['to'][:-1]], e['to']))))
