@@ -1,8 +1,8 @@
 """Tony's Pizza: dining room with the brick oven, kitchen, washroom."""
 from .props import *
 
-VIEWS = {'door': ((5.6, 1.75, 1.8), (3.7, 8.2, 1.5), 16, 16 / 9), 'booth': ((3.9, 5.3, 1.75), (13.7, 4.9, 1.2), 17, 16 / 9), 'kitchen': ((9.35, 11.7, 1.95), (2.6, 9.3, 0.85), 16, 16 / 9), 'duo': ((9.35, 2.45, 1.5), (5.35, 6.7, 1.62), 20, 9 / 16)}
-DUO = [('brutus', 'Idle_Talking_Loop', 20, (6.0, 4.95, 0), 42, 'happy', (0, 0)), ('bix', 'Idle_Talking_Loop', 46, (7.35, 5.15, 0), 34, 'smug', (-0.3, 0.2))]
+VIEWS = {'door': ((5.6, 1.75, 1.8), (3.7, 8.2, 1.5), 16, 16 / 9), 'booth': ((3.9, 5.3, 1.75), (13.7, 4.9, 1.2), 17, 16 / 9), 'kitchen': ((9.35, 11.7, 1.95), (2.6, 9.3, 0.85), 16, 16 / 9), 'duo': ((9.6, 1.75, 1.5), (6.2, 6.7, 1.55), 19, 9 / 16)}
+DUO = [('brutus', 'Idle_Talking_Loop', 20, (6.0, 4.95, 0), 42, 'happy', (0, 0)), ('bix', 'Idle_Talking_Loop', 46, (7.85, 4.95, 0), 40, 'smug', (-0.3, 0.2))]
 
 
 def oven(P):
@@ -29,7 +29,7 @@ def oven(P):
     pan(b, 0.72, 6.28, 1.1, 0.12, 0.1, d['steel'], d['sauce'], ladle=True); b.lathe((2.9, 6.26, 1.1), [(0.1, 0), (0.13, 0.08)], d['terra'], 18); [b.box((2.9 + 0.05 * math.cos(k), 6.26 + 0.05 * math.sin(k), 1.2), (0.05, 0.03, 0.01), d['basil'], 0, rz=k * 50) for k in range(9)]
     P.put(b, 'din:W'); P.text('FORNO 1987', (1.8, y0 - 0.115, 2.67), 0.12, d['brass'], 0, 'din:W', extrude=0.01); P.light('POINT', (2.3, 7.2, 1.5), 42, 0xff8a3c, 0.15); P.light('SPOT', (1.8, 6.6, 1.45), 14, 0xff9a50, 0.2, aim=(1.8, 5.2, 0.6), spot=130)
     for i, (x, L) in enumerate(((3.42, 1.7), (3.58, 1.5))):                   # peels leaning on the oven
-        q = P.B('peel'); q.bar((0, 0, 0), (0, 0, L - 0.4), 0.015, d['woodl'], 8); q.cyl((0, 0, L - 0.18), 0.17, 0.016, d['woodl'] if i else d['steel'], 24, 'y'); o = P.put(q, None, (x, 6.6 + 0.12 * i, 0.01)); o.rotation_euler = (math.radians(-5), math.radians(-7), 0); o['movable'] = 1; P.snap('grab', (x, 6.4, 1.0), 180, 1.0, note='peel')
+        q = P.B('peel'); q.bar((0, 0, 0), (0, 0, L - 0.4), 0.015, d['woodl'], 8); q.cyl((0, 0, L - 0.18), 0.17, 0.016, d['woodl'] if i else d['steel'], 24, 'y'); o = P.put(q, None, (x + 0.12, 6.45 + 0.12 * i, 0.01)); o.rotation_euler = (math.radians(-5), math.radians(-3), 0); o['movable'] = 1; P.snap('grab', (x, 6.4, 1.0), 180, 1.0, note='peel')
     P.snap('stand', (1.8, 5.6, 0), 180, note='oven')
 
 
@@ -78,11 +78,11 @@ def dining(P):
     e = P.B('entry'); w = 1.25; f = d['frame_g']; [e.bz(a, c, -0.03, 0.03, u, v, f, 0.006) for a, c, u, v in ((0, 0.12, 0.02, 2.36), (w - 0.12, w, 0.02, 2.36), (0.12, w - 0.12, 0.02, 0.3), (0.12, w - 0.12, 2.24, 2.36))]; e.quad([(0.12, 0, 0.3), (w - 0.12, 0, 0.3), (w - 0.12, 0, 2.24), (0.12, 0, 2.24)], d['glassc']); [e.bar((w - 0.2, s * 0.07, 0.9), (w - 0.2, s * 0.07, 1.5), 0.016, d['brass'], 10) for s in (-1, 1)]; e.box((w / 2, 0.02, 1.85), (0.36, 0.012, 0.2), d['whiteP'], 0.004); e.box((w / 2, -0.02, 1.85), (0.36, 0.012, 0.2), d['red'], 0.004)
     P.joint(e, (4.555, 1.05, 0), 0, 'rot', 92, 0, name='entry'); P.text('OPEN', (5.18, 1.022, 1.85), 0.1, d['whiteP'], 0, extrude=0.002); P.text('CLOSED', (5.18, 1.082, 1.85), 0.066, d['red'], 180, extrude=0.002); P.snap('door', (5.18, 2.0, 0), 0, note='entry inside'); P.snap('door', (5.18, -0.5, 0), 180, note='entry outside')
     t = P.B('bell'); t.pipe([(4.62, 1.1, 2.46), (4.75, 1.18, 2.52), (4.85, 1.2, 2.47)], 0.006, d['brass'], 6); t.lathe((4.85, 1.2, 2.39), [(0.04, 0), (0.028, 0.03), (0.01, 0.06)], d['brass'], 14); t.box((5.18, 1.75, 0.008), (1.3, 0.8, 0.014), d['dark'], 0.004); P.put(t); P.text('CIAO!', (5.18, 1.7, 0.017), 0.24, d['yellow'], 180, rx=0, extrude=0.001)
-    door(P, R, 'N', 10.2, 1.3, 2.65, 'swing', name='kitchen_a'); door(P, R, 'N', 12.75, 0.9, 2.55, 'panel', d['woodd'], hinge=1, name='wc'); P.text('RESTROOM', (12.75, 8.16, 2.72), 0.11, d['brass'], 0, 'din:N', extrude=0.008); P.pic('photo_open', (12.75, 8.17, 3.2), 0.6, 0.45, 0, 'din:N', frame=d['brass'])
+    door(P, R, 'N', 10.2, 1.3, 2.65, 'swing', name='kitchen_a'); door(P, R, 'N', 12.75, 0.9, 2.55, 'panel', d['woodd'], hinge=1, name='wc', lim=74); P.text('RESTROOM', (12.75, 8.16, 2.72), 0.11, d['brass'], 0, 'din:N', extrude=0.008); P.pic('photo_open', (12.75, 8.17, 3.2), 0.6, 0.45, 0, 'din:N', frame=d['brass'])
     # tables
     b = P.B('tables')
-    for i, (x, y, kind) in enumerate(((1.6, 3.9, 0), (4.0, 3.9, 1), (8.1, 3.7, 2), (10.5, 4.6, 3), (1.35, 1.25, 4), (3.2, 1.25, 5))):
-        rtable(P, b, x, y, 0, 0.44); z = 0.765; a = 0 if i != 3 else 90
+    for i, (x, y, kind) in enumerate(((1.6, 3.9, 0), (4.0, 3.9, 1), (8.1, 3.7, 2), (10.5, 4.6, 3), (1.46, 1.25, 4), (3.35, 1.42, 5))):
+        rtable(P, b, x, y, 0, 0.44); z = 0.765; a = 0 if i not in (3, 5) else 90
         for s in (-1, 1): dx, dy = (s * 0.76, 0) if a == 0 else (0, s * 0.76); chair(P, (x + dx, y + dy, 0), (-90 * s if a == 0 else (0 if s > 0 else 180)) + (7 * s if i % 2 else -5), 'woodd', 'leather')
         P.snap('put', (x, y, z), 0, z)
         if kind in (0, 3): b.cyl((x, y, z + 0.004), 0.2, 0.008, d['steel'], 26); pizza3(b, x, y, z + 0.01, 0.185, 3 if kind else 1, i); [plate(b, x + s * (0.3 if a == 0 else 0), y + (0 if a == 0 else s * 0.3), z, 0.085) for s in (-1, 1)]; glass_(b, x + 0.24, y + 0.24, z, d['cola'], straw=d['red']); glass_(b, x - 0.24, y - 0.2, z, d['oil'], straw=d['whiteP'])
@@ -124,7 +124,7 @@ def dining(P):
     k.lathe((7.3, 2.45, 0), [(0.2, 0), (0.18, 0.03), (0.03, 0.06)], d['woodd'], 20); k.bar((7.3, 2.45, 0.05), (7.3, 2.45, 1.85), 0.022, d['woodd'], 10); k.ball((7.3, 2.45, 1.87), 0.035, d['brass'], 10, 7)
     for i in range(6): a = i * math.pi / 3; k.pipe([(7.3, 2.45, 1.68), (7.3 + 0.1 * math.cos(a), 2.45 + 0.1 * math.sin(a), 1.66), (7.3 + 0.16 * math.cos(a), 2.45 + 0.16 * math.sin(a), 1.74)], 0.01, d['brass'], 6)
     k.smooth_lathe((7.42, 2.55, 0.85), [(0.17, 0), (0.15, 0.4), (0.09, 0.72), (0.02, 0.84)], d['teal'], 14); k.smooth_lathe((7.2, 2.6, 1.05), [(0.13, 0), (0.12, 0.35), (0.07, 0.58), (0.02, 0.66)], d['mustard'], 14); k.lathe((6.72, 1.85, 0), [(0.11, 0), (0.13, 0.45)], d['brass'], 18); [k.bar((6.72 + 0.03 * q, 1.85, 0.05), (6.72 + 0.07 * q, 1.85 - 0.03, 0.85), 0.018, d[m], 8, 0.03) for q, m in ((-1, 'red'), (1, 'blue'))]
-    pot(k, 0.72, 2.6, 0, 1.5, 'palm', 3, d['terra']); pot(k, 0.75, 0.62, 0, 1.2, 'snake', 6, d['green']); pot(k, 6.5, 0.7, 0, 1.3, 'bush', 7, d['green']); P.put(k); wet_sign(P, (9.6, 6.9, 0), 40)
+    pot(k, 0.72, 2.6, 0, 1.5, 'palm', 3, d['terra']); pot(k, 0.75, 0.62, 0, 1.2, 'snake', 6, d['green']); pot(k, 6.5, 0.7, 0, 1.3, 'bush', 7, d['green']); P.put(k); wet_sign(P, (9.3, 6.2, 0), 40)
     f = P.B('floorbits'); rnd = random.Random(5)
     for _ in range(26): x, y = rnd.uniform(0.6, 12), rnd.uniform(2.3, 5.6); f.box((x, y, 0.004), (rnd.uniform(0.015, 0.04), rnd.uniform(0.01, 0.03), 0.006), rnd.choice([d['crust'], d['cheese'], d['basil'], d['paper']]), 0, rz=rnd.uniform(0, 180))
     f.box((8.75, 4.45, 0.004), (0.13, 0.13, 0.004), d['paper'], 0, rz=25); f.box((3.0, 4.75, 0.012), (0.1, 0.05, 0.02), d['crust'], 0.004, rz=60); P.put(f)
@@ -176,7 +176,7 @@ def kitchen(P):
     for i in range(9): x, y = 4.65 + 0.29 * i, 10.15 if i % 2 else 10.75; b.bar((x, y, zc), (x, y, zc - 0.1), 0.004, d['chrome'], 5); m = d[('steel', 'brass', 'iron')[i % 3]]; b.box((x, y, zc - 0.22), (0.022, 0.012, 0.24), m, 0.003); r = (0.12, 0.09, 0.14)[i % 3]; b.push((x, y + 0.03, zc - 0.33 - r), R=rotx(math.pi / 2)); b.lathe((0, 0, 0), [(r * 0.8, 0), (r, 0.05), (r * 0.97, 0.05), (r * 0.78, 0.006), (0.0001, 0.005)], m, 22, caps=False); b.lathe((0, 0, 0), [(r * 0.8, 0), (0.0001, 0.0)], m, 22, caps=False); b.pop()
     P.put(b)
     # walk-in cold room door, sacks of flour, shelves, mop, notices
-    door(P, R, 'W', 10.0, 1.2, 2.5, 'steel', d['steel'], name='coldroom', lim=80); b = P.B('cold'); b.bz(0.301, 0.319, 9.4, 10.6, 0, 2.5, plain('i_coldwall', 0x9fd4e8, 0.4), 0); P.put(b); P.text('COLD ROOM', (0.36, 10.0, 2.72), 0.14, d['blue'], 90, 'kit:W', extrude=0.006)
+    door(P, R, 'W', 10.0, 1.2, 2.5, 'steel', d['steel'], name='coldroom', lim=80, out=0.034, back=False); b = P.B('cold'); b.bz(0.285, 0.3, 9.4, 10.6, 0, 2.5, plain('i_coldwall', 0x9fd4e8, 0.4), 0); P.put(b); P.text('COLD ROOM', (0.36, 10.0, 2.72), 0.14, d['blue'], 90, 'kit:W', extrude=0.006)
     b = P.B('sacks'); rnd = random.Random(9)
     for x, y, z, r in ((0.78, 11.25, 0, 80), (0.8, 11.9, 0, 96), (0.8, 11.55, 0.19, 88), (0.78, 11.55, 0.38, 84)): b.push((x, y, z + 0.1), r); b.smooth_lathe((0, 0, -0.1), [(0.2, 0), (0.3, 0.04), (0.33, 0.1), (0.3, 0.16), (0.18, 0.2)], d['paper'], 4 if False else 18); b.pop()
     Zs = wire_rack(b, 1.25, 8.95, 1.6, 0.45, 1.9, 4); P.put(b); g = Goods(P, 'dry'); [g.row((0.52, 8.55, zz + 0.006), 0, 1.5, f, rnd, 1.2, 0.42, 0.04, 2) if False else g.row((2.0, 8.92, zz + 0.006), 180, 1.5, f, rnd, 1.15, 0.42, 0.04, 2) for zz, f in zip(Zs, ((2, 6), (0, 4), (2, 5), (7, 0)))]; g.done()
@@ -188,7 +188,7 @@ def kitchen(P):
     # washroom
     pk = plain('i_wcwall', 0xf2b8b0, 0.6); W.wall('N', [(0, 1.3, tl, 0.012), (1.3, 3.0, pk, 0)], t=0.08); W.wall('W', [(0, 1.3, tl, 0.012), (1.3, 3.0, pk, 0)], t=0.06); W.wall('E', [(0, 1.3, tl, 0.012), (1.3, 3.0, pk, 0)], t=0.01); W.wall('S', [(0, 1.3, tl, 0.012), (1.3, 3.0, pk, 0)], holes=[(12.3, 13.2, 0, 2.55)], t=0.075, case=d['woodd'], switches=(12.12,))
     checker(P, 'wfloor', 11.94, 13.68, 8.28, 10.34, 0.15, d['whiteP'], d['dark'], d['greyp']); b = P.B('wceil'); b.bz(11.9, 13.7, 8.3, 10.4, 3.0, 3.04, d['whiteP'], 0); b.cyl((12.8, 9.35, 2.96), 0.16, 0.07, d['warm'], 24); P.put(b, 'wc:C'); P.light('POINT', (12.8, 9.35, 2.8), 40, 0xfff3e4, 0.12); toilet(P, (12.55, 10.27, 0), 0, 'wc:N')
-    b = P.B('basin'); b.at((13.66, 9.2, 0), -90); b.box((0, -0.2, 0.84), (0.5, 0.4, 0.05), d['whiteP'], 0.015); b.lathe((0, -0.22, 0.72), [(0.05, 0), (0.15, 0.06), (0.17, 0.15)], d['whiteP'], 20, caps=False); b.lathe((0, -0.22, 0.868), [(0.165, 0), (0.0001, -0.004)], d['water'], 20, caps=False); b.cyl((0, -0.2, 0.38), 0.07, 0.76, d['whiteP'], 16); b.pipe([(0, -0.05, 0.86), (0, -0.05, 1.0), (0, -0.14, 1.03), (0, -0.16, 0.98)], 0.012, d['chrome'], 8); b.box((0, -0.012, 1.6), (0.5, 0.02, 0.7), d['woodd'], 0.006); b.box((0, -0.024, 1.6), (0.44, 0.006, 0.64), d['mirror'], 0); b.lathe((0.18, -0.1, 0.866), [(0.025, 0), (0.028, 0.08), (0.01, 0.1)], d['green'], 12); b.at((13.0, 10.24, 0.75), 0); b.cyl((0, -0.06, 0), 0.055, 0.1, d['paper'], 16, 'x'); b.box((0, -0.115, -0.07), (0.1, 0.003, 0.12), d['paper'], 0); b.at(); bin_(b, 13.4, 9.95, 0, 0.12, 0.3, seed=4); P.put(b); P.snap('stand', (13.0, 9.2, 0), 90, note='wc basin')
+    b = P.B('basin'); b.at((13.66, 9.2, 0), -90); b.box((0, -0.2, 0.84), (0.5, 0.4, 0.05), d['whiteP'], 0.015); b.lathe((0, -0.22, 0.72), [(0.05, 0), (0.15, 0.06), (0.17, 0.15)], d['whiteP'], 20, caps=False); b.lathe((0, -0.22, 0.868), [(0.165, 0), (0.0001, -0.004)], d['water'], 20, caps=False); b.cyl((0, -0.2, 0.38), 0.07, 0.76, d['whiteP'], 16); b.pipe([(0, -0.05, 0.86), (0, -0.05, 1.0), (0, -0.14, 1.03), (0, -0.16, 0.98)], 0.012, d['chrome'], 8); b.box((0, -0.012, 1.6), (0.5, 0.02, 0.7), d['woodd'], 0.006); b.box((0, -0.024, 1.6), (0.44, 0.006, 0.64), d['mirror'], 0); b.lathe((0.18, -0.1, 0.866), [(0.025, 0), (0.028, 0.08), (0.01, 0.1)], d['green'], 12); b.at((13.0, 10.24, 0.75), 0); b.cyl((0, -0.06, 0), 0.055, 0.1, d['paper'], 16, 'x'); b.box((0, -0.115, -0.07), (0.1, 0.003, 0.12), d['paper'], 0); b.at(); bin_(b, 13.4, 9.95, 0, 0.12, 0.3, seed=4); P.put(b); P.snap('stand', (12.82, 9.2, 0), 90, note='wc basin')
 
 
 def build(org):

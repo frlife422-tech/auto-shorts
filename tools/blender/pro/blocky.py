@@ -153,6 +153,7 @@ def relayout(arm, s):
         for c in b.children: place(c)
     for b in [b for b in eb if b.parent is None]: place(b)
     bpy.ops.object.mode_set(mode='OBJECT')
+    arm['dims'] = [L, knee, LW, s['torsoD'] * globals()['K'], lx, TH]              # what sit() needs
     return dict(L=L, TH=TH, TW=TW, AL=AL, AW=AW, LW=LW, HS=HS, top=top, lx=lx, ax=ax, az=az, knee=knee)
 
 

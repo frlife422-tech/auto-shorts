@@ -95,7 +95,7 @@ def range_(P, loc, rz, w=1.5, dep=0.8, wall=None, lit=(1, 3), home=False):
             if k in lit: [b.lathe((x + 0.045 * math.cos(q), y + 0.045 * math.sin(q), h + 0.02), [(0.007, 0), (0.0008, 0.035)], d['led_b'], 6, caps=False) for q in np.linspace(0, 2 * math.pi, 12, endpoint=False)]
             kx = -w / 2 + w * (k + 0.5) / (2 * n); b.cyl((kx, -dep - 0.035, h - 0.1), 0.024, 0.03, d['dark'], 16, 'y'); b.box((kx, -dep - 0.053, h - 0.09), (0.005, 0.004, 0.022), d['red'], 0); k += 1
     P.put(b, wall); q = P.B('oven'); W = w - 0.08; H = h - 0.32; q.bz(-W / 2, W / 2, -0.035, 0, 0, H, st, 0.008); q.bz(-W * 0.32, W * 0.32, -0.04, -0.03, H * 0.25, H * 0.7, d['dark'], 0.004); q.bar((-W * 0.4, -0.08, H - 0.07), (W * 0.4, -0.08, H - 0.07), 0.013, d['chrome'], 10); [q.bar((e * W * 0.38, -0.03, H - 0.07), (e * W * 0.38, -0.08, H - 0.07), 0.01, d['chrome'], 6) for e in (-1, 1)]
-    P.joint(q, tf(loc, rz)(0, -dep + 0.03, 0.14), rz, 'rot', 88, 0, wall, 'x', f'oven_{int(loc[0] * 10)}'); P.snap('stand', tf(loc, rz)(0, -dep - 0.5, 0), rz + 180, note='stove'); return h + 0.053
+    P.joint(q, tf(loc, rz)(0, -dep + 0.03, 0.14), rz, 'rot', 88, 0, wall, 'x', f'oven_{int(loc[0] * 10)}'); P.snap('stand', tf(loc, rz)(0, -dep - 0.62, 0), rz + 180, note='stove'); return h + 0.053
 
 
 def hood(P, loc, rz, w=1.8, z=2.05, zc=3.8, dep=0.95, wall=None, m='steel'):
@@ -130,7 +130,7 @@ def sink(b, x, y, w, dep, h=0.92, n=1, z=0.0, m='steel', tap=0.3, legs=True, dis
 
 def toilet(P, loc, rz, wall=None):
     d = mats(); b = P.B('toilet'); b.at(loc, rz); w = d['whiteP']; b.smooth_lathe((0, -0.4, 0), [(0.13, 0), (0.12, 0.08), (0.11, 0.2), (0.17, 0.34), (0.2, 0.4)], w, 22); b.bz(-0.1, 0.1, -0.35, -0.1, 0, 0.36, w, 0.03); b.lathe((0, -0.4, 0.4), [(0.2, 0), (0.205, 0.012), (0.2, 0.025), (0.13, 0.025), (0.12, 0)], w, 24, caps=False); b.lathe((0, -0.4, 0.33), [(0.14, 0), (0.0001, -0.01)], d['water'], 20, caps=False); b.box((0, -0.1, 0.62), (0.42, 0.18, 0.4), w, 0.03); b.box((0, -0.1, 0.835), (0.45, 0.2, 0.035), w, 0.012); b.box((-0.14, -0.2, 0.75), (0.06, 0.02, 0.016), d['chrome'], 0.004); b.cyl((0.4, -0.3, 0.12), 0.055, 0.2, w, 14); b.bar((0.4, -0.3, 0.2), (0.4, -0.3, 0.5), 0.008, w, 8); P.put(b, wall)
-    q = P.B('lid'); q.box((0, -0.03, 0.19), (0.38, 0.022, 0.4), w, 0.01); P.joint(q, tf(loc, rz)(0, -0.2, 0.425), rz, 'rot', 80, 0, wall, 'x', f'lid_{int(loc[0] * 10)}'); P.snap('sit', tf(loc, rz)(0, -0.4, 0.43), rz, 0.43, note='toilet')
+    q = P.B('lid'); q.box((0, -0.03, 0.19), (0.38, 0.022, 0.4), w, 0.01); P.joint(q, tf(loc, rz)(0, -0.2, 0.468), rz, 'rot', 88, 0, wall, 'x', f'lid_{int(loc[0] * 10)}'); P.snap('sit', tf(loc, rz)(0, -0.4, 0.43), rz, 0.43, note='toilet')
 
 
 def bin_(b, x, y, z=0.0, r=0.17, h=0.55, m=None, full=True, seed=1):
@@ -145,7 +145,7 @@ def mop(P, loc, rz=0.0):
 
 def wet_sign(P, loc, rz=0.0):
     d = mats(); b = P.B('wet'); b.at(loc, rz)
-    for s in (-1, 1): b.push((0, s * 0.13, 0.29), R=rotx(s * 0.42)); b.box((0, 0, 0), (0.3, 0.014, 0.6), d['yellow'], 0.006); b.box((0, s * 0.009, 0.02), (0.03, 0.004, 0.2), d['dark'], 0); b.box((0, s * 0.009, -0.13), (0.03, 0.004, 0.035), d['dark'], 0); b.pop()
+    for s in (-1, 1): b.push((0, s * 0.13, 0.277), R=rotx(s * 0.42)); b.box((0, 0, 0), (0.3, 0.014, 0.6), d['yellow'], 0.006); b.box((0, s * 0.009, 0.02), (0.03, 0.004, 0.2), d['dark'], 0); b.box((0, s * 0.009, -0.13), (0.03, 0.004, 0.035), d['dark'], 0); b.pop()
     P.put(b)['movable'] = 1
 
 

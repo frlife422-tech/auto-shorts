@@ -1,8 +1,8 @@
 """Brick Mart: produce, four aisles of labelled goods, dairy wall, freezers, two checkouts, stock room with a roll-up door."""
 from .props import *
 
-VIEWS = {'front': ((7.6, 1.7, 1.95), (5.9, 11.0, 1.35), 16, 16 / 9), 'aisle': ((7.62, 13.6, 1.75), (7.35, 3.0, 1.35), 17, 16 / 9), 'check': ((6.9, 6.3, 2.0), (13.4, 1.9, 0.95), 16, 16 / 9), 'stock': ((14.1, 15.5, 1.95), (6.0, 18.9, 1.15), 16, 16 / 9), 'duo': ((7.65, 5.0, 1.5), (7.5, 10.4, 1.55), 20, 9 / 16)}
-DUO = [('brutus', 'Idle_Talking_Loop', 20, (7.05, 9.9, 0), 6, 'happy', (0, 0)), ('bix', 'Idle_Talking_Loop', 46, (8.35, 9.3, 0), -8, 'smug', (-0.3, 0.2))]
+VIEWS = {'front': ((7.6, 1.7, 1.95), (5.9, 11.0, 1.35), 16, 16 / 9), 'aisle': ((7.62, 13.6, 1.75), (7.35, 3.0, 1.35), 17, 16 / 9), 'check': ((6.9, 6.3, 2.0), (13.4, 1.9, 0.95), 16, 16 / 9), 'stock': ((14.1, 15.5, 1.95), (6.0, 18.9, 1.15), 16, 16 / 9), 'duo': ((7.65, 1.3, 1.5), (7.45, 6.0, 1.4), 18.5, 9 / 16)}
+DUO = [('brutus', 'Idle_Talking_Loop', 20, (6.85, 5.75, 0), 6, 'happy', (0, 0)), ('bix', 'Idle_Talking_Loop', 46, (8.45, 5.6, 0), -8, 'smug', (-0.3, 0.2))]
 X0, X1, Y0, YN, H = 0.32, 14.68, 0.32, 14.6, 3.8
 
 
@@ -25,7 +25,19 @@ def gondola(P, x, y0, y1, fams, rnd, h=1.75, dep=0.46, ends=('promo1', 'promo2')
     P.put(b); g.done(); [P.snap('stand', (x + s * 0.95, (y0 + y1) / 2, 0), -90 * s, note='shelf') for s in (-1, 1)]
 
 
-def cart(P, loc, rz, load=0, seed=1):
+def basket(b, x, y, z, top, i, w=0.46, l=0.32, h=0.24):
+    """Hand basket: slatted tapering sides, thick rim, two wire handles (folded unless it is the top one)."""
+    d = mats(); m = d['green'] if i % 4 != 2 else d['red']; b.box((x, y, z + 0.006), (w * 0.82, l * 0.78, 0.012), m, 0.004)
+    for s in (-1, 1):
+        for n, (A, B_) in enumerate((((w * 0.41, l * 0.39), (w * 0.5, l * 0.5)), ((w * 0.41, l * 0.39), (w * 0.5, l * 0.5)))):
+            k = 9 if n == 0 else 6
+            for j in range(k):
+                t = j / (k - 1) * 2 - 1; p, q = ((x + t * A[0], y + s * A[1], z), (x + t * B_[0], y + s * B_[1], z + h)) if n == 0 else ((x + s * A[0], y + t * A[1], z), (x + s * B_[0], y + t * B_[1], z + h)); b.bar(p, q, 0.008, m, 6)
+        for f, r in ((0.5, 0.006), (1.0, 0.012)): e = 0.82 + 0.18 * f; g = 0.78 + 0.22 * f; b.box((x, y + s * l * g / 2, z + h * f), (w * e + 0.02, r * 1.8, r * 2.4), m, 0.003); b.box((x + s * w * e / 2, y, z + h * f), (r * 1.8, l * g + 0.02, r * 2.4), m, 0.003)
+        yh = 0.03 if top else l * 0.5; b.pipe([(x - w * 0.5, y + s * 0.02, z + h), (x - w * 0.34, y + s * yh, z + h + (0.13 if top else 0.012)), (x + w * 0.34, y + s * yh, z + h + (0.13 if top else 0.012)), (x + w * 0.5, y + s * 0.02, z + h)], 0.006, d['chrome'], 6)
+
+
+def cart(P, loc, rz, load=0, seed=1, nest=0):
     """Shopping trolley: wire basket, child seat, handle, castors."""
     d = mats(); k = 'cart'
     if k not in IN.SRC:
@@ -37,11 +49,11 @@ def cart(P, loc, rz, load=0, seed=1):
         [b.bar((-0.22, y, 0.52), (0.22, y, 0.52), 0.004, m, 5) for y in np.linspace(-0.33, 0.33, 11)]; [b.bar((x, -0.34, 0.52), (x, 0.36, 0.52), 0.004, m, 5) for x in np.linspace(-0.2, 0.2, 5)]
         for s in (-1, 1): b.pipe([(s * 0.27, 0.42, 0.94), (s * 0.27, 0.5, 1.02)], 0.012, m, 8); b.pipe([(s * 0.25, 0.4, 0.92), (s * 0.27, 0.42, 0.2), (s * 0.27, 0.4, 0.13), (s * 0.2, -0.42, 0.13)], 0.013, m, 8); [(b.cyl((s * x, y, 0.055), 0.055, 0.03, d['blackrub'], 14, 'x'), b.box((s * x, y, 0.1), (0.045, 0.05, 0.06), m, 0.004)) for x, y in ((0.27, 0.38), (0.2, -0.4))]
         b.cyl((0, 0.5, 1.02), 0.02, 0.58, d['green'], 14, 'x'); b.box((0, 0.36, 0.8), (0.42, 0.02, 0.14), d['green'], 0.006); IN.SRC[k] = b.done(link=False)
-    o = P.copy(IN.SRC[k], loc, rz); o['movable'] = 1; P.snap('grab', tf(loc, rz)(0, 0.85, 1.02), rz + 0, 1.02, note='cart')
+    o = P.copy(IN.SRC[k], loc, rz); o['movable'] = 1; o['nest'] = nest; P.snap('grab', tf(loc, rz)(0, 0.85, 1.02), rz, 1.02, note='cart')
     if load:
         rnd = random.Random(seed); g = Goods(P, 'cartload'); g.at((loc[0], loc[1], loc[2] + 0.53), rz)
-        for i in range(load): f = rnd.choice((0, 1, 2, 5, 6, 7)); g.pack(f, rnd.randrange(8), -0.12 + 0.12 * (i % 3), -0.3 + 0.17 * (i // 3 % 4), 0.004 + 0.14 * (i // 12), 0.9, rnd.uniform(-0.7, 0.7))
-        g.done()['movable'] = 1
+        for i in range(load): f = rnd.choice((0, 1, 2, 5, 6, 7)); g.pack(f, rnd.randrange(8), -0.12 + 0.12 * (i % 3), -0.3 + 0.17 * (i // 3 % 4), 0.012 + 0.14 * (i // 12), 0.76, rnd.uniform(-0.7, 0.7))
+        q = g.done(); q['movable'] = 1; q['held'] = 1
 
 
 def checkout(P, x, y, n, rnd, open_=True):
@@ -51,7 +63,7 @@ def checkout(P, x, y, n, rnd, open_=True):
     b.box((x, y + 1.9, 0.945), (0.5, 0.035, 0.035), d['yellow'], 0.004); [b.box((x - 0.12 + 0.24 * q, y + 0.3, 0.98), (0.2, 0.3, 0.1), d['card'], 0.01) for q in (0,)]; b.bar((x - 0.1, y + 0.1, 0.92), (x - 0.1, y + 0.1, 1.25), 0.008, d['chrome'], 6); [b.box((x + 0.02 * k, y + 0.12, 1.1), (0.012, 0.03, 0.3), d['plastic'], 0) for k in range(5)]
     P.put(b); register(P, (x + 0.2, y + 0.6, 0.92), 90); g = Goods(P, 'belt'); g.at((x, y + 1.2, 0.929), 90)
     if open_: [g.pack(f, k, 0.05 + 0.2 * i, rnd.uniform(-0.2, 0.08), 0, 0.95, rnd.uniform(-0.6, 0.6)) for i, (f, k) in enumerate(((5, 0), (0, 2), (2, 4)))]; [g.pack(f, k, 0.85 + 0.17 * i, rnd.uniform(-0.18, 0.05), 0, 0.95, rnd.uniform(-0.6, 0.6)) for i, (f, k) in enumerate(((1, 1), (7, 3), (6, 1)))]; g.done()['movable'] = 1
-    P.snap('stand', (x + 0.95, y + 0.75, 0), 90, note=f'cashier {n}'); P.snap('stand', (x - 0.85, y + 0.9, 0), -90, note=f'pay {n}'); P.snap('stand', (x - 0.85, y + 2.2, 0), -90, note=f'queue {n}'); P.snap('put', (x, y + 1.6, 0.93), 0, 0.93)
+    P.snap('stand', (x + 1.0, y + 0.75, 0), 90, note=f'cashier {n}'); P.snap('stand', (x - 0.85, y + 0.9, 0), -90, note=f'pay {n}'); P.snap('stand', (x - 0.85, y + 2.2, 0), -90, note=f'queue {n}'); P.snap('put', (x, y + 1.6, 0.93), 0, 0.93)
 
 
 def produce(P):
@@ -71,7 +83,7 @@ def produce(P):
     b.lathe((2.9, 4.3, 0), [(0.22, 0), (0.2, 0.03), (0.03, 0.06), (0.03, 0.9)], d['steel'], 18); b.box((2.9, 4.3, 0.98), (0.34, 0.34, 0.12), d['whiteP'], 0.02); b.box((2.9, 4.3, 1.06), (0.36, 0.36, 0.02), d['steel'], 0.006); b.box((2.9, 4.125, 0.98), (0.2, 0.006, 0.06), d['led_g'], 0)
     for i in range(5): b.ball((0.95 + 0.0 * i, 2.5 + 0.42 * i, 0.2), 0.2, plain('i_melon', 0x2f6b2a, 0.35, coat=0.2, vary=0.35), 18, 11, 0.92)
     for i in range(3): b.ball((0.75, 2.72 + 0.42 * i, 0.52), 0.19, plain('i_melon2', 0x7fae3a, 0.35, coat=0.2, vary=0.3), 18, 11, 0.95)
-    b.bz(0.5, 1.2, 2.2, 4.5, 0, 0.03, d['woodl'], 0); P.put(b); P.text('FRESH-ISH', (0.345, 4.3, 2.75), 0.42, d['green'], 90, 'shop:W', extrude=0.02); P.snap('stand', (2.5, 6.4, 0), 0, note='produce')
+    b.bz(0.5, 1.2, 2.2, 4.5, 0, 0.03, d['woodl'], 0); P.put(b); P.text('FRESH-ISH', (0.345, 4.3, 2.75), 0.42, d['green'], 90, 'shop:W', extrude=0.02); P.snap('stand', (2.55, 2.15, 0), 180, note='produce')
     b = P.B('herbs'); b.bz(0.36, 0.85, 4.9, 8.0, 0, 0.5, d['green'], 0.01); b.bz(0.36, 0.8, 4.9, 8.0, 1.25, 1.29, d['whiteP'], 0.004); b.bz(0.34, 0.37, 4.9, 8.0, 0.5, 2.05, d['mirror'], 0); b.bz(0.36, 0.9, 4.9, 8.0, 2.02, 2.16, d['green'], 0.02); b.bz(0.5, 0.75, 5.0, 7.9, 2.012, 2.02, d['tube'], 0)
     for y in np.arange(5.05, 7.9, 0.24):
         for z in (0.5, 1.29):
@@ -96,12 +108,12 @@ def shop(P):
     # dairy wall, freezers
     for i in range(3): drinks_fridge(P, (2.0 + 2.72 * i, YN - 0.02, 0), 0, 2.66, 2.3, 0.72, ((5,), (3, 5), (3, 4), (5, 3)) if i < 2 else ((5, 2), (5,), (2, 5), (5,)), random.Random(20 + i), 3, ('MILK & FRIENDS', 'CHEESE EMERGENCY', 'SODA. LOTS.')[i], 'green', 'shop:N', 4, open_=70 if i == 1 else 0)
     drinks_fridge(P, (X1 - 0.02, 8.2, 0), -90, 2.6, 2.3, 0.72, ((4,), (4, 0), (4,), (4, 1)), random.Random(31), 3, 'FROZEN STUFF', 'blue', 'shop:E', 4); drinks_fridge(P, (X1 - 0.02, 10.9, 0), -90, 2.6, 2.3, 0.72, ((4, 1), (4,), (0, 4), (4,)), random.Random(32), 3, 'COLD PIZZA', 'blue', 'shop:E', 4)
-    produce(P); checkout(P, 10.0, 2.0, 1, rnd); checkout(P, 12.7, 2.0, 2, rnd, True)
-    m = P.B('magrack'); m.at((11.2, 4.85, 0), 0)                               # magazines and sweets by the queue
+    produce(P); checkout(P, 10.0, 2.0, 1, rnd); checkout(P, 13.2, 2.0, 2, rnd, True)
+    m = P.B('magrack'); m.at((11.2, 4.95, 0), 0)                               # magazines and sweets by the queue
     for i in range(3): m.push((0, -0.05 - 0.16 * i, 1.35 - 0.36 * i), R=rotx(math.radians(-16))); m.box((0, 0, 0), (1.35, 0.02, 0.34), d['iron'], 0.004); m.pop(); m.box((0, -0.12 - 0.16 * i, 1.2 - 0.36 * i), (1.35, 0.06, 0.03), d['iron'], 0.004)
     m.bz(-0.68, 0.68, -0.42, 0.02, 0, 0.36, d['iron'], 0.01); [m.bz(s * 0.68 - 0.012, s * 0.68 + 0.012, -0.42, 0.02, 0, 1.5, d['iron'], 0.004) for s in (-1, 1)]; P.put(m); t = math.radians(16)
-    for i in range(3): P.pic('magazines', (11.2, 4.85 - 0.05 - 0.16 * i - 0.016, 1.35 - 0.36 * i + 0.01), 1.3, 0.29, 0, rx=90 - 16, uv=((0, 0, 1, 1), (0.17, 0, 1, 1), (0, 0, 0.83, 1))[i])
-    g2 = Goods(P, 'sweets'); [g2.row((10.45 + 0.0, 2.35 + 0.95 * q, 0.93), 90, 0.0, (7,), rnd) for q in range(0)]; b = P.B('sweets'); b.at((11.62, 3.2, 0), 90)
+    for i in range(3): P.pic('magazines', (11.2, 4.95 - 0.05 - 0.16 * i - 0.016, 1.35 - 0.36 * i + 0.01), 1.3, 0.29, 0, rx=90 - 16, uv=((0, 0, 1, 1), (0.17, 0, 1, 1), (0, 0, 0.83, 1))[i])
+    b = P.B('sweets'); b.at((11.62, 3.2, 0), 90)
     for z in (0.3, 0.6, 0.9): b.bz(-0.7, 0.7, -0.2, 0.2, z - 0.02, z, d['chrome'], 0.003); [b.box((-0.62 + 0.095 * i, s * 0.13, z + 0.045), (0.08, 0.12, 0.09), d[('red', 'yellow', 'blue', 'green', 'mustard', 'teal')[(i * 5 + int(z * 10)) % 6]], 0.006) for i in range(14) for s in (-1, 1)]
     b.bz(-0.72, 0.72, -0.03, 0.03, 0, 1.15, d['whiteP'], 0.006); P.put(b)
     # can pyramid that is begging to fall
@@ -114,20 +126,20 @@ def shop(P):
     # entry: automatic look, mats, carts, baskets, corkboard
     e = P.B('entry'); w_ = 1.25; k = d['whiteP']; [e.bz(a_, c_, -0.03, 0.03, u, v, k, 0.006) for a_, c_, u, v in ((0, 0.12, 0.02, 2.36), (w_ - 0.12, w_, 0.02, 2.36), (0.12, w_ - 0.12, 0.02, 0.3), (0.12, w_ - 0.12, 2.24, 2.36))]; e.quad([(0.12, 0, 0.3), (w_ - 0.12, 0, 0.3), (w_ - 0.12, 0, 2.24), (0.12, 0, 2.24)], d['glassc']); [e.box((w_ / 2, s * 0.05, 1.05), (1.0, 0.03, 0.1), d['green'], 0.01) for s in (-1, 1)]; P.joint(e, (6.875, 1.05, 0), 0, 'rot', 92, 0, name='entry'); P.snap('door', (7.5, 2.0, 0), 0, note='entry inside'); P.snap('door', (7.5, -0.5, 0), 180, note='entry outside')
     b = P.B('mat'); b.box((7.5, 1.9, 0.008), (2.0, 1.2, 0.014), d['dark'], 0.004); P.put(b); P.text('WELCOME, NICE WALLET', (7.5, 1.85, 0.017), 0.125, w, 180, rx=0, extrude=0.001)
-    [cart(P, (3.9 + 0.26 * i, 1.3, 0), 90) for i in range(6)]; cart(P, (7.0, 6.5, 0), 160, 9, 3); cart(P, (11.55, 1.05, 0), 70, 4, 6)
-    b = P.B('baskets'); [(b.lathe((8.75, 1.75, 0.03 + 0.05 * i), [(0.0001, 0), (0.17, 0), (0.24, 0.24), (0.225, 0.24), (0.16, 0.008)], d['green'], 4 if False else 20, caps=False)) for i in range(8)]; [b.pipe([(8.75 - 0.22, 1.75, 0.6), (8.75 - 0.12, 1.75, 0.78), (8.75 + 0.12, 1.75, 0.78), (8.75 + 0.22, 1.75, 0.6)], 0.01, d['dark'], 6)]; bin_(b, 9.25, 1.35, 0, 0.17, 0.62, d['green'], seed=8)
+    [cart(P, (3.9 + 0.26 * i, 1.3, 0), 90, nest=1) for i in range(6)]; cart(P, (6.85, 8.7, 0), 84, 9, 3); cart(P, (11.55, 1.05, 0), 70, 4, 6)
+    b = P.B('baskets'); [basket(b, 8.75, 1.75, 0.03 + 0.055 * i, i == 8, i) for i in range(9)]; bin_(b, 9.25, 1.35, 0, 0.17, 0.62, d['green'], seed=8)
     b.bz(13.7, 14.6, 0.6, 1.0, 0, 0.9, d['whiteP'], 0.02); b.lathe((14.15, 0.8, 0.9), [(0.14, 0), (0.19, 0.03), (0.19, 0.4), (0.14, 0.46)], d['glassc'], 22, caps=False); P.put(b); rk = P.B('claw')                       # gumball / toy machine
     for i in range(60): a, u = rnd.uniform(0, 6.28), rnd.uniform(0, 1) ** 0.5; rk.ball((14.15 + u * 0.14 * math.cos(a), 0.8 + u * 0.14 * math.sin(a), 0.94 + rnd.uniform(0, 0.24)), 0.032, d[('red', 'yellow', 'blue', 'green', 'whiteP')[i % 5]], 9, 6)
     P.put(rk); P.on('corkboard', R, 'E', 2.0, 1.8, 1.15, 0.8, frame=d['woodl']); P.on('banned', R, 'E', 3.35, 1.8, 0.55, 0.73, frame=d['red']); P.on('promo3', R, 'E', 4.6, 2.2, 0.85, 1.19, frame=d['green']); P.on('promo2', R, 'W', 1.7, 2.1, 0.85, 1.19, frame=d['green']); P.on('promo1', R, 'W', 9.3, 2.1, 1.0, 1.4, frame=d['green']); P.on('promo3', R, 'W', 11.4, 2.1, 1.0, 1.4, frame=d['green'])
     P.text('BRICK MART: STACKED WITH SAVINGS', (6.0, YN - 0.03, 3.15), 0.36, g, 0, 'shop:N', extrude=0.02); P.text('STAFF ONLY. YES, BIX, YOU TOO.', (13.2, YN - 0.03, 3.05), 0.13, d['red'], 0, 'shop:N', extrude=0.006)
     for s in (-1, 1): door(P, R, 'N', 13.2 + s * 0.5, 0.995, 2.7, 'swing', hinge=s, name=f'stock_{"ab"[s > 0]}')
     wet_sign(P, (10.5, 9.4, 0), 70); b = P.B('spill'); b.smooth_lathe((10.6, 10.05, 0), [(0.32, 0.0005), (0.24, 0.003), (0.001, 0.004)], d['whiteP'], 24); b.box((6.4, 3.2, 0.004), (0.09, 0.2, 0.003), d['paper'], 0, rz=33); b.box((8.7, 6.2, 0.004), (0.09, 0.24, 0.003), d['paper'], 0, rz=-20); P.put(b); g3 = Goods(P, 'dropped'); g3.at((10.75, 9.95, 0), 0); g3.pack(5, 1, 0, 0, 0, 1.0, 0.4); g3.done()['movable'] = 1; b = P.B('ext'); R.on(b, 'E', 5.55, 0.35); extinguisher(b); P.put(b, 'shop:E'); b = P.B('clock'); R.on(b, 'E', 6.2, 2.6); clock_(b, 0, 0.24, g, 9, 17); P.put(b, 'shop:E')
-    b = P.B('ladder'); b.at((3.75, 10.6, 0), 90); [b.bar((s * 0.22, 0.25, 0), (s * 0.17, 0, 1.1), 0.018, d['yellow'], 8) or b.bar((s * 0.22, -0.25, 0), (s * 0.17, 0, 1.1), 0.018, d['yellow'], 8) for s in (-1, 1)]; [b.box((0, 0.2 - 0.06 * i, 0.25 + 0.27 * i), (0.4, 0.13, 0.03), d['greyp'], 0.004) for i in range(3)]; b.box((0, 0, 1.11), (0.4, 0.2, 0.04), d['yellow'], 0.008); P.put(b)['movable'] = 1; b = P.B('restock'); [b.box((4.75 - 0.0 * i, 9.3 + 0.02 * i, 0.16 + 0.32 * i), (0.46, 0.36, 0.31), d['card'], 0.006, rz=8 * i - 6) for i in range(2)]; P.put(b)
+    b = P.B('ladder'); b.at((3.75, 10.6, 0), 90); [b.bar((s * 0.22, 0.25, 0), (s * 0.17, 0, 1.1), 0.018, d['yellow'], 8) or b.bar((s * 0.22, -0.25, 0), (s * 0.17, 0, 1.1), 0.018, d['yellow'], 8) for s in (-1, 1)]; [b.box((0, 0.2 - 0.06 * i, 0.25 + 0.27 * i), (0.4, 0.13, 0.03), d['greyp'], 0.004) for i in range(3)]; b.box((0, 0, 1.11), (0.4, 0.2, 0.04), d['yellow'], 0.008); P.put(b)['movable'] = 1; b = P.B('restock'); [b.box((4.72, 7.75 + 0.02 * i, 0.16 + 0.32 * i), (0.46, 0.36, 0.31), d['card'], 0.006, rz=8 * i - 6) for i in range(2)]; P.put(b)
 
 
 def stock(P):
-    d = mats(); R = P.room('stk', X0, X1, 14.76, 19.62, 3.4); cw = pbr('i_blockw', 'concrete_block_wall' if False else 'concrete_wall_006', 0.45, tint=0xc9d0d4, grey=True, dirt=0.2); L = [(0, 1.1, plain('i_stkb', 0x5f8fb0, 0.6, bump=0.15), 0.004), (1.1, 3.4, cw, 0)]; [R.wall(s, L, base=d['dark'], t=0.05) for s in 'WE']; R.wall('S', L, holes=[(12.2, 14.2, 0, 2.7)], base=d['dark'], t=0.07, case=d['steel']); R.wall('N', L, holes=[(10.55, 12.95, 0, 2.7)], base=d['dark'], t=0.07, case=d['iron'], switches=(10.2,)); rnd = random.Random(15)
-    a = P.B('sfloor'); a.bz(X0, X1, 14.7, 19.8, -0.05, 0, d['concrete'], 0); [a.bz(10.4, 13.1, 16.6 + 0.0, 16.7, 0, 0.0015, d['yellow'], 0), a.bz(10.4, 10.5, 16.7, 19.6, 0, 0.0015, d['yellow'], 0), a.bz(13.0, 13.1, 16.7, 19.6, 0, 0.0015, d['yellow'], 0)]; P.put(a); c = P.B('sceil'); c.bz(0.3, 14.7, 14.7, 19.7, 3.4, 3.44, w := d['whiteP'], 0); [c.bz(0.32, 14.68, y - 0.05, y + 0.05, 3.25, 3.4, d['iron'], 0.006) for y in (15.8, 17.2, 18.6)]; [tubes(P, c, x, 17.2, 3.24, 1.8, 'x', 105, 0xeef6ff, 0.3) for x in (2.6, 6.2, 9.8, 13.2)]; c.pipe([(0.6, 19.4, 3.1), (14.4, 19.4, 3.1)], 0.045, d['red'], 12); c.pipe([(0.6, 19.25, 3.15), (14.4, 19.25, 3.15)], 0.03, d['steel'], 10); P.put(c, 'stk:C')
+    d = mats(); R = P.room('stk', X0, X1, 14.76, 19.62, 3.4); cw = pbr('i_blockw', 'concrete_wall_006', 0.45, tint=0xc9d0d4, grey=True, dirt=0.2); L = [(0, 1.1, plain('i_stkb', 0x5f8fb0, 0.6, bump=0.15), 0.004), (1.1, 3.4, cw, 0)]; [R.wall(s, L, base=d['dark'], t=0.05) for s in 'WE']; R.wall('S', L, holes=[(12.2, 14.2, 0, 2.7)], base=d['dark'], t=0.07, case=d['steel']); R.wall('N', L, holes=[(10.55, 12.95, 0, 2.7)], base=d['dark'], t=0.07, case=d['iron'], switches=(10.2,)); rnd = random.Random(15)
+    a = P.B('sfloor'); a.bz(X0, X1, 14.7, 19.8, -0.05, 0, d['concrete'], 0); [a.bz(10.4, 13.1, 16.6 + 0.0, 16.7, 0, 0.0015, d['yellow'], 0), a.bz(10.4, 10.5, 16.7, 19.6, 0, 0.0015, d['yellow'], 0), a.bz(13.0, 13.1, 16.7, 19.6, 0, 0.0015, d['yellow'], 0)]; P.put(a); c = P.B('sceil'); c.bz(0.3, 14.7, 14.7, 19.7, 3.4, 3.44, w := d['whiteP'], 0); [c.bz(0.32, 14.68, y - 0.05, y + 0.05, 3.25, 3.4, d['steel'], 0.006) for y in (15.8, 17.2, 18.6)]; [tubes(P, c, x, 17.2, 3.24, 1.8, 'x', 105, 0xeef6ff, 0.3) for x in (2.6, 6.2, 9.8, 13.2)]; c.pipe([(0.6, 19.4, 3.1), (14.4, 19.4, 3.1)], 0.045, d['red'], 12); c.pipe([(0.6, 19.25, 3.15), (14.4, 19.25, 3.15)], 0.03, d['steel'], 10); P.put(c, 'stk:C')
     # pallet racking on the back wall, boxes and goods
     b = P.B('racking'); g = Goods(P, 'stockgoods')
     for x0, x1, y in ((0.5, 5.0, 19.55), (5.3, 9.8, 19.55)):
@@ -148,7 +160,7 @@ def stock(P):
                 x += w1 + 0.03
     P.put(b, 'stk:N'); g.done('stk:N')
     # roll-up door that lifts, and its box
-    q = P.B('roll'); n = 18; [q.box((0, 0, 0.075 + 0.15 * i), (2.38, 0.03, 0.142), d['steel'], 0.01) for i in range(n)]; q.box((0, -0.03, 0.05), (2.38, 0.03, 0.1), d['yellow'], 0.006); [q.box((s * 0.6, -0.04, 0.3), (0.16, 0.03, 0.03), d['dark'], 0.006) for s in (-1, 1)]; P.joint(q, (11.75, 19.66, 0), 0, 'lift', 2.55, 0, 'stk:N', name='rollup'); b = P.B('rollbox'); b.bz(10.45, 13.05, 19.2, 19.6, 2.76, 3.24, d['iron'], 0.02); [b.pipe([(13.1, 19.45, 2.9), (13.1, 19.45, 0.9)], 0.012, d['chrome'], 6)]; P.put(b, 'stk:N'); P.snap('door', (11.75, 18.6, 0), 180, note='loading door')
+    q = P.B('roll'); n = 18; [q.box((0, 0, 0.075 + 0.15 * i), (2.38, 0.03, 0.142), d['steel'], 0.01) for i in range(n)]; q.box((0, -0.03, 0.05), (2.38, 0.03, 0.1), d['yellow'], 0.006); [q.box((s * 0.6, -0.04, 0.3), (0.16, 0.03, 0.03), d['dark'], 0.006) for s in (-1, 1)]; o = P.joint(q, (11.75, 19.57, 0), 0, 'rot', 0, 0, 'stk:N', name='rollup'); o['joint'] = 'roll'; o['height'] = 2.7; o['lim'] = 2.5; b = P.B('rollbox'); b.bz(10.45, 13.05, 19.2, 19.53, 2.76, 3.24, d['iron'], 0.02); [b.pipe([(13.1, 19.45, 2.9), (13.1, 19.45, 0.9)], 0.012, d['chrome'], 6)]; P.put(b, 'stk:N'); P.snap('door', (11.75, 18.6, 0), 180, note='loading door')
     # pallets, pallet jack, milk crates, broom, time clock, desk
     b = P.B('pallets')
     for x, y, k in ((7.2, 15.75, 1), (4.6, 15.75, 5)):

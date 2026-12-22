@@ -15,7 +15,9 @@ def put_person(who, look, clip, frame, loc, rz, emo='neutral', lk=(0, 0), seat=N
     for b in a.pose.bones: b.rotation_mode = 'QUATERNION'; b.rotation_quaternion, b.location = q[b.name]
     a.location = (loc[0], loc[1], 0); a.rotation_euler = (0, 0, math.radians(rz)); bpy.context.view_layer.update(); parts = [o for o in a.children if o.type == 'MESH']
     low = lambda O: min((o.matrix_world @ v.co).z for o in O for v in o.data.vertices)
-    if seat is None: a.location.z = loc[2] - low(parts)
+    if isinstance(seat, dict):                                                   # dict(z=seat top, depth=usable depth, floor=): loc is on the backrest
+        import sitting; a['seated'] = 1; sitting.sit(a, loc, rz, seat['z'], seat['depth'], seat.get('floor', loc[2]), **seat.get('k', {}))
+    elif seat is None: a.location.z = loc[2] - low(parts)
     else: a.location.z = seat - low([o for o in parts if any(k in o.name for k in ('thigh', 'torso', 'belt'))])
     for o in [a] + list(a.children):
         for c in list(o.users_collection): c.objects.unlink(o)
@@ -49,5 +51,5 @@ def crowd():
     P(dict(base='small', shirt=0x00bbf9, pants=0xf15bb5, hair=0xd7b56d, skin=0xf5d2b8, scale=0.66), 'Jump_Loop', 3, (4.4, -21.0, Z + 0.22), 140, emo='happy'); P(dict(base='mid', shirt=0xe9c46a, pants=0x6d597a, hair=0x9e9e9e, skin=0xf2c6a0, acc=['glasses']), W, 16, (1.4, -39.5, Z), 0)
     # on the benches, facing the fountain (bench i at 45*i + 22.5 degrees)
     for i, dx, look, clip, fr in ((1, 0.0, dict(base='old', shirt=0x5e548e, pants=0x4a4e69, hair=0xe5e5e5, skin=0xe0a882, acc=['glasses', 'mustache', 'bald']), 'Sitting_Idle_Loop', 10), (5, 0.0, dict(base='mid', shirt=0xd62828, pants=0x003049, hair=0x2b1a10, skin=0xf2c6a0), 'Sitting_Talking_Loop', 12), (3, 0.0, dict(base='mid', shirt=0xfcbf49, pants=0x283618, hair=0x4a2c1c, skin=0xc68863, acc=['hair_long']), 'Sitting_Idle_Loop', 24), (7, 0.1, dict(base='small', shirt=0x06d6a0, pants=0x26547c, hair=0x111111, skin=0x9a6544, acc=['cap'], cap_col=0xffd166), 'Sitting_Idle_Loop', 4)):
-        a = 45 * i + 22.5; r = math.radians(a); b = (cx + 10.6 * math.sin(r), cy + 10.6 * math.cos(r), Z); P(look, clip, fr, seat_at(b, -a, dx, -0.36), -a, emo='happy', seat=Z + 0.405)
+        a = 45 * i + 22.5; r = math.radians(a); b = (cx + 10.6 * math.sin(r), cy + 10.6 * math.cos(r), Z); P(look, clip, fr, seat_at(b, -a, dx, 0.21), -a, emo='happy', seat=dict(z=Z + 0.4, depth=0.48, floor=Z, k=dict(high=0.12, left=('lap', 'talk')[i == 5], right='lap')))
     a = math.radians(25); c = (cx + 16.0, cy + 19.9, Z); P(dict(base='mid', shirt=0xffffff, pants=0x7f5539, hair=0xb5651d, skin=0xf5d2b8, acc=['hair_long']), 'Sitting_Talking_Loop', 20, (c[0] - 0.52 * math.cos(a), c[1] - 0.52 * math.sin(a), Z), 90 + 25, emo="happy", seat=Z + 0.425)

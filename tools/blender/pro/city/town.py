@@ -279,8 +279,13 @@ def traffic(rnd=None):
     for i, r in enumerate(mv): r['moving'] = 1; V.drive(r, 1.3 * i)
 
 
+def interiors():
+    from . import rooms
+    for n, (_, o) in rooms.PLACES.items(): rooms.place(n).build(o)
+
+
 def build(part=None):
     B.MATS.clear(); F.SRC.clear(); V.SRC.clear(); NA.SRC.clear(); kit.COL.clear(); import time
-    for f in (P.crowd, ground, shops, houses, plaza, avenue, park, horizon, traffic):     # people first: every part refreshes the scene, cheap only while it is empty
+    for f in (P.crowd, ground, shops, interiors, houses, plaza, avenue, park, horizon, traffic):     # people first: every part refreshes the scene, cheap only while it is empty
         if part and f.__name__ not in part: continue
         t = time.time(); f(); print(f'{f.__name__:10s} {time.time() - t:5.1f}s', flush=True)

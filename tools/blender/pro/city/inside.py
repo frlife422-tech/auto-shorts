@@ -34,7 +34,7 @@ def mats():
              leather=P('i_leather', 0xb0242a, 0.38, coat=0.25, bump=0.5, bscale=130), leather2=P('i_leather2', 0x1f6b57, 0.4, coat=0.2, bump=0.5, bscale=130), blackrub=P('i_rub', 0x17181b, 0.75, bump=0.5, bscale=90), whiteP=P('i_white', 0xf6f4ee, 0.55, bump=0.12), cream=P('i_cream', 0xf6ead2, 0.7, bump=0.25, bscale=40), ceil=P('i_ceil', 0xf7f3ea, 0.9, bump=0.2),
              wood=pbr('i_wood', 'kitchen_wood', 0.8, tint=(1.15, 0.85, 0.62), dirt=0.08, dirt_h=0), woodd=pbr('i_woodd', 'kitchen_wood', 0.8, tint=0x5a3320, grey=True, dirt=0.1, dirt_h=0, rough=0.8), woodl=pbr('i_woodl', 'wood_floor_deck', 0.6, tint=0xd8a878, grey=True, dirt=0.1, dirt_h=0), plank=pbr('i_plank', 'laminate_floor_02', 0.45, tint=0xc99a6a, grey=True, dirt=0.15, dirt_h=0, rough=0.9),
              tilew=pbr('i_tilew', 'long_white_tiles', 0.9, tint=0xf4f6f4, grey=True, dirt=0.08, rough=0.6), marble=pbr('i_marble', 'marble_01', 0.5, dirt=0, rough=0.5), concrete=pbr('i_concrete', 'concrete_wall_006', 0.4, tint=0xb8b6b2, grey=True, dirt=0.25), brickr=pbr('i_brick', 'red_brick_03', 0.6, tint=0xb8604a, grey=True, nrm=1.3, dirt=0.15), rubber=pbr('i_rubber', 'rubber_tiles', 0.6, tint=0x3a3d43, grey=True, dirt=0.15, rough=0.9), carpet=pbr('i_carpet', 'dirty_carpet', 0.8, tint=0x3f6f73, grey=True, dirt=0.15),
-             card=P('i_card', 0xc79a62, 0.85, bump=0.25, bscale=70), paper=P('i_paper', 0xfbfaf4, 0.9), red=P('i_red', 0xd42a2a, 0.35, coat=0.3), green=P('i_green', 0x1f8a4a, 0.4, coat=0.2), yellow=P('i_yellow', 0xffc21a, 0.4, coat=0.2), blue=P('i_blue', 0x2b6fc4, 0.4, coat=0.2), teal=P('i_teal', 0x1f7f86, 0.45), mustard=P('i_mustard', 0xe0a02f, 0.6, bump=0.3, bscale=200), dark=P('i_dark', 0x202227, 0.5), greyp=P('i_grey', 0x8b9097, 0.5), plastic=P('i_plastic', 0xe4e2da, 0.4),
+             card=P('i_card', 0xb89b78, 0.85, bump=0.25, bscale=70), paper=P('i_paper', 0xfbfaf4, 0.9), red=P('i_red', 0xd42a2a, 0.35, coat=0.3), green=P('i_green', 0x1f8a4a, 0.4, coat=0.2), yellow=P('i_yellow', 0xffc21a, 0.4, coat=0.2), blue=P('i_blue', 0x2b6fc4, 0.4, coat=0.2), teal=P('i_teal', 0x1f7f86, 0.45), mustard=P('i_mustard', 0xe0a02f, 0.6, bump=0.3, bscale=200), dark=P('i_dark', 0x202227, 0.5), greyp=P('i_grey', 0x8b9097, 0.5), plastic=P('i_plastic', 0xe4e2da, 0.4),
              flour=P('i_flour', 0xfaf6ea, 0.95), dough=P('i_dough', 0xf0dcb4, 0.75), sauce=P('i_sauce', 0xc02a18, 0.25, coat=0.5), cheese=P('i_cheese', 0xf6c44e, 0.4, coat=0.3, bump=0.5, bscale=35), crust=P('i_crust', 0xc98338, 0.75, bump=0.6, bscale=45), pep=P('i_pep', 0xb3301f, 0.4, coat=0.4), basil=P('i_basil', 0x3d8b37, 0.55), leaf=P('i_leaf', 0x3f8f45, 0.6), leaf2=P('i_leaf2', 0x66aa3f, 0.6), soil=P('i_soil', 0x3a2618, 0.95), terra=P('i_terra', 0xc4643c, 0.8, bump=0.2),
              oil=P('i_oil', 0xc7a21c, 0.1, coat=0.6), wine=P('i_wine', 0x1d3a22, 0.08, coat=0.8), cola=P('i_cola', 0x2c0f0a, 0.08, coat=0.6), water=P('i_water', 0xbfe6f5, 0.05, coat=0.5), mirror=P('i_mirror', 0xeef3f6, 0.015, metal=1.0, vary=0.0), glassc=pane('i_glassc', dark=0.03), fire=glow('i_fire', 0xff7a1a, 16, 16), tube=glow('i_tube', 0xffffff, 7, 7), warm=glow('i_warm', 0xffe3b8, 12, 12, body=(1, 0.96, 0.88)), led_y=glow('i_ledy', 0xffc21a, 9, 9), led_b=glow('i_ledb', 0x4aa8ff, 9, 9), led_g=glow('i_ledg', 0x3dff7a, 5, 5), led_r=glow('i_ledr', 0xff3020, 6, 6), atlas=imgmat('products', 0, 0.35, 0.15))
     d['i_done'] = 1; return d
@@ -135,14 +135,14 @@ def set_joint(o, v):
     """v in degrees (rot) or metres (slide)."""
     o['open'] = float(v); r = math.radians(o['rest'])
     if o['joint'] == 'slide': b = o['base']; o.location = (b[0] + math.sin(r) * v, b[1] - math.cos(r) * v, b[2])          # towards local -y
-    elif o['joint'] == 'lift': b = o['base']; o.location = (b[0], b[1], b[2] + v)
+    elif o['joint'] == 'roll': b = o['base']; H = o['height']; s = max(0.06, 1 - v / H); o.scale = (1, 1, s); o.location = (b[0], b[1], b[2] + H * (1 - s))          # rolls up under its box
     elif o['axis'] == 'z': o.rotation_euler = (0, 0, r + math.radians(v))
     else: o.rotation_euler = (math.radians(v), 0, r)
 
 
-def door(P, R, side, c, w=1.0, h=2.3, style='panel', m=None, open_=0, hinge=-1, name=None, sign=None, lim=95, z=0.0):
+def door(P, R, side, c, w=1.0, h=2.3, style='panel', m=None, open_=0, hinge=-1, name=None, sign=None, lim=88, z=0.0, out=0.0, back=True):
     """Door leaf in the hole (c - w/2 .. c + w/2) of a wall. hinge -1 = left as seen from the room; opens into the room."""
-    d = mats(); m = m or d['frame_g']; b = P.B('door'); g = 0.012; q = -hinge; W = w - 2 * g; X = lambda a, e: tuple(sorted((q * a, q * e)))
+    d = mats(); m = m or d['frame_g']; b = P.B('door'); HO = 0.04; b.at((0, HO, 0)); SY = (-1, 1) if back else (-1,); g = 0.012; q = -hinge; W = w - 2 * g; X = lambda a, e: tuple(sorted((q * a, q * e)))
     if style == 'panel':
         b.bz(*X(0, W), -0.022, 0.022, 0.012, h - g, m, 0.004); [b.box((q * W / 2, sy * 0.024, zz), (W - 0.26, 0.014, hh), m, 0.006) for sy in (-1, 1) for zz, hh in ((h * 0.27, h * 0.36), (h * 0.72, h * 0.4))]
     elif style in ('swing', 'steel'):
@@ -152,10 +152,10 @@ def door(P, R, side, c, w=1.0, h=2.3, style='panel', m=None, open_=0, hinge=-1, 
     elif style == 'glass':
         for a, e, z0, z1 in ((0, 0.08, 0.012, h - g), (W - 0.08, W, 0.012, h - g), (0.08, W - 0.08, 0.012, 0.25), (0.08, W - 0.08, h - 0.12, h - g)): b.bz(*X(a, e), -0.025, 0.025, z0, z1, m, 0.004)
         b.quad([(X(0.08, W - 0.08)[0], 0, 0.25), (X(0.08, W - 0.08)[1], 0, 0.25), (X(0.08, W - 0.08)[1], 0, h - 0.12), (X(0.08, W - 0.08)[0], 0, h - 0.12)], d['glassc'])
-    if style in ('panel',): [(b.cyl((q * (W - 0.09), sy * 0.032, 1.0), 0.028, 0.02, d['brass'], 14, 'y'), b.ball((q * (W - 0.09), sy * 0.07, 1.0), 0.032, d['brass'], 12, 7)) for sy in (-1, 1)]; b.box((q * (W - 0.09), -0.024, 1.13), (0.035, 0.006, 0.05), d['brass'], 0.002)
-    if style in ('steel', 'glass'): [b.bar((q * (W - 0.1), sy * 0.06, 0.95), (q * (W - 0.1), sy * 0.06, 1.3), 0.014, d['chrome'], 8) for sy in (-1, 1)]
-    [b.cyl((0, -0.026, zz), 0.014, 0.1, d['steel'], 8) for zz in (0.25, h / 2, h - 0.25)]
-    p, r = R.at(side, c, z, 0.0); a = math.radians(r); k = hinge * W / 2; loc = (p[0] + k * math.cos(a) + 0.0, p[1] + k * math.sin(a), p[2])
+    if style in ('panel',): [(b.cyl((q * (W - 0.09), sy * 0.032, 1.0), 0.028, 0.02, d['brass'], 14, 'y'), b.ball((q * (W - 0.09), sy * 0.07, 1.0), 0.032, d['brass'], 12, 7)) for sy in SY]; b.box((q * (W - 0.09), -0.024, 1.13), (0.035, 0.006, 0.05), d['brass'], 0.002)
+    if style in ('steel', 'glass'): [b.bar((q * (W - 0.1), sy * 0.06, 0.95), (q * (W - 0.1), sy * 0.06, 1.3), 0.014, d['chrome'], 8) for sy in SY]
+    b.at(); [b.cyl((0, 0, zz), 0.011, 0.1, d['steel'], 8) for zz in (0.25, h / 2, h - 0.25)]
+    p, r = R.at(side, c, z, HO + out); a = math.radians(r); k = hinge * W / 2; loc = (p[0] + k * math.cos(a) + 0.0, p[1] + k * math.sin(a), p[2])
     o = P.joint(b, loc, r, 'rot', lim * hinge, open_ * hinge, f'{R.key}:{side}', 'z', name or f'door_{R.key}_{side}')
     P.snap('grab', (p[0] - k * 0.85 * math.cos(a) + 0.35 * math.sin(a), p[1] - k * 0.85 * math.sin(a) - 0.35 * math.cos(a), p[2] + 1.0), r, 1.0, note='door ' + (name or R.key)); return o
 
