@@ -10,7 +10,7 @@ T = {
    "ped_j": {"base": "big", "scale": 1.0, "shirt": 0x7F8C8D, "pants": 0x212F3D, "skin": 0xC68642, "hair": 0x222222, "acc": ["bald", "mustache"], "seed": 35}},
  "marks": {
    "apartment": {"sofa_mid": [0.3, 1.75], "bix_start": [-0.38, 1.35], "brutus_start": [0.98, 1.35], "bix_air": [-0.25, 1.75, 0.5], "brutus_air": [0.85, 1.75, 0.5],
-                 "bix_back": [-0.9, 1.25], "brutus_back": [1.5, 1.25], "arm_l": [-0.62, 2.0], "shake": [-0.1, 0.9], "shake_hands": [0.27, 0.9, 0.95],
+                 "bix_back": [-0.55, 1.25], "brutus_back": [1.15, 1.25], "arm_l": [-0.62, 2.0], "shake": [-0.1, 0.9], "shake_hands": [0.27, 0.9, 0.95],
                  "door_in": [2.4, -2.4], "door_out": [2.4, -3.6], "hall": [2.0, -1.3], "vo_seat": [0.0, 2.1], "vo_lift": [0.3, 1.45],
                  "outline": [0.3, 2.0, 0.003], "lie": [0.3, 2.45], "cam_low_sofa": [0.3, -2.4, 0.95], "cam_top": [0.3, 1.2, 2.6], "cam_door": [0.0, -1.8, 1.5]},
    "supermarket": {"cart_start": [-0.9, -3.0], "cart_mid": [-0.9, 0.2], "cart_end": [-0.9, 2.3], "brutus_cart": [-0.9, -3.75],
@@ -25,11 +25,11 @@ B.append({"id": 1, "set": A, "min": 80,
   "cast": [{"who": "bix", "at": "bix_start", "face": 55}, {"who": "brutus", "at": "brutus_start", "face": -55}],
   "moves": [{"who": "bix", "t": "B", "to": ["bix_air"], "style": "none", "frames": "L0.trig", "face": 55, "keep_yaw": True},
             {"who": "brutus", "t": "B", "to": ["brutus_air"], "style": "none", "frames": "L0.trig", "face": -55, "keep_yaw": True},
-            {"who": "bix", "t": "L0.trig+10", "to": ["bix_back"], "style": "none", "frames": 8, "back": True},
-            {"who": "brutus", "t": "L0.trig+10", "to": ["brutus_back"], "style": "none", "frames": 8, "back": True}],
+            {"who": "bix", "t": "L0.trig+10", "to": ["bix_back"], "style": "none", "frames": 8, "keep_yaw": True},
+            {"who": "brutus", "t": "L0.trig+10", "to": ["brutus_back"], "style": "none", "frames": 8, "keep_yaw": True}],
   "acts": [{"who": "bix", "act": "dive", "t": "B", "end": "L0.trig+12", "emo": "panic"},
            {"who": "brutus", "act": "dive", "t": "B", "end": "L0.trig+12", "antic": "L0.trig-5", "impact": "L0.trig", "hitstop": 3, "line": 0, "emo": "rage", "sfx": "scratch"}],
-  "shots": [{"t": "B", "kind": "low", "subj": ["brutus", "bix"], "pos": "cam_low_sofa", "lens": 24}]})
+  "shots": [{"t": "B", "kind": "wide", "subj": ["brutus", "bix"], "pos": [0.3, -2.75, 2.0], "lens": 24, "pin": True}]})
 B.append({"id": 2, "set": A, "min": 190,
   "lines": [{"show": ["brutus"]}, {"show": ["bix"], "at": "L0.end+40"}],
   "moves": [{"who": "bix", "t": "L0.end+4", "to": ["arm_l"], "style": "walk", "face": 45}],

@@ -520,6 +520,7 @@ def child_of_upright(ob, who, bone, f_on, f_off, rel, at_hand=None):
 
 def throw(ob, f, vel, frames=24, floor=0.0, land=None):
     p = ob.matrix_world.translation.copy(); v = Vector(vel); g = 9.8 / FPS / FPS
+    while frames < 96 and p.z + v.z / FPS * frames - 0.3 * g * frames * frames > floor + 0.02: frames += 3   # it flies until it lands, never stops in mid-air
     for i in range(0, frames + 1, 3):
         q = p + v / FPS * i; q.z = max(floor + 0.02, p.z + v.z / FPS * i - 0.5 * g * i * i * 0.6)
         ob.location = q; ob.keyframe_insert('location', frame=f + i)
@@ -912,7 +913,7 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
         def aim_pt(ff):   # the rig's aim: first subject, or midpoint with the second (chain order)
             def tgt(nm): return ARM[nm].matrix_world @ ARM[nm].pose.bones['Head'].tail if nm in ARM else SUBJ[nm].matrix_world.translation.copy()
             p_ = tgt(subj[0])
-            if len(subj) > 1 and rig.order.index(subj[1]) > rig.order.index(subj[0]): p_ = (p_ + tgt(subj[1])) / 2
+            if len(subj) > 1: p_ = (p_ + tgt(subj[1])) / 2
             return p_ + Vector((0, 0, adz))
         cands = []; n_pref = 0
         if s.get('pos'):   # a fixed set-up is preferred; the solver's own angles stand by in case it fails
@@ -967,7 +968,7 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
     def solve_best(f0, f1, n_max=24):
         """The authored subjects first; when the focus face is still hidden or turned away, the focus subject alone."""
         v = solve(subj, f0, f1, n_max)
-        if len(subj) > 1 and (v['foc'] > 0.08 or v['frm'] < 0.6):
+        if len(subj) > 1 and not s.get('pin') and (v['foc'] > 0.08 or v['frm'] < 0.6):
             w = solve(subj[:1], f0, f1, n_max, s={k: x for k, x in s.items() if k not in ('dist',)})
             if w['foc'] < v['foc'] + 0.5 * (1 - v['frm']) - 0.05:
                 log(f'shot @{f0}: {subj} does not fit (focus lost {v["foc"]:.0%}, both framed {v["frm"]:.0%}), single on {subj[0]} ({w["foc"]:.0%})'); return w
@@ -975,7 +976,7 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
 
     V = solve_best(f, f_next); bad = V['trouble']   # frames that force a new angle: the focus face lost, or the framing failing most of the time
     piece = s.get('_piece', 0); cut = None
-    if bad and piece < 5 and f_next - f >= 30:
+    if bad and not s.get('pin') and piece < 5 and f_next - f >= 30:
         if bad[0] - f >= 18: c_ = bad[0] - 2                        # keep the clean start, cut before the trouble
         else: c_ = f + 24                                           # trouble right away: best angle for the next second only
         if f_next - c_ >= 14: cut = c_
@@ -984,8 +985,8 @@ while qi + 1 < len(Q):   # coverage: when the chosen angle fails mid-shot (face 
         log(f'coverage cut @{cut} in shot @{f} on {subj} (trouble at {bad[:4]})')
         Q.insert(qi + 1, (cut, b, {k: v for k, v in s.items() if k not in ('whip', 'dolly', 'dolly_end')} | {'_piece': piece + 1}))
     pos, lens, adz, shown = V['pos'], V['lens'], V['adz'], V['subj']
-    weights = {shown[0]: 1.0}
-    if len(shown) > 1: weights[shown[1]] = 0.5
+    pair = sorted(shown[:2], key=rig.order.index); weights = {pair[0]: 1.0}   # the later target in the chain blends half way: midpoint
+    if len(pair) > 1: weights[pair[1]] = 0.5
     end = None; fe = None
     if s.get('dolly') and not cut: fe = R(b, s.get('dolly_end', 'B.end')); end = pos + Vector(s['dolly'])
     rig.shot(f, pos, weights, focus, lens, adz, end, fe)

@@ -2275,7 +2275,7 @@
     {
      "who": "bix",
      "t": "L0.end+16",
-     "at": "bix_out+0.9,-0.15",
+     "at": "bix_out+2.7,-0.15",
      "face": "walk_w"
     },
     {
@@ -2460,10 +2460,16 @@
      "t": "L0.end+16",
      "kind": "wide",
      "subj": [
-      "brutus"
+      "brutus",
+      "tony"
      ],
-     "pos": "cam_side",
-     "follow": true
+     "pos": [
+      -0.5,
+      1.6,
+      1.3
+     ],
+     "lens": 28,
+     "pin": true
     }
    ],
    "cards": [

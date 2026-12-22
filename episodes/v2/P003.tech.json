@@ -105,11 +105,11 @@
     0.5
    ],
    "bix_back": [
-    -0.9,
+    -0.55,
     1.25
    ],
    "brutus_back": [
-    1.5,
+    1.15,
     1.25
    ],
    "arm_l": [
@@ -326,7 +326,7 @@
      ],
      "style": "none",
      "frames": 8,
-     "back": true
+     "keep_yaw": true
     },
     {
      "who": "brutus",
@@ -336,7 +336,7 @@
      ],
      "style": "none",
      "frames": 8,
-     "back": true
+     "keep_yaw": true
     }
    ],
    "acts": [
@@ -363,13 +363,18 @@
    "shots": [
     {
      "t": "B",
-     "kind": "low",
+     "kind": "wide",
      "subj": [
       "brutus",
       "bix"
      ],
-     "pos": "cam_low_sofa",
-     "lens": 24
+     "pos": [
+      0.3,
+      -2.75,
+      2.0
+     ],
+     "lens": 24,
+     "pin": true
     }
    ]
   },
