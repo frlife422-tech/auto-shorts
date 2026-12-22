@@ -43,7 +43,7 @@ def crowd():
     # crosswalk at x=-22
     P(dict(base='mid', shirt=0xe76f51, pants=0x264653, hair=0x4a2c1c, skin=0xf5d2b8, scale=1.04), W, 10, (-22.3, -1.3, 0.0), 178); P(dict(base='mid', shirt=0x457b9d, pants=0x1d3557, hair=0x8d6e63, skin=0xf2c6a0, acc=['hair_long'], scale=0.95), W, 24, (-21.5, 2.2, 0.0), 2, emo='happy')
     # plaza pavement and paths
-    P(dict(base='mid', shirt=0xf28482, pants=0xf7ede2, hair=0x2b1a10, skin=0x9a6544, acc=['bun']), W, 6, (-6.5, -7.9, Z), 88, emo='happy'); P(dict(base='big', shirt=0xf6bd60, pants=0x3d405b, hair=0x111111, skin=0x6e4630, acc=['cap'], cap_col=0x1d3557, girth=1.1), 'Idle_Talking_Loop', 30, (9.5, -9.85, Z), 180, emo='happy')
+    P(dict(base='mid', shirt=0xf28482, pants=0xf7ede2, hair=0x2b1a10, skin=0x9a6544, acc=['bun']), W, 6, (-10.2, -7.6, Z), 88, emo='happy'); P(dict(base='big', shirt=0xf6bd60, pants=0x3d405b, hair=0x111111, skin=0x6e4630, acc=['cap'], cap_col=0x1d3557, girth=1.1), 'Idle_Talking_Loop', 30, (-7.3, -9.65, Z), 180, emo='happy')
     P(dict(base='mid', shirt=0x118ab2, pants=0x343a40, hair=0xd7b56d, skin=0xf2c6a0), 'Idle_Loop', 12, (3.7, -8.7, Z), 60, emo='happy')
     P(dict(base='mid', shirt=0x8ac926, pants=0x212529, hair=0x4a2c1c, skin=0xe0a882, acc=['cap'], cap_col=0xffffff), 'Jog_Fwd_Loop', 6, (-7.3, -25.0, Z), 160); P(dict(base='mid', shirt=0xff70a6, pants=0x1f1f24, hair=0x111111, skin=0xc68863, acc=['hair_long']), 'Jog_Fwd_Loop', 14, (-7.0, -22.7, Z), 160, emo='happy')
     P(dict(base='small', shirt=0x00bbf9, pants=0xf15bb5, hair=0xd7b56d, skin=0xf5d2b8, scale=0.66), 'Jump_Loop', 3, (4.4, -21.0, Z + 0.22), 140, emo='happy'); P(dict(base='mid', shirt=0xe9c46a, pants=0x6d597a, hair=0x9e9e9e, skin=0xf2c6a0, acc=['glasses']), W, 16, (1.4, -39.5, Z), 0)

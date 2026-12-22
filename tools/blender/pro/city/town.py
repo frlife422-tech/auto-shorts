@@ -157,40 +157,53 @@ def plaza():
         for x in (15.5,): [F.lamp_plaza((cx + sx * x, cy + s * 3.1, z), 90) for s in (-1, 1)]
     P = [(cx + 8.9 * math.sin(math.radians(45 * i)), cy + 8.9 * math.cos(math.radians(45 * i)), z) for i in (0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5)]; [F.pole(p) for p in P]; F.strings([(p[0], p[1], p[2] + 4.55) for p in P + P[:1]], 0.55)
     # along the plaza's avenue side: cafe tables, kiosk, hot dogs, bikes
-    F.kiosk((cx - 12.5, cy + 19.9 - 0.3, z), 180); F.foodcart((cx + 9.5, cy + 19.9 - 0.2, z), 180)
+    F.kiosk((cx - 12.5, cy + 19.9 - 0.3, z), 180); F.foodcart((-7.3, -8.1, z), 180)
     for i, (x, y) in enumerate(((13.2, 19.6), (16.0, 19.9), (18.8, 19.5))): F.cafe((cx + x, cy + y, z), 25 * i, (0xe63946, 0xfff4e3) if i % 2 else (0x2a9d8f, 0xfff4e3))
     F.rack((cx - 17.6, cy + 19.8, z), 0); F.bike((cx - 18.0, cy + 19.8, z), 90, 0xff4d4d); F.bike((cx - 17.2, cy + 19.75, z), 90, 0x3fc1c9, -7)
     kit.model('football', (cx - 8.2, cy + 8.0 + 5.6, z + 0.1), 0); 
 
 
+def chalk(x, y, rz):
+    """Today's menu in chalk on the pizzeria's board."""
+    a = math.radians(rz); w = plain('chalk', 0xf6f3e6, 0.95); p = plain('chalk_p', 0xff9db0, 0.95); g = plain('chalk_y', 0xffe28a, 0.95)
+    for t, h, s, m in (("TODAY", 1.2, 0.17, g), ("PIZZA $3", 0.96, 0.135, w), ("SODA $1", 0.76, 0.135, w), ("NO REFUNDS", 0.55, 0.095, p)):
+        o = CHALK_Y + (h - 0.5) * CHALK_T; text(t, (x - o * math.sin(a), y + o * math.cos(a), Z + h), s, m, rz, 0.0015, rx=90 - math.degrees(math.atan(CHALK_T)), c='street')
+
+
+CHALK_Y, CHALK_T = -0.296, 0.174
+
+
 def avenue():
     CUR('street'); rnd = random.Random(5); z = Z; kinds = ['round', 'gold', 'pink', 'maple']
     clear = lambda x, r=6.5: all(abs(x - q) > r for q in (-60, 60)) and all(abs(abs(x) - 28) > r for _ in (0,))
+    MAST = {1: (-54.6, 65.4, -33.3, 22.7), -1: (54.6, -22.7, 33.3, -65.4)}; near = lambda x, s, r: any(abs(x - q) < r for q in MAST[s])      # keep clear of the signal masts
     k = 0
     for x in range(-126, 127, 14):
         for s in (1, -1):
             if s > 0 and abs(abs(x) - 60) < 8: continue
             if s < 0 and abs(abs(x) - 28) < 8: continue
+            if near(x, s, 2.0): continue
             F.lamp_avenue((x, s * 6.75, z), 0 if s > 0 else 180)
         for s in (1, -1):
             xx = x + 7
             if (s > 0 and abs(abs(xx) - 60) < 7) or (s < 0 and abs(abs(xx) - 28) < 7) or (s > 0 and 24 < xx < 32): continue
             if s < 0 and abs(xx) < 24: continue
+            if near(xx, s, 6.5) or (s > 0 and xx == -35): continue
             if s > 0 and xx == -7: continue                     # keep Tony's front open
             F.treepit((xx, s * 7.1, z), kinds[k % 4], 0.98, rnd); k += 1
     for x, s, st, a, n in ((-54.6, 1, 'g', 0, 'MAPLE ST'), (54.6, -1, 'g', 180, 'ELM ST'), (-22.7, -1, 'r', 180, 'PLAZA ST'), (33.3, -1, 'g', 180, 'PLAZA ST'), (-65.4, -1, 'g', 180, None), (65.4, 1, 'r', 0, 'ELM ST'), (-33.3, 1, 'r', 0, 'MAIN AVE'), (22.7, 1, 'g', 0, 'MAIN AVE')): F.traffic((x, s * 6.6, z), a, st, n)
-    for x, s in ((-50, 1), (-26, 1), (-19, 1), (-8, 1), (8.4, 1), (14, 1), (34, 1), (48, 1), (-40, -1), (-52, -1), (40, -1), (52, -1), (68, -1)):
+    for x, s in ((-50, 1), (-26, 1), (-19, 1), (-8, 1), (3.2, 1), (14, 1), (34, 1), (48, 1), (-40, -1), (-52, -1), (40, -1), (52, -1), (68, -1)):
         F.meter((x, s * 6.45, z), 0 if s < 0 else 180); F.meter((x + 5.6, s * 6.45, z), 0 if s < 0 else 180) if clear(x + 5.6) else None
     kit.model('fire_hydrant', (-1.4, 6.7, z), 180, 0.62); kit.model('fire_hydrant', (41, -6.7, z), 0, 0.62); kit.model('fire_hydrant', (-20.5, -6.7, z), 0, 0.62)
-    F.mailbox((-20.6, 6.9, z), 0); F.newsbox((-19.6, 6.9, z), 0, 'red'); F.newsbox((-19.05, 6.9, z), 0, 'blue'); F.newsbox((-18.5, 6.9, z), 0, 'yellow'); F.mailbox((37.6, -6.9, z), 180)
+    F.mailbox((-17.7, 6.9, z), 0); F.newsbox((-19.6, 6.9, z), 0, 'red'); F.newsbox((-19.05, 6.9, z), 0, 'blue'); F.newsbox((-18.5, 6.9, z), 0, 'yellow'); F.mailbox((37.6, -6.9, z), 180)
     F.busstop((8.0, -7.6, z), 180); F.busstop((-36.5, 7.6, z), 0)
     for x, s in ((-2.6, 1), (12.4, 1), (-30.5, 1), (33.0, 1), (4.5, -1), (-12.0, -1), (44.5, -1), (-43, -1)): F.bin_((x, s * 7.0, z), 0, 'green' if x > 0 else 'blue')
     F.cafe((-9.6, 8.9, z), 10, (0xd8262c, 0xfff4e3), False); F.cafe((-6.9, 8.95, z), -15, (0xd8262c, 0xfff4e3), False); F.cafe((-37.5, -8.7, z), 0, (0x35524a, 0xf3e7c9)); F.cafe((-41.0, -8.8, z), 30, (0x35524a, 0xf3e7c9)); F.cafe((4.0, 8.9, z), 0, (0xf7a6c1, 0xfff6ee), False)
-    kit.model('standing_chalkboard_01', (-4.6, 8.4, z), 12, 1.0); kit.model('standing_chalkboard_01', (-35.6, -8.3, z), 170, 1.0)
+    kit.model('standing_chalkboard_01', (-4.1, 8.4, z), 12, 1.0); chalk(-4.1, 8.4, 12); kit.model('standing_chalkboard_01', (-35.6, -8.3, z), 170, 1.0)
     for i, (x, s, c) in enumerate(((-11.6, 1, 'red'), (1.6, 1, 'pink'), (10.6, 1, 'yellow'), (-22.4, 1, 'purple'), (39.6, 1, 'white'), (52.4, 1, 'white'), (-31.4, 1, 'red'), (36, -1, 'yellow'), (46.4, -1, 'white'), (-46.4, -1, 'pink'))): F.planter((x, s * 9.55, z), 0, c, 0.85)
-    for i in range(3): F.planter((13.4 + 3.6 * i, 7.0, z), 0, ('yellow', 'red', 'pink')[i], 0.8)
+    for i in range(3): F.planter((15.8 + 2.4 * i, 7.0, z), 0, ('yellow', 'red', 'pink')[i], 0.8)
     kit.model('hand_truck', (24.8, 9.6, z), 200); kit.model('wooden_crate_01', (25.4, 9.3, z), 10, 0.8); kit.model('wooden_crate_02', (25.5, 9.35, z + 0.42), 25, 0.7)
-    for x in (-24.6, -23.6, 23.6, 24.6): F.bollard((x * 0.96, -6.6, z)); 
+    for x in (-24.6, 24.6): F.bollard((x * 0.96, -6.6, z)); 
     for i in range(7): F.bollard((-3 + i * 1.0, -9.4, z))
     # corner posters and barber pole
     b = Batch('barberpole'); [b.cyl((-22.75, 9.72, 1.75 + 0.1 * i), 0.1, 0.1, [plain('f_red', 0xd22c2c, 0.35), plain('c_white', 0xf4f1ea, 0.6), plain('f_blue', 0x1f5fae, 0.35)][i % 3], 16) for i in range(11)]; [b.ball((-22.75, 9.72, zz), 0.13, plain('f_steel', 0xb6bdc3, 0.3, metal=0.9), 12, 7) for zz in (1.66, 2.86)]; b.done()
@@ -219,7 +232,7 @@ def park():
     dk = plain('c_metal', 0x2a2d31, 0.4, metal=0.6)
     for y, s in ((41.2, 1), (60.8, -1)): b.bar((-26, y - s * 0.8, z), (-26, y - s * 0.8, z + 3.2), 0.09, dk, 10); b.bar((-26, y - s * 0.8, z + 3.0), (-26, y + s * 0.3, z + 3.3), 0.06, dk, 8); b.box((-26, y + s * 0.35, z + 3.45), (1.8, 0.05, 1.1), wl); b.lathe((-26, y + s * 0.62, z + 3.05), [(0.23, 0), (0.23, 0.03)], plain('f_red', 0xd22c2c, 0.35), 18, caps=False)
     b.done()
-    ok = lambda x, y: ((x - 10) / 31.5) ** 2 + ((y - 72) / 20.5) ** 2 > 1 and not (-36 < x < -16 and 38 < y < 64) and not (7 < x < 13 and y < 54) and not (y > 69 and y < 75 and x < -18)
+    ok = lambda x, y: ((x - 10) / 35) ** 2 + ((y - 72) / 23.5) ** 2 > 1 and not (-36 < x < -16 and 38 < y < 64) and not (7 < x < 13 and y < 54) and not (y > 69 and y < 75 and x < -18)
     n = 0
     while n < 85:
         x, y = rnd.uniform(-37, 52), rnd.uniform(33.5, 100)
@@ -237,9 +250,15 @@ def horizon():
     """Hills with woods and a far skyline, so no view ends in nothing."""
     CUR('horizon'); rnd = random.Random(9); b = Batch('hills'); g = [plain('hill%d' % i, c, 0.95, bump=0.8, bscale=0.6, vary=0.18) for i, c in enumerate((0x5d9a4a, 0x4a8a52, 0x6fa860))]; b.bz(-900, 900, -900, 900, -3, -0.42, g[0], 0)
     for i in range(46): a = 2 * math.pi * i / 46 + rnd.uniform(-0.05, 0.05); R = rnd.uniform(330, 520); r = rnd.uniform(60, 120); b.ball((R * math.cos(a), R * math.sin(a), -12), r, g[i % 3], 24, 12, rnd.uniform(0.3, 0.55))
-    b.done(); b = Batch('skyline'); m = [plain('far%d' % i, c, 0.7) for i, c in enumerate((0x9fb4c8, 0xb9c2cf, 0x8aa3bd))]; wn = glow('farwin', 0xffd08a, 1.6, 0.0, body=(0.35, 0.45, 0.55))
+    b.done(); n = 0
+    while n < 1500:                                                           # woods around the town
+        x, y = rnd.uniform(-300, 300), rnd.uniform(-240, 330)
+        if abs(x) < 143 and -113 < y < 133: continue
+        if math.sin(x * 0.031 + 1) + math.sin(y * 0.037) + rnd.gauss(0, 0.5) < -0.2: continue
+        NA.tree(rnd.choice(('round', 'round', 'pine', 'pine', 'pine', 'gold', 'maple')), (x, y, -0.45), rnd.uniform(1.2, 2.1), rnd); n += 1
+    b = Batch('skyline'); m = [plain('far%d' % i, c, 0.7) for i, c in enumerate((0x9fb4c8, 0xb9c2cf, 0x8aa3bd))]; wn = glow('farwin', 0xffd08a, 1.6, 0.0, body=(0.35, 0.45, 0.55))
     for i in range(60):
-        x = rnd.uniform(-260, 260); y = rnd.choice((-1, 1)) * rnd.uniform(190, 260); w, h = rnd.uniform(12, 24), rnd.uniform(18, 62) * (1.25 - abs(x) / 320); b.box((x, y, h / 2 - 1), (w, w, h), m[i % 3], 0); s = -1 if y > 0 else 1
+        x = rnd.uniform(-330, 330); y = rnd.choice((-1, 1)) * rnd.uniform(330, 420); w, h = rnd.uniform(12, 24), rnd.uniform(18, 62) * (1.25 - abs(x) / 320); b.box((x, y, h / 2 - 1), (w, w, h), m[i % 3], 0); s = -1 if y > 0 else 1
         for r_ in range(int(h / 4)):
             for c in range(int(w / 3)): rnd.random() < 0.6 and b.box((x - w / 2 + 1.8 + 3 * c, y + s * (w / 2 + 0.05), 2 + 4 * r_), (1.6, 0.1, 1.9), wn, 0)
     b.done()

@@ -24,7 +24,14 @@ def main(path):
             if q[3] == r: continue
             t, u = tree(o), tree(q[0])
             if t and u and (n := len(t.overlap(u))): key = tuple(sorted((r.name, q[3].name))); bad.setdefault(key, []).append((o.name, q[0].name, n))
-    print('checked', len({i[3].name for i in act}), 'people and vehicles against', len(items), 'objects')
+    st = [i for i in items if i[0].users_collection[0].name in ('street', 'plaza', 'trees') and not i[0].name.startswith(('grass', 'festoon', 'fl_', 'hedges')) and i[0] not in {q[0] for q in act}]; tr = lambda o: o.users_collection[0].name == 'trees'
+    A = np.array([i[1] for i in st]); Z = np.array([i[2] for i in st])
+    for n, (o, a, b, r) in enumerate(st):                                          # furniture against furniture (plants may touch plants)
+        for k in np.where(((A < b - 0.01) & (Z > a + 0.01)).all(1))[0]:
+            q = st[k]
+            if k <= n or (tr(o) and tr(q[0])) or {o.name.split('_')[0].split('.')[0], q[0].name.split('_')[0].split('.')[0]} == {'bike', 'rack'}: continue
+            if (n2 := len(tree(o).overlap(tree(q[0])))): bad.setdefault((o.name, q[0].name), []).append(tuple(round(x, 1) for x in o.matrix_world.translation) + (n2,))
+    print('furniture pieces cross-checked', len(st)); print('checked', len({i[3].name for i in act}), 'people and vehicles against', len(items), 'objects')
     for k, v in sorted(bad.items()): print('CROSS', k, v[:3])
     print('PASS' if not bad else f'FAIL {len(bad)}'); return bad
 

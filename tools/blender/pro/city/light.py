@@ -29,13 +29,13 @@ def rain(cam, n=2600, seed=1):
     from mathutils import Vector
     o = bpy.data.objects.get('rain')
     if o: bpy.data.objects.remove(o)
-    rng = np.random.default_rng(seed); b = Batch('rain'); m = plain('raindrop', (0.75, 0.86, 1.0), 0.1, vary=0); p = m.node_tree.nodes['Principled BSDF']; p.inputs['Alpha'].default_value = 0.26; p.inputs['Emission Color'].default_value = (0.65, 0.8, 1, 1); p.inputs['Emission Strength'].default_value = 0.35
+    rng = np.random.default_rng(seed); b = Batch('rain'); m = plain('raindrop', (0.75, 0.86, 1.0), 0.1, vary=0); p = m.node_tree.nodes['Principled BSDF']; p.inputs['Alpha'].default_value = 0.2; p.inputs['Emission Color'].default_value = (0.65, 0.8, 1, 1); p.inputs['Emission Strength'].default_value = 0.35
     M = cam.matrix_world; q = cam.data; hh = 12.0 / q.lens; hw = hh * bpy.context.scene.render.resolution_x / bpy.context.scene.render.resolution_y; d = 2.0 + 26 * rng.random(n) ** 0.7; u = rng.uniform(-1.1, 1.1, n) * hw * d; v = rng.uniform(-1.1, 1.1, n) * hh * d; R = np.array(M.to_3x3()); T = np.array(M.translation); P = np.stack([u, v, -d], 1) @ R.T + T; sl = np.array([0.07, 0.02, -1.0]); L = rng.uniform(0.22, 0.5, n)
-    side = np.cross(sl, R[:, 2]); side /= np.linalg.norm(side); w = (0.0016 + 0.00034 * d)[:, None] * side; V = np.stack([P - w, P + w, P + w + sl * L[:, None], P - w + sl * L[:, None]], 1).reshape(-1, 3); keep = np.repeat(P[:, 2] + sl[2] * L > 0.1, 4); V = V[keep]; b._add(V, np.tile(R[:, 2], (len(V), 1)), np.arange(len(V)).reshape(-1, 4), [], m)
+    side = np.cross(sl, R[:, 2]); side /= np.linalg.norm(side); w = (0.0011 + 0.00024 * d)[:, None] * side; V = np.stack([P - w, P + w, P + w + sl * L[:, None], P - w + sl * L[:, None]], 1).reshape(-1, 3); keep = np.repeat(P[:, 2] + sl[2] * L > 0.1, 4); V = V[keep]; b._add(V, np.tile(R[:, 2], (len(V), 1)), np.arange(len(V)).reshape(-1, 4), [], m)
     ring = plain('splash', (0.8, 0.9, 1), 0.1, vary=0); ring.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.3
     a = np.arctan2(-R[1, 2], -R[0, 2])
     for _ in range(420):
-        r = 3 + 24 * rng.random(); t = a + rng.uniform(-0.75, 0.75) * 0.8; x, y = T[0] + r * math.cos(t), T[1] + r * math.sin(t); s = rng.uniform(0.02, 0.07); zz = 0.012 if abs(y) < 5.9 else 0.17; b.lathe((x, y, zz), [(s, 0), (s * 0.86, 0.002)], ring, 12, caps=False); [b.bar((x, y, zz), (x + 0.03 * math.cos(k), y + 0.03 * math.sin(k), zz + 0.05), 0.003, ring, 3) for k in (0.3, 2.4, 4.4)]
+        r = 3 + 24 * rng.random(); t = a + rng.uniform(-0.75, 0.75) * 0.8; x, y = T[0] + r * math.cos(t), T[1] + r * math.sin(t); s = rng.uniform(0.02, 0.07); zz = 0.012 if abs(y) < 5.9 else 0.17; b.lathe((x, y, zz), [(s, 0), (s * 0.86, 0.002)], ring, 12, caps=False); b.lathe((x, y, zz), [(s * 0.5, 0), (s * 0.4, 0.002)], ring, 10, caps=False); [b.ball((x + rng.uniform(-1, 1) * s * 0.7, y + rng.uniform(-1, 1) * s * 0.7, zz + rng.uniform(0.01, 0.06)), rng.uniform(0.003, 0.007), ring, 5, 3) for _k in range(4)]
     b.done(coll='fx').name = 'rain'
 
 
