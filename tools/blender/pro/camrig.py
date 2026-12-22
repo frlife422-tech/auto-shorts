@@ -141,12 +141,12 @@ def prop_center(ob):
 
 def los(scene, cam_pos, target, ignore=()):
     """True when nothing but `ignore` objects stands between the camera and the target point."""
-    dg = bpy.context.evaluated_depsgraph_get(); o = Vector(cam_pos); v = Vector(target) - o; dist = v.length
-    p = o
+    import fastray
+    W = fastray.world(scene); o = Vector(cam_pos); v = Vector(target) - o; dist = v.length; u = v.normalized(); p = o
     for _ in range(8):
-        hit, loc, nrm, idx, ob, mw = scene.ray_cast(dg, p, v.normalized(), distance=dist - (p - o).length - 0.02)
+        hit, loc, nrm, ob = W.ray_cast(p, u, dist - (p - o).length - 0.02)
         if not hit: return True, None
-        if ob is None or ob.name in ignore or (ob.parent and ob.parent.name in ignore) or ob.get('prop') or ob.get('debris'):
-            p = loc + v.normalized() * 0.01; continue
+        if ob.name in ignore or (ob.parent and ob.parent.name in ignore) or ob.get('prop') or ob.get('debris'):
+            p = loc + u * 0.01; continue
         return False, ob.name
     return True, None

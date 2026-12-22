@@ -210,7 +210,8 @@ def run_scene(ep, ctx, path, abort=True):
     roots = [o for o in bpy.data.objects if o.name.endswith('_Root')]
     r.ok('QA_05_BEZIER_AND_SHAKE', f'{sum(len(chars.fcurves(a)) for a in bpy.data.actions)} F-curves, 0 LINEAR; {len(noise)} noise channels; {len(roots)} Root_Empty')
     # QA_08: line of sight to the focused face (whip frames excluded) and feet above the floor
-    import camrig
+    import camrig, fastray
+    fastray.world(sc, rebuild=True)
     whip = set(f for a, b in rig.whips for f in range(a, b + 1))
     blocked = []
     for f in range(FA, FB, 3):
