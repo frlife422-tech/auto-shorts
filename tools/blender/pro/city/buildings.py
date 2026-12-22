@@ -56,8 +56,11 @@ def cornice(b, w, z, m, side=0, deep=0.4, brackets=True):
         for i in range(n): b.box((w * (i + 0.5) / n, -deep * 0.32, z - 0.33), (0.13, deep * 0.62, 0.22), m)
 
 
-def window(b, d, x, z, w, h, rnd, style, frame, litp, sill=True, detail=True):
-    """One window centred at x with its bottom at z, set back in the wall, with the little room behind it."""
+def window(b, d, x, z, w, h, rnd, style, frame, litp, sill=True, detail=True, real=False):
+    """One window centred at x with its bottom at z, set back in the wall, with the little room behind it.
+    real: a furnished interior is behind it, so the little room and the curtains are left out (drawn into a scrap batch,
+    which keeps the random sequence and so the look of every other window)."""
+    keep = b; b = Batch('scrap') if real else b
     r = rnd.random()
     room = d['room_warm'] if r < litp * 0.5 else d['room_warm2'] if r < litp * 0.75 else d['room_cool'] if r < litp * 0.86 else d['room_tv'] if r < litp * 0.95 else d['room_pink'] if r < litp else d['room_off']
     y0, y1 = T - 0.06, 2.0; x0, x1, z0, z1 = x - w / 2, x + w / 2, z, z + h; e = 0.35
@@ -81,7 +84,7 @@ def window(b, d, x, z, w, h, rnd, style, frame, litp, sill=True, detail=True):
             for i in range(4): b.cyl((x + s * (w / 2 - cw * (i + 0.5) / 4), y0 + 0.13 + 0.02 * (i % 2), z + h / 2), cw / 7, h, cm, 6)
     elif c < 0.6:                                      # roller blind part way down
         bh = h * rnd.uniform(0.2, 0.6); b.box((x, y0 + 0.1, z1 - bh / 2), (w, 0.02, bh), cm, 0); b.box((x, y0 + 0.1, z1 - bh), (w, 0.035, 0.035), d['white'], 0)
-    b.quad([(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], d['glass'])
+    b = keep; b.quad([(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], d['shopglass' if real else 'glass'])
     f = 0.07; yb = y0 - 0.03
     for bx, bz, bw, bh in ((x0 + f / 2, z + h / 2, f, h), (x1 - f / 2, z + h / 2, f, h), (x, z0 + f / 2, w, f), (x, z1 - f / 2, w, f)): b.box((bx, yb, bz), (bw, 0.09, bh), frame, 0.008)
     if style == 'sash': b.box((x, yb, z + h * 0.52), (w - 2 * f, 0.08, 0.05), frame, 0); b.box((x, yb, z + h * 0.76), (0.03, 0.06, h * 0.45), frame, 0)
@@ -103,7 +106,7 @@ def lintel(b, d, x, z, w, kind):
         b.prism([(-(w + 0.4) / 2, 0), ((w + 0.4) / 2, 0), (0, 0.36)], 0, 0.16, d['trim'], R=rotx(math.pi / 2), off=(x, 0.02, z + 0.15))
 
 
-def facade(b, d, w, floors, wall, rnd, style, z0=G, litp=0.5, detail=True, bays=None, balcony=False, step=None):
+def facade(b, d, w, floors, wall, rnd, style, z0=G, litp=0.5, detail=True, bays=None, balcony=False, step=None, real=()):
     """Upper floors of one side: wall pieces around every opening (so the windows are real holes)."""
     n = bays or max(1, int(round((w - 0.8) / (step or 2.3)))); st = (w - 0.6) / n; ww = min(1.25, st * 0.56); wh = 1.75
     for f in range(floors):
@@ -112,7 +115,7 @@ def facade(b, d, w, floors, wall, rnd, style, z0=G, litp=0.5, detail=True, bays=
         edges = [0.0]
         for i in range(n):
             x = 0.3 + st * (i + 0.5); edges += [x - ww / 2, x + ww / 2]
-            window(b, d, x, zs, ww, wh, rnd, style['win'], style['frame'], litp, detail=detail)
+            window(b, d, x, zs, ww, wh, rnd, style['win'], style['frame'], litp, detail=detail, real=f in real)
             if detail: lintel(b, d, x, zs + wh, ww, style['lintel'] if f < floors - 1 or style['lintel'] != 'gable' else 'key')
             if balcony and detail and f % 2 == 0 and i % 2 == 0: balcony_(b, d, x, zb + 0.55, st * 0.9, rnd)
             elif detail and rnd.random() < 0.16: flowerbox(b, d, x, zs - 0.02, ww, rnd)
@@ -286,7 +289,7 @@ SHOPS = {   # kind: (sign text, sign colour, letter colour, frame, awning colour
 }
 
 
-def shopfront(b, d, kind, x0, x1, wall, rnd, G=G):
+def shopfront(b, d, kind, x0, x1, wall, rnd, G=G, real=False):
     """Ground floor of a shop on the front: bulkhead, big panes, recessed door, transom, sign, lamps, awning.
     Returns the positions of its light points (local)."""
     txt, sc, lc, fr, aw = SHOPS[kind]; f = d[fr]; w = x1 - x0; cx = (x0 + x1) / 2; top = 3.05
@@ -307,14 +310,16 @@ def shopfront(b, d, kind, x0, x1, wall, rnd, G=G):
     for s in (-1, 1):
         xs = dx + s * (dw / 2 + 0.1); b.bz(min(xs, xs + s * 0.05), max(xs, xs + s * 0.05), 0.1, yd, 0.1, 0.62, pan, 0); b.quad([(xs, 0.1, 0.62), (xs, yd, 0.62), (xs, yd, top + 0.3), (xs, 0.1, top + 0.3)], gl); b.box((xs, 0.09, 1.7), (0.1, 0.14, 3.3), f, 0.012); b.box((xs, yd, 1.7), (0.1, 0.1, 3.3), f, 0.012)
     b.box((dx, yd, 2.6), (dw + 0.2, 0.12, 0.1), f); b.box((dx, yd * 0.5, 0.115), (dw + 0.1, yd + 0.2, 0.03), d['trimd'], 0)
+    keep = b; b = Batch('scrap') if real else b        # real: the place behind brings its own door, ceiling and furniture
     for bx, bz, bw, bh in ((dx - dw / 2 + 0.06, 1.35, 0.12, 2.42), (dx + dw / 2 - 0.06, 1.35, 0.12, 2.42), (dx, 0.3, dw, 0.34), (dx, 2.5, dw, 0.12)): b.box((bx, yd, bz), (bw, 0.07, bh), f)
     b.quad([(dx - dw / 2, yd, 0.4), (dx + dw / 2, yd, 0.4), (dx + dw / 2, yd, 2.5), (dx - dw / 2, yd, 2.5)], gl); b.bar((dx + dw * 0.32, yd - 0.09, 1.0), (dx + dw * 0.32, yd - 0.09, 1.6), 0.02, d['galv'], 8)
     b.box((dx, yd - 0.03, 1.95), (0.34, 0.02, 0.2), d['white'], 0.005); b.box((dx, yd - 0.045, 1.95), (0.24, 0.01, 0.07), plain('opensign', 0xd7263d, 0.5), 0)
     b.quad([(x0, 0.3, top + 0.35), (x1, 0.3, top + 0.35), (x1, 4.6, top + 0.35), (x0, 4.6, top + 0.35)], d['white'])
     interior(b, d, kind, x0 + 0.1, x1 - 0.1, rnd)
+    b = keep
     # sign
     sm = plain('c_sign_' + kind, sc, 0.4, coat=0.3); sw = w - 0.7; sz = G - 0.42
-    signboard(b, d, cx, sz, sw, 0.72, sm, f); lights = [(cx, 1.6, 2.7, 'in')]
+    signboard(b, d, cx, sz, sw, 0.72, sm, f); lights = [] if real else [(cx, 1.6, 2.7, 'in')]
     lum = sum(c * k for c, k in zip(lin(lc), (0.21, 0.72, 0.07)))
     lt = glow('c_let_' + kind, lc, 3.2 if lum > 0.3 else 5.0 if lum > 0.1 else 0.1, 0.25 if lum > 0.1 else 0.0)
     size = min(0.56, (sw - 0.5) / (0.66 * len(txt)))
@@ -326,19 +331,21 @@ def shopfront(b, d, kind, x0, x1, wall, rnd, G=G):
     return lights
 
 
-def lobby(b, d, x0, x1, wall, rnd, frame):
+def lobby(b, d, x0, x1, wall, rnd, frame, real=False):
     """Residential ground floor: framed entrance with steps and canopy lamp, two windows beside it."""
     w = x1 - x0; cx = (x0 + x1) / 2; dw = 1.5; b.bz(x0, x1, -0.05, T, 0, 0.9, d['trimd'], 0.02)
     seg = [(x0, cx - dw / 2 - 0.15), (cx + dw / 2 + 0.15, x1)]
     for a, c in seg:
         xm = (a + c) / 2; ww = min(1.6, (c - a) * 0.6)
         b.bz(a, xm - ww / 2, 0, T, 0.9, G, wall, 0); b.bz(xm + ww / 2, c, 0, T, 0.9, G, wall, 0); b.bz(xm - ww / 2, xm + ww / 2, 0, T, 2.95, G, wall, 0); b.bz(xm - ww / 2, xm + ww / 2, 0, T, 0.9, 1.15, wall, 0)
-        window(b, d, xm, 1.15, ww, 1.8, rnd, 'grid', frame, 0.6); lintel(b, d, xm, 2.95, ww, 'key')
+        window(b, d, xm, 1.15, ww, 1.8, rnd, 'grid', frame, 0.6, real=real); lintel(b, d, xm, 2.95, ww, 'key')
     b.bz(cx - dw / 2 - 0.15, cx + dw / 2 + 0.15, 0, T, 3.2, G, wall, 0)
     for s in (-1, 1): b.box((cx + s * (dw / 2 + 0.1), -0.12, 1.65), (0.3, 0.42, 3.1), d['trim'])
     b.box((cx, -0.2, 3.3), (dw + 0.8, 0.7, 0.2), d['trim']); b.box((cx, -0.15, 3.48), (dw + 0.5, 0.5, 0.16), d['trim'])
+    keep = b; b = Batch('scrap') if real else b
     b.box((cx, 0.22, 1.5), (dw, 0.08, 2.75), frame); [b.box((cx + s * dw * 0.24, 0.17, 1.95), (dw * 0.36, 0.03, 1.5), d['room_warm2'], 0.01) for s in (-1, 1)]; [b.box((cx + s * dw * 0.24, 0.17, 0.7), (dw * 0.36, 0.05, 0.7), frame) for s in (-1, 1)]
     b.box((cx, 0.15, 1.5), (0.03, 0.03, 2.7), d['black'], 0); b.ball((cx + 0.1, 0.13, 1.3), 0.04, d['galv'], 8, 5); b.box((cx, 0.17, 3.02), (dw - 0.2, 0.03, 0.3), d['room_warm'], 0)
+    b = keep; real and b.quad([(cx - dw / 2, 0.2, 2.86), (cx + dw / 2, 0.2, 2.86), (cx + dw / 2, 0.2, 3.2), (cx - dw / 2, 0.2, 3.2)], d['shopglass'])
     for i, (dy, z) in enumerate(((-0.75, 0.05), (-0.45, 0.15))): b.box((cx, dy + 0.25, z), (dw + 1.0 - 0.3 * i, 0.9 - 0.3 * i, 0.12), d['trimd'])
     lamp_ = glow('c_bulb', 0xffd9a0, 25, 0.0, body=(1, 0.95, 0.85)); b.box((cx + dw / 2 + 0.55, -0.1, 2.35), (0.16, 0.2, 0.3), d['frame_k']); b.ball((cx + dw / 2 + 0.55, -0.12, 2.2), 0.08, lamp_, 10, 6)
     b.box((cx - dw / 2 - 0.5, -0.03, 1.6), (0.24, 0.04, 0.42), d['galv']); [b.box((cx - dw / 2 - 0.5, -0.055, 1.74 - 0.055 * i), (0.05, 0.02, 0.025), d['black'], 0) for i in range(6)]
@@ -369,15 +376,16 @@ def roof(b, d, w, dep, H, rnd, tank=False, garden=False):
 STYLES = [dict(win='sash', lintel='flat', band=False), dict(win='grid', lintel='key', band=True), dict(win='casement', lintel='hood', band=False), dict(win='sash', lintel='gable', band=True)]
 
 
-def building(name, loc, rz, w, floors, shops, wall='brick', tint=0xb5523b, frame='frame_w', style=0, dep=13.0, seed=0, litp=0.5, sides=(True, True), balcony=False, tank=False, garden=False, back=True, rot_extra=None):
-    """A full building. shops = list of shop kinds side by side ('lobby' = residential entrance)."""
+def building(name, loc, rz, w, floors, shops, wall='brick', tint=0xb5523b, frame='frame_w', style=0, dep=13.0, seed=0, litp=0.5, sides=(True, True), balcony=False, tank=False, garden=False, back=True, hollow=None):
+    """A full building. shops = list of shop kinds side by side ('lobby' = residential entrance).
+    hollow = dict(shops=[indexes with a real interior], floors=[upper floors with a real home], door=(x0, x1, height) in the back wall)."""
     d = MATS or MATS.update(M()) or MATS; rnd = random.Random(seed or hash(name) % 1000); b = Batch(name); W = d[wall]; H = G + floors * FH; st = dict(STYLES[style], frame=d[frame])
-    s = w / len(shops); L = []
+    s = w / len(shops); L = []; hw = hollow or {}; hs, hf = hw.get('shops', ()), hw.get('floors', ())
     for i, k in enumerate(shops):
-        L += lobby(b, d, i * s, (i + 1) * s, W, rnd, d['frame_g']) if k == 'lobby' else shopfront(b, d, k, i * s, (i + 1) * s, W, rnd)
+        L += lobby(b, d, i * s, (i + 1) * s, W, rnd, d['frame_g'], real=i in hs) if k == 'lobby' else shopfront(b, d, k, i * s, (i + 1) * s, W, rnd, real=i in hs)
     b.bz(0, w, -0.12, T, 0, 0.1, d['trimd'], 0.02)
     b.box((w / 2, -0.08, G), (w + 0.1, 0.3, 0.2), d['trim'])
-    facade(b, d, w, floors, W, rnd, st, litp=litp, balcony=balcony)
+    facade(b, d, w, floors, W, rnd, st, litp=litp, balcony=balcony, real=hf)
     cornice(b, w, H + 0.55, d['trim'])
     b.bz(0, w, 0, T, H, H + 0.7, W, 0)
     for s_ in (0, 1):                                 # corner quoins
@@ -388,15 +396,20 @@ def building(name, loc, rz, w, floors, shops, wall='brick', tint=0xb5523b, frame
     for k, (off, a, ln, on) in enumerate((((w, T, 0), 90, dep - 2 * T, sides[1]), ((w, dep, 0), 180, w, back), ((0, dep - T, 0), -90, dep - 2 * T, sides[0]))):
         b.at(off, a)
         if on:
-            det = k != 1
-            b.bz(0, ln, 0, T, 0, G, W, 0); b.bz(0, ln, -0.04, T, 0, 0.7, d['trimd'], 0.02); facade(b, d, ln, floors, W, rnd, st, litp=litp, detail=det, step=3.0); b.bz(0, ln, 0, T, H, H + 0.7, W, 0)
+            det = k != 1; dr = hw.get('door') if k == 1 else None
+            for a, c, z0 in ([(0, w - dr[1], 0), (w - dr[0], w, 0), (w - dr[1], w - dr[0], dr[2])] if dr else [(0, ln, 0)]): b.bz(a, c, 0, T, z0, G, W, 0); z0 or b.bz(a, c, -0.04, T, 0, 0.7, d['trimd'], 0.02)
+            facade(b, d, ln, floors, W, rnd, st, litp=litp, detail=det, step=3.0, real=hf); b.bz(0, ln, 0, T, H, H + 0.7, W, 0)
             if det: b.box((ln / 2, -0.1, H + 0.55), (ln, 0.35, 0.22), d['trim']); b.box((ln / 2, -0.05, H + 0.3), (ln, 0.2, 0.12), d['trim'])
             b.box((ln - 0.35, -0.09, H / 2), (0.12, 0.12, H), d['galv'], 0.02)
         else: b.bz(0, ln, 0, T, 0, H + 0.7, W, 0)
         b.at()
-    b.bz(T, w - T, T + 4.4, dep - T, 0, 0.05, d['roof'], 0)
+    if not hs: b.bz(T, w - T, T + 4.4, dep - T, 0, 0.05, d['roof'], 0)
     for f in range(floors + 1): b.bz(T, w - T, T + 2.05, dep - T - 2.05, G - 0.02 + f * FH - (0.02 if f else 0), G + 0.1 + f * FH, d['trimd'], 0)     # slabs: no light leaks between floors
-    b.bz(2.3, w - 2.3, T + 4.6, dep - 2.4, 0.05, H - 0.1, d['black'], 0)
+    z = G + 0.1 if hs else 0.05
+    for f in [*sorted(hf), None]:                     # dark core: nothing is seen through the fake rooms; left out where a home is
+        z1 = H - 0.1 if f is None else G - 0.02 + f * FH
+        if z1 - z > 0.2: b.bz(2.3, w - 2.3, T + 4.6, dep - 2.4, z, z1, d['black'], 0)
+        z = G + 0.1 + ((f or 0) + 1) * FH
     roof(b, d, w, dep, H, rnd, tank, garden)
     o = b.done(loc, rz, tint)
     return finish(b, o, loc, rz, L, shops)

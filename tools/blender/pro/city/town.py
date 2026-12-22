@@ -80,13 +80,13 @@ def CUR(n): kit.CURRENT[0] = n; kit.coll(n)
 
 def shops():
     CUR('buildings'); X = B.building; y = 10.0
-    X('home', (-53, y, 0), 0, 12, 5, ['lobby', 'laundry'], 'brick', 0xa9482f, 'frame_w', 1, seed=1, balcony=True, tank=True)
-    X('gym', (-41, y, 0), 0, 10, 2, ['gym'], 'brick2', 0x5b6470, 'frame_k', 0, seed=2)
+    X('home', (-53, y, 0), 0, 12, 5, ['lobby', 'laundry'], 'brick', 0xa9482f, 'frame_w', 1, seed=1, balcony=True, tank=True, hollow=dict(shops=[0], floors=[1]))
+    X('gym', (-41, y, 0), 0, 10, 2, ['gym'], 'brick2', 0x5b6470, 'frame_k', 0, seed=2, dep=18.0, hollow=dict(shops=[0], door=(7.6, 8.8, 2.75)))
     X('barber', (-31, y, 0), 0, 9, 3, ['barber'], 'stucco', 0x74c0b4, 'frame_w', 2, seed=3, garden=True)
     X('books', (-22, y, 0), 0, 10, 3, ['books'], 'brick', 0xc8793a, 'frame_g', 3, seed=4)
-    X('tony', (-12, y, 0), 0, 14, 4, ['pizza', 'lobby'], 'stucco', 0xf0c069, 'frame_g', 1, seed=5, tank=True)
+    X('tony', (-12, y, 0), 0, 14, 4, ['pizza', 'lobby'], 'stucco', 0xf0c069, 'frame_g', 1, seed=5, tank=True, hollow=dict(shops=[0], door=(9.9, 11.1, 2.75)))
     X('bakery', (2, y, 0), 0, 9, 2, ['bakery'], 'siding', 0xf39ab0, 'frame_w', 2, seed=6, garden=True)
-    X('mart', (11, y, 0), 0, 15, 2, ['market'], 'brick2', 0xf1ead8, 'frame_w', 0, seed=7)
+    X('mart', (11, y, 0), 0, 15, 2, ['market'], 'brick2', 0xf1ead8, 'frame_w', 0, seed=7, dep=20.0, hollow=dict(shops=[0], door=(10.5, 13.0, 2.9)))
     X('toys', (30, y, 0), 0, 9, 3, ['toys'], 'stucco', 0x5aa9e6, 'frame_w', 3, seed=8)
     X('bank', (39, y, 0), 0, 14, 3, ['bank'], 'stone', 0xeadfc6, 'frame_k', 2, seed=9)
     # south side of the avenue (facing north) and the two sides of the plaza

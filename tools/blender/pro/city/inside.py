@@ -135,6 +135,7 @@ def set_joint(o, v):
     """v in degrees (rot) or metres (slide)."""
     o['open'] = float(v); r = math.radians(o['rest'])
     if o['joint'] == 'slide': b = o['base']; o.location = (b[0] + math.sin(r) * v, b[1] - math.cos(r) * v, b[2])          # towards local -y
+    elif o['joint'] == 'lift': b = o['base']; o.location = (b[0], b[1], b[2] + v)
     elif o['axis'] == 'z': o.rotation_euler = (0, 0, r + math.radians(v))
     else: o.rotation_euler = (math.radians(v), 0, r)
 
