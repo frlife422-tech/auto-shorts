@@ -10,3 +10,4 @@ assets/polyhaven/*.hdr
 # local secrets / licensed source files (never commit)
 MIXAMO_KEY*.txt
 *.fbx
+tools/blender/pro/sizes.json.lock

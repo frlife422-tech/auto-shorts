@@ -165,6 +165,24 @@ def door(P, R, side, c, w=1.0, h=2.3, style='panel', m=None, open_=0, hinge=-1, 
     P.snap('grab', (p[0] - k * 0.85 * math.cos(a) + 0.35 * math.sin(a), p[1] - k * 0.85 * math.sin(a) - 0.35 * math.cos(a), p[2] + 1.0), r, 1.0, note='door ' + (name or R.key)); return o
 
 
+def entry(P, cx, m, bar='brass', w=2.4, h=2.5, plate=None, y=1.05):
+    """Street entrance: two glass leaves that swing in, 2.4 m wide and 2.5 m high, so that Brutus passes front on under a free head."""
+    d = mats(); g = 0.008; W = w / 2 - 0.02 - g
+    leaf = []
+    for s in (-1, 1):
+        X = lambda a, c: tuple(sorted((-s * a, -s * c))); e = P.B('entry'); [e.bz(*X(a, c), -0.03, 0.03, u, v, m, 0.006) for a, c, u, v in ((0, 0.11, 0.02, h), (W - 0.11, W, 0.02, h), (0.11, W - 0.11, 0.02, 0.3), (0.11, W - 0.11, h - 0.12, h))]; x0, x1 = X(0.11, W - 0.11)
+        e.quad([(x0, 0, 0.3), (x1, 0, 0.3), (x1, 0, h - 0.12), (x0, 0, h - 0.12)], d['glassc'])
+        for k in (-1, 1): e.bar((-s * (W - 0.17), k * 0.085, 0.8), (-s * (W - 0.17), k * 0.085, 1.5), 0.016, d[bar], 12); [e.bar((-s * (W - 0.17), k * 0.085, z), (-s * (W - 0.055), k * 0.028, z), 0.009, d[bar], 8) for z in (0.86, 1.44)]
+        [e.cyl((-s * 0.03, 0.0, z), 0.012, 0.09, d['steel'], 8) for z in (0.3, h - 0.3)]; plate and plate(e, s, W)
+        leaf.append(P.joint(e, (cx + s * (w / 2 - 0.02), y, 0), 0, 'rot', -88 * s, 0, name=f'entry_{"LR"[s > 0]}'))
+    P.snap('grab', (cx + 0.2, y - 0.4, 1.15), 0, 1.15, note='entry handle'); P.snap('door', (cx, 2.0, 0), 0, note='entry inside'); P.snap('door', (cx, -0.5, 0), 180, note='entry outside'); return leaf
+
+
+def stick(o, leaf):
+    """Lettering that swings with its door."""
+    bpy.context.view_layer.update(); o.parent = leaf; o.matrix_parent_inverse = leaf.matrix_world.inverted(); return o
+
+
 # ------------------------------------------------------------------ labelled goods
 class Goods:
     """Shelf stock as one mesh: every pack wears a label of the product sheet (family f, design k)."""

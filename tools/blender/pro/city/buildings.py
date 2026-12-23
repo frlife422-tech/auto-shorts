@@ -289,6 +289,9 @@ SHOPS = {   # kind: (sign text, sign colour, letter colour, frame, awning colour
 }
 
 
+ENTRY_W = 2.4        # clear width of the double doors of the real places (Brutus measures 2.23 with his arms down)
+
+
 def shopfront(b, d, kind, x0, x1, wall, rnd, G=G, real=False):
     """Ground floor of a shop on the front: bulkhead, big panes, recessed door, transom, sign, lamps, awning.
     Returns the positions of its light points (local)."""
@@ -296,7 +299,7 @@ def shopfront(b, d, kind, x0, x1, wall, rnd, G=G, real=False):
     if own: txt, sc, lc = own[0], int(own[1], 16), int(own[2], 16); aw = aw and (sc, 0xfff4e3)
     f = d[fr]; w = x1 - x0; cx = (x0 + x1) / 2; top = 3.05
     pan = plain('c_bulk_' + kind, sc if base not in ('bank', 'gym') else 0x2a2d31, 0.4, coat=0.2)
-    dw = 1.25; dx = x0 + w * (0.5 if w > 9 else 0.74); gl = d['shopglass']
+    dw = ENTRY_W if real else 1.25; zb = 0.12 if real else 0.0; dx = x0 + w * (0.5 if w > 9 else 0.74); gl = d['shopglass']      # a real place has a double door that Brutus walks through front on
     for a, c in ((x0, x0 + 0.35), (x1 - 0.35, x1)): b.bz(a, c, -0.08, T, 0, G, f, 0.02); b.bz(a - 0.02, c + 0.02, -0.12, T, 0.1, 0.55, f, 0.02)
     b.bz(x0, x1, 0, T, top + 0.35, G, wall, 0)
     for a, c in ((x0 + 0.35, dx - dw / 2 - 0.1), (dx + dw / 2 + 0.1, x1 - 0.35)):
@@ -308,10 +311,10 @@ def shopfront(b, d, kind, x0, x1, wall, rnd, G=G, real=False):
         for i in range(n + 1): b.box((a + s * i, 0.09, (0.7 + top + 0.35) / 2), (0.075, 0.13, top + 0.35 - 0.7), f, 0.012)
         b.bz(a, c, 0.02, 0.16, top - 0.03, top + 0.08, f, 0.012)
     yd = 1.05                                      # recessed entrance
-    b.quad([(dx - dw / 2 - 0.1, yd, 2.62), (dx + dw / 2 + 0.1, yd, 2.62), (dx + dw / 2 + 0.1, yd, top + 0.3), (dx - dw / 2 - 0.1, yd, top + 0.3)], gl)
+    b.quad([(dx - dw / 2 - 0.1, yd, 2.62 + zb), (dx + dw / 2 + 0.1, yd, 2.62 + zb), (dx + dw / 2 + 0.1, yd, top + 0.3), (dx - dw / 2 - 0.1, yd, top + 0.3)], gl)
     for s in (-1, 1):
         xs = dx + s * (dw / 2 + 0.1); b.bz(min(xs, xs + s * 0.05), max(xs, xs + s * 0.05), 0.1, yd, 0.1, 0.62, pan, 0); b.quad([(xs, 0.1, 0.62), (xs, yd, 0.62), (xs, yd, top + 0.3), (xs, 0.1, top + 0.3)], gl); b.box((xs, 0.09, 1.7), (0.1, 0.14, 3.3), f, 0.012); b.box((xs, yd, 1.7), (0.1, 0.1, 3.3), f, 0.012)
-    b.box((dx, yd, 2.6), (dw + 0.2, 0.12, 0.1), f); b.box((dx, yd * 0.5, 0.115), (dw + 0.1, yd + 0.2, 0.03), d['trimd'], 0)
+    b.box((dx, yd, 2.6 + zb), (dw + 0.2, 0.12, 0.1), f); b.box((dx, yd * 0.5, 0.115), (dw + 0.1, yd + 0.2, 0.03), d['trimd'], 0)
     keep = b; b = Batch('scrap') if real else b        # real: the place behind brings its own door, ceiling and furniture
     for bx, bz, bw, bh in ((dx - dw / 2 + 0.06, 1.35, 0.12, 2.42), (dx + dw / 2 - 0.06, 1.35, 0.12, 2.42), (dx, 0.3, dw, 0.34), (dx, 2.5, dw, 0.12)): b.box((bx, yd, bz), (bw, 0.07, bh), f)
     b.quad([(dx - dw / 2, yd, 0.4), (dx + dw / 2, yd, 0.4), (dx + dw / 2, yd, 2.5), (dx - dw / 2, yd, 2.5)], gl); b.bar((dx + dw * 0.32, yd - 0.09, 1.0), (dx + dw * 0.32, yd - 0.09, 1.6), 0.02, d['galv'], 8)
@@ -335,7 +338,7 @@ def shopfront(b, d, kind, x0, x1, wall, rnd, G=G, real=False):
 
 def lobby(b, d, x0, x1, wall, rnd, frame, real=False):
     """Residential ground floor: framed entrance with steps and canopy lamp, two windows beside it."""
-    w = x1 - x0; cx = (x0 + x1) / 2; dw = 1.5; b.bz(x0, x1, -0.05, T, 0, 0.9, d['trimd'], 0.02)
+    w = x1 - x0; cx = (x0 + x1) / 2; dw = ENTRY_W if real else 1.5; [b.bz(a, c, -0.05, T, 0, 0.9, d['trimd'], 0.02) for a, c in (((x0, cx - dw / 2 - 0.15), (cx + dw / 2 + 0.15, x1)) if real else ((x0, x1),))]      # a real doorway has no plinth across it
     seg = [(x0, cx - dw / 2 - 0.15), (cx + dw / 2 + 0.15, x1)]
     for a, c in seg:
         xm = (a + c) / 2; ww = min(1.6, (c - a) * 0.6)
