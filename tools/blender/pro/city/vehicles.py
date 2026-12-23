@@ -256,7 +256,7 @@ def set_window(root, side, t):
 def driver_seat(root, kind, row=0, side=1):
     """World (back x, y), yaw, seat height, depth and floor for figure_rig.sit_still in this vehicle."""
     K = KINDS[kind]; x = K['rows'][row] - 0.215; y = side * K['y']; a = root.rotation_euler[2]; o = root.location; gz = 0.22
-    return dict(back=(o.x + x * math.cos(a) - y * math.sin(a), o.y + x * math.sin(a) + y * math.cos(a)), rz=math.degrees(a) + 90, seat=o.z + K['seat'], depth=0.5, floor=o.z + gz + 0.107)
+    return dict(rest=None, back=(o.x + x * math.cos(a) - y * math.sin(a), o.y + x * math.sin(a) + y * math.cos(a)), rz=math.degrees(a) + 90, seat=o.z + K['seat'], depth=0.5, floor=o.z + gz + 0.107)
 
 
 def MATw(): return pbr('c_wood', 'wooden_planks', 0.8, tint=(1.05, 0.85, 0.65), dirt=0.15)

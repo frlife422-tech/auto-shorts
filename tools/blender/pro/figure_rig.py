@@ -616,13 +616,32 @@ def face(arm, emo, look=(0, 0), **k):
     im = faces.draw(arm.name, emo=emo, look=look, **k); p = os.path.join(bpy.app.tempdir, f'{arm.name}_{emo}.png'); im.save(p); img = bpy.data.images.load(p); img.pack(); img.alpha_mode = 'STRAIGHT'; bpy.data.materials[arm['face_node']].node_tree.nodes['FACE'].image = img
 
 
-def sit_still(arm, clips, back, rz=0.0, seat=0.45, depth=0.45, floor=0.0, frame_=10, clip='Sitting_Idle_Loop', emo=None, look=(0, 0), high=0.55, left='lap', right='lap', **k):
-    """Seat an actor: back = world (x, y) on the backrest, seat and floor = world heights. Bags come off, soft pieces go over the lap."""
+def on_lap(arm, side):
+    """Seated: the palm lies on the thigh (or on the cloth over it), measured against the mesh, so it neither hovers nor sinks in. Returns the gap in metres."""
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get(); Mi = arm.matrix_world.inverted(); sg = 1 if side == 'l' else -1; V, T = [], []; HB = ('hand', 'lowerarm', 'upperarm', 'clavicle', 'x_f', 'x_t', 'Head', 'neck'); P = arm.pose.bones
+
+    def geo(o): e = o.evaluated_get(dg); m = e.to_mesh(); M = Mi @ o.matrix_world; v = [M @ x.co for x in m.vertices]; t = [tuple(p.vertices) for p in m.polygons]; e.to_mesh_clear(); return v, t
+    for o in arm.children:                                                         # only what can lie under the palm: this leg and the front pieces over it
+        if o.type == 'MESH' and not o.hide_render and (o.get('flap') or (o.parent_type == 'BONE' and o.parent_bone in (f'thigh_{side}', f'calf_{side}'))): v, t = geo(o); n = len(V); V += v; T += [tuple(i + n for i in q) for q in t]
+    tree = BVHTree.FromPolygons(V, T); kn = P[f'calf_{side}'].matrix.translation; b = prepare(arm); LW = arm['dims'][2]; ha = arm['ha']; down = Vector((0, 0, -1))
+    top = lambda x, y: next((h[0].z for h in [tree.ray_cast(Vector((x, y, kn.z + LW * .5 + .12)), down)] if h[0]), kn.z + LW * .5)
+    mine = [o for o in arm.children if (o.get('fingers') and o.name.split('.')[0].endswith('_' + side)) or (o.type == 'MESH' and o.parent_type == 'BONE' and o.parent_bone == f'hand_{side}' and not o.get('held'))]
+    x = kn.x + sg * LW * .10; y = min(kn.y + LW * .05, b.f - ha * .42) + (.0 if side == 'l' else -.02); hand = Vector((-sg * .80, -.60, -.10)).normalized(); thumb = (-sg * .6, .8, 0); z = top(x, y) + ha * .3; gap = 9.0
+    for _ in range(6):
+        ik(arm, side, (x, y, z), (sg, .5, -.15), thumb, hand); hands.pose(arm, side, hands.SHAPES['flat']); up(); dg = bpy.context.evaluated_depsgraph_get(); Q = [v for o in mine for v in geo(o)[0]]; gap = min(((v.z - h[0].z) for v in Q for h in [tree.ray_cast(Vector((v.x, v.y, kn.z + LW * .5 + .12)), down)] if h[0] and h[1].z > .5), default=0.0)
+        if abs(gap - .001) < .0015: break
+        z -= gap - .001
+    return gap
+
+
+def sit_still(arm, clips, back, rz=0.0, seat=0.45, depth=0.45, floor=0.0, frame_=10, clip='Sitting_Idle_Loop', emo=None, look=(0, 0), high=0.55, left='lap', right='lap', rest='stool', **k):
+    """Seat an actor: back = world (x, y) on the backrest, seat and floor = world heights. rest = footrest for legs that do not reach: stool | pouf | crate | None (cars, high stools). Bags come off, soft pieces go over the lap."""
     import sitting
     for o in [o for o in arm.children if o.get('bag')]: bpy.data.objects.remove(o, do_unlink=True)
     act = blocky.play(arm, clips[clip]); sc = bpy.context.scene; sc.frame_set(int(1 + frame_ % max(1, act.frame_range[1]))); q = [(p.name, p.rotation_quaternion.copy(), p.location.copy()) for p in arm.pose.bones if not p.name.startswith('x_')]; arm.animation_data_clear(); bpy.data.actions.remove(act)
     for nm, r, l in q: p = arm.pose.bones[nm]; p.rotation_quaternion = r; p.location = l
-    up(); prepare(arm); sitting.sit(arm, back, rz, seat, depth, floor, high=high, left=left, right=right, **k); up(); settle(arm, seated=True); arm['seated'] = 1; face(arm, emo or arm.get('emo') or 'neutral', look); up()
+    up(); prepare(arm); e = sitting.perch(arm, seat, depth, floor) if rest else 0.0; B0 = back; ra = math.radians(rz); back = (back[0] + math.sin(ra) * e, back[1] - math.cos(ra) * e); depth -= e; h = sitting.rest_height(arm, seat, depth, floor) if rest else 0.0; h = 0.0 if h > .34 else h; sitting.sit(arm, back, rz, seat, depth, floor + h, high=high, left=left, right=right, **k); up(); settle(arm, seated=True); up(); [on_lap(arm, q) for q, w_ in (('l', left), ('r', right)) if w_ == 'lap' and not any(c.get('held') in (q, 'hug') for c in arm.children)]; o = sitting.footrest(arm, h, floor, rest) if h else None; R_ = [o] if o else []; e > .03 and R_.append(sitting.cushion(arm, B0, rz, e, seat, arm['dims'][3] and max(.30, arm['dims'][4] * 2.4))); arm['rest'] = ','.join(x.name for x in R_); arm['seated'] = 1; face(arm, emo or arm.get('emo') or 'neutral', look); up()
 
 
 def stride(arm, clips, base='Walk_Loop'):

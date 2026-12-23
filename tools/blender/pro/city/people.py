@@ -33,9 +33,9 @@ def put_cast(key, clip, frame, loc, rz, tic=None, t=1.0, emo=None, lk=(0, 0), se
     """One member of the real cast (cast.py): standing or walking at loc, or seat=dict(z=, depth=, floor=, k=) with loc on the backrest."""
     import cast, figure_rig as rig
     a = cast.build(key, 'ch_' + key, without=without, extra=extra); bpy.context.view_layer.update()
-    if seat: rig.sit_still(a, clips, (loc[0], loc[1]), rz, seat['z'], seat['depth'], seat['floor'], frame, clip, emo=emo or cast.CAST[key].get('emo'), look=lk, **seat.get('k', {}))
+    if seat: rig.sit_still(a, clips, (loc[0], loc[1]), rz, seat['z'], seat['depth'], seat['floor'], frame, clip, emo=emo or cast.CAST[key].get('emo'), look=lk, rest=seat.get('rest', 'stool'), **seat.get('k', {}))
     else: rig.pose_still(a, clips, clip, frame, tic, t, emo, lk); low = min((o.matrix_world @ Vector(c)).z for o in a.children if o.parent_type == 'BONE' and o.parent_bone.startswith(('foot', 'ball')) for c in o.bound_box); a.location = (loc[0], loc[1], loc[2] - low); a.rotation_euler = (0, 0, math.radians(rz))
-    for o in [a] + list(a.children):
+    for o in [a] + list(a.children) + [bpy.data.objects[n] for n in a.get('rest', '').split(',') if n]:
         for c in list(o.users_collection): c.objects.unlink(o)
         kit.coll('people').objects.link(o)
     a.hide_render = True; a['person'] = 1; return a
