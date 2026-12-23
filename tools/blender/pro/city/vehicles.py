@@ -13,11 +13,11 @@ def paint(c): return plain('paint_%06x' % c, c, 0.35, coat=0.55, vary=0.02)
 
 KINDS = {   # length, width, belt height, roof height, wheel radius, axle x (rear, front), cabin x (rear bottom, rear top, front top, front bottom), hood height, tail height,
     # seat = cushion top above the road, rows = x of the seats, door = x (rear, front) of the front door. Cabins are as tall as the people are when they sit (city/scale.py)
-    'sedan': dict(L=4.5, W=1.86, belt=1.10, roof=1.92, r=0.35, ax=(-1.38, 1.4), cab=(-1.6, -1.1, 0.42, 1.0), hood=0.98, tail=1.02, seat=0.46, rows=(0.12, -0.72), door=(-0.12, 0.92), y=0.41),
-    'hatch': dict(L=3.8, W=1.8, belt=1.10, roof=1.94, r=0.34, ax=(-1.2, 1.22), cab=(-1.76, -1.52, 0.36, 0.95), hood=1.0, tail=1.1, seat=0.46, rows=(0.05, -0.66), door=(-0.22, 0.76), y=0.40),
-    'suv': dict(L=4.6, W=1.98, belt=1.24, roof=2.2, r=0.41, ax=(-1.42, 1.42), cab=(-2.12, -1.94, 0.42, 0.98), hood=1.16, tail=1.24, seat=0.56, rows=(0.12, -0.72), door=(-0.12, 0.9), y=0.44),
-    'pickup': dict(L=5.2, W=2.16, belt=1.36, roof=2.48, r=0.42, ax=(-1.65, 1.62), cab=(-0.86, -0.74, 0.62, 1.22), hood=1.24, tail=1.1, seat=0.56, rows=(0.12,), door=(-0.52, 1.1), y=0.42),
-    'van': dict(L=4.9, W=2.08, belt=1.32, roof=2.66, r=0.37, ax=(-1.5, 1.6), cab=(-2.4, -2.36, 1.2, 1.8), hood=1.2, tail=1.32, seat=0.62, rows=(0.72,), door=(0.24, 1.18), y=0.46),
+    'sedan': dict(L=4.5, W=2.30, belt=1.10, roof=1.97, r=0.35, ax=(-1.38, 1.4), cab=(-1.6, -1.1, 0.42, 1.0), hood=0.98, tail=1.02, seat=0.46, rows=(-0.03, -0.97), door=(-0.27, 0.92), y=0.47),
+    'hatch': dict(L=3.8, W=2.22, belt=1.10, roof=1.94, r=0.34, ax=(-1.2, 1.22), cab=(-1.76, -1.52, 0.36, 0.95), hood=1.0, tail=1.1, seat=0.46, rows=(-0.09, -1.02), door=(-0.36, 0.76), y=0.46),
+    'suv': dict(L=4.6, W=2.40, belt=1.24, roof=2.2, r=0.41, ax=(-1.42, 1.42), cab=(-2.12, -1.94, 0.42, 0.98), hood=1.16, tail=1.24, seat=0.56, rows=(-0.03, -1.05), door=(-0.27, 0.9), y=0.50),
+    'pickup': dict(L=5.2, W=2.62, belt=1.36, roof=2.48, r=0.42, ax=(-1.65, 1.62), cab=(-0.86, -0.74, 0.62, 1.22), hood=1.24, tail=1.1, seat=0.56, rows=(-0.04,), door=(-0.52, 1.1), y=0.50),
+    'van': dict(L=4.9, W=2.40, belt=1.32, roof=2.66, r=0.37, ax=(-1.5, 1.96), cab=(-2.4, -2.36, 1.2, 1.8), hood=1.2, tail=1.32, seat=0.74, rows=(0.50,), door=(0.06, 1.18), y=0.50),
     'bus': dict(L=10.4, W=2.5, belt=1.45, roof=3.45, r=0.48, ax=(-3.1, 3.2), cab=(-5.12, -5.08, 4.95, 5.12), hood=1.45, tail=1.45, seat=1.26, rows=(), door=(), y=0.72),
 }
 
@@ -49,7 +49,7 @@ def _body(kind, prof, K, gz):
     """(shell, front door) meshes of a kind: hollow cabin, foot well between the wheel arches, door holes on both sides."""
     if kind in BODY and all(m.name in bpy.data.meshes for m in BODY[kind][2]): return BODY[kind]
     W, hw, belt, cl, ra = K['W'], K['W'] / 2, K['belt'], K['cab'], K['r'] + 0.07; o = _solid('v_raw', prof, W, [], 0, None); me = o.data; bpy.data.objects.remove(o); wall = 0.12; x0 = cl[0] + (0.12 if kind != 'van' else 0.1); x1 = cl[3] - 0.05; f0, f1 = K['ax'][0] + ra + 0.05, K['ax'][1] - ra - 0.05; shelf = K['r'] + ra + 0.05
-    if kind == 'van': x0 = 0.28                                                 # the load space behind the seats is closed
+    if kind == 'van': x0 = 0.02                                                 # the load space behind the seats is closed
     if kind == 'pickup': x0 = cl[0] + 0.1
     cab = [(x0, x1, -hw + wall, hw - wall, max(shelf, gz + 0.12) if kind != 'bus' else 0.72, belt + 0.4)]
     if kind != 'bus': cab.append((max(x0 + 0.004, f0), min(x1 - 0.004, f1), -hw + wall + 0.003, hw - wall - 0.003, gz + 0.09, belt + 0.38))
@@ -88,9 +88,21 @@ def wheel_src(r, w=0.24, style=0):
 SRC = {}
 
 
-def car(kind, color, loc, rz=0.0, seed=0, taxi=False, lights=True, label=None, driver=False):
-    K = KINDS[kind]; rnd = random.Random(seed); L, W, belt, roof, r = K['L'], K['W'], K['belt'], K['roof'], K['r']; x0, x1 = -L / 2, L / 2; gz = 0.22 if kind != 'bus' else 0.3
-    root = bpy.data.objects.new(f'{kind}_{seed}', None); put(root, 'vehicles'); root.empty_display_size = 0.3; pm = paint(color); dk = plain('v_trim', 0x1b1d20, 0.55, bump=0.1); ch = plain('v_chrome', 0xd7dbe0, 0.12, metal=1.0); gl = pane('v_glass', (0.75, 0.85, 0.9), 0.25)
+def _ys(K, who):
+    """Side offset of the driver's place: built for `who` (key of the cast) it moves in far enough for the arm to clear the door."""
+    if not who or not K['rows']: return K['y']
+    import cast; d = cast.CAST[who]['dims']; return max(0.0, min(K['y'], K['W'] / 2 - 0.22 - d[2] / 2 - d[6] * 1.22))
+
+
+def _xs(K, who):
+    """Front seat pushed back on its rails for deep bodies (belly, broad chest)."""
+    if not who or not K['rows']: return K['rows']
+    import cast; q = cast.CAST[who]; s = max(0.0, min(0.18, q['dims'][3] + (0.12 if q.get('belly') else 0.0) - 0.52)); s -= max(0.0, min(0.16, (0.56 - q['dims'][5]) * 1.2)); return (K['rows'][0] - s, *K['rows'][1:])
+
+
+def car(kind, color, loc, rz=0.0, seed=0, taxi=False, lights=True, label=None, driver=False, who=None):
+    K = dict(KINDS[kind]); K['y'] = _ys(K, who); K['rows'] = _xs(K, who); rnd = random.Random(seed); L, W, belt, roof, r = K['L'], K['W'], K['belt'], K['roof'], K['r']; x0, x1 = -L / 2, L / 2; gz = 0.22 if kind != 'bus' else 0.3
+    root = bpy.data.objects.new(f'{kind}_{seed}', None); root['ys'] = float(K['y']); root['xs'] = float((K['rows'] or (0,))[0]); put(root, 'vehicles'); root.empty_display_size = 0.3; pm = paint(color); dk = plain('v_trim', 0x1b1d20, 0.55, bump=0.1); ch = plain('v_chrome', 0xd7dbe0, 0.12, metal=1.0); gl = pane('v_glass', (0.86, 0.93, 0.96), 0.10)
     # lower body with wheel arches
     ra = r + 0.07; a0 = math.asin((gz - r) / ra); pf = [(x0 + 0.02, gz + 0.12)]
     for ax in K['ax']: pf += [(ax - ra * math.cos(a), r + ra * math.sin(a)) for a in [a0 + (math.pi - 2 * a0) * i / 12 for i in range(13)]]
@@ -133,25 +145,29 @@ def car(kind, color, loc, rz=0.0, seed=0, taxi=False, lights=True, label=None, d
         b.box((4.72, 0, 1.2), (0.5, W - 0.3, 0.75), dk, 0.06); b.box((3.95, 0.62, 1.2), (0.46, 0.5, 0.12), seat, 0.05); b.box((3.68, 0.62, 1.6), (0.12, 0.5, 0.76), seat, 0.05); b.box((3.5, 0.68, 1.35), (0.04, 0.9, 1.2), dk, 0.01); steer_at = (4.36, 0.62, 1.62)
     else:
         b.box(((max(cl[0], K['ax'][0] + ra) + min(cl[3], K['ax'][1] - ra)) / 2, 0, fl + 0.008), (min(cl[3], K['ax'][1] - ra) - max(cl[0], K['ax'][0] + ra) - 0.14, iw - 0.02, 0.016), mat_, 0); ys = K['y']; hb = min(0.86, roof - st - 0.42)
+        b0 = b; b = bs = Batch('v_seats')
         for r_, xs in enumerate(K['rows']):
-            bench = kind == 'pickup' or r_ > 0; Y = [(0, iw - 0.1)] if bench else [(s * ys, min(0.62, iw / 2 - 0.12)) for s in (-1, 1)]
+            bench = kind == 'pickup' or r_ > 0; Y = [(0, iw - 0.1)] if bench or ys < .36 else [(s * ys, min(0.62, iw / 2 - 0.12)) for s in (-1, 1)]
             for y, w_ in Y:
                 b.box((xs, y, (st + fl) / 2 + 0.02), (0.5, w_, st - fl - 0.05), seat, 0.05); b.box((xs + 0.02, y, st - 0.045), (0.54, w_ + 0.01, 0.09), seat, 0.04); R = roty(-0.16); b.box((xs - 0.31, y, st + hb / 2 - 0.03), (0.15, w_, hb), seat, 0.05, R=R)
                 for q in ([-0.28, 0.28] if bench else [0]): b.box((xs - 0.39 - hb * 0.02, y + (q * iw * 0.8 if bench else 0), st + hb + 0.09), (0.1, 0.27, 0.17), seat, 0.04); [b.bar((xs - 0.385, y + (q * iw * 0.8 if bench else 0) + e, st + hb - 0.04), (xs - 0.392, y + (q * iw * 0.8 if bench else 0) + e, st + hb + 0.05), 0.008, ch, 6) for e in (-0.06, 0.06)]
                 [b.box((xs + 0.02, y + e * w_ * 0.32, st + 0.0015), (0.46, 0.008, 0.004), pip, 0) for e in (-1, 1)]
+        b = b0
         if len(K['rows']) > 1: b.box((K['rows'][1] - 0.52, 0, belt - 0.03), (abs(K['rows'][1] - 0.4 - cl[0]) * 0.9, iw - 0.04, 0.03), dk, 0)          # parcel shelf
-        if kind == 'van': b.box((0.3, 0, (fl + roof) / 2), (0.03, iw, roof - fl - 0.16), liner, 0)
+        if kind == 'van': b.box((0.035, 0, (fl + roof) / 2), (0.03, iw, roof - fl - 0.16), liner, 0)
+        b = bd = Batch('v_dash')
         dx = cl[3] - 0.24; dz = belt - 0.06; b.box((dx + 0.02, 0, dz - 0.13), (0.36, iw - 0.02, 0.26), dk, 0.05); b.box((dx - 0.02, 0, dz + 0.012), (0.42, iw - 0.02, 0.05), mat_, 0.02); b.box((dx - 0.165, 0, dz - 0.13), (0.012, iw - 0.12, 0.05), pip, 0.004)          # dashboard with a trim strip
-        b.box((dx - 0.1, ys, dz + 0.06), (0.2, 0.42, 0.14), dk, 0.04); [b.box((dx - 0.185, y, dz - 0.05), (0.02, 0.16, 0.07), ch, 0.004) for y in (-ys - 0.12, -0.14, 0.14)]; [b.box((dx - 0.198, y, dz - 0.05 + 0.02 * k), (0.006, 0.145, 0.006), dk, 0) for y in (-ys - 0.12, -0.14, 0.14) for k in (-1, 0, 1)]; b.box((dx - 0.17, -ys, dz - 0.2), (0.008, 0.34, 0.1), mat_, 0.002); b.box((dx - 0.177, -ys, dz - 0.165), (0.012, 0.08, 0.016), ch, 0.003)
-        b.box((dx - 0.19, 0, dz + 0.04), (0.03, 0.27, 0.18), dk, 0.012); con = K['rows'][0] + 0.3
-        if kind != 'pickup': b.box((K['rows'][0] + 0.08, 0, (fl + st) / 2), (0.75, 0.13, st - fl), dk, 0.03); b.box((K['rows'][0] - 0.12, 0, st + 0.04), (0.3, 0.13, 0.1), seat, 0.03); [b.lathe((con - 0.12 + 0.0 * k, 0, st - 0.002), [(0.042, 0), (0.042, 0.012), (0.034, 0.012), (0.034, -0.004)], ch, 16, caps=False) for k in (0,)]
-        b.bar((con + 0.1, 0, st - 0.08), (con + 0.04, 0, st + 0.13), 0.009, ch, 8); b.ball((con + 0.035, 0, st + 0.15), 0.028, dk, 12, 8); [b.box((cl[3] - 0.36, ys + e, fl + 0.12), (0.02, w_, 0.1), ch, 0.006, R=roty(-0.5)) for e, w_ in ((-0.1, 0.06), (0.04, 0.1))]
+        b.box((dx - 0.1, ys, dz + 0.06), (0.2, 0.42, 0.14), dk, 0.04); [b.box((dx - 0.185, y, dz - 0.05), (0.02, 0.16, 0.07), ch, 0.004) for y in (-ys - 0.12, -0.14, 0.14)]; [b.box((dx - 0.198, y, dz - 0.05 + 0.02 * k), (0.006, 0.145, 0.006), dk, 0) for y in (-ys - 0.12, -0.14, 0.14) for k in (-1, 0, 1)]; b.box((dx - 0.17, -max(ys, .55), dz - 0.2), (0.008, 0.34, 0.1), mat_, 0.002); b.box((dx - 0.177, -max(ys, .55), dz - 0.165), (0.012, 0.08, 0.016), ch, 0.003)
+        my = 0 if ys > .36 else ys - .46; b.box((dx - 0.19, my, dz + 0.04), (0.03, 0.27, 0.18), dk, 0.012); con = K['rows'][0] + 0.22
+        if kind != 'pickup' and ys > .36: b.box((K['rows'][0] - 0.06, 0, (fl + st) / 2), (0.46, 0.10, st - fl), dk, 0.03); b.box((K['rows'][0] - 0.12, 0, st + 0.04), (0.3, 0.10, 0.1), seat, 0.03); [b.lathe((con - 0.12 + 0.0 * k, 0, st - 0.002), [(0.042, 0), (0.042, 0.012), (0.034, 0.012), (0.034, -0.004)], ch, 16, caps=False) for k in (0,)]
+        gy = 0 if ys > .36 else -ys - .2; b.bar((dx - 0.12, gy, dz - 0.24), (dx - 0.26, gy, dz - 0.16), 0.009, ch, 8); b.ball((dx - 0.27, gy, dz - 0.155), 0.028, dk, 12, 8); [b.box((cl[3] - 0.18, ys + e, fl + 0.12), (0.02, w_, 0.1), ch, 0.006, R=roty(-0.5)) for e, w_ in ((-0.1, 0.06), (0.04, 0.1))]
+        b = b0
         b.box((cl[2] - 0.0, 0, roof - 0.17), (0.03, 0.22, 0.075), dk, 0.02); b.box((cl[2] - 0.017, 0, roof - 0.17), (0.004, 0.2, 0.058), plain('mirror', 0xdfe8ee, 0.04, metal=1.0), 0); [b.box((cl[2] - 0.12, s * ys, roof - 0.088), (0.2, 0.32, 0.018), liner, 0.006) for s in (-1, 1)]
-        steer_at = (dx - 0.3, ys, dz + 0.02)
-        for img, y, z_, w_, h_ in (('dash_cluster', ys, dz + 0.062, 0.34, 0.115), ('dash_map', 0, dz + 0.04, 0.235, 0.15)): _screen(root, img, (dx - (0.2015 if y else 0.2065), y, z_), w_, h_)
+        steer_at = (dx - 0.37, ys, dz + 0.02)
+        for img, y, z_, w_, h_ in (('dash_cluster', ys, dz + 0.062, 0.34, 0.115), ('dash_map', my, dz + 0.04, 0.235, 0.15)): _screen(root, img, (dx - (0.2015 if img == 'dash_cluster' else 0.2065), y, z_), w_, h_)
     if K['rows'] or kind == 'bus':                                                 # steering wheel on its column: turns with the front wheels
         w_ = Batch('v_steer'); w_.torus((0, 0, 0), 0.165 if kind != 'bus' else 0.23, 0.017, dk); w_.cyl((0, 0, -0.012), 0.055, 0.035, dk, 18); [w_.box((0.085 * math.cos(a), 0.085 * math.sin(a), -0.008), (0.17, 0.03, 0.012), dk, 0.004, rz=math.degrees(a)) for a in (0, math.pi, -math.pi / 2)]; w_.cyl((0, 0, 0.007), 0.022, 0.004, ch, 14)
-        e = bpy.data.objects.new('steer_base', None); put(e, 'vehicles'); e.parent = root; e.location = steer_at; e.empty_display_size = 0.1; e.rotation_euler = (0, math.radians(-62 if kind != 'bus' else -35), 0); o = w_.done(coll='vehicles'); o.name = 'steering'; o.parent = e; b.bar(steer_at, (steer_at[0] + 0.24, steer_at[1], steer_at[2] - 0.12), 0.022, dk, 8)
+        e = bpy.data.objects.new('steer_base', None); put(e, 'vehicles'); e.parent = root; e.location = steer_at; e.empty_display_size = 0.1; e.rotation_euler = (0, math.radians(-62 if kind != 'bus' else -35), 0); o = w_.done(coll='vehicles'); o.name = 'steering'; o.parent = e; b.bar(steer_at, (steer_at[0] + 0.30, steer_at[1], steer_at[2] - 0.15), 0.022, dk, 8)
     # bumpers, grille, plates, lamps
     for s, xe in ((-1, x0), (1, x1)): b.box((xe - s * 0.04, 0, gz + 0.2), (0.2, W + 0.03, 0.22), dk if kind in ('suv', 'pickup', 'van', 'bus') else pm, 0.07); b.box((xe + s * 0.06, 0, gz + 0.13), (0.06, W * 0.86, 0.07), dk, 0.02); b.box((xe + s * 0.075, 0, gz + (0.32 if s > 0 else 0.38)), (0.02, 0.36, 0.14), plain('v_plate', 0xf5f3e7, 0.5), 0.004); _plate(root, xe + s * 0.0858, s, gz + (0.32 if s > 0 else 0.38), seed)
     hl = glow('v_head', 0xfff3d6, 30, 0.6, body=(0.95, 0.97, 1)); tl = glow('v_tail', 0xff1d12, 9, 0.5, body=(0.5, 0.01, 0.01)); am = glow('v_amber', 0xff9a1f, 3, 0.15, body=(0.8, 0.3, 0.02))
@@ -192,6 +208,8 @@ def car(kind, color, loc, rz=0.0, seed=0, taxi=False, lights=True, label=None, d
     if seed % 3 == 0 and kind in ('sedan', 'suv', 'hatch'): b.bar((cl[1] + 0.15, 0.3, roof + 0.03), (cl[1] - 0.2, 0.3, roof + 0.55), 0.008, dk, 5)
     if kind == 'suv': [b.bar((cl[1] + 0.2, s * (tw - 0.12), roof + 0.11), (cl[2] - 0.2, s * (tw - 0.12), roof + 0.11), 0.022, ch, 8) for s in (-1, 1)]
     o = b.done(coll='vehicles'); o.parent = root
+    if kind != 'bus':
+        for q in (bs, bd): o = q.done(coll='vehicles'); o.parent = root
     # wheels + wipers as separate parts
     root['r'] = r; ws = wheel_src(r, 0.24 if kind != 'bus' else 0.3, seed)
     for ax in K['ax']:
@@ -253,20 +271,49 @@ def set_window(root, side, t):
             if o.name.startswith('window_' + side): d = o['down']; o.location = [k * o['travel'] * t for k in d]; o.hide_render = t > 0.98
 
 
-def driver_seat(root, kind, row=0, side=1):
-    """World (back x, y), yaw, seat height, depth and floor for figure_rig.sit_still in this vehicle."""
-    K = KINDS[kind]; x = K['rows'][row] - 0.215; y = side * K['y']; a = root.rotation_euler[2]; o = root.location; gz = 0.22
-    return dict(rest=None, back=(o.x + x * math.cos(a) - y * math.sin(a), o.y + x * math.sin(a) + y * math.cos(a)), rz=math.degrees(a) + 90, seat=o.z + K['seat'], depth=0.5, floor=o.z + gz + 0.107)
+def driver_seat(root, kind, row=0, side=1, who=None):
+    """World (back x, y), yaw, seat height, depth and floor for figure_rig.sit_still in this vehicle. who = key of the cast: wide bodies sit further in, so that the arm clears the door."""
+    K = KINDS[kind]; x = K['rows'][row] - 0.215; y = side * K['y']
+    y = side * root['ys'] if 'ys' in root else y; x = root['xs'] - 0.215 if 'xs' in root and row == 0 else x
+   
+    a = root.rotation_euler[2]; o = root.location; gz = 0.22; up_ = 0.0
+    if who:                                                                        # somebody too short to look over the dashboard sits on telephone books
+        import cast; d = cast.CAST[who]['dims']; up_ = max(0.0, K['belt'] + 0.20 - (K['seat'] + d[1] + d[4] * 0.6)); up_ = up_ if up_ > 0.04 else 0.0
+        if up_:
+            b = Batch('phonebooks'); n = max(1, round(up_ / 0.08)); h = up_ / n; col = [plain('book%d' % i, c, 0.6) for i, c in enumerate((0xf2c21a, 0x3a7bd5, 0xe4572e))]; pg = plain('pages', 0xf3ecdb, 0.9)
+            for i in range(n): b.push((x + 0.30, y, K['seat'] + h * i), (4, -5, 3)[i % 3]); b.bz(-0.17, 0.17, -0.19, 0.19, 0.004, h - 0.004, pg, 0.002); [b.bz(-0.175, 0.175, -0.195, 0.195, *z, col[i % 3], 0.002) for z in ((0, 0.005), (h - 0.005, h))]; b.bz(-0.178, -0.172, -0.195, 0.195, 0, h, col[i % 3], 0.002); b.pop()
+            q = b.done(coll='vehicles'); q.name = 'v_seats_books'; q.parent = root
+    return dict(rest=None, back=(o.x + x * math.cos(a) - y * math.sin(a), o.y + x * math.sin(a) + y * math.cos(a)), rz=math.degrees(a) + 90, seat=o.z + K['seat'] + up_, depth=0.5, floor=o.z + gz + 0.107)
 
 
-def hold_wheel(arm, root, shape=None, spread=58, hands_='lr'):
+def hold_wheel(arm, root, shape=None, spread=58, hands_='lr', pole=None):
     """Hands of a seated driver on the steering wheel at ten to two. Call after sit_still (left=None, right=None) and again on every frame the wheel turns, with the shapes returned before."""
     import hands
     o = next(c.children[0] for c in root.children if c.name.startswith('steer_base')); M = o.matrix_world; R = M.to_3x3(); r = 0.165 if o.dimensions.x < .4 else 0.23; out = {}
-    for sd in hands_:
-        q = math.radians(spread * (1 if sd == 'l' else -1)); c, s = math.cos(q), math.sin(q); k = 1 if sd == 'l' else -1; z = Vector((0, 0, 1)); t = Vector((s, -c, 0)) * k; inw = Vector((-c, -s, 0))
-        out[sd] = hands.seize(arm, sd, o, M @ Vector((r * c, r * s, 0)), R @ t, R @ (inw * .62 - z * .78), 'post', shape=(shape or {}).get(sd))
+    import figure_rig as rig
+    for lean in range(9):                                                          # short arms: the back leaves the seat until the hands arrive
+        for sd in hands_:
+            q = math.radians(spread * (1 if sd == 'l' else -1)); c, s = math.cos(q), math.sin(q); k = 1 if sd == 'l' else -1; z = Vector((0, 0, 1)); t = Vector((s, -c, 0)) * k; inw = Vector((-c, -s, 0))
+            out[sd] = hands.seize(arm, sd, o, M @ Vector((r * c, r * s, 0)), R @ t, R @ (inw * .62 - z * .78), 'post', pole=pole or (.12 * k, .25, -1), shape=(shape or {}).get(sd))
+        if shape or max(m for _, m in out.values()) < .0012: break
+        rig.turn(arm, 'spine_02', 3); rig.turn(arm, 'Head', -3); rig.up()
     return out
+
+
+def cabin_check(arm, root, slack=0.004):
+    """Parts of an actor that go through the car around them (doors shut or as they stand), as {(actor part, car part): mm across the overlap}. The seat may give way under the body."""
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get(); bad = {}
+
+    def tree(o): e = o.evaluated_get(dg); m = e.to_mesh(); M = o.matrix_world; V = [M @ q.co for q in m.vertices]; F = [tuple(p.vertices) for p in m.polygons]; e.to_mesh_clear(); return V, F, BVHTree.FromPolygons(V, F)
+    kids = [o for c in [root] + list(root.children_recursive) for o in [c] if o.type == 'MESH' and not o.hide_render and not o.name.startswith(('wheel', 'steering', 'v_seats'))]; C = [(o.name.split('.')[0], *tree(o)) for o in kids]
+    for o in arm.children:
+        if o.type != 'MESH' or o.hide_render or o.get('flap') or o.name.split('.')[0].endswith(('_hips', '_seat')): continue
+        V, F, t = tree(o)
+        for n, W, G, u in C:
+            H = t.overlap(u)
+            if H: P = np.array([V[i] for a, _ in H for i in F[a]]); Q = np.array([W[i] for _, b in H for i in G[b]]); w = np.minimum(P.max(0), Q.max(0)) - np.maximum(P.min(0), Q.min(0)); d = float(w.min()) * 1000; L = root.matrix_world.inverted() @ Vector((np.maximum(P.min(0), Q.min(0)) + np.minimum(P.max(0), Q.max(0))) / 2); bad[(o.name.split('.')[0].split('_', 1)[-1], n)] = (round(d), *(round(x, 2) for x in L)) if d > slack * 1000 else 0
+    return {k: v for k, v in bad.items() if v}
 
 
 def MATw(): return pbr('c_wood', 'wooden_planks', 0.8, tint=(1.05, 0.85, 0.65), dirt=0.15)

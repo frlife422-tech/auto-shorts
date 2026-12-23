@@ -60,14 +60,23 @@ def sit(arm, back, rz, seat, depth, floor=0.0, splay=7.0, swing=0.0, lean=0.0, h
         if n in P: P[n].rotation_quaternion = I.slerp(P[n].rotation_quaternion, lean); P[n].location = (0, 0, 0)
     up(); be, low = reach(arm, a, seat - 0.1, seat + high + 0.1); q = plan(arm, seat - floor, depth, be); q['base'] = seat - low + 0.002; off = be - 0.008; arm.location = (back[0] + math.sin(a) * off, back[1] - math.cos(a) * off, seat + q['base'] - L)
     up(); hz = L - q['base'] + q['w2']                            # thigh axis height in armature space
-    for sd, sg in (('l', 1), ('r', -1)):
-        h0 = Vector((sg * q['lx'], 0, L)); h = Vector((sg * q['lx'], -q['slide'], hz)); S = Matrix.Rotation(math.radians(sg * splay), 4, 'Z')
-        F = S @ Matrix.Rotation(math.radians(-90), 4, 'X'); P[f'thigh_{sd}'].matrix = Matrix.Translation(h) @ F @ Matrix.Translation(-h0) @ R[f'thigh_{sd}'].matrix_local; up()
-        kn = h + F.to_3x3() @ Vector((0, 0, -q['th'])); k0 = Vector((sg * q['lx'], 0, q['knee'])); fz = R[f'foot_{sd}'].head_local.z
-        C = S @ Matrix.Rotation(math.radians(swing if q['bent'] else -90), 4, 'X'); Z = Matrix.Diagonal((1, 1, (q['knee'] * q['k'] - fz) / (q['knee'] - fz), 1))
-        P[f'calf_{sd}'].matrix = Matrix.Translation(kn) @ C @ Z @ Matrix.Translation(-k0) @ R[f'calf_{sd}'].matrix_local; up()
-        an = kn + C.to_3x3() @ Vector((0, 0, -(q['knee'] * q['k'] - fz))); P[f'foot_{sd}'].matrix = Matrix.Translation(an) @ C @ Matrix.Translation(-Vector((sg * q['lx'], 0, fz))) @ R[f'foot_{sd}'].matrix_local; up()
-        if f'ball_{sd}' in P: P[f'ball_{sd}'].matrix_basis = Matrix()
+    def legs(sw):
+        for sd, sg in (('l', 1), ('r', -1)):
+            h0 = Vector((sg * q['lx'], 0, L)); h = Vector((sg * q['lx'], -q['slide'], hz)); S = Matrix.Rotation(math.radians(sg * splay), 4, 'Z')
+            F = S @ Matrix.Rotation(math.radians(-90), 4, 'X'); P[f'thigh_{sd}'].matrix = Matrix.Translation(h) @ F @ Matrix.Translation(-h0) @ R[f'thigh_{sd}'].matrix_local; up()
+            kn = h + F.to_3x3() @ Vector((0, 0, -q['th'])); k0 = Vector((sg * q['lx'], 0, q['knee'])); fz = R[f'foot_{sd}'].head_local.z
+            C = S @ Matrix.Rotation(math.radians(sw if q['bent'] else -90), 4, 'X'); Z = Matrix.Diagonal((1, 1, (q['knee'] * q['k'] - fz) / (q['knee'] - fz), 1))
+            P[f'calf_{sd}'].matrix = Matrix.Translation(kn) @ C @ Z @ Matrix.Translation(-k0) @ R[f'calf_{sd}'].matrix_local; up()
+            an = kn + C.to_3x3() @ Vector((0, 0, -(q['knee'] * q['k'] - fz))); P[f'foot_{sd}'].matrix = Matrix.Translation(an) @ (S @ Matrix.Rotation(math.radians(sw * .55), 4, 'X') if q['bent'] else C) @ Matrix.Translation(-Vector((sg * q['lx'], 0, fz))) @ R[f'foot_{sd}'].matrix_local; up()
+            if f'ball_{sd}' in P: P[f'ball_{sd}'].matrix_basis = Matrix()
+    legs(swing)
+    if q['bent'] and q['w2'] + seat - floor < q['knee'] - .004 and not swing:                 # a low seat (cars): the shins go forward until the heels stand on the floor
+        O = [o for o in arm.children if o.parent_type == 'BONE' and o.parent_bone.startswith(('foot', 'ball'))]; lo, hi = -86.0, 0.0
+        for _ in range(9):
+            m = (lo + hi) / 2; legs(m); z = min((o.matrix_world @ Vector(c)).z for o in O for c in o.bound_box)
+            if z < floor + .001: hi = m
+            else: lo = m
+        legs(lo); q['swing'] = lo
     arms(arm, left, right); return q
 
 
