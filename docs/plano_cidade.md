@@ -1,6 +1,6 @@
 # Plano: a cidade primeiro, os vídeos depois
 
-**Status: Etapa 1 aprovada em 2026-12-22. Etapa 2 aprovada em 2026-12-23. Etapa 2B construída (8 ruas e becos, volumes dos 5 lugares novos), elogiada pelo usuário em 2026-12-23 e já povoada. Etapa 3 em finalização: 15 fixos, 3 Personagens de Tela e 24 moradores prontos, sem clones; elenco de vozes 100 % fechado (EN e PT).**
+**Status: Etapa 1 aprovada em 2026-12-22. Etapa 2 aprovada em 2026-12-23. Etapa 2B construída (8 ruas e becos, volumes dos 5 lugares novos), elogiada pelo usuário em 2026-12-23 e já povoada. Etapa 3 entregue em 2026-12-23, aguardando aprovação (vídeo do elenco em movimento, fotos de grupo, expressões; ficam para o começo da Etapa 4: blocos de ombro, cotovelo e joelho de Bix e Brutus, personagens verdadeiros dentro dos interiores, acabamento dos veículos): 15 fixos, 3 Personagens de Tela e 24 moradores prontos, sem clones; elenco de vozes 100 % fechado (EN e PT).**
 
 ## 1. O que estava errado (medido no P001, P002 e P003)
 

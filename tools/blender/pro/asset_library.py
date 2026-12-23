@@ -7,6 +7,8 @@ one session crashed Blender): the Asset Browser shows every marked asset of ever
 
 What goes in, every item marked as an asset with a preview:
   * characters: Bix and Brutus (blocky rig, faces, clothes), one collection each;
+  * cast_fixed / cast_screen / cast_residents: the rest of the cast (cast.py), one collection each, tagged with
+    the group; the description gives height, tic and walk. Voices: docs/vozes_elenco.md;
   * sets: every set in sets.py in its own collection, 80 m apart along X so they can all be opened side by side,
     each with its SNAP points: empties named SNAP_<set>_<spot> at the set's staging spots (center, left, right,
     seats, counters... whatever the set function returns), shown as arrows. Snap an actor's origin to one
@@ -25,7 +27,7 @@ SETS = ['apartment', 'gym', 'street', 'pizzeria', 'supermarket', 'studio', 'car'
 if PART is None:   # driver: one process per part
     import subprocess
     os.makedirs(OUT, exist_ok=True)
-    for part in ['characters', 'props'] + SETS:
+    for part in ['characters', 'cast_fixed', 'cast_screen', 'cast_residents', 'props'] + SETS:
         r = subprocess.run([sys.executable, os.path.abspath(__file__), OUT, part], capture_output=True, text=True)
         print(part, 'OK' if r.returncode == 0 else f'FAILED ({r.returncode})', [l for l in r.stdout.splitlines() if l.startswith(('set ', 'wrote', 'skipped'))])
     sys.exit(0)
@@ -58,6 +60,11 @@ if PART == 'characters':
     for i, who in enumerate(('bix', 'brutus')):
         before = set(o.name for o in bpy.data.objects); blocky.build(who, x=i * 2.2)
         grab(f'CHAR_{who}', before, catalog=f'{who.title()} (blocky rig: UE bone names, faces -Y)')
+elif PART.startswith('cast_'):
+    import cast, dog
+    for i, k in enumerate({'cast_fixed': cast.FIXED, 'cast_screen': cast.SCREEN, 'cast_residents': cast.RESIDENTS}[PART]):
+        before = set(o.name for o in bpy.data.objects); dog.build() if k == 'dog' else cast.build(k); L = cast.CAST.get(k, {})
+        c = grab(f'CAST_{k}', before, (i % 8 * 2.6, i // 8 * 3.0, 0), catalog='stray dog' if k == 'dog' else f"{k}: {cast.height(k):.2f} m, tic {L.get('tic')}, walk {L.get('clip', 'Walk_Loop')}"); c.asset_data.tags.new(PART[5:])
 elif PART == 'props':
     for k, (fn, kw) in enumerate([(props.gift, {}), (props.wallet, {'name': 'wallet'}), (props.soda, {'name': 'soda'}),
                                   (props.plant, {'name': 'plant'}), (props.megaphone, {'name': 'megaphone'})]):
