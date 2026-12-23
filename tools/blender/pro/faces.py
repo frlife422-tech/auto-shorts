@@ -48,6 +48,8 @@ EXTRA = {
 }
 # mouths that only show while the character is not speaking (open shapes use the VIS tuple layout)
 MOUTH = {'scream': (1.0, 1.45, 1, 0, 1, 1), 'drop': (0.62, 1.5, 0, 0, 1, 1)}
+# The official set every character of the cast must be able to play (neutral + 11)
+CORE = ('happy', 'angry', 'sad', 'shocked', 'smug', 'tired', 'suspicious', 'panic', 'scheming', 'rage', 'shock_x')
 TREMBLE = {'rage': 0.006, 'panic': 0.004}   # decal jitter amplitude (fraction of the face) used by scene.py
 
 
@@ -59,13 +61,14 @@ def _eye(big, L, cx, cy, emo, blink, look, side, pupil=1.0):
     ang, lift, corner, esc, psc, xlid = EMO[emo]
     psc *= pupil; xlid = EXTRA.get(emo, {}).get('lid', {}).get(side, xlid)
     if 'brow' in EXTRA.get(emo, {}) and side in EXTRA[emo]['brow']: ang = EXTRA[emo]['brow'][side][0]
-    r = _p(L['eye_r']) * esc; ry = r * 1.08
+    r = _p(L['eye_r']) * esc; ry = r * 1.08 * L.get('eye_a', 1.0)
     box = (cx - r, cy - ry, cx + r, cy + ry)
     if blink >= 0.95:   # fully closed: one curved lid line with a lash flick, no eye outline (read as empty circles)
         D = ImageDraw.Draw(big); w = int(r * 0.13); tilt = -(ang * 0.004) * r * side
         D.arc((cx - r * 0.95, cy - ry * 0.55 + tilt, cx + r * 0.95, cy + ry * 0.45 + tilt), 15, 165, fill=INK, width=w)
         ex = cx + side * r * 0.9; ey = cy + tilt
         D.line([(ex, ey), (ex + side * r * 0.22, ey - r * 0.16)], fill=INK, width=int(w * 0.8))
+        _lashes(D, L, cx, cy + ry * 0.3, r, ry * 0.4, side, -1)
         return
     lay = Image.new('RGBA', big.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     d.ellipse(box, fill=(250, 248, 244, 255))
@@ -88,11 +91,22 @@ def _eye(big, L, cx, cy, emo, blink, look, side, pupil=1.0):
     big.paste(lay, (0, 0), mask)
     D = ImageDraw.Draw(big)
     D.ellipse(box, outline=INK, width=int(r * 0.075))
+    _lashes(D, L, cx, cy, r, ry, side, 1)
     if blink < 0.95:
         D.arc((cx - r * 0.85, cy + ry * 0.62, cx + r * 0.85, cy + ry * 1.12), 25, 155, fill=(*INK[:3], 120), width=int(r * 0.05))
 
 
+def _lashes(D, L, cx, cy, r, ry, side, up):
+    n = L.get('lash', 0)
+    if not n or not side: return
+    D.arc((cx - r * 1.02, cy - ry * 1.04, cx + r * 1.02, cy + ry * 1.04), 200 if up > 0 else 20, 340 if up > 0 else 160, fill=INK, width=int(r * 0.13))
+    for i in range(n):
+        a = math.radians(18 + 24 * i); x, y = cx + side * r * math.cos(a), cy - up * ry * math.sin(a); k = 0.34 - 0.05 * i
+        D.line([(x, y), (x + side * r * k * math.cos(a * 0.7), y - up * r * k * (0.35 + math.sin(a) * 0.7))], fill=INK, width=int(r * 0.095))
+
+
 def _brow(d, L, cx, emo, side, talk):
+    if not side: return                                       # a middle eye has no brow of its own
     ang, lift, *_ = EMO[emo]
     bs = EXTRA.get(emo, {}).get('brow', {})
     if side in bs: ang, lift = bs[side][0], lift + bs[side][1]
@@ -110,6 +124,9 @@ def _brow(d, L, cx, emo, side, talk):
         X = x * math.cos(a) - yy * math.sin(a); Y = x * math.sin(a) + yy * math.cos(a)
         poly.append((cx + X, y + Y))
     d.polygon(poly, fill=(*L['brow'], 255))
+    if L.get('bushy'):                                        # stray hairs along the top edge
+        for i in range(1, 12, 2):
+            x, yy = pts[i][0], pts[i][1]; X = x * math.cos(a) - yy * math.sin(a); Y = x * math.sin(a) + yy * math.cos(a); d.line([(cx + X, y + Y + h * 0.3), (cx + X + side * h * 0.5, y + Y - h * 0.65)], fill=(*L['brow'], 255), width=int(h * 0.36))
 
 
 def _mouth(img, L, emo, vis, who):
@@ -119,7 +136,7 @@ def _mouth(img, L, emo, vis, who):
     cx, cy = _p(0.5), _p(L['mouth_y'])
     w = _p(L['mouth_w']) * w0; h = _p(L['mouth_w']) * h0
     lift = _p(L['mouth_w']) * corner * 0.55
-    d = ImageDraw.Draw(img)
+    d = ImageDraw.Draw(img); lips = L.get('lips'); lw_ = 2.6 if lips else 1.0; ink = (*lips, 255) if lips else INK
     if over == 'grit':   # clenched teeth: wide flat box, teeth rows, tooth gaps, corners pulled down
         ww, hh = w * 1.1, _p(L['mouth_w']) * 0.36; y0 = cy - hh * 0.5 + _p(0.01)
         box = [(cx - ww, y0 + hh * 0.25), (cx - ww * 0.8, y0), (cx + ww * 0.8, y0), (cx + ww, y0 + hh * 0.25),
@@ -137,7 +154,8 @@ def _mouth(img, L, emo, vis, who):
             if over == 'side_smile': y = cy - _p(L['mouth_w']) * 0.32 * max(0, t) ** 2.2 + _p(0.004) * t
             else: y = cy + _p(L['mouth_w']) * 0.06 * t
             pts.append((cx + w * 0.8 * t + (w * 0.18 if over == 'side_smile' else w * 0.12), y))
-        d.line(pts, fill=INK, width=int(_p(0.014)), joint='curve')
+        if lips: d.line(pts, fill=ink, width=int(_p(0.03)), joint='curve')
+        d.line(pts, fill=INK, width=int(_p(0.014 if not lips else 0.008)), joint='curve')
         r = _p(0.0075)
         for x, y in (pts[0], pts[-1]): d.ellipse((x - r, y - r, x + r, y + r), fill=INK)
         if over == 'side_smile':   # dimple on the raised corner
@@ -148,7 +166,9 @@ def _mouth(img, L, emo, vis, who):
         for i in range(25):
             t = -1 + 2 * i / 24
             pts.append((cx + w * t, cy - lift * (t * t) + lift * 0.35))
-        d.line(pts, fill=INK, width=int(_p(0.016 if vis == 'M' else 0.013)), joint='curve')
+        if lips:                                              # full lips: a coloured band, thicker in the middle, under the mouth line
+            up = [(x, y - _p(0.022) * (1 - abs(2 * i / 24 - 1) ** 2)) for i, (x, y) in enumerate(pts)]; dn = [(x, y + _p(0.028) * (1 - abs(2 * i / 24 - 1) ** 2)) for i, (x, y) in enumerate(pts)]; d.polygon(up + dn[::-1], fill=ink)
+        d.line(pts, fill=INK, width=int(_p(0.016 if vis == 'M' else 0.013) * (0.6 if lips else 1)), joint='curve')
         r = _p(0.007)
         for x, y in (pts[0], pts[-1]): d.ellipse((x - r, y - r, x + r, y + r), fill=INK)
         return
@@ -164,13 +184,52 @@ def _mouth(img, L, emo, vis, who):
     inner = Image.new('RGBA', img.size, (0, 0, 0, 0)); di = ImageDraw.Draw(inner)
     di.polygon(poly, fill=(74, 20, 22, 255))
     ymin = min(p[1] for p in top); ymax = max(p[1] for p in bot)
-    if tt: di.rectangle((cx - w, ymin - 2, cx + w, ymin + max(_p(0.018), h * 0.2)), fill=(250, 250, 246, 255))
+    if L.get('fangs'):                                        # a row of pointed teeth above, two below
+        n = L['fangs']; s_ = 2 * w / n; fh = max(_p(0.03), h * 0.34)
+        for i in range(n): x = cx - w + s_ * i; di.polygon([(x + s_ * 0.1, ymin - 4), (x + s_ * 0.9, ymin - 4), (x + s_ * 0.5, ymin + fh)], fill=(250, 250, 240, 255))
+        for i in (1, n - 2): x = cx - w + s_ * i; di.polygon([(x + s_ * 0.2, ymax + 4), (x + s_ * 0.8, ymax + 4), (x + s_ * 0.5, ymax - fh * 0.8)], fill=(250, 250, 240, 255))
+        tt = tb = 0
+    if tt:
+        th_ = max(_p(0.018), h * 0.2); di.rectangle((cx - w, ymin - 2, cx + w, ymin + th_), fill=(250, 250, 246, 255))
+        if L.get('gold'): di.rectangle((cx + w * 0.2, ymin - 2, cx + w * 0.42, ymin + th_), fill=(232, 178, 58, 255))
+        if L.get('gap'): di.rectangle((cx - w * 0.05, ymin - 2, cx + w * 0.05, ymin + th_), fill=(74, 20, 22, 255))
+        if L.get('braces'): di.line([(cx - w, ymin + th_ * 0.5), (cx + w, ymin + th_ * 0.5)], fill=(150, 160, 175, 255), width=max(2, int(th_ * 0.28)))
     if tb: di.rectangle((cx - w, ymax - max(_p(0.014), h * 0.16), cx + w, ymax + 2), fill=(240, 240, 236, 255))
     if tongue:
         ty = ymax - h * (0.22 if tongue == 1 else 0.5)
         di.ellipse((cx - w * 0.55, ty - h * 0.25, cx + w * 0.55, ty + h * 0.4), fill=(214, 92, 98, 255))
     img.paste(inner, (0, 0), mask)
-    d.line(poly + [poly[0]], fill=INK, width=int(_p(0.011)), joint='curve')
+    if lips: d.line(poly + [poly[0]], fill=ink, width=int(_p(0.034)), joint='curve')
+    d.line(poly + [poly[0]], fill=INK, width=int(_p(0.011 if not lips else 0.007)), joint='curve')
+
+
+def _under(big, L):
+    """Skin features that lie under the eyes and the mouth: age lines, bags, freckles, stubble, blemishes, mask, tan."""
+    d = ImageDraw.Draw(big); sk = L['lid_col']; dark = tuple(int(c * 0.72) for c in sk); ey, ex, er = L['eye_y'], 0.5 - L['eye_x'], L['eye_r']
+    if L.get('mask'):                                         # cosmetic clay mask, holes left for the eyes and the mouth
+        m = Image.new('L', big.size, 0); dm = ImageDraw.Draw(m); dm.rounded_rectangle((_p(0.05), _p(0.09), _p(0.95), _p(0.96)), _p(0.2), fill=255)
+        for s_ in (-1, 1): x = 0.5 + s_ * ex; dm.ellipse((_p(x - er * 1.5), _p(ey - er * 1.55), _p(x + er * 1.5), _p(ey + er * 1.45)), fill=0)
+        dm.ellipse((_p(0.5 - L['mouth_w'] * 1.45), _p(L['mouth_y'] - 0.085), _p(0.5 + L['mouth_w'] * 1.45), _p(L['mouth_y'] + 0.095)), fill=0); big.paste(Image.new('RGBA', big.size, (*L['mask'], 255)), (0, 0), m)
+    if L.get('stubble'):                                      # soft beard shadow from the ears down, open around the mouth
+        m = Image.new('L', big.size, 0); dm = ImageDraw.Draw(m); dm.rectangle((0, _p(0.66), _p(1), _p(1)), fill=int(255 * L['stubble'])); dm.rectangle((0, _p(0.45), _p(0.09), _p(1)), fill=int(255 * L['stubble'])); dm.rectangle((_p(0.91), _p(0.45), _p(1), _p(1)), fill=int(255 * L['stubble']))
+        big.paste(Image.new('RGBA', big.size, (*L['brow'], 255)), (0, 0), m.filter(ImageFilter.GaussianBlur(_p(0.03)))); d = ImageDraw.Draw(big)
+    if L.get('age'):
+        a = int(210 * L['age']); w = int(_p(0.007)); c = (*dark, a)
+        for i, yy in enumerate((0.09, 0.135)): d.arc((_p(0.25 + 0.03 * i), _p(yy), _p(0.75 - 0.03 * i), _p(yy + 0.07)), 205, 335, fill=c, width=w)
+        for s_ in (-1, 1):
+            x = 0.5 + s_ * ex
+            for k in (-1, 0, 1): d.line([(_p(x + s_ * er * 1.12), _p(ey + k * 0.012)), (_p(x + s_ * er * 1.42), _p(ey + k * 0.032))], fill=c, width=w)
+            d.arc((_p(x - er * 0.95), _p(ey + er * 0.65), _p(x + er * 0.95), _p(ey + er * 1.55)), 25, 155, fill=c, width=w)
+            x = 0.5 + s_ * (L['mouth_w'] * 1.12); d.arc((_p(x - 0.07), _p(L['mouth_y'] - 0.13), _p(x + 0.07), _p(L['mouth_y'] + 0.06)), 285 if s_ > 0 else 165, 15 if s_ > 0 else 255, fill=c, width=w)
+    if L.get('bags'):
+        for s_ in (-1, 1): x = 0.5 + s_ * ex; d.arc((_p(x - er * 0.95), _p(ey + er * 0.3), _p(x + er * 0.95), _p(ey + er * 1.5)), 20, 160, fill=(*dark, 200), width=int(_p(0.013)))
+    if L.get('freckles'):
+        import random; rn = random.Random(L['freckles'])
+        for s_ in (-1, 1):
+            for _ in range(7): x, y, r = 0.5 + s_ * (0.17 + rn.random() * 0.2), 0.585 + rn.random() * 0.085, 0.006 + rn.random() * 0.004; d.ellipse((_p(x - r), _p(y - r), _p(x + r), _p(y + r)), fill=(*(int(c * 0.66) for c in sk), 235))
+    for x, y, r, c in L.get('spots', ()): d.ellipse((_p(x - r), _p(y - r), _p(x + r), _p(y + r)), fill=(*c, 255))
+    if L.get('shadow'):                                       # eye shadow above the eyes
+        for s_ in (-1, 1): x = 0.5 + s_ * ex; d.pieslice((_p(x - er * 1.22), _p(ey - er * 1.42), _p(x + er * 1.22), _p(ey + er * 1.1)), 185, 355, fill=(*L['shadow'], 255))
 
 
 def _overlays(big, emo):
@@ -205,12 +264,13 @@ def draw(who, emo='neutral', vis='rest', blink=0.0, look=(0.0, 0.0), talk=0.0, p
     if EXTRA.get(emo, {}).get('flush'):   # red rage flush on the skin, under eyes and brows
         fl = Image.new('RGBA', big.size, (0, 0, 0, 0)); ImageDraw.Draw(fl).ellipse((_p(0.05), _p(0.0), _p(0.95), _p(0.6)), fill=(220, 40, 30, 110))
         big.alpha_composite(fl.filter(ImageFilter.GaussianBlur(_p(0.06))))
-    d = ImageDraw.Draw(big)
-    for side in (-1, 1):
-        cx = _p(0.5 + side * (0.5 - L['eye_x'])); cy = _p(L['eye_y'])
+    _under(big, L); d = ImageDraw.Draw(big)
+    for side in L.get('eyes', (-1, 1)):                       # (-1, 1), or (-1, 1, 0) for a three-eyed creature
+        cx = _p(0.5 + side * (0.5 - L['eye_x'])); cy = _p(L['eye_y'] - (0.035 if side == 0 else 0))
         _eye(big, L, cx, cy, emo, blink, look, side, pupil)
         d = ImageDraw.Draw(big); _brow(d, L, cx, emo, side, talk)
-    if who == 'brutus':   # nose bridge shadow + chin cleft hint: a tougher face
+    if L.get('nose') == 'none': pass                          # the head carries a modelled nose
+    elif who == 'brutus':   # nose bridge shadow + chin cleft hint: a tougher face
         d.line([(_p(0.5), _p(0.56)), (_p(0.5), _p(0.62))], fill=(*INK[:3], 70), width=int(_p(0.01)))
     else:
         d.arc((_p(0.47), _p(0.55), _p(0.53), _p(0.62)), 200, 340, fill=(*INK[:3], 90), width=int(_p(0.008)))
