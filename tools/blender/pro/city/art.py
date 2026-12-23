@@ -9,7 +9,7 @@ INTER = os.path.join(ROOT, 'assets', 'fonts', 'InterDisplay-Black.otf')
 SS = 2
 
 
-def rgb(h): return ((h >> 16) & 255, (h >> 8) & 255, h & 255)
+def rgb(h): return tuple(int(x) for x in h) if isinstance(h, tuple) else ((h >> 16) & 255, (h >> 8) & 255, h & 255)
 
 
 def mixc(a, b, t): return tuple(int(x + (y - x) * t) for x, y in zip(a, b))

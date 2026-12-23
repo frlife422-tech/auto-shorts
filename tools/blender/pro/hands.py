@@ -141,6 +141,20 @@ def _fit(H, sg, i, tree, A, C, turns):
     a, c = best[1]; e, hit = _close(H, sg, i, T, c, c + (8 if i < 4 else -8), lambda q: (turns(a, q), (0, 1)), 2.0); return a, e
 
 
+def _thumb(H, sg, tree, a, sp, c):
+    """How far the pad of the thumb is from the object (tip counts most); far too much if it goes through."""
+    B = _boxes(H, sg, 4, [turnt(sg, a, sp), turnf(sg, c)])
+    if _hit(B[0], [tree]) or _hit(B[1], [tree]): return 9e9
+    d = []
+    for P in B:
+        g = 9.0
+        for q in QUADS:
+            for u in (0, .5, 1):
+                for w in (0, .5, 1): p = (P[q[0]] * (1 - u) + P[q[1]] * u) * (1 - w) + (P[q[3]] * (1 - u) + P[q[2]] * u) * w; r = tree.find_nearest(p); g = min(g, r[3] if r[3] is not None else 9)
+        d.append(g)
+    return d[1] + .15 * d[0]
+
+
 PINCH = (.42, -.43, -.40)                                                       # where thumb and index meet
 
 
@@ -159,20 +173,35 @@ def solve(H, sg, tree, kind='post', width=1.0):
                 if c > 0 or not hit: a = a2; break
         if _hit((B := _boxes(H, sg, i, [turnf(sg, a), turnf(sg, c)]))[0], T) or _hit(B[1], T): a, c = _fit(H, sg, i, tree, range(-10, 101, 5), range(-14, 111, 6), lambda u, v: [turnf(sg, u), turnf(sg, v)]) or (a, c)
         S.append((a, c))
-    if flat: S.append((4, 50, 4)); return S
+    if flat:
+        if any(_hit(B, T) for B in _boxes(H, sg, 4, [turnt(sg, 4, 50), turnf(sg, 4)])):              # what lies on the hand reaches the thumb: lay the thumb beside or under it
+            L = []
+            for sp in (50, 65, 80, 95, 110): q = _fit(H, sg, 4, tree, range(-10, 71, 8), range(-60, 31, 10), lambda u, w: [turnt(sg, u, sp), turnf(sg, w)]); q and L.append((_thumb(H, sg, tree, q[0], sp, q[1]), (q[0], sp, q[1])))
+            if L: S.append(min(L)[1]); return S
+        S.append((4, 50, 4)); return S
     if kind == 'pinch': q, _ = _close(H, sg, 4, T, 105, 45, lambda q: both(turnt(sg, q, -14), turnf(sg, -8))); S.append((q, -14, -8)); return S
-    best = None
-    for sp in ((0, 16, 32, 48) if kind != 'ball' else (20, 40, 60)):
-        a, h0 = _close(H, sg, 4, T, 118, 20, lambda q: ([turnt(sg, q, sp), turnf(sg, 0)], (0,)))
-        if a == 118 and h0: continue
-        c, h1 = _close(H, sg, 4, T, 45, -112, lambda q: ([turnt(sg, a, sp), turnf(sg, q)], (1,)))
-        if c == 45 and h1: continue
-        best = (a, sp, c); break
-    if best is None or any(_hit(B, T) for B in _boxes(H, sg, 4, [turnt(sg, *best[:2]), turnf(sg, best[2])])):
-        best = None
-        for sp in (0, 20, 40, 60, 80):
-            q = _fit(H, sg, 4, tree, range(-10, 141, 8), range(-112, 46, 8), lambda u, v: [turnt(sg, u, sp), turnf(sg, v)])
-            if q: best = (q[0], sp, q[1]); break
+    best = (9e9, None)                                                              # the thumb: of every splay the closed pose that lies nearest to the object
+    for sp in ((0, 16, 32, 48, 64) if kind != 'ball' else (20, 40, 60, 0)):
+        for a0, a1 in ((118, 20), (90, 20)):
+            a, h0 = _close(H, sg, 4, T, a0, a1, lambda q: ([turnt(sg, q, sp), turnf(sg, 0)], (0,)))
+            if a == a0 and h0: continue
+            c, h1 = _close(H, sg, 4, T, 45, -112, lambda q: ([turnt(sg, a, sp), turnf(sg, q)], (1,)))
+            if c == 45 and h1: continue
+            d = _thumb(H, sg, tree, a, sp, c)
+            if d < best[0]: best = (d, (a, sp, c))
+            break
+    if best[0] > .05 * H:                                                            # still in the air: look through all its poses
+        for sp in (-14, 0, 14, 28, 42, 56, 70, 85):
+            q = _fit(H, sg, 4, tree, range(-10, 141, 9), range(-112, 46, 9), lambda u, v: [turnt(sg, u, sp), turnf(sg, v)]); d = _thumb(H, sg, tree, q[0], sp, q[1]) if q else 9e9
+            if d < best[0]: best = (d, (q[0], sp, q[1]))
+    if best[1] and best[0] > .008 * H:                                               # last millimetres: walk downhill from the best pose
+        d, P = best; st = 8.0
+        while st > .8 and d > .006 * H:
+            L = [(_thumb(H, sg, tree, *Q), Q) for Q in [tuple(x + (st * k if i == j else 0) for j, x in enumerate(P)) for i in range(3) for k in (-1, 1)] if -20 <= Q[0] <= 135 and -20 <= Q[1] <= 90 and -112 <= Q[2] <= 45]; m = min(L)
+            if m[0] < d - 1e-5: d, P = m
+            else: st /= 2
+        best = (d, P)
+    best = best[1]
     S.append(best or (-6, 70, 0)); return S
 
 
