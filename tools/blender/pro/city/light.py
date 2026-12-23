@@ -39,8 +39,8 @@ def rain(cam, n=2600, seed=1):
     b.done(coll='fx').name = 'rain'
 
 
-def apply(mood, haze=1.0, az=None):
-    m = dict(MOODS[mood]); m['hz'] *= haze; sc = bpy.context.scene; switch('NIGHT', min(1.0, m['night'])); switch('WET', 1.0 if mood == 'rain' else 0.0); sky(m)
+def apply(mood, haze=1.0, az=None, glow=1.0):
+    m = dict(MOODS[mood]); m['hz'] *= haze; m['glow'] = glow; sc = bpy.context.scene; switch('NIGHT', min(1.0, m['night'])); switch('WET', 1.0 if mood == 'rain' else 0.0); sky(m)
     for o in bpy.data.objects:
         if o.type == 'LIGHT' and 'w' in o:
             on = (not o['night']) or m['night'] > 0; o.hide_render = not on; o.data.energy = o['w'] * (m['night'] if o['night'] else (0.5 + 0.5 * min(1.0, m['night'])))
@@ -64,7 +64,7 @@ def grade(m, mood):
     a = _math(g, 'MULTIPLY', _math(g, 'MULTIPLY', f, m['hz']), _math(g, 'LESS_THAN', z, 5000.0))
     mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(a, mx.inputs[0]); L.new(rl.outputs['Image'], mx.inputs[6]); mx.inputs[7].default_value = (*[x * (1.0 if mood == 'day' else 0.75) for x in lin(m['haze'])], 1); im = mx.outputs[2]
     gl = N.new('CompositorNodeGlare'); L.new(im, gl.inputs['Image'])
-    for k, v in (('Type', 'Bloom'), ('Quality', 'High'), ('Threshold', 1.6 if m['night'] else 3.0), ('Strength', 0.32 if m['night'] else 0.08), ('Size', 0.55), ('Saturation', 1.0)):
+    for k, v in (('Type', 'Bloom'), ('Quality', 'High'), ('Threshold', 1.6 if m['night'] else 3.0), ('Strength', 0.32 * m['glow'] if m['night'] else 0.08), ('Size', 0.55), ('Saturation', 1.0)):
         if k in gl.inputs:
             try: gl.inputs[k].default_value = v
             except Exception as e: print('glare', k, e)

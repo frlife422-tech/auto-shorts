@@ -132,6 +132,7 @@ Texturas PBR com relevo em chão, parede, madeira e metal. Vitrine tem espaço r
   - Conferir: `python3 -m city.rooms check arquivo.blend <lugar>`. Abre cada porta, gaveta e tampa em 6 posições e acusa toque; objeto flutuando ou atravessado; espaço para o ator em cada SNAP; altura de cada assento; ator dentro de móvel ou de outro ator; câmera tapada. Resultado: 0 falhas nos quatro.
   - Conferir superfícies: `python3 -m city.rooms planes arquivo.blend <lugar>`. Acusa duas faces no mesmo plano que uma câmera consegue ver (apareciam como faixas pretas na imagem). As que sobram na lista são emendas da mesma cor.
   - Conferir dentro da cidade: `python3 -m city.rooms town cidade.blend`. Acusa calçada cobrindo piso interno e peça da rua ou do prédio vizinho entrando num cômodo. Rodar sempre depois de `city.shots build`. As imagens finais saem da cidade completa, para a rua aparecer nas janelas.
+  - Noite calibrada: nas lojas, a noite fica cerca de 10 % mais escura que o dia, com a mesma cor e a rua noturna visível na vitrine (antes saía mais clara que o dia).
   - Peças que se movem: 59 (Tony's 9, academia 13, mercado 21, apartamento 16).
   - Pose sentada própria para o corpo de bloco (`sitting.py`): costas no encosto, joelho na borda, sola no chão.
 
