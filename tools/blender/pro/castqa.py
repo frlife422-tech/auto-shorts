@@ -38,7 +38,7 @@ def seat_check(key, clips, seat=0.45, depth=0.45):
     """Seated on a 45 cm chair: back touches the backrest, bottom touches the seat, soles never below the floor, cloth not through the seat."""
     a = cast.build(key); hand = tuple(x if isinstance(x, str) else x[0] for x in cast.CAST[key].get('acc', [])); rig.sit_still(a, clips, (0, 0), 0, seat, depth); W = lambda o: [o.matrix_world @ Vector(c) for c in o.bound_box]; name = lambda o: o.name.split('.')[0]; body = [o for o in a.children if o.type == 'MESH' and not o.get('held') and not o.get('flap') and o.parent_type == 'BONE']
     back = max(p.y for o in body if o.parent_bone in ('spine_02', 'pelvis') for v in o.data.vertices for p in (o.matrix_world @ v.co,) if p.z < seat + .55); low = min(p.z for o in body if o.parent_bone in ('spine_02', 'pelvis') for p in W(o)); thigh = min(p.z for o in body if o.parent_bone.startswith('thigh') for p in W(o)); sole = min(p.z for o in body if o.parent_bone.startswith(('foot', 'ball')) for p in W(o)); bad = []
-    if not (-.012 < min(low, thigh) - seat < .025 and abs(low - thigh) < .05): bad.append('seat')
+    if not (-.012 < min(low, thigh) - seat < .02 and abs(low - thigh) < .05): bad.append('seat')
     if sole < -.012: bad.append('floor')
     R_ = [bpy.data.objects[n] for n in a.get('rest', '').split(',') if n]; st = next((o for o in R_ if 'footrest' in o.name), None); cu = next((o for o in R_ if 'cushion' in o.name), None); e = cu.dimensions.y if cu else 0.0; back += e; h = max((st.matrix_world @ v.co).z for v in st.data.vertices) if st else 0.0
     if not -.025 < back < .016: bad.append('back')

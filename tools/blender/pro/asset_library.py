@@ -58,8 +58,9 @@ def snap(set_name, spots):
 
 if PART == 'characters':
     for i, who in enumerate(('bix', 'brutus')):
-        before = set(o.name for o in bpy.data.objects); blocky.build(who, x=i * 2.2)
-        grab(f'CHAR_{who}', before, catalog=f'{who.title()} (blocky rig: UE bone names, faces -Y)')
+        import cast
+        before = set(o.name for o in bpy.data.objects); cast.build(who)
+        grab(f'CHAR_{who}', before, (i * 2.4, 0, 0), catalog=f'{who.title()} (blocky rig: UE bone names, faces -Y)')
 elif PART.startswith('cast_'):
     import cast, dog
     for i, k in enumerate({'cast_fixed': cast.FIXED, 'cast_screen': cast.SCREEN, 'cast_residents': cast.RESIDENTS}[PART]):
