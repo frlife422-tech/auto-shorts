@@ -196,6 +196,7 @@ class Fig:
             for sg in (-1, 1): b.box((sg * (xi + w + t) / 2, y, z), (w + t - xi, t, math.hypot(h, f1 - f0) + 0.003), m, 0.003, R=kit.rotx(-ang))
             b.box((0, by + t * 0.45, z), (2 * w + 2 * t, t, h), m, 0.003)
             if sides and z < s.az - s.AW * 0.5 - 0.01: d0 = min(y, -s.TD / 2); [b.box((sg * (w + t * 0.4), (d0 + by) / 2, z), (t * 0.8, by - d0 + t, h), m, 0.003) for sg in (-1, 1)]
+            elif sides and nm == 'jacket': d0 = min(y, -s.TD / 2); [b.box((sg * (w + 0.0015), (d0 + by) / 2, z), (0.005, by - d0 + t, h), m, 0.0) for sg in (-1, 1)]          # thin under the sleeve: no shirt shows when the arm swings
         for sg in (-1, 1): b.box((sg * (inner + hw(c)) / 2, 0, s.top + t * 0.35), (hw(c) - inner + t, s.TD + 2 * t, t), m, 0.004)
         if lapel is not None:
             ml = cloth(lapel)
