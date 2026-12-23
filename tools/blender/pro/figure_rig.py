@@ -361,20 +361,147 @@ def posture(key):
     return {k: cast.CAST[key][k] for k in POSTURE if k in cast.CAST.get(key, {})}
 
 
-def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, speed=1.0, face_dir=None, emo=None, blink_seed=None):
-    """Bake the performance as plain keys. path(f) -> (x, y, yaw degrees) moves the actor (walk speed is the caller's business: see stride())."""
+def _blend(A, B, k):
+    """Mix two recorded poses [(bone, quaternion, location)]."""
+    out = []
+    for (n, q, l), (_, q2, l2) in zip(A, B): q2 = -q2 if q.dot(q2) < 0 else q2; out.append((n, q.slerp(q2, k), l.lerp(l2, k)))
+    return out
+
+
+def _snap(arm, soft=False): return [(p.name, p.rotation_quaternion.copy(), p.location.copy()) for p in arm.pose.bones if soft or not p.name.startswith('x_')]
+
+
+def _put(arm, S):
+    for n, q, l in S: p = arm.pose.bones[n]; p.rotation_quaternion = q; p.location = l
+
+
+def soles(arm): return [o for o in arm.children if o.parent_type == 'BONE' and o.parent_bone.startswith(('foot', 'ball'))]
+
+
+def corners(arm, O=None): return np.array([o.matrix_world @ Vector(c) for o in (O or soles(arm)) for c in o.bound_box])
+
+
+def footing(arm, clips, walk):
+    """Metres this body travels at each instant of the loop so that the point of the shoe that carries the weight does not move.
+    Returns (gone(phase in frames) -> metres since phase 0, any number of loops; loop length in frames; metres per loop)."""
+    act = blocky.play(arm, clips[walk]); sc = bpy.context.scene; a0, a1 = (int(x) for x in act.frame_range); O = soles(arm); keep = arm.matrix_world.copy(); arm.matrix_world = Matrix(); L = []
+    for f in range(a0, a1 + 1): sc.frame_set(f); up(); L.append(corners(arm, O))
+    arm.matrix_world = keep; C = [0.0]
+    for p, q in zip(L, L[1:]): z = np.maximum(p[:, 2] - p[:, 2].min(), q[:, 2] - q[:, 2].min()); w = np.exp(-(z - z.min()) / .002); C.append(C[-1] + max(0.0, float((w * (q[:, 1] - p[:, 1])).sum() / w.sum())))
+    n = a1 - a0; C = np.array(C)
+    return (lambda ph: math.floor(ph / n) * C[-1] + float(np.interp(ph % n, np.arange(n + 1), C))), n, float(C[-1])
+
+
+def lift(arm, sd, v):
+    """Move one foot by the vector v (actor axes, metres) by bending the leg; the shoe keeps its angle."""
+    P = arm.pose.bones; T, C, F = P[f'thigh_{sd}'], P[f'calf_{sd}'], P[f'foot_{sd}']; H, K, A = (p.matrix.translation.copy() for p in (T, C, F)); R = F.matrix.to_3x3(); G = A + Vector(v); a, b = (K - H).length, (A - K).length; D = G - H; d = min(D.length, (a + b) * .9999); u = D.normalized()
+    bend = K - H - u * (K - H).dot(u); bend = bend.normalized() if bend.length > .004 else (Vector((0, -1, 0)) - u * Vector((0, -1, 0)).dot(u)).normalized(); x = (a * a - b * b + d * d) / (2 * d); K2 = H + u * x + bend * math.sqrt(max(0.0, a * a - x * x))
+    T.matrix = Matrix.Translation(H) @ ((K - H).rotation_difference(K2 - H).to_matrix() @ T.matrix.to_3x3()).to_4x4(); up(); A1 = F.matrix.translation.copy(); K1 = C.matrix.translation.copy(); C.matrix = Matrix.Translation(K1) @ ((A1 - K1).rotation_difference(G - K1).to_matrix() @ C.matrix.to_3x3()).to_4x4(); up(); F.matrix = Matrix.Translation(F.matrix.translation) @ R.to_4x4(); up()
+
+
+def plant(arm, K, yaw, still=None, end=None, start=None, gap=.014, soft=3.0):
+    """Lock the feet: K = pose per frame, yaw = degrees per frame. The body is carried by the shoe that bears the weight (its contact point does not move, in curves too)
+    and the travelling shoe is lifted clear of the floor. still = frame index from which the root rests. Anchored at end (x, y) of the last frame or start of the first.
+    Returns (poses, [(x, y)])."""
+    keep = arm.matrix_world.copy(); arm.matrix_world = Matrix(); S = {sd: [o for o in soles(arm) if o.parent_bone.endswith('_' + sd)] for sd in 'lr'}; N = len(K); still = N if still is None else still; C = []
+    for p in K: _put(arm, p); up(); C.append({sd: corners(arm, S[sd]) for sd in 'lr'})
+    rot = [np.array(((math.cos(math.radians(a)), -math.sin(math.radians(a))), (math.sin(math.radians(a)), math.cos(math.radians(a))))) for a in yaw]; OPT = [None]; stand = [None]; last = None
+    for f in range(1, N):
+        opt = {}
+        for sd in 'lr':
+            p, q = C[f - 1][sd], C[f][sd]; z = np.maximum(p[:, 2], q[:, 2]); w = np.exp(-(z - z.min()) / .002); w /= w.sum(); opt[sd] = ((rot[f - 1] @ (w @ p[:, :2])) - (rot[f] @ (w @ q[:, :2])), z.min(), w @ (q[:, 1] - p[:, 1]))          # root step that keeps this shoe where it is, its height, its way back
+        cand = [sd for sd in 'lr' if opt[sd][2] > -.003] or ['l', 'r']; sd = min(cand, key=lambda q: opt[q][1] - (.004 if q == last else 0)); last = sd; stand.append(sd); OPT.append(opt)
+    for _ in range(3):                                                             # nobody shifts weight for one or two frames
+        i = 1
+        while i < N:
+            j = i
+            while j < N and stand[j] == stand[i]: j += 1
+            if j - i < 4 and i > 1 and j < N: stand[i:j] = [stand[i - 1]] * (j - i)
+            i = j
+    step = [np.zeros(2)] + [OPT[f][stand[f]][0] if f < still else np.zeros(2) for f in range(1, N)]
+    X = np.cumsum(np.array(step), 0); X = X - X[-1] + np.array(end) if end is not None else X + np.array(start); need = {sd: np.zeros(N) for sd in 'lr'}
+    for f in range(1, N):
+        for sd in 'lr':
+            if sd == stand[f] or f >= still: continue
+            p, q = C[f - 1][sd], C[f][sd]; z = np.maximum(p[:, 2], q[:, 2]); on = z < z.min() + .010; v = np.hypot(*((X[f] + q[on, :2] @ rot[f].T) - (X[f - 1] + p[on, :2] @ rot[f - 1].T)).T).max(); g = min(C[g_][stand[f]][:, 2].min() for g_ in (f - 1, f)); n = max(0.0, g + gap * min(1.0, v / .03) - min(p[:, 2].min(), q[:, 2].min())) if v > .004 else 0.0
+            for g_ in (f - 1, f): need[sd][g_] = max(need[sd][g_], n)
+    m = 12; g = np.exp(-.5 * (np.arange(-m, m + 1) / soft) ** 2); g /= g.sum(); pad = np.vstack([X[0] + (X[0] - X[m]) / m * np.arange(m, 0, -1)[:, None], X, X[-1] + ((X[-1] - X[-1 - m]) / m * np.arange(1, m + 1)[:, None] if still >= N else np.zeros((m, 2)))])
+    H = np.stack([np.convolve(pad[:, i], g, 'valid') for i in (0, 1)], 1); H = H + (np.array(end) - H[-1] if end is not None else 0); out = []                                      # the hips travel smoothly; the legs reach for the locked shoes
+    for f, p in enumerate(K):
+        d = rot[f].T @ (X[f] - H[f])
+        if max(need['l'][f], need['r'][f]) < .0005 and np.hypot(*d) < .0003: out.append(p); continue
+        _put(arm, p); up(); [lift(arm, sd, (float(d[0]), float(d[1]), float(need[sd][f]))) for sd in 'lr']; out.append(_snap(arm))
+    X = H
+    arm.matrix_world = keep; return out, [tuple(x) for x in X]
+
+
+def cadence(n, m, speed): return min(1.8, max(.9, speed * n / m))               # playback rate that gives this many metres per frame
+
+
+def stroll(arm, clips, f0, f1, at, speed=.045, walk='Walk_Loop', phase=0):
+    """plan= for perform: a steady walk. at(metres since f0) -> (x, y, yaw)."""
+    go, n, m = footing(arm, clips, walk); r = cadence(n, m, speed); act = arm.animation_data.action; a0 = act.frame_range[0]; sc = bpy.context.scene; K = []
+    for f in range(f0, f1 + 1): q = a0 + (phase + (f - f0) * r) % n; sc.frame_set(int(q), subframe=q % 1); K.append(_snap(arm))
+    A = [at(go(phase + (f - f0) * r) - go(phase)) for f in range(f0, f1 + 1)]; K, X = plant(arm, K, [a[2] for a in A], start=A[0][:2]); vx = (X[0][0] - X[2][0], X[0][1] - X[2][1])
+    return dict(keep=K, path=lambda f: (*X[f - f0], A[f - f0][2]) if f >= f0 else (X[0][0] + vx[0] / 2 * (f0 - f), X[0][1] + vx[1] / 2 * (f0 - f), A[0][2]), lean=lambda f: 0.0, cue=10 ** 6, speed=r * m / n)
+
+
+def entrance(arm, clips, f0, f1, start, mark, yaw, arrive, walk='Walk_Loop', idle='Idle_Loop', speed=.05, brake=16):
+    """Walk in on a curve, brake (over `brake` frames) and settle on the mark facing yaw. The feet drive the body (footing), so the planted shoe stays put.
+    Returns dict(keep=[pose per frame], path=f -> (x, y, yaw), lean=f -> degrees) for perform(plan=)."""
+    go, n, m = footing(arm, clips, walk); rate = cadence(n, m, speed); d3 = Vector((math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)))); p0, p3 = Vector(start), Vector(mark); L = (p3 - p0).length * .45; p2 = p3 - d3 * L; p1 = p0.lerp(p2, .5)
+    bz = lambda t: p0 * (1 - t) ** 3 + p1 * 3 * t * (1 - t) ** 2 + p2 * 3 * t * t * (1 - t) + p3 * t ** 3; pts = [bz(i / 200) for i in range(201)]; acc = [0.0]
+    for a, c in zip(pts, pts[1:]): acc.append(acc[-1] + (c - a).length)
+    S = acc[-1]; sc = bpy.context.scene; feet = lambda: [arm.pose.bones[f'foot_{s}'].matrix.translation.copy() for s in 'lr']; F = range(f0, f1 + 1); act = blocky.play(arm, clips[idle]); ni = act.frame_range[1] - act.frame_range[0]; I = []
+    for f in F: q = act.frame_range[0] + (f - f0) % ni; sc.frame_set(int(q), subframe=q % 1); I.append(_snap(arm))
+    sc.frame_set(int(act.frame_range[0])); fi = feet(); act = blocky.play(arm, clips[walk]); a0 = act.frame_range[0]; best = (9e9, 0)
+    for i in range(int(n)): sc.frame_set(int(a0) + i); best = min(best, (sum((a - c).length for a, c in zip(feet(), fi)), i))                # stop on the step that is closest to standing
+
+    def left(f): r = arrive - f; return 0.0 if r <= 0 else rate * (r * r / (2 * brake) if r < brake else r - brake / 2)                       # loop frames still to go
+
+    def dist(f): return S - (go(best[1]) - go(best[1] - left(f)))
+
+    def path(f):
+        s = dist(f)
+        if s <= 0: d = (pts[1] - pts[0]).normalized(); p = pts[0] + d * s
+        else: i = min(199, int(np.searchsorted(acc, s) - 1)) if s < S else 199; i = max(0, i); k = (s - acc[i]) / max(1e-9, acc[i + 1] - acc[i]); p = pts[i].lerp(pts[i + 1], min(1, k)); d = (bz(min(1, (i + k + 1) / 200)) - bz(max(0, (i + k - 1) / 200))).normalized()
+        return p.x, p.y, math.degrees(math.atan2(d.x, -d.y))
+    K = []
+    for f, idl in zip(F, I):
+        q = a0 + (best[1] - left(f)) % n; w = W(f, arrive - 4, arrive + 5)
+        if w < 1: sc.frame_set(int(q), subframe=q % 1); K.append(_blend(_snap(arm), idl, w) if w else _snap(arm))
+        else: K.append(idl)
+    Y = [path(f)[2] for f in F]; K, X = plant(arm, K, Y, still=arrive + 6 - f0, end=mark); vx = (X[0][0] - X[2][0], X[0][1] - X[2][1]); route = lambda f: (*X[f - f0], Y[f - f0]) if f >= f0 else (X[0][0] + vx[0] / 2 * (f0 - f), X[0][1] + vx[1] / 2 * (f0 - f), Y[0])
+    return dict(keep=K, path=route, speed=rate * m / n, lean=lambda f: 5 * W(f, arrive - 8, arrive) * (1 - W(f, arrive, arrive + 7)) - 3 * W(f, arrive + 1, arrive + 6) * (1 - W(f, arrive + 6, arrive + 14)))
+
+
+def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, speed=1.0, face_dir=None, emo=None, blink_seed=None, plan=None):
+    """Bake the performance as plain keys. path(f) -> (x, y, yaw degrees) moves the actor (walk speed is the caller's business: see stride()).
+    plan = entrance() plus cue (frame on which the tic starts; the face changes 5 frames, 0.2 s, earlier), gaze=(first frame, yaw, pitch) towards a partner, react=emotion on seeing them."""
     import cast, random
     sc = bpy.context.scene; key = arm.get('key', arm.name); look = cast.CAST.get(key, {}); b = prepare(arm); post = posture(key); act = blocky.play(arm, clips[base]); n = act.frame_range[1] - act.frame_range[0]; B = [p for p in arm.pose.bones if not p.name.startswith('x_')]; keep = []; f_ = TICS.get(tic)
     for f in range(f0, f1 + 1): q = act.frame_range[0] + ((f - f0) * speed + phase) % n; sc.frame_set(int(q), subframe=q % 1); keep.append([(p.name, p.rotation_quaternion.copy(), p.location.copy()) for p in B])
-    arm.animation_data_clear(); sway = Sway(arm); rec = {p.name: [] for p in arm.pose.bones}; loc = {n: [] for n in ('pelvis', 'upperarm_l', 'upperarm_r')}; root = []; objs = {}; st = {}; r = random.Random(blink_seed if blink_seed is not None else key); nb = r.uniform(.6, 2.0); first = None; still0 = keep[0]
+    if plan: keep, path = plan['keep'], plan['path']
+    cue = plan.get('cue', f0) if plan else f0; gz = (plan or {}).get('gaze')
+    arm.animation_data_clear(); sway = Sway(arm); rec = {p.name: [] for p in arm.pose.bones}; loc = {n: [] for n in ('pelvis', 'upperarm_l', 'upperarm_r')}; root = []; objs = {}; st = {}; r = random.Random(blink_seed if blink_seed is not None else key); nb = r.uniform(.6, 2.0); first = None; still0 = keep[-1] if plan else keep[0]
+    O_ = soles(arm)
     seq = list(range(f0 - 14, f1 + 1))                                           # a short run-in so the cloth starts settled
     for f in seq:
-        i = max(0, f - f0); t = (f - f0) / FPS; spec = f_(b, t % 1e6 if t >= 0 else 0.0) if f_ else None; pose = still0 if spec and spec.get('still') else keep[i]
-        for nm, q, l in pose: p = arm.pose.bones[nm]; p.rotation_quaternion = q; p.location = l
+        i = max(0, f - f0); t = (f - cue) / FPS; k = W(f, cue - 2, cue + 7) if plan else 1.0; spec = f_(b, max(0.0, t)) if f_ and k > 0 else None; pose = keep[i]
+        if spec and spec.get('still'): pose = _blend(pose, still0, k) if k < 1 else still0
+        _put(arm, pose)
         if path: x, y, yaw = path(f); arm.location = (x, y, arm.location.z); arm.rotation_euler = (0, 0, math.radians(yaw))
         up(); bob = (spec or {}).get('bob', 0.0)
         if look.get('gap', 0) >= .02 or look.get('belly'): wide(arm, 5)
-        overlay(arm, b, spec, post, t); up(); sway.step(); up(); L = level(arm)
+        if plan:
+            ln = plan['lean'](f); g = (W(f, gz[0], gz[0] + 7) * (1 - W(f, cue - 3, cue + 6))) if gz else 0
+            if abs(ln) > .01: turn(arm, 'spine_02', ln)
+            if g: turn(arm, 'spine_02', 0, gz[1] * .22 * g); turn(arm, 'Head', gz[2] * g, gz[1] * .78 * g)
+        if 0 < k < 1: Q = _snap(arm); overlay(arm, b, None, post, t); up(); A_ = _snap(arm); _put(arm, Q); up(); overlay(arm, b, spec, post, t); up(); _put(arm, _blend(A_, _snap(arm), k))
+        else: overlay(arm, b, spec, post, t)
+        up()
+        if plan: arm.location.z = 0.0; up(); low = min((o.matrix_world @ Vector(c)).z for o in O_ for c in o.bound_box); arm.location.z = -low; bob *= k; up()
+        sway.step(); up(); L = level(arm)
         if f < f0: continue
         for p in arm.pose.bones: rec[p.name].append(p.rotation_quaternion.copy()); 
         for nm in loc: loc[nm].append(arm.pose.bones[nm].location.copy())
@@ -383,8 +510,11 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
         for o in arm.children:
             if o.get('gum'): k = max(.001, (spec or {}).get('gum', 0.0)); o.scale = (k,) * 3; o.keyframe_insert('scale', frame=f)
         for o in L: objs.setdefault(o.name, []).append((f, o.matrix_basis.copy()))
+        if plan: t = (f - f0) / FPS; spec = f_(b, max(0.0, (f - cue) / FPS)) if f_ and f >= cue - 5 else None                          # the face leads the body
+        if gz and f == gz[0]: nb = t                                             # a blink opens every turn of the head
         if t >= nb + .17: nb = t + r.uniform(1.6, 3.6)
-        s = dict(emo=(spec or {}).get('emo') or emo or look.get('emo', 'neutral'), blink=max((spec or {}).get('blink', 0.0), (0.5, 1.0, 1.0, .5)[int((t - nb) * FPS)] if nb <= t < nb + 4 / FPS else 0.0))
+        s = dict(emo=(spec or {}).get('emo') or (plan.get('react') if plan and gz and f >= gz[0] + 3 else None) or emo or look.get('emo', 'neutral'), blink=max((spec or {}).get('blink', 0.0), (0.5, 1.0, 1.0, .5)[int((t - nb) * FPS)] if nb <= t < nb + 4 / FPS else 0.0))
+        if gz and gz[0] - 3 <= f < cue - 5: s['look'] = (max(-1, min(1, gz[1] / 28)), 0.0)
         if (spec or {}).get('pupil'): s['pupil'] = spec['pupil']
         if (spec or {}).get('talk'): s['vis'] = ('A', 'E', 'O', 'M', 'I', 'U', 'A', 'L')[int(t * 7.3 + r.random() * .4) % 8]; s['talk'] = .5
         elif (spec or {}).get('vis'): s['vis'] = spec['vis']
@@ -398,7 +528,7 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
     for nm, LL in loc.items():
         for i, l in enumerate(LL): p = arm.pose.bones[nm]; p.location = l; p.keyframe_insert('location', frame=f0 + i)
     z0 = arm.location.z
-    for i, (l, z, bob) in enumerate(root): arm.location = (l.x, l.y, z0 + bob); arm.keyframe_insert('location', frame=f0 + i); arm.rotation_euler.z = z; arm.keyframe_insert('rotation_euler', index=2, frame=f0 + i)
+    for i, (l, z, bob) in enumerate(root): arm.location = (l.x, l.y, (l.z if plan else z0) + bob); arm.keyframe_insert('location', frame=f0 + i); arm.rotation_euler.z = z; arm.keyframe_insert('rotation_euler', index=2, frame=f0 + i)
     for nm, L in objs.items():
         o = bpy.data.objects[nm]; o.rotation_mode = 'QUATERNION'; prev = None
         for f, M in L:

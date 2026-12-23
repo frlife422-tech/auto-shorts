@@ -6,7 +6,8 @@ import sys, os, math, time, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 FPS = 24; TRIO = [('tony', 'vo', 'sindico'), ('policial', 'entregador', 'gerente'), ('rival', 'vizinha', 'barbeiro'), ('pipoqueiro', 'feirante', 'confeiteiro'), ('diretor', 'seguranca', 'dog'), ('max', 'glorp', 'oops')]
 NAME = dict(tony='TONY', vo='VÓ', sindico='SÍNDICO', policial='POLICIAL', entregador='ENTREGADOR', gerente='GERENTE', rival='RIVAL', vizinha='VIZINHA', barbeiro='BARBEIRO', pipoqueiro='PIPOQUEIRO', feirante='FEIRANTE', confeiteiro='CONFEITEIRO', diretor='DIRETOR', seguranca='SEGURANÇA', dog='CACHORRO', max='MAX KNUCKLE', glorp='GLORP', oops='PROF. OOPS')
-LEN = [86] * 6 + [130]; TINT = [(.98, .62, .42), (.45, .66, .95), (.62, .82, .45), (.98, .78, .35), (.70, .55, .92), (.35, .72, .72), (.62, .74, .88)]
+REACT = dict(tony='happy', vo='happy', sindico='suspicious', policial='suspicious', entregador='panic', gerente='happy', rival='smug', vizinha='shocked', barbeiro='happy', pipoqueiro='tired', feirante='happy', confeiteiro='suspicious', diretor='happy', seguranca='suspicious', max='suspicious', glorp='happy', oops='shocked')
+LEN = [150] * 6 + [130]; TINT = [(.98, .62, .42), (.45, .66, .95), (.62, .82, .45), (.98, .78, .35), (.70, .55, .92), (.35, .72, .72), (.62, .74, .88)]
 
 
 def cove(deg, y0):
@@ -23,18 +24,18 @@ def shot(k, out, a, z, step, H, spp):
     c = TINT[k]; cs.studio(5.5 if k < 6 else 10, tuple(.35 + .5 * x for x in c)); bpy.data.materials['floor'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*[x * .55 for x in c], 1); cove(*((0, 5.5) if k < 6 else (40, 12.0)))
     if k < 6:
         for i, key in enumerate(TRIO[k]):
-            x = ((-1.85, .12, 1.72) if k in (2, 4, 5) else (-1.45, 0, 1.45))[i]; y = (.25, -.1, .25)[i]
+            x = ((-2.25, .05, 1.85) if k == 5 else (-1.95, .1, 1.85) if k in (2, 4) else (-1.7, 0, 1.7))[i]; y = (.25, -.1, .25)[i]
             if key == 'dog':
-                d = dog.build('dog'); d['root'].location.x = x - .1; d['root'].location.y = y - .1; d['root'].rotation_euler.z = math.radians(-40); m = n // 2; dog.act(d, 'sit', 0, m); dog.act(d, 'scratch', m + 1, n); continue
-            p = cast.build(key); p.location = (x, y, p.location.z); p.rotation_euler.z = math.radians((8, 0, -8)[i]); rig.perform(p, clips, 0, n, 'Idle_Loop', cast.CAST[key].get('tic'), None, phase=11 * i, face_dir=fd)
-        back = .8 if k in (2, 4, 5) else 0; cam = cs.cam((0, -9.8 - back, 1.5), (0, 0, 1.16), 60); cam.keyframe_insert('location', frame=0); cam.location.y = -8.9 - back; cam.keyframe_insert('location', frame=n)
+                d = dog.build('dog'); m = 52; dog.act(d, 'trot', 0, m, lambda f: (x - .1 + .0375 * (m - f) * math.sin(math.radians(40)), y - .1 + .0375 * (m - f) * math.cos(math.radians(40)), -40)); dog.act(d, 'sit', m + 5, 88); dog.act(d, 'scratch', 92, n); continue          # trots in, sits, scratches
+            p = cast.build(key); cl = cast.CAST[key].get('clip', 'Walk_Loop'); cl = cl if 'Walk' in cl else 'Walk_Loop'; fa = (58, 68, 62)[i]; pl = rig.entrance(p, clips, 0, n, (x + (-3.4, .15, 3.4)[i], y + (1.5, 4.0, 1.7)[i]), (x, y), (12, 0, -12)[i], fa, cl); pl.update(cue=fa + (16, 22, 12)[i], gaze=(fa - 12, (32, -30, -32)[i], 0), react=REACT[key]); rig.perform(p, clips, 0, n, 'Idle_Loop', cast.CAST[key].get('tic'), face_dir=fd, plan=pl)
+        back = 1.3 if k == 5 else .9 if k in (2, 4) else .3; cam = cs.cam((0, -9.8 - back, 1.5), (0, 0, 1.16), 60); cam.keyframe_insert('location', frame=0); cam.location.y = -8.7 - back * 1.3; cam.keyframe_insert('location', frame=n)
     else:
         R = cast.RESIDENTS; R = list(R.keys()) if isinstance(R, dict) else list(R); lane = [(-1.7, 1), (0.4, 1), (2.5, 1)]
         for li, (y, sg) in enumerate(lane):
             L = []
-            for key in R[li::3]: p = cast.build(key); cl = cast.CAST[key].get('clip', 'Walk_Loop'); cl = cl if 'Walk' in cl else 'Walk_Loop'; v = rig.stride(p, clips, cl); sp = min(1.8, max(1.0, .025 / v)); L.append((v * sp, sp, key, p, cl))
-            for j, (v, sp, key, p, cl) in enumerate(sorted(L, key=lambda q: -q[0])):          # the quickest walks in front, so nobody walks into the next one
-                x0 = -sg * (j * 1.75 - 3.0); rig.perform(p, clips, 0, n, cl, None, lambda f, x0=x0, y=y, sg=sg, v=v: (x0 + sg * v * f, y, 90 * sg), phase=5 * j + li, speed=sp, face_dir=fd); print(key, round(v * FPS, 2), 'm/s', flush=True)
+            for m, key in enumerate(R[li::3]): p = cast.build(key); cl = cast.CAST[key].get('clip', 'Walk_Loop'); cl = cl if 'Walk' in cl else 'Walk_Loop'; pl = rig.stroll(p, clips, 0, n, lambda s, y=y, sg=sg: (sg * s, y, 90 * sg), .034, cl, 7 * m + li); L.append((abs(pl['path'](n)[0]) / n, key, p, cl, pl))
+            for j, (v, key, p, cl, pl) in enumerate(sorted(L, key=lambda q: -q[0])):          # the quickest walks in front, so nobody walks into the next one
+                x0 = -sg * (j * 1.75 - 3.0); w = pl['path']; pl['path'] = lambda f, w=w, x0=x0: (w(f)[0] + x0, *w(f)[1:]); rig.perform(p, clips, 0, n, cl, None, face_dir=fd, plan=pl); print(key, round(v * FPS, 2), 'm/s', flush=True)
         cs.cam((7.4, -8.6, 2.5), (.2, .3, 1.02), 60)
     if spp == 0: return touch(k, a, z, step)
     cs.setup(H, 16 / 9, spp); sc.render.use_persistent_data = True; sc.render.image_settings.file_format = 'PNG'; print('built', round(time.time() - t0, 1), flush=True)
@@ -64,11 +65,23 @@ def touch(k, a, z, step):
                 for o, e, lo, hi in G[p]:
                     for o2, e2, lo2, hi2 in G[q]:
                         if (lo < hi2).all() and (hi > lo2).all() and tree(o, e) and tree(o2, e2) and tree(o, e).overlap(tree(o2, e2)): bad.setdefault((p, q), []).append((f, o.name, o2.name))
-    for q, v in bad.items(): print('TOUCH', q, len(v), v[:2])
+    for q, v in bad.items(): print('TOUCH', q, 'frames', sorted({w[0] for w in v}), v[0][1:], v[-1][1:])
     print('shot', k, 'frames', n, 'FAIL' if bad else 'PASS', flush=True)
+    import figure_rig as rig
+    Q = {}                                                                         # planted feet must not slide: the foot that carries the weight, frame by frame
+    for f in range(LEN[k]):
+        sc.frame_set(f); bpy.context.view_layer.update()
+        for r_ in [o for o in bpy.data.objects if o.type == 'ARMATURE']:
+            Q.setdefault(r_.name, []).append((rig.corners(r_), r_.location.copy()))
+    for nm, L in Q.items():                                                        # every point of a shoe that stays within 4 mm of the floor must stand still
+        U = [(a[1] - b[1]).to_2d().length * 1000 for a, b in zip(L, L[1:])]; J = sorted(abs(U[i + 1] - U[i]) for i in range(len(U) - 1)); jk = max(range(len(U) - 1), key=lambda i: abs(U[i + 1] - U[i])); V = []; way = sum((a[1] - b[1]).to_2d().length for a, b in zip(L, L[1:]))
+        for f in range(1, len(L)):
+            p, q = L[f - 1][0], L[f][0]; z = np.maximum(p[:, 2], q[:, 2]); on = z < .004; v = np.hypot(*(q - p)[:, :2].T) * 1000
+            if on.any() and (L[f][1] - L[f - 1][1]).to_2d().length > .002: V.append((float(v[on].max()), f))
+        V.sort(); print('  feet', nm, 'walks', round(way, 2), 'm | slide mm/frame: median', round(V[len(V) // 2][0], 1), '90%', round(V[int(len(V) * .9)][0], 1), 'max', round(V[-1][0], 1), 'at', V[-1][1], 'of', len(V), '| body step median', round(sorted(u for u in U if u > 2)[len([u for u in U if u > 2]) // 2], 1), 'max', round(max(U), 1), 'jerk 95%', round(J[int(len(J) * .95)], 1), 'max', round(J[-1], 1), 'at', jk, '| lowest', round(min(c[:, 2].min() for c, _ in L) * 1000, 1), flush=True)
 
 
-CUT = [2] * 6 + [6]                                          # runners per shot
+CUT = [3] * 6 + [6]                                          # runners per shot
 
 
 def parts(k): n, c = LEN[k], CUT[k]; e = [round(n * i / c) for i in range(c + 1)]; return [(e[i], e[i + 1] - 1) for i in range(c)]
