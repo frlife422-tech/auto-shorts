@@ -14,6 +14,10 @@ CAST = {}
 def C(key, group, who, dims, skin, hair, top, legs, shoes, **k): CAST[key] = dict(group=group, who=who, dims=dims, skin=skin, hair=hair, top=top, legs=legs, shoes=shoes, **k)
 
 
+# ------------------------------------------------------------------ the two leads: the approved look on the same body as everybody else
+C('bix', 'lead', 'Bix', (.347, .463, .645, .413, .43, .43, .165, .215), 0xf2c6a0, ('mop', 0x4a2c1c), dict(k='hoodie', m=0xe0a232, trim=0xc98b22, cuff=0xc98b22, string=0xf6f2ea), dict(m=0x8f9298, cuff=(0x7f8288, 'rib')), ('sneaker', 0x8a6a4e, 0xf0ece4), tic=None, emo='scheming', lead=1)
+C('brutus', 'lead', 'Brutus', (.743, .982, 1.413, .743, .479, 1.138, .407, .407), 0xe8b48c, ('flattop', 0xe3c46a), dict(k='tank', m=0xd8322f, sleeve='none', trim=0xb52825, crease=0xb52825), dict(k='shorts', m=0x1f1f24, side=0xf7f7f4, sock=0xf7f7f4, sockh=.12, len=.75, cuff=0x2c2c34), ('sneaker', 0xf4f4f4, 0xd8322f),
+  acc=[('headband', dict(c=0xf7f7f4, c2=0xd8322f, z=.86)), ('wristbands', dict(c=0xf7f7f4))], tic=None, emo='happy', lead=1)
 # ------------------------------------------------------------------ regulars
 C('tony', 'fixed', 'Tony, dono da pizzaria', (.47, .72, .92, .60, .45, .66, .23, .31), 0xe3a67c, ('bald', 0x1d1411), dict(k='shirt', m=0xf7f3ea, sleeve='roll', open=.02), dict(m=(0x2f3640, 'pin', 0x3d4652, None, .035), belt=0x2a1a12), ('formal', 0x2a1a14),
   belly=(.84, .17, .78, .42), nose=(.26, .10, .17, .47), acc=[('garrison', {}), ('mustache', dict(k='walrus')), ('neckerchief', dict(c=0xc62828)), ('apron', dict(c=0xf4ecd8, trim=0xb3201f, ln=.40, stains=9)), ('towel', dict(c=(0xffffff, 'h', 0xc62828, None, .11), sg=1))],
@@ -100,7 +104,7 @@ def height(k): d = CAST[k]['dims']; return d[0] + d[1] + 0.04 + d[4] * CAST[k].g
 def build(key, name=None, extra=(), without=()):
     """extra: more wearables for this scene, e.g. ('umbrella', {}) in the rain; without: names to leave out (hand props on a seated actor)."""
     from wear import Actor
-    look = dict(CAST[key]); look['acc'] = [a for a in look.get('acc', []) if (a if isinstance(a, str) else a[0]) not in without] + list(extra); a = Actor(name or key, look).arm; a['key'] = key; return a
+    look = dict(CAST[key], key=key); look['acc'] = [a for a in look.get('acc', []) if (a if isinstance(a, str) else a[0]) not in without] + list(extra); a = Actor(name or key, look).arm; a['key'] = key; return a
 
 
 def clones():

@@ -7,7 +7,7 @@ Looks live in cast.py."""
 import math, random
 import bpy, numpy as np
 from mathutils import Vector, Matrix
-import blocky, chars, faces
+import blocky, chars, faces, hands
 from city import kit
 
 lin, K, SH = blocky.lin, blocky.K, blocky.SHOE_H
@@ -86,14 +86,14 @@ class Fig:
     def __init__(s, name, look):
         s.name, s.look = name, look; leg, th, tw, td, hd, al, aw, lw = look['dims']; s.skinhex = look['skin']; s.rnd = random.Random(name); gap = look.get('gap', 0.012)
         blocky.SPEC[name] = dict(legLen=leg / K, torsoH=th / K, torsoW=(tw + 2 * gap) / K, torsoD=td / K, head=hd / K, armLen=al / K, armW=aw / K, legW=lw / K, skin=s.skinhex, hair=look['hair'][1], shirt=0xffffff, pants=0, shoes=0)
-        f = dict(eye_r=0.10, eye_x=0.30, eye_y=0.44, pupil=(60, 38, 24), lid_rest=0.2, lid_col=tuple(int(c * 0.88) for c in rgb(s.skinhex)), brow=tuple(int(c * 0.75) for c in rgb(look['hair'][1])), brow_w=0.16, brow_h=0.042, brow_y=0.262, blush=0.0, mouth_y=0.775, mouth_w=0.19); f.update(look.get('face', {})); f['eye_r'] *= look.get('eyes', 1.18); f['eye_x'] = min(f['eye_x'], 0.485 - f['eye_r']) if len(f.get('eyes', (1, 1))) < 3 else f['eye_x']; faces.LOOK[name] = f
+        f = dict(eye_r=0.10, eye_x=0.30, eye_y=0.44, pupil=(60, 38, 24), lid_rest=0.2, lid_col=tuple(int(c * 0.88) for c in rgb(s.skinhex)), brow=tuple(int(c * 0.75) for c in rgb(look['hair'][1])), brow_w=0.16, brow_h=0.042, brow_y=0.262, blush=0.0, mouth_y=0.775, mouth_w=0.19); f.update(look.get('face', {})); f['eye_r'] *= look.get('eyes', 1.18); f['eye_x'] = min(f['eye_x'], 0.485 - f['eye_r']) if len(f.get('eyes', (1, 1))) < 3 else f['eye_x']; faces.LOOK[name] = dict(faces.LOOK[look['key']]) if look.get('lead') else f
         objs = chars.import_gltf(chars.BODY); s.arm = arm = next(o for o in objs if o.type == 'ARMATURE')
         for o in objs:
             if o is not arm: bpy.data.objects.remove(o, do_unlink=True)
         arm.name = name; arm.rotation_mode = 'XYZ'; arm.data.display_type = 'STICK'; g = blocky.relayout(arm, blocky.SPEC[name]); arm['blocky'] = True; arm['extra'] = True; arm['cast'] = True
         s.L, s.TH, s.AL, s.AW, s.LW, s.HS, s.top, s.lx, s.ax, s.az, s.knee = (g[k] for k in ('L', 'TH', 'AL', 'AW', 'LW', 'HS', 'top', 'lx', 'ax', 'az', 'knee')); s.TW, s.TD, s.gap = tw, td, gap
         hx, hy, hz = look.get('head', (1, 1, 1)); s.HW, s.HD, s.HH = hd * hx, hd * hy, hd * hz; s.chin = s.top + 0.04; s.crown = s.chin + s.HH; s.front = -td / 2; s.chains = []; s.skin = blocky.skin_mat(name, s.skinhex); s.hair = hairmat(look['hair'][1]); s.vars = {}
-        s.body(); s.legs(); s.arms(); s.headblock(); s.haircut(*look['hair'][:1])
+        s.HA = hands.size(s.AW); s.fbones = []; s.grips = []; s.arm['ha'] = s.HA; s.body(); s.legs(); s.arms(); s.headblock(); s.haircut(*look['hair'][:1])
         for a in look.get('acc', []): (getattr(s, 'x_' + a) if isinstance(a, str) else lambda: getattr(s, 'x_' + a[0])(**a[1]))()
         s.finish()
 
@@ -140,8 +140,9 @@ class Fig:
         for c in s.chains:
             par = eb[c['bone']]; h = Vector(c['hinge']); sl = c['len'] / len(c['bones'])
             for i, b in enumerate(c['bones']): e = eb.new(b); e.head = h - Vector((0, 0, sl * i)); e.tail = e.head - Vector((0, 0, sl)); e.align_roll(Vector((0, 1, 0))); e.parent = par; e.use_connect = False; par = e
-        bpy.ops.object.mode_set(mode='OBJECT'); s.arm['chains'] = [dict(c) for c in s.chains]
+        hands.bones(s); bpy.ops.object.mode_set(mode='OBJECT'); s.arm['chains'] = [dict(c) for c in s.chains]
         for b in s.arm.pose.bones: b.rotation_mode = 'QUATERNION'
+        [hands.pose(s.arm, d, 'relax') for d in 'lr']; [hands.pose(s.arm, d, hands.grip(s.arm, d, o, **k)) for d, o, k in s.grips]
 
     # -- body
     def body(s):
@@ -244,6 +245,7 @@ class Fig:
 
     def t_tank(s, T, m):
         b = s.new('skinpanels'); z = s.top - s.TH * 0.09; b.box((0, s.fy(z) + 0.004, z), (s.TW * 0.36, 0.028, s.TH * 0.2), s.skin, 0.012); [b.box((sg * (s.TW / 2 - 0.004), 0, s.top - s.TH * 0.17), (0.026, s.TD * 0.62, s.TH * 0.34), s.skin, 0.012) for sg in (-1, 1)]; [b.box((sg * s.TW * 0.40, 0, s.top + 0.002), (s.TW * 0.2, s.TD * 0.9, 0.024), s.skin, 0.01) for sg in (-1, 1)]; s.put(b, 'spine_02')
+        if T.get('crease') is not None: s.B('spine_02', 'crease', (s.TW * .42, .02, .025), (0, s.fy(s.zat(.6)) - .004, s.zat(.6)), cloth(T['crease']), bevel=.008)
         if T.get('logo'): s.text(T['logo'], T.get('ls', 0.09), surf(T.get('lc', 0xffffff), 0.5), (0, s.fy(s.zat(0.55)) - 0.003, s.zat(0.55)), 'spine_02')
 
     def t_vest(s, T, m):                                                             # shirt under a waistcoat
@@ -271,8 +273,7 @@ class Fig:
             if sl == 'roll': s.B(f'upperarm_{d}', 'rolled', (0.07, W * 1.14, W * 1.14), (sg * (ax + A * 0.45), 0, az), m, bevel=0.018)
             s.B(f'lowerarm_{d}', 'elbow', (W * 0.985,) * 3, (sg * (ax + A * 0.5), 0, az), m if sl == 'long' else s.skin, bevel=W * 0.3, seg=4); s.B(f'lowerarm_{d}', 'forearm', (A * 0.5, W * 0.95, W * 0.95), (sg * (ax + A * 0.75), 0, az), fo)
             if sl == 'long': s.B(f'lowerarm_{d}', 'cuff', (0.055, W * 1.03, W * 1.03), (sg * (ax + A - 0.028), 0, az), cloth((tr, 'rib') if isinstance(tr, int) else tr or spec, along=True), bevel=0.012)
-            hm = surf(glove, 0.6) if isinstance(glove, int) else s.skin; h = W * 0.72; s.B(f'hand_{d}', 'hand', (h, W * 0.62, W * 0.86), (sg * (ax + A + h * 0.47), 0, az), hm, bevel=0.022); s.B(f'hand_{d}', 'thumb', (h * 0.5, W * 0.28, W * 0.28), (sg * (ax + A + h * 0.32), -W * 0.36, az + W * 0.1), hm, bevel=0.014)
-            if s.look.get('fingers', True): b = s.new('knuckles'); g = surf(shade(s.skinhex, 0.72), 0.8); [b.box((sg * (ax + A + h * 0.82), 0.62 * W * (i / 4 - 0.5), az - W * 0.02), (h * 0.36, 0.0045, W * 0.866), g, 0.0) for i in (1, 2, 3)]; s.put(b, f'hand_{d}')
+            hm = surf(glove, 0.6) if isinstance(glove, int) else s.skin; hands.build(s, d, hm, None if isinstance(glove, int) else surf(s.look.get('nail', shade(s.skinhex, 1.12)), 0.3, coat=0.4))
 
     def legs(s):
         G = s.look['legs']; k = G.get('k', 'pants'); W, L, kn, lx = s.LW, s.L, s.knee, s.lx; bare = cloth(G['tights']) if G.get('tights') is not None else s.skin; m = cloth(G['m']) if G.get('m') is not None else bare
@@ -287,7 +288,7 @@ class Fig:
             if G.get('cargo'): s.put(s.new('cargo'), f'thigh_{d}') if False else s.cargo(d, sg, cloth(G['m']))
             if G.get('patch') is not None and sg == G.get('ps', 1): b = s.new('patch'); b.box((x, -W * 0.49, kn + 0.02), (W * 0.6, 0.012, W * 0.6), cloth(G['patch']), 0.003); s.put(b, f'calf_{d}')
             if k == 'pants' and not G.get('plain'): b = s.new('jeanpocket'); b.box((x, W / 2 + 0.001, L - 0.1), (W * 0.5, 0.012, 0.09), m, 0.004); s.put(b, f'thigh_{d}')
-            s.shoe(d, sg)
+            sk = G.get('sock'); s.B(f'foot_{d}', 'ankle', (W * .9, W * .9, min(W * .8, 2 * SH - .02)), (x, 0, SH), cloth((sk[0 if sg > 0 else -1] if isinstance(sk, list) else sk)) if sk is not None else lo, bevel=min(W, SH) * .24, seg=4); s.shoe(d, sg)      # closes the ankle when the foot points
         if G.get('belt') is not None:
             z = s.L + 0.075; w = s.width(z); f = min(s.fy(z), -s.TD / 2 * (s.look.get('taper') or (1, 1))[1]); by = s.TD / 2 * (s.look.get('taper') or (1, 1))[1]; b = s.new('beltline'); mb = surf(G['belt'], 0.45, coat=0.2); s.around(b, z, 0.011, 0.045, mb); b.box((0, f - 0.014, z), (0.07, 0.014, 0.055), surf(G.get('buckle', 0xd9b24c), 0.25, 1.0), 0.004); b.box((0, f - 0.020, z), (0.04, 0.008, 0.028), mb, 0.002); s.put(b, 'pelvis')
 
@@ -372,6 +373,11 @@ class Fig:
             for i in range(4):
                 for j in range(3): x = (-0.7 + 0.7 * j) * u; y = (-0.95 + 0.6 * i) * v; z = s.crown + 0.075; b.cyl((x, y, z), 0.044, u * 0.62, s.hair, 12, 'x'); [b.cyl((x + e * u * 0.31, y, z), 0.05, 0.02, cm[(i + j) % 3], 12, 'x') for e in (-1, 1)]; b.box((x, y, z + 0.044), (u * 0.5, 0.012, 0.008), cm[(i + j + 1) % 3], 0.002)
             [(b.cyl((sg * (u + 0.07), -0.02 + 0.13 * i, s.chin + s.HH * 0.78), 0.04, 0.12, s.hair, 12, 'y'), b.cyl((sg * (u + 0.07), -0.085 + 0.13 * i, s.chin + s.HH * 0.78), 0.047, 0.018, cm[i % 3], 12, 'y')) for sg in (-1, 1) for i in range(2)]
+        elif k == 'mop':                                                         # Bix: thick fringe and a tuft that never lies flat
+            C(b, top=1.17, side=0.42, back=0.18, front=0.86, sd=0.16); rn = s.rnd
+            for i, (x, y, ln, ax_, ay) in enumerate([(-.62, -.55, .26, -.25, .35), (.05, -.62, .32, -.35, .05), (.62, -.5, .24, -.2, -.35), (-.35, .15, .28, .1, .3), (.42, .2, .30, .15, -.25), (0, .62, .24, .4, .1), (-.72, .5, .2, .3, .4), (.75, .62, .2, .3, -.4)]): h(x - .27, x + .27, y - .27, y + .27, 1.10, 1.12 + ln, ch=.022, R=kit.rotx(ax_) @ kit.roty(ay))
+            [h(x, x + .47, -1.24 + .04 * (i % 2), -.9, .80 + .05 * ((i * 2) % 3), 1.12, ch=.018, R=kit.roty((-.1, .08, -.05, .1, .0)[i])) for i, x in enumerate((-1.1, -.68, -.24, .2, .62))]
+        elif k == 'flattop': C(b, top=1.05, front=0, side=0.66, sd=0.05, back=0.5); h(-1.05, 1.05, -1.05, 1.05, 1.0, 1.22, ch=0.02); [h(-1.02 + .34 * i, -.72 + .34 * i, -1.06, 1.04, 1.215, 1.24 + .012 * (i % 2), ch=.006) for i in range(6)]
         elif k == 'none': pass
         hats = {a if isinstance(a, str) else a[0] for a in s.look.get('acc', [])} & HATS
         if hats and b.v:                                                         # hair is pressed flat under a hat instead of poking through it

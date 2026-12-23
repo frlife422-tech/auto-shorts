@@ -14,7 +14,7 @@ INK = (58, 30, 22, 255)
 LOOK = {
     'bix': dict(eye_r=0.112, eye_x=0.30, eye_y=0.43, pupil=(52, 32, 20), lid_rest=0.42, lid_col=(226, 168, 128),
                 brow=(74, 44, 28), brow_w=0.16, brow_h=0.042, brow_y=0.245, blush=0.55, mouth_y=0.77, mouth_w=0.19),
-    'brutus': dict(eye_r=0.088, eye_x=0.31, eye_y=0.45, pupil=(40, 64, 96), lid_rest=0.12, lid_col=(214, 150, 112),
+    'brutus': dict(tough=1, eye_r=0.088, eye_x=0.31, eye_y=0.45, pupil=(40, 64, 96), lid_rest=0.12, lid_col=(214, 150, 112),
                    brow=(196, 156, 74), brow_w=0.17, brow_h=0.055, brow_y=0.29, blush=0.0, mouth_y=0.78, mouth_w=0.2),
 }
 
@@ -278,7 +278,7 @@ def draw(who, emo='neutral', vis='rest', blink=0.0, look=(0.0, 0.0), talk=0.0, p
         _eye(big, L, cx, cy, emo, blink, look, side, pupil)
         d = ImageDraw.Draw(big); _brow(d, L, cx, emo, side, talk)
     if L.get('nose') == 'none': pass                          # the head carries a modelled nose
-    elif who == 'brutus':   # nose bridge shadow + chin cleft hint: a tougher face
+    elif LOOK.get(who, {}).get('tough'):   # nose bridge shadow + chin cleft hint: a tougher face
         d.line([(_p(0.5), _p(0.56)), (_p(0.5), _p(0.62))], fill=(*INK[:3], 70), width=int(_p(0.01)))
     else:
         d.arc((_p(0.47), _p(0.55), _p(0.53), _p(0.62)), 200, 340, fill=(*INK[:3], 90), width=int(_p(0.008)))

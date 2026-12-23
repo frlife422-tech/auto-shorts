@@ -29,11 +29,11 @@ if __name__ == '__main__':
         if k.startswith('dog'):
             import dog
             d = dog.build(f'dog{i}'); dog.pose(d, k[4:] or 'stand', t); c, r = i % cols, i // cols; d['root'].location = ((c - (min(cols, len(keys)) - 1) / 2 + (r % 2) * .5 - (rows > 1) * .25) * dx, r * 2.0, 0); d['root'].rotation_euler = (0, 0, math.radians(180 if mode == 'back' else -38)); print(k, {q: round(z, 4) for q, z in dog.lowest(d).items()}); continue
-        if k in ('bix', 'brutus'): a = blocky.build(k)
+        if k == 'old': a = blocky.build(k)
         else: a = cast.build(k)
         c, r = i % cols, i // cols; a.location = ((c - (min(cols, len(keys)) - 1) / 2 + (r % 2) * .5 - (rows > 1) * .25) * dx, r * 2.0, 0); a.rotation_euler = (0, 0, math.radians(180 if mode == 'back' else -14 if mode != 'faces' else 0)); L = cast.CAST.get(k, {})
         if mode == 'tpose': rig.prepare(a); rig.settle(a); rig.face(a, 'neutral')
-        elif k in ('bix', 'brutus'): blocky.play(a, clips['Idle_Loop']); rig.face(a, 'happy')
+        elif k == 'old': pass
         elif mode == 'sit':
             from city import kit as K; b = K.Batch('stool'); wd = chars.mat('wood', (0.35, 0.2, 0.1), rough=.6); x, y = a.location.x, a.location.y; b.bz(x - .5, x + .5, y - .45, y, .39, .45, wd, .01); b.bz(x - .5, x + .5, y, y + .05, .0, .95, wd, .01); b.done(); rig.sit_still(a, clips, (x, y), 0, frame_=8 + 5 * i, emo=L.get('emo'))
         else: rig.pose_still(a, clips, L.get('clip', 'Idle_Loop') if mode == 'walk' else 'Idle_Loop', 8 + 5 * i, L.get('tic') if mode in ('tic',) else None, t)

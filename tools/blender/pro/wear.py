@@ -2,7 +2,7 @@
 import math
 from mathutils import Matrix, Vector
 import bpy, numpy as np
-import blocky, faces
+import blocky, faces, hands
 from city import kit
 from figure import Fig, surf, cloth, shade, SH
 
@@ -321,9 +321,16 @@ class Actor(Fig):
         b = s.new('belly'); z = s.zat(0.45); b.box((0, s.fy(z) - 0.004, z), (s.TW * 0.6, 0.03, s.TH * 0.7), cloth(0xc9b1ea), 0.014); [b.box((0, s.fy(z) - 0.02, z + 0.06 * i), (s.TW * 0.5, 0.008, 0.012), cloth(0xa98bd6), 0.002) for i in (-1, 0, 1)]; s.put(b, 'spine_02')
 
     # ---------------------------------------------------------------- hand props (own axes: +Z up, -Y front, origin at the grip)
-    def held(s, side, b, mode='fist', out=0.0, nm=None, drop=0.0):
-        """mode 'fist': fixed in the hand, up = thumb; 'up': stays upright whatever the arm does; out = metres past the fist."""
-        o = b.done(coll='cast'); h = s.AW * 0.72; sg = 1 if side == 'l' else -1; g = Vector((sg * (s.ax + s.AL + h * 0.47 + out), 0, s.az)); blocky.parent(o, s.arm, f'hand_{side}', Matrix.Translation(g) @ FIST[side].to_4x4() @ Matrix.Translation((0, 0, drop))); o['prop'] = 1; o['held'] = side; o['mode'] = mode; o['out'] = out; o['drop'] = drop; o['kind'] = nm or b.name; return o
+    BIG = {'coffee': 1.32, 'boba': 1.32, 'shaker': 1.32, 'phone': 1.3, 'comb': 1.35, 'scissors': 1.45, 'magnifier': 1.25, 'tweezers': 1.3, 'flask': 1.15, 'popcorn': 1.25, 'dumbbell': 1.35, 'scripts': 1.1, 'map': 1.15}       # hand things are drawn a third larger than life, like the hands
+    GRIP = {'phone': 'plate', 'clipboard': 'plate', 'map': 'plate', 'bag': 'handle', 'case': 'handle', 'can': 'handle', 'board': 'plate', 'ball': 'ball', 'rag': 'under', 'tweezers': 'pinch', 'comb': 'post', 'scissors': 'post'}
+
+    def held(s, side, b, mode='fist', out=0.0, nm=None, drop=0.0, grip=None, turn=None, **k):
+        """An object in the hand. Its axes: x right, y towards the actor, z up. mode 'fist': goes with the hand; 'up' (cup, bag) and 'side' (case): the wrist
+        keeps it upright; 'aim': points where the tic says; 'hug': lies on the chest. The fingers are closed on it by hands.grip() once the bones exist."""
+        o = b.done(coll='cast') if hasattr(b, 'done') else b; q = k.pop('scale', None) or s.BIG.get(nm or b.name.split('_')[-1], 1.0) * max(1.0, s.HA / .19); q != 1 and o.data.transform(Matrix.Diagonal((q, q, q, 1))); kind = nm or (b.name.split('_')[-1] if hasattr(b, 'done') else o.name); o['prop'] = 1; o['held'] = side; o['mode'] = mode; o['kind'] = kind
+        if mode == 'hug': o.parent = s.arm; o.matrix_parent_inverse = Matrix(); o['shape'] = [x for f in hands.SHAPES['cup'] for x in f]
+        else: s.grips.append((side, o, dict(kind=grip or s.GRIP.get(kind, 'post'), out=out if grip else 0.0, drop=drop, turn=turn, **k)))
+        return o
 
     def x_coffee(s, side='r', c=0xffffff, sleeve=0x9a6b43, logo=None): b = s.new('coffee'); m = surf(c, 0.6); b.lathe((0, 0, 0), [(0.034, -0.075), (0.046, 0.075)], m, 20); b.lathe((0, 0, 0), [(0.0405, -0.035), (0.0465, 0.035)], surf(sleeve, 0.9), 20, caps=False); b.lathe((0, 0, 0.075), [(0.05, 0), (0.05, 0.012), (0.042, 0.022), (0.04, 0.03)], surf(0x2a211c, 0.4), 20); b.box((0, -0.028, 0.107), (0.018, 0.008, 0.004), surf(0x0e0a08, 0.4), 0.0); s.held(side, b, 'up', 0.045)
 
@@ -359,7 +366,7 @@ class Actor(Fig):
     def x_shopping(s, side='l', c=0xf28482, c2=0xffffff, n=1, items=None):
         b = s.new('shopping'); 
         for i in range(n):
-            q = (c, c2)[i % 2]; y = 0.075 * i; k = 1 - 0.18 * i; w, h = 0.25 * k, 0.29 * k; m = surf(q, 0.6); z = -0.10 - h / 2; b.box((0, y, z), (w, 0.10, h), m, 0.004); b.box((0, y - 0.052, z), (w * 0.5, 0.003, h * 0.3), surf(c2 if q == c else c, 0.5), 0.001); [b.pipe([(sx * w * 0.25, y + sy * 0.045, z + h / 2 - 0.01), (sx * 0.02, y * 0.3 + sy * 0.008, 0.0)], 0.004, surf(0x4a4038, 0.8), 5) for sx in (-1, 1) for sy in (-1, 1)]
+            q = (c, c2)[i % 2]; y = 0.075 * i; k = 1 - 0.18 * i; w, h = 0.25 * k, 0.29 * k; m = surf(q, 0.6); z = -0.10 - h / 2; b.box((0, y, z), (w, 0.10, h), m, 0.004); b.box((0, y - 0.052, z), (w * 0.5, 0.003, h * 0.3), surf(c2 if q == c else c, 0.5), 0.001); [b.pipe([(sx * w * 0.36, y + sy * 0.045, z + h / 2 - 0.01), (sx * 0.095, y * 0.05 + sy * 0.007, 0.012 + 0.004 * i), (0, y * 0.05 + sy * 0.007, 0.018 + 0.004 * i)], 0.0055, surf(0x4a4038, 0.8), 6) for sx in (-1, 1) for sy in (-1, 1)]
         s.held(side, b, 'up', 0.0, 'bag')
 
     def x_grocery(s, side='l'):
@@ -377,23 +384,23 @@ class Actor(Fig):
 
     def x_popcorn(s, side='l'): b = s.new('popcorn'); m = cloth((0xf8f4ea, 'v', 0xd62828, None, 0.034)); b.lathe((0, 0, 0), [(0.052, -0.09), (0.075, 0.08)], m, 24); [b.ball((0.055 * math.sqrt(s.rnd.random()) * math.cos(a), 0.055 * math.sqrt(s.rnd.random()) * math.sin(a), 0.085 + 0.03 * s.rnd.random()), 0.018, surf(s.rnd.choice((0xfff3c4, 0xfde9a0, 0xfffbea)), 0.8), 7, 5) for a in [s.rnd.uniform(0, 6.28) for _ in range(38)]]; s.held(side, b, 'up', 0.06)
 
-    def x_briefcase(s, side='l', c=0x3a2418): b = s.new('briefcase'); m = surf(c, 0.35, coat=0.4); g = surf(0xd9b24c, 0.25, 1.0); b.box((0, 0, -0.20), (0.40, 0.11, 0.28), m, 0.02); b.box((0, 0, -0.20), (0.404, 0.114, 0.012), surf(shade(c, 0.6), 0.4), 0.002); b.pipe([(-0.07, 0, -0.06), (-0.06, 0, 0), (0.06, 0, 0), (0.07, 0, -0.06)], 0.013, m, 8); [b.box((sg * 0.12, -0.058, -0.10), (0.04, 0.008, 0.03), g, 0.003) for sg in (-1, 1)]; b.done; s.held(side, b, 'side', 0.0, 'case')
+    def x_briefcase(s, side='l', c=0x3a2418): b = s.new('briefcase'); m = surf(c, 0.35, coat=0.4); g = surf(0xd9b24c, 0.25, 1.0); b.box((0, 0, -0.20), (0.40, 0.11, 0.28), m, 0.02); b.box((0, 0, -0.20), (0.404, 0.114, 0.012), surf(shade(c, 0.6), 0.4), 0.002); b.pipe([(-0.10, 0, -0.06), (-0.10, 0, 0.012), (-0.085, 0, 0.03), (0.085, 0, 0.03), (0.10, 0, 0.012), (0.10, 0, -0.06)], 0.014, m, 8); [b.box((sg * 0.12, -0.058, -0.10), (0.04, 0.008, 0.03), g, 0.003) for sg in (-1, 1)]; b.done; s.held(side, b, 'side', 0.0, 'case')
 
-    def x_lunchbox(s, side='l', c=0xd62828): b = s.new('lunchbox'); b.box((0, 0, -0.16), (0.30, 0.14, 0.17), surf(c, 0.35, coat=0.5), 0.02); b.box((0, 0, -0.075), (0.30, 0.13, 0.03), surf(0xe9edf2, 0.3, 0.6), 0.01); b.pipe([(-0.06, 0, -0.06), (-0.05, 0, 0), (0.05, 0, 0), (0.06, 0, -0.06)], 0.012, surf(0x222222, 0.6), 8); [b.box((sg * 0.09, -0.073, -0.085), (0.03, 0.008, 0.035), surf(0xc3c8d0, 0.25, 1.0), 0.002) for sg in (-1, 1)]; s.held(side, b, 'side', 0.0, 'case')
+    def x_lunchbox(s, side='l', c=0xd62828): b = s.new('lunchbox'); b.box((0, 0, -0.16), (0.30, 0.14, 0.17), surf(c, 0.35, coat=0.5), 0.02); b.box((0, 0, -0.075), (0.30, 0.13, 0.03), surf(0xe9edf2, 0.3, 0.6), 0.01); b.pipe([(-0.10, 0, -0.06), (-0.10, 0, 0.012), (-0.085, 0, 0.03), (0.085, 0, 0.03), (0.10, 0, 0.012), (0.10, 0, -0.06)], 0.013, surf(0x222222, 0.6), 8); [b.box((sg * 0.09, -0.073, -0.085), (0.03, 0.008, 0.035), surf(0xc3c8d0, 0.25, 1.0), 0.002) for sg in (-1, 1)]; s.held(side, b, 'side', 0.0, 'case')
 
-    def x_skateboard(s, side='l'): b = s.new('skate'); [b.box((0, y, z), d, m, 0.01, R=R) for y, z, d, m, R in ((0, 0.0, (0.028, 0.21, 0.56), cloth((0x22c1c3, 'multi', [0xff006e, 0xffbe0b, 0x3a86ff], None, 0.06)), None), (0, 0.325, (0.028, 0.21, 0.13), surf(0x1c1c22, 0.9), kit.roty(0.25)), (0, -0.325, (0.028, 0.21, 0.13), surf(0x1c1c22, 0.9), kit.roty(-0.25)))]; [(b.box((0.035, 0, z), (0.04, 0.16, 0.05), surf(0xc3c8d0, 0.3, 1.0), 0.006), [b.cyl((0.06, y, z), 0.03, 0.04, surf(0xf8f4ea, 0.4), 14, 'y') for y in (-0.085, 0.085)]) for z in (-0.2, 0.2)]; s.held(side, b, 'side', 0.0, 'board')
+    def x_skateboard(s, side='l'): b = s.new('skate'); [b.box((0, y, z), d, m, 0.01, R=R) for y, z, d, m, R in ((0, 0.0, (0.028, 0.21, 0.56), cloth((0x22c1c3, 'multi', [0xff006e, 0xffbe0b, 0x3a86ff], None, 0.06)), None), (0, 0.325, (0.028, 0.21, 0.13), surf(0x1c1c22, 0.9), kit.roty(0.25)), (0, -0.325, (0.028, 0.21, 0.13), surf(0x1c1c22, 0.9), kit.roty(-0.25)))]; [(b.box((0.035, 0, z), (0.04, 0.16, 0.05), surf(0xc3c8d0, 0.3, 1.0), 0.006), [b.cyl((0.06, y, z), 0.03, 0.04, surf(0xf8f4ea, 0.4), 14, 'y') for y in (-0.085, 0.085)]) for z in (-0.2, 0.2)]; s.held(side, b, 'side', 0.0, 'board', turn=kit_rz(90))
 
     def x_ball(s, side='r', k='basket'):
         b = s.new('ball'); r = 0.12 if k == 'basket' else 0.105; m = surf(0xd9702a, 0.7) if k == 'basket' else surf(0xfafafa, 0.4); ln = surf(0x1c1512, 0.7); b.ball((0, 0, 0), r, m, 24, 16)
         if k == 'basket': [b.lathe((0, 0, 0), [(r + 0.0015, -0.003), (r + 0.0015, 0.003)], ln, 28, caps=False, R=R) for R in (np.eye(3), kit.rotx(math.pi / 2), kit.roty(math.pi / 2))]
         else: [b.cyl(Vector(d).normalized() * (r - 0.0015), 0.034, 0.006, ln, 5, 'z') if False else b.ball(Vector(d).normalized() * (r - 0.028), 0.0315, ln, 8, 6) for d in ((0, 0, 1), (0, 0, -1), (1, 0.3, 0.4), (-1, -0.3, 0.4), (0.3, -1, 0.4), (-0.3, 1, 0.4), (0.8, -0.7, -0.4), (-0.8, 0.7, -0.4))]
-        s.held(side, b, 'side', r * 0.72, 'ball')
+        s.held(side, b, 'fist', 0.0, 'ball')
 
     def x_balloon(s, side='r', c=0xff3d7f): b = s.new('balloon'); b.smooth_lathe((0, 0, 1.0), [(0.001, -0.17), (0.05, -0.14), (0.115, -0.05), (0.135, 0.04), (0.11, 0.12), (0.06, 0.16), (0.001, 0.175)], surf(c, 0.12, coat=0.9), 24); b.lathe((0, 0, 0.82), [(0.018, 0), (0.004, 0.015)], surf(c, 0.2), 10); b.pipe([(0.012 * math.sin(i * 0.9), 0.012 * math.cos(i * 0.7), 0.045 * i) for i in range(19)], 0.002, surf(0xf0f0f0, 0.6), 4); s.held(side, b, 'up', 0.0)
 
-    def x_wateringcan(s, side='r'): b = s.new('can'); m = surf(0x5aa469, 0.35, coat=0.4); b.lathe((0, 0, -0.17), [(0.075, -0.08), (0.075, 0.07), (0.05, 0.085)], m, 22); b.bar((0, -0.06, -0.21), (0, -0.24, -0.08), 0.016, m, 10); b.lathe((0, -0.25, -0.073), [(0.018, -0.02), (0.045, 0.02)], m, 16, R=kit.rotx(0.9)); b.pipe([(0, 0.05, -0.09), (0, 0.04, -0.01), (0, -0.0, 0.0), (0, -0.05, -0.09)], 0.011, m, 8); s.held(side, b, 'up', 0.0)
+    def x_wateringcan(s, side='r'): b = s.new('can'); m = surf(0x5aa469, 0.35, coat=0.4); b.lathe((0, 0, -0.17), [(0.075, -0.08), (0.075, 0.07), (0.05, 0.085)], m, 22); b.bar((0, -0.06, -0.21), (0, -0.24, -0.08), 0.016, m, 10); b.lathe((0, -0.25, -0.073), [(0.018, -0.02), (0.045, 0.02)], m, 16, R=kit.rotx(0.9)); b.pipe([(0, 0.07, -0.09), (0, 0.085, -0.01), (0, 0.07, 0.02), (0, -0.07, 0.02), (0, -0.085, -0.01), (0, -0.07, -0.09)], 0.012, m, 8); s.held(side, b, 'up', 0.0, 'can', turn=kit_rz(90))
 
-    def x_portfolio(s, side='l'): b = s.new('portfolio'); b.box((0, 0, -0.26), (0.03, 0.56, 0.44), surf(0x1c1c22, 0.6), 0.01); [b.box((sg * 0.017, y, -0.26 + dz), (0.004, 0.14, 0.11), surf(c, 0.5), 0.001) for sg in (-1, 1) for y, dz, c in ((-0.15, 0.08, 0xffbe0b), (0.02, -0.05, 0xff006e), (0.17, 0.09, 0x3a86ff))]; b.pipe([(0, -0.06, -0.045), (0, -0.05, 0), (0, 0.05, 0), (0, 0.06, -0.045)], 0.011, surf(0x1c1c22, 0.6), 8); s.held(side, b, 'side', 0.0, 'case')
+    def x_portfolio(s, side='l'): b = s.new('portfolio'); b.box((0, 0, -0.26), (0.03, 0.56, 0.44), surf(0x1c1c22, 0.6), 0.01); [b.box((sg * 0.017, y, -0.26 + dz), (0.004, 0.14, 0.11), surf(c, 0.5), 0.001) for sg in (-1, 1) for y, dz, c in ((-0.15, 0.08, 0xffbe0b), (0.02, -0.05, 0xff006e), (0.17, 0.09, 0x3a86ff))]; b.pipe([(0, -0.10, -0.045), (0, -0.10, 0.02), (0, -0.085, 0.036), (0, 0.085, 0.036), (0, 0.10, 0.02), (0, 0.10, -0.045)], 0.012, surf(0x1c1c22, 0.6), 8); s.held(side, b, 'side', 0.0, 'case', turn=kit_rz(90))
 
     def x_boba(s, side='r'): b = s.new('boba'); b.lathe((0, 0, 0), [(0.036, -0.085), (0.048, 0.075)], surf(0xe9c6a4, 0.25, coat=0.5), 20); [b.ball((0.036 * math.cos(a), 0.036 * math.sin(a), -0.075 + 0.014 * (i % 3)), 0.0105, surf(0x2a1610, 0.3), 7, 5) for i, a in enumerate([0.52 * j for j in range(12)])]; b.lathe((0, 0, 0.075), [(0.05, 0), (0.05, 0.01), (0.03, 0.022)], surf(0xffffff, 0.3), 20); b.bar((0.01, 0, 0.03), (0.025, 0, 0.19), 0.009, surf(0xff4f9a, 0.3), 10); s.held(side, b, 'up', 0.045)
 
@@ -401,7 +408,7 @@ class Actor(Fig):
 
     def x_dumbbells(s): [s.held(d, b, 'fist', 0.0, 'dumbbell') for d in 'lr' for b in [s.db()]]
 
-    def db(s): b = s.new('dumbbell'); m = surf(0xff4f9a, 0.35, coat=0.4); b.cyl((0, 0, 0), 0.013, 0.17, surf(0xc3c8d0, 0.3, 1.0), 10); [b.cyl((0, 0, z), 0.04, 0.05, m, 8) for z in (-0.09, 0.09)]; return b
+    def db(s): b = s.new('dumbbell'); m = surf(0xff4f9a, 0.35, coat=0.4); b.cyl((0, -0.0, -0.012), 0.013, 0.26, surf(0xc3c8d0, 0.3, 1.0), 14); [b.cyl((0, 0, z), 0.043, 0.055, m, 8) for z in (-0.127, 0.127)]; return b
 
     def x_guitar(s): b = s.new('guitarcase'); m = surf(0x26211f, 0.55); y = s.TD / 2 + 0.10; z = s.zat(0.45); b.cyl((0, y, z - 0.17), 0.20, 0.13, m, 24, 'y'); b.cyl((0, y, z + 0.09), 0.155, 0.13, m, 24, 'y'); b.box((0, y, z + 0.46), (0.12, 0.10, 0.62), m, 0.03); b.box((0, y, z + 0.80), (0.16, 0.10, 0.16), m, 0.03); [b.cyl((x, y + 0.067, z + q), 0.045, 0.004, surf(c, 0.5), 14, 'y') for x, q, c in ((-0.07, -0.2, 0xffbe0b), (0.08, -0.12, 0xe63946), (0.0, 0.1, 0x2ec4b6))]; s.strap(b, surf(0x6b4a2b, 0.6), 1, 0.05); s.put(b, 'spine_02')['bag'] = 1
 
@@ -409,3 +416,6 @@ class Actor(Fig):
 
 
 def kit_hair(c): return cloth((c, 'hair'), rough=0.6, sheen=0.25)
+
+
+def kit_rz(a): return Matrix.Rotation(math.radians(a), 3, 'Z')

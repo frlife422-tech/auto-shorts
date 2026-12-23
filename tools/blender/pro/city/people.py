@@ -9,7 +9,8 @@ Z = 0.155
 
 
 def put_person(who, look, clip, frame, loc, rz, emo='neutral', lk=(0, 0), seat=None, clips=None):
-    a = blocky.build(who) if look is None else extras.build(who, look); act = blocky.play(a, clips[clip]); sc = bpy.context.scene
+    if look is None: return put_cast(who, clip, frame, loc, rz, emo=emo, lk=lk, seat=seat, clips=clips)
+    a = extras.build(who, look); act = blocky.play(a, clips[clip]); sc = bpy.context.scene
     im = faces.draw(who, emo=emo, look=lk); p = bpy.app.tempdir + who + '.png'; im.save(p); img = bpy.data.images.load(p); img.pack(); img.alpha_mode = 'STRAIGHT'; bpy.data.materials[a['face_node']].node_tree.nodes['FACE'].image = img
     sc.frame_set(frame); q = {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in a.pose.bones}; a.animation_data_clear(); bpy.data.actions.remove(act)
     for b in a.pose.bones: b.rotation_mode = 'QUATERNION'; b.rotation_quaternion, b.location = q[b.name]

@@ -7,7 +7,7 @@ secondary motion for every soft piece (aprons, coats, skirts, capes, hair, scarv
 import math, os
 import bpy, numpy as np
 from mathutils import Matrix, Quaternion, Vector
-import blocky, chars, faces
+import blocky, chars, faces, hands
 from wear import FIST
 
 G = 9.81; FPS = 24.0
@@ -30,8 +30,13 @@ def basis(x, down):
     y.normalize(); z = x.cross(y); return Matrix((x, y, z)).transposed()
 
 
-def ik(arm, side, target, pole=None, thumb=None, hand=None):
-    """Put the middle of the fist on `target` (armature space). thumb: where the thumb side points; hand: finger direction."""
+def ik(arm, side, target, pole=None, thumb=None, hand=None, off=None):
+    """Put the middle of the fist (or of the object in it) on `target` (armature space). thumb: where the thumb side points; hand: finger direction."""
+    gz = arm[f'gz_{side}'] if off is None and f'gz_{side}' in arm else 0.0
+    if gz:                                                                       # a held thing lies under the palm: aim the wrist so that the thing, not the palm, meets the target
+        T = Vector(target)
+        for _ in range(1 if hand is not None else 2): ik(arm, side, T, pole, thumb, hand, 0); R = arm.pose.bones[f'hand_{side}'].matrix.to_3x3() @ arm.data.bones[f'hand_{side}'].matrix_local.to_3x3().inverted(); T = Vector(target) + R @ Vector((0, -arm[f'gy_{side}'], gz))
+        return ik(arm, side, T, pole, thumb, hand, 0)
     P, R = arm.pose.bones, arm.data.bones; sg = 1 if side == 'l' else -1; S = P[f'upperarm_{side}'].matrix.translation.copy(); a = (R[f'lowerarm_{side}'].head_local - R[f'upperarm_{side}'].head_local).length; hl = arm['fist'] if 'fist' in arm else 0.07; b0 = (R[f'hand_{side}'].head_local - R[f'lowerarm_{side}'].head_local).length; T = Vector(target)
     if hand is not None: T = T - Vector(hand).normalized() * hl; b = b0
     else: b = b0 + hl
@@ -149,18 +154,31 @@ def _rest(arm, o):
 
 # ------------------------------------------------------------------ hand props and glasses
 def level(arm):
-    """Props that must stay upright (cups, bags, canes, umbrellas), hang along the leg (cases) or lie flat."""
-    out = []; Mw = arm.matrix_world; yaw = Matrix.Rotation(arm.matrix_world.to_euler().z, 3, 'Z')
+    """The wrist keeps cups, bags, canes and umbrellas upright, cases along the leg, and points what is aimed; the object itself never leaves the fingers."""
+    out = []; Mw = arm.matrix_world
     for o in arm.children:
         md = o.get('mode')
-        if md in (None, 'fist') or o.hide_render: continue
-        sd = o['held']; sg = 1 if sd == 'l' else -1; H = Mw @ frame(arm, f'hand_{sd}'); d = (H.to_3x3() @ Vector((sg, 0, 0))).normalized(); fist = Mw @ arm.pose.bones[f'hand_{sd}'].head + d * arm['fist']; at = fist + d * o['out']; R = yaw
-        if md == 'side': R = yaw @ Matrix.Rotation(math.radians(90), 3, 'Z')
-        if md == 'aim' and 'aim' in o: a = o['aim']; R = yaw @ Matrix.Rotation(math.radians(a[1]), 3, 'Z') @ Matrix.Rotation(math.radians(a[0]), 3, 'X')
-        elif md == 'aim': R = H.to_3x3().normalized() @ FIST[sd]
-        if md == 'hug': at = Mw @ (frame(arm, 'spine_02') @ Vector(o['hug']))
-        o.matrix_world = Matrix.Translation(at) @ R.to_4x4(); out.append(o)
-    return out
+        if md in (None, 'fist', 'flat') or o.hide_render: continue
+        if md == 'hug': o.matrix_world = Matrix.Translation(Mw @ (frame(arm, 'spine_02') @ Vector(o['hug']))) @ Matrix.Rotation(Mw.to_euler().z, 4, 'Z'); out.append(o); continue
+        sd = o['held']; pb = arm.pose.bones[f'hand_{sd}']; B = arm.data.bones[f'hand_{sd}'].matrix_local.to_3x3(); G = Matrix([o['G'][i * 3:i * 3 + 3] for i in range(3)]); R = pb.matrix.to_3x3().normalized() @ B.inverted()
+        if md == 'aim' and 'aim' in o: a = o['aim']; N = Matrix.Rotation(math.radians(a[1]), 3, 'Z') @ Matrix.Rotation(math.radians(a[0]), 3, 'X') @ G.transposed()
+        elif md == 'aim': continue
+        else:
+            u = R @ G @ Vector((0, 0, 1)); a = u.angle(Vector((0, 0, 1)), 0.0)
+            if a < 1e-4: continue
+            q = u.rotation_difference(Vector((0, 0, 1))); q = Quaternion(q.axis, min(q.angle, math.radians(85))); N = q.to_matrix() @ R
+        pb.matrix = Matrix.Translation(pb.matrix.translation) @ (N @ B).to_4x4()
+    up(); return out
+
+
+def fingers(arm, spec=None, k=1.0, base='relax'):
+    """Close each hand on what it holds, else take the shape the tic asks for (spec['l' | 'r']['shape']); k = share of the way there from the present shape."""
+    for sd in 'lr':
+        if f'x_f00_{sd}' not in arm.pose.bones: continue
+        o = next((c for c in arm.children if c.get('held') == sd and not c.hide_render and 'shape' in c), None); s = (spec or {}).get(sd) or {}
+        T = hands.unpack(o['shape']) if o is not None else hands.SHAPES[s.get('shape') or base]
+        if o is None and k < 1 and f'shape_{sd}' in arm: T = [tuple(a + (b - a) * k for a, b in zip(p, q)) for p, q in zip(hands.unpack(arm[f'shape_{sd}']), T)]
+        hands.pose(arm, sd, T)
 
 
 def slide(arm, k):
@@ -187,7 +205,7 @@ class Body:
     """Landmarks in rest space, for targets that fit any proportions."""
 
     def __init__(s, arm):
-        sp = blocky.SPEC[arm.name]; K = blocky.K; s.L, s.TH, s.TW, s.TD, s.HS, s.AL, s.AW = (sp[k] * K for k in ('legLen', 'torsoH', 'torsoW', 'torsoD', 'head', 'armLen', 'armW')); s.top = s.L + s.TH; s.chin = s.top + .04; f = [v for o in arm.children if o.type == 'MESH' and o.parent_type == 'BONE' and o.parent_bone in ('spine_02', 'pelvis') and any(k in o.name for k in ('torso', 'apron', 'hips', 'jacket', 'vest')) for v in [(arm.matrix_world.inverted() @ o.matrix_world @ Vector(c)).y for c in o.bound_box]]; s.f = min(f) if f else -s.TD / 2; s.arm = arm
+        sp = blocky.SPEC[arm.name]; K = blocky.K; s.L, s.TH, s.TW, s.TD, s.HS, s.AL, s.AW = (sp[k] * K for k in ('legLen', 'torsoH', 'torsoW', 'torsoD', 'head', 'armLen', 'armW')); s.top = s.L + s.TH; s.az = s.top - s.AW / 2; s.chin = s.top + .04; f = [v for o in arm.children if o.type == 'MESH' and o.parent_type == 'BONE' and o.parent_bone in ('spine_02', 'pelvis') and any(k in o.name for k in ('torso', 'apron', 'hips', 'jacket', 'vest')) for v in [(arm.matrix_world.inverted() @ o.matrix_world @ Vector(c)).y for c in o.bound_box]]; s.f = min(f) if f else -s.TD / 2; s.arm = arm
         h = [arm.matrix_world.inverted() @ o.matrix_world @ Vector(c) for o in arm.children if o.name.split('.')[0].endswith('_head') for c in o.bound_box]; s.hx, s.fy, s.crown = max(v.x for v in h), min(v.y for v in h), max(v.z for v in h); s.HH = s.crown - s.chin
 
     def front(s, x, z, d=0.0): return ('spine_02', (x * s.TW / 2, s.f - s.AW * 0.36 - d, s.L + z * s.TH))
@@ -286,6 +304,9 @@ def arm_to(arm, side, s):
     pt = lambda q: (frame(arm, q[0]) if q[0] else Matrix()) @ Vector(q[1])
     if 'mix' in s: a, b, k = s['mix']; T = pt(a).lerp(pt(b), k); T.y -= 0.05 * math.sin(math.pi * k)     # arcs forward, round the chest
     else: T = pt(s['p'])
+    o = next((c for c in arm.children if c.get('held') == side and c.get('grip') and not c.hide_render), None)
+    if o is not None and o['grip'] == 'plate' and o['mode'] == 'fist': sg = 1 if side == 'l' else -1; s = dict(s, hand=(-sg * .88, -.30, .16), thumb=(-sg * .16, -.12 if o['kind'] == 'clipboard' else -.30, 1))
+    elif o is not None and o['mode'] == 'up' and o['grip'] == 'post' and s.get('hand') is None: ik(arm, side, T, s.get('pole'), s.get('thumb')); v = arm.pose.bones[f'hand_{side}'].head - arm.pose.bones[f'lowerarm_{side}'].head; v.z *= .15; s = dict(s, hand=tuple(v.normalized() if v.length > .02 else (0, -1, 0)), thumb=UP)
     up_ = arm.pose.bones[f'upperarm_{side}']; F = frame(arm, 'spine_02').to_3x3(); sg = 1 if side == 'l' else -1; S0 = up_.matrix.translation.copy(); push = 0.0; aw = arm['aw']
     for k in range(9):
         if push: up_.matrix = Matrix.Translation(F @ Vector((0, -push, 0))) @ _at(up_.matrix, S0); up()
@@ -317,13 +338,14 @@ def overlay(arm, b, spec, posture, t):
             k = o['kind'].split('_')[-1].split('.')[0]; s = HOLD[k](b, sg)
             if k in SWING: q = s['p']; y = (frame(arm, 'spine_02').inverted() @ arm.pose.bones[f'hand_{sd}'].matrix.translation).y; s['p'] = (q[0], (q[1][0], q[1][1] + .35 * y, q[1][2]))
         if s: arm_to(arm, sd, s)
+    fingers(arm, spec, .3)
     if spec and spec.get('aim'):
         for o in arm.children:
             if o.get('mode') == 'aim': o['aim'] = [float(x) for x in spec['aim']]
 
 
 def prepare(arm):
-    b = Body(arm); arm['fist'] = b.AW * 0.72 * 0.47; arm['aw'] = b.AW; [arm.pop(k) for k in ('sw_l', 'sw_r') if k in arm]; _TR.pop(arm.name, None); [_RM.pop(k) for k in list(_RM) if k[0] == arm.name]
+    b = Body(arm); arm['fist'] = hands.GX * arm['ha'] if 'ha' in arm else b.AW * 0.72 * 0.47; arm['aw'] = b.AW; [arm.pop(k) for k in ('sw_l', 'sw_r') if k in arm]; _TR.pop(arm.name, None); [_RM.pop(k) for k in list(_RM) if k[0] == arm.name]
     for o in arm.children:
         if o.get('mode') == 'hug': o['hug'] = [b.TW * .16, b.f - .105, b.L + b.TH * .56]
     return b
