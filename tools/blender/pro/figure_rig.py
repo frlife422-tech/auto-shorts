@@ -425,14 +425,20 @@ def plant(arm, K, yaw, still=None, end=None, start=None, gap=.014, soft=3.0):
     """Lock the feet: K = pose per frame, yaw = degrees per frame. The body is carried by the shoe that bears the weight (its contact point does not move, in curves too)
     and the travelling shoe is lifted clear of the floor. still = frame index from which the root rests. Anchored at end (x, y) of the last frame or start of the first.
     Returns (poses, [(x, y)])."""
-    keep = arm.matrix_world.copy(); arm.matrix_world = Matrix(); S = {sd: [o for o in soles(arm) if o.parent_bone.endswith('_' + sd)] for sd in 'lr'}; N = len(K); still = N if still is None else still; C = []
-    for p in K: _put(arm, p); up(); C.append({sd: corners(arm, S[sd]) for sd in 'lr'})
-    rot = [np.array(((math.cos(math.radians(a)), -math.sin(math.radians(a))), (math.sin(math.radians(a)), math.cos(math.radians(a))))) for a in yaw]; OPT = [None]; stand = [None]; last = None
-    for f in range(1, N):
+    keep = arm.matrix_world.copy(); arm.matrix_world = Matrix(); S = {sd: [o for o in soles(arm) if o.parent_bone.endswith('_' + sd)] for sd in 'lr'}; N = len(K); still = N if still is None else still; C = []; toe0 = {sd: arm.data.bones[f'foot_{sd}'].matrix_local.to_3x3().inverted() @ Vector((0, -1, 0)) for sd in 'lr'}
+    toe = {sd: [] for sd in 'lr'}
+    for p in K:
+        _put(arm, p); up(); C.append({sd: corners(arm, S[sd]) for sd in 'lr'})
+        for sd in 'lr': v = arm.pose.bones[f'foot_{sd}'].matrix.to_3x3() @ toe0[sd]; toe[sd].append(math.degrees(math.atan2(v.x, -v.y)))
+    rot = [np.array(((math.cos(math.radians(a)), -math.sin(math.radians(a))), (math.sin(math.radians(a)), math.cos(math.radians(a))))) for a in yaw]; OPT = [None]; stand = [None]; last = None; TW = {sd: np.zeros(N) for sd in 'lr'}
+
+
+    def back(f):
         opt = {}
         for sd in 'lr':
             p, q = C[f - 1][sd], C[f][sd]; z = np.maximum(p[:, 2], q[:, 2]); w = np.exp(-(z - z.min()) / .002); w /= w.sum(); opt[sd] = ((rot[f - 1] @ (w @ p[:, :2])) - (rot[f] @ (w @ q[:, :2])), z.min(), w @ (q[:, 1] - p[:, 1]))          # root step that keeps this shoe where it is, its height, its way back
-        cand = [sd for sd in 'lr' if opt[sd][2] > -.003] or ['l', 'r']; sd = min(cand, key=lambda q: opt[q][1] - (.004 if q == last else 0)); last = sd; stand.append(sd); OPT.append(opt)
+        return opt
+    for f in range(1, N): opt = back(f); cand = [sd for sd in 'lr' if opt[sd][2] > -.003] or ['l', 'r']; sd = min(cand, key=lambda q: opt[q][1] - (.004 if q == last else 0)); last = sd; stand.append(sd); OPT.append(opt)
     for _ in range(3):                                                             # nobody shifts weight for one or two frames
         i = 1
         while i < N:
@@ -440,19 +446,51 @@ def plant(arm, K, yaw, still=None, end=None, start=None, gap=.014, soft=3.0):
             while j < N and stand[j] == stand[i]: j += 1
             if j - i < 4 and i > 1 and j < N: stand[i:j] = [stand[i - 1]] * (j - i)
             i = j
+    bear = lambda sd, g: g >= still - 1 or stand[g] == sd or (g + 1 < N and stand[g + 1] == sd)          # this shoe carries weight before or after frame g: it stays on the floor
+    K = [list(p) for p in K]; far = 0.0
+    for sd in 'lr':                                                                # the body turns over a shoe that keeps its heading: the leg turns in the hip, and swings to the next heading in the air
+        hd = np.degrees(np.unwrap(np.radians(np.array(yaw) + np.array(toe[sd])))); on = [bear(sd, g) for g in range(N)]; tw = np.full(N, np.nan); i = 0
+        while i < N:
+            if not on[i]: i += 1; continue
+            j = i
+            while j < N and on[j]: j += 1
+            goal = hd[-1] if j == N and still < N else hd[i:j].mean() if i else hd[j - 1] * .5 + hd[0] * .5; tw[i:j] = goal - hd[i:j]; i = j
+        ok = ~np.isnan(tw)
+        if not ok.any(): continue
+        t_ = np.arange(N); I = t_[ok]; far = max(far, np.abs(tw[ok]).max())
+        for g in t_[~ok]: a_, c_ = I[I < g], I[I > g]; tw[g] = tw[a_[-1]] + (tw[c_[0]] - tw[a_[-1]]) * W(g, a_[-1], c_[0]) if len(a_) and len(c_) else tw[(a_ if len(a_) else c_)[-1 if len(a_) else 0]]
+        TW[sd] = np.clip(tw, -48, 48)
+    arm['twist'] = float(far)
+    for f, p in enumerate(K):
+        if max(abs(TW[sd][f]) for sd in 'lr') < .05: continue
+        _put(arm, p); up()
+        for sd in 'lr': T = arm.pose.bones[f'thigh_{sd}']; T.matrix = Matrix.Translation(T.matrix.translation) @ (Matrix.Rotation(math.radians(TW[sd][f]), 3, 'Z') @ T.matrix.to_3x3()).to_4x4(); up()
+        K[f] = _snap(arm); C[f] = {sd: corners(arm, S[sd]) for sd in 'lr'}
+    OPT = [None] + [back(f) for f in range(1, N)]
     step = [np.zeros(2)] + [OPT[f][stand[f]][0] if f < still else np.zeros(2) for f in range(1, N)]
     X = np.cumsum(np.array(step), 0); X = X - X[-1] + np.array(end) if end is not None else X + np.array(start); need = {sd: np.zeros(N) for sd in 'lr'}
     for f in range(1, N):
         for sd in 'lr':
             if sd == stand[f] or f >= still: continue
             p, q = C[f - 1][sd], C[f][sd]; z = np.maximum(p[:, 2], q[:, 2]); on = z < z.min() + .010; v = np.hypot(*((X[f] + q[on, :2] @ rot[f].T) - (X[f - 1] + p[on, :2] @ rot[f - 1].T)).T).max(); g = min(C[g_][stand[f]][:, 2].min() for g_ in (f - 1, f)); n = max(0.0, g + gap * min(1.0, v / .03) - min(p[:, 2].min(), q[:, 2].min())) if v > .004 else 0.0
-            for g_ in (f - 1, f): need[sd][g_] = max(need[sd][g_], n)
+            for g_ in (f - 1, f):
+                if not bear(sd, g_): need[sd][g_] = max(need[sd][g_], n)
     m = 12; g = np.exp(-.5 * (np.arange(-m, m + 1) / soft) ** 2); g /= g.sum(); pad = np.vstack([X[0] + (X[0] - X[m]) / m * np.arange(m, 0, -1)[:, None], X, X[-1] + ((X[-1] - X[-1 - m]) / m * np.arange(1, m + 1)[:, None] if still >= N else np.zeros((m, 2)))])
     H = np.stack([np.convolve(pad[:, i], g, 'valid') for i in (0, 1)], 1); H = H + (np.array(end) - H[-1] if end is not None else 0); out = []                                      # the hips travel smoothly; the legs reach for the locked shoes
+    D = [rot[f].T @ (X[f] - H[f]) for f in range(N)]; sink = np.zeros(N)
+    for f, p in enumerate(K):                                                      # where a leg would have to stretch, the hips sink instead (knees bend), a little before and after too
+        if np.hypot(*D[f]) < .0003 and max(need['l'][f], need['r'][f]) < .0005: continue
+        _put(arm, p); up(); P = arm.pose.bones
+        for sd in 'lr':
+            a_, k_, c_ = (P[f'{b}_{sd}'].matrix.translation for b in ('thigh', 'calf', 'foot')); r = .992 * ((k_ - a_).length + (c_ - k_).length); v = c_ - a_ + Vector((D[f][0], D[f][1], need[sd][f])); flat = math.hypot(v.x, v.y)
+            if v.length > r and flat < r: sink[f] = max(sink[f], -v.z - math.sqrt(r * r - flat * flat))
+    if sink.max() > 0: e = np.pad(sink, 6, 'edge'); e = np.array([max(e[g + o] * math.exp(-.5 * ((o - 6) / 3.0) ** 2) for o in range(13)) for g in range(N)]); sink = np.maximum(sink, np.convolve(np.pad(e, 2, 'edge'), [.1, .2, .4, .2, .1], 'valid'))
     for f, p in enumerate(K):
-        d = rot[f].T @ (X[f] - H[f])
-        if max(need['l'][f], need['r'][f]) < .0005 and np.hypot(*d) < .0003: out.append(p); continue
-        _put(arm, p); up(); [lift(arm, sd, (float(d[0]), float(d[1]), float(need[sd][f]))) for sd in 'lr']; out.append(_snap(arm))
+        d = D[f]; h = float(sink[f])
+        if max(need['l'][f], need['r'][f], h) < .0005 and np.hypot(*d) < .0003: out.append(p); continue
+        _put(arm, p); up()
+        if h: m_ = arm.pose.bones['pelvis'].matrix.copy(); m_.translation.z -= h; arm.pose.bones['pelvis'].matrix = m_; up()
+        [lift(arm, sd, (float(d[0]), float(d[1]), float(need[sd][f]) + h)) for sd in 'lr']; out.append(_snap(arm))
     X = H
     arm.matrix_world = keep; return out, [tuple(x) for x in X]
 
@@ -493,7 +531,8 @@ def entrance(arm, clips, f0, f1, start, mark, yaw, arrive, walk='Walk_Loop', idl
         q = a0 + (best[1] - left(f)) % n; w = W(f, arrive - 4, arrive + 5)
         if w < 1: sc.frame_set(int(q), subframe=q % 1); K.append(_blend(_snap(arm), idl, w) if w else _snap(arm))
         else: K.append(idl)
-    Y = [path(f)[2] for f in F]; K, X = plant(arm, K, Y, still=arrive + 6 - f0, end=mark); vx = (X[0][0] - X[2][0], X[0][1] - X[2][1]); route = lambda f: (*X[f - f0], Y[f - f0]) if f >= f0 else (X[0][0] + vx[0] / 2 * (f0 - f), X[0][1] + vx[1] / 2 * (f0 - f), Y[0])
+    Y = np.degrees(np.unwrap([math.radians(path(f + 5)[2]) for f in F])); g_ = np.exp(-.5 * (np.arange(-14, 15) / 5.0) ** 2); Y = np.convolve(np.pad(Y, 14, 'edge'), g_ / g_.sum(), 'valid'); Y = [float(v) for v in Y]          # no snap turns, and the body turns a little ahead of the path
+    K, X = plant(arm, K, Y, still=arrive + 6 - f0, end=mark); vx = (X[0][0] - X[2][0], X[0][1] - X[2][1]); route = lambda f: (*X[f - f0], Y[f - f0]) if f >= f0 else (X[0][0] + vx[0] / 2 * (f0 - f), X[0][1] + vx[1] / 2 * (f0 - f), Y[0])
     return dict(keep=K, path=route, speed=rate * m / n, lean=lambda f: 5 * W(f, arrive - 8, arrive) * (1 - W(f, arrive, arrive + 7)) - 3 * W(f, arrive + 1, arrive + 6) * (1 - W(f, arrive + 6, arrive + 14)))
 
 
