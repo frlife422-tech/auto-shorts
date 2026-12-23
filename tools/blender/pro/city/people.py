@@ -58,16 +58,16 @@ def side_streets():
     # Maple Street: a jogger and a neighbour crossing paths, the landlord after the rent, granny on the far side
     P('r01', J, 8, (-54.7, 34.6, Z), 8); P('r07', W, 5, (-54.5, 37.6, Z), 2); P('sindico', I, 5, (-55.0, 40.6, Z), -28, tic='tap_clipboard', t=.6); P('vo', W, 24, (-60.6, 36.9, 0.0), 62); P('r21', W, 16, (-64.9, 34.9, Z), 12)
     # Elm Street: the dog walker ahead, a mother with the baby, two kids by the lawn
-    P('r22', W, 15, (54.7, 35.2, Z), -8); put_dog('trot', .3, (53.9, 34.2, Z), -8); P('r12', W, 20, (53.7, 38.5, Z), 172, tic='rock_baby', t=.5); P('r05', W, 9, (52.9, 41.2, .175), 40); P('entregador', I, 3, (57.4, 39.9, 0.0), -30, tic='late', t=1.4); P('r24', W, 9, (54.0, 44.0, Z), 4)
+    P('r22', W, 15, (54.7, 35.2, Z), -8); put_dog('trot', .3, (53.9, 34.2, Z), -8); P('r12', W, 20, (53.1, 38.6, Z), 6, tic='rock_baby', t=.5); P('r05', W, 9, (52.9, 41.2, .175), 40); P('entregador', I, 3, (57.4, 39.9, 0.0), -30, tic='late', t=1.4); P('r24', W, 9, (54.0, 44.0, Z), 4)
     # west side of the plaza: the police officer with her coffee, an executive on the phone, the pastry chef and the nurse
     P('policial', I, 4, (-22.5, -19.9, Z), 158, tic='sip_coffee', t=3.0); P('r02', F, 14, (-22.9, -23.6, Z), 182, tic='phone'); P('r09', W, 6, (-21.7, -25.8, Z), 6); P('r14', W, 7, (-28.0, -24.2, 0.0), 92); P('r20', F, 6, (-22.4, -29.6, Z), 178)
     # east side: the gym rival, the barber, a tourist
     P('rival', I, 20, (22.6, -19.6, Z), 200, tic='kiss_biceps', t=2.6); P('barbeiro', W, 14, (22.0, -23.2, Z), 172); P('r11', I, 12, (21.4, -25.9, Z), 196, tic='lookaround', t=2.0); P('r17', W, 13, (28.0, -24.0, 0.0), -88); P('r08', W, 11, (22.6, -29.4, Z), 182)
     # Hall Street: theatre evening
-    P('diretor', I, 5, (-31.6, -58.6, Z), 172, tic='maestro', t=1.0); P('r18', W, 10, (-34.3, -48.5, Z), 88); P('gerente', W, 9, (-29.6, -52.3, 0.0), 178); P('r15', W, 26, (-29.8, -59.2, Z), -84); P('confeiteiro', I, 6, (-35.3, -57.9, Z), 150, tic='inspect', t=1.6)
+    P('diretor', I, 5, (-31.6, -58.6, Z), 172, tic='maestro', t=1.0); P('r18', W, 10, (-34.3, -48.5, Z), 88); P('gerente', W, 9, (-30.2, -48.9, 0.008), -70); P('r15', W, 26, (-29.8, -59.2, Z), -84); P('confeiteiro', I, 6, (-35.3, -57.9, Z), 150, tic='inspect', t=1.6)
     # north road, alley and back lot
-    P('r06', W, 4, (-36.4, 103.0, Z), 86); P('r13', W, 9, (-33.6, 102.5, Z), -84); P('r23', W, 6, (-31.4, 106.6, 0.0), -90); P('r04', W, 12, (-34.6, 108.6, 0.0), 84)
-    P('tony', I, 10, (28.5, 13.0, .16), 12, tic='wipe_hands', t=2.4); P('r16', I, 10, (27.2, 16.2, .16), -30, tic='phone'); P('r10', W, 12, (28.2, 20.2, .16), 178)
+    P('r06', W, 4, (-36.4, 103.0, Z), 86); P('r13', W, 9, (-33.6, 102.5, Z), -84); P('r23', W, 6, (-35.2, 112.8, Z), -84); P('r04', W, 12, (-32.6, 113.2, Z), 84)
+    P('tony', I, 10, (26.9, 13.6, .16), 16, tic='wipe_hands', t=2.4); P('r16', I, 10, (28.4, 15.6, .166), -8, tic='phone'); P('r10', W, 12, (27.6, 19.4, .16), 0)
     P('vizinha', I, 8, (3.4, 30.6, .175), 62, tic='shush_broom', t=.2); P('r19', I, 24, (1.6, 27.7, .175), 118, tic='phone'); P('r03', W, 18, (0.2, 33.6, .175), 60)
     P('pipoqueiro', I, 6, (-88.4, -7.4, Z), 176, tic='gum', t=2.5); P('feirante', I, 11, (101.9, 50.6, Z + 0.02), 14, tic='barker', t=.8); P('seguranca', I, 3, (90.6, -8.9, Z), 180, tic='radio_check', t=4.0)
     put_person('brutus', None, 'Idle_Talking_Loop', 20, (-0.62, -18.1, Z), 172, 'happy', clips=clips); put_person('bix', None, 'Idle_Talking_Loop', 46, (1.0, -17.5, Z), 190, 'happy', clips=clips)

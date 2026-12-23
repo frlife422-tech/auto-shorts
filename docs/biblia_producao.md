@@ -139,6 +139,19 @@ Isto substitui a etapa 3 do workflow da Parte I (playblast com áudio real): o a
 ## Pilar 8. QA automático expandido, parado e em movimento
 Valida 100 % dos quadros críticos: personagem contra personagem, personagem contra móveis e paredes, pés flutuando ou afundando, mãos atravessando objetos, objetos soltos no ar, rosto tapado, cabeça cortada e áreas seguras da interface vertical (9:16).
 
+### Padrão de movimento (reforçado pelo usuário em 23/12/2026, vale desde as Etapas 3 e 4)
+
+> "Não quero boneco parado mexendo só o braço: quero deslocamento real pelo cenário, expressão facial antecipando as falas e encaixe físico perfeito nos objetos (sem atravessar nada)."
+
+| Regra | Como é feito | Limite que bloqueia o render |
+|---|---|---|
+| Ninguém atua plantado | todo personagem entra, anda, freia e só então age (`figure_rig.entrance`, `stroll`) | gesto sem deslocamento ou mudança de posição antes ou depois |
+| O pé manda no corpo | o corpo avança o que o pé de apoio empurra (`footing`, `plant`); quadril suave, perna dobra para alcançar o pé | deslize do pé apoiado: mediana até 0,5 mm e 90 % dos quadros até 12 mm; tranco do quadril até 7 mm entre quadros |
+| O pé que passa não raspa | joelho dobra e ergue o sapato (`lift`) | sapato abaixo do piso |
+| Olhar e rosto antes do corpo | os olhos vão 3 quadros antes da cabeça, piscada ao virar, expressão muda 5 quadros (0,2 s) antes do gesto ou da voz | expressão mudando junto ou depois da fala |
+| Reação ao outro | quem não está agindo olha para quem age | dois personagens em cena sem se olharem |
+| Encaixe em objetos (Etapa 4) | mão no ponto de pega do objeto, costas e assento no móvel, peso visível ao erguer | malha contra malha em todos os quadros da ação: zero cruzamentos |
+
 
 # Parte III: polos de entretenimento e elenco icônico
 
