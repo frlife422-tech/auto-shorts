@@ -259,6 +259,16 @@ def driver_seat(root, kind, row=0, side=1):
     return dict(rest=None, back=(o.x + x * math.cos(a) - y * math.sin(a), o.y + x * math.sin(a) + y * math.cos(a)), rz=math.degrees(a) + 90, seat=o.z + K['seat'], depth=0.5, floor=o.z + gz + 0.107)
 
 
+def hold_wheel(arm, root, shape=None, spread=58, hands_='lr'):
+    """Hands of a seated driver on the steering wheel at ten to two. Call after sit_still (left=None, right=None) and again on every frame the wheel turns, with the shapes returned before."""
+    import hands
+    o = next(c.children[0] for c in root.children if c.name.startswith('steer_base')); M = o.matrix_world; R = M.to_3x3(); r = 0.165 if o.dimensions.x < .4 else 0.23; out = {}
+    for sd in hands_:
+        q = math.radians(spread * (1 if sd == 'l' else -1)); c, s = math.cos(q), math.sin(q); k = 1 if sd == 'l' else -1; z = Vector((0, 0, 1)); t = Vector((s, -c, 0)) * k; inw = Vector((-c, -s, 0))
+        out[sd] = hands.seize(arm, sd, o, M @ Vector((r * c, r * s, 0)), R @ t, R @ (inw * .62 - z * .78), 'post', shape=(shape or {}).get(sd))
+    return out
+
+
 def MATw(): return pbr('c_wood', 'wooden_planks', 0.8, tint=(1.05, 0.85, 0.65), dirt=0.15)
 
 

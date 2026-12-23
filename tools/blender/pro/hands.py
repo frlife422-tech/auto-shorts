@@ -222,3 +222,24 @@ def check(arm, side, o):
                     for c in (0, .5, 1): p = (P[q[0]] * (1 - a) + P[q[1]] * a) * (1 - c) + (P[q[3]] * (1 - a) + P[q[2]] * a) * c; r = tr.find_nearest(p); g = min(g, r[3] if r[3] is not None else 9)
         gap.append(round(g * 1000, 1))
     return bad, gap
+
+
+# ------------------------------------------------------------------ holding what is fixed to the world: steering wheel, door handle, trolley bar, barbell, box
+def _near(o, at, r):
+    """World-space triangles of o within r of a point (the evaluated mesh)."""
+    e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.to_mesh(); M = o.matrix_world; V = [M @ v.co for v in me.vertices]; F = []
+    for p in me.polygons:
+        P = [V[i] for i in p.vertices]; lo = [min(q[k] for q in P) for k in range(3)]; hi = [max(q[k] for q in P) for k in range(3)]
+        if all(lo[k] - r < at[k] < hi[k] + r for k in range(3)): F.append(tuple(p.vertices))
+    e.to_mesh_clear(); used = sorted({i for f in F for i in f}); ix = {v: k for k, v in enumerate(used)}; return [V[i] for i in used], [tuple(ix[i] for i in f) for f in F]
+
+
+def seize(arm, side, o, at, thumb, palm, kind='post', pole=None, shape=None):
+    """Hand of a posed actor on a thing that is fixed in the world. at = world point in the middle of the bar (or of the face for kind 'plate' | 'tray'), thumb = world direction
+    of the thumb side (along the bar), palm = world direction out of the palm. shape: a grip solved before (moving things, frame by frame). Returns (shape, miss): miss = metres the hand stays short."""
+    import figure_rig as rig
+    H = arm['ha']; sg = 1 if side == 'l' else -1; t = Vector(thumb).normalized(); p = Vector(palm); p = (p - t * p.dot(t)).normalized(); f = t.cross(p) * sg; at = Vector(at)
+    R = Matrix((f * sg, -t, -p)).transposed(); V, F = _near(o, at, H * 1.5); L = [R.transposed() @ (v - at) for v in V]; P = np.array([(v.x + sg * GX * H, v.y, v.z) for v in L])
+    near = _slab(P, F, sg, 0.0, H, 'post' if kind in ('post', 'handle', 'ball') else 'plate'); dz = UNDER * H - .0006 - near; tree = BVHTree.FromPolygons([(q[0], q[1], q[2] + dz) for q in P], F); S = shape or solve(H, sg, tree, kind)
+    w = at - R @ Vector((sg * GX * H, 0, dz)); A = arm.matrix_world.inverted(); r = A.to_3x3(); hand = r @ f; T = A @ w + hand * arm['fist']
+    rig.ik(arm, side, T, pole or (.7 * sg, .4, -.7), r @ t, hand, 0); pose(arm, side, S); rig.up(); return S, (arm.pose.bones[f'hand_{side}'].matrix.translation - A @ w).length
