@@ -130,9 +130,9 @@ def dining(P):
     f.box((8.75, 4.45, 0.004), (0.13, 0.13, 0.004), d['paper'], 0, rz=25); f.box((3.0, 4.75, 0.012), (0.1, 0.05, 0.02), d['crust'], 0.004, rz=60); P.put(f)
     # paper flags across the room
     s = P.B('flags'); m3 = [d['green'], d['whiteP'], d['red']]
-    for y in (3.15, 5.9 - 0.35):
+    for y in (3.15, 5.9 - 0.35):  # every flag swings to its own side, so the row never turns into a line when seen end-on
         for a, c in ((0.4, 4.8), (4.8, 9.2), (9.2, 13.6)):
-            q = [(a + (c - a) * t, y, 3.55 - 0.9 * 0.28 * 4 * t * (1 - t)) for t in np.linspace(0, 1, 15)]; s.pipe(q, 0.004, d['paper'], 4); [s.tri([(q[i][0] + 0.03, y, q[i][2]), (q[i + 1][0] - 0.03, y, q[i + 1][2]), ((q[i][0] + q[i + 1][0]) / 2, y, min(q[i][2], q[i + 1][2]) - 0.22)], m3[i % 3]) for i in range(14)]
+            q = [(a + (c - a) * t, y, 3.55 - 0.9 * 0.28 * 4 * t * (1 - t)) for t in np.linspace(0, 1, 15)]; s.pipe(q, 0.004, d['paper'], 4); [s.tri([(q[i][0] + 0.03, y, q[i][2]), (q[i + 1][0] - 0.03, y, q[i + 1][2]), ((q[i][0] + q[i + 1][0]) / 2, y + (-1) ** i * (0.09 + 0.07 * ((i * 0.618) % 1)), min(q[i][2], q[i + 1][2]) - 0.19)], m3[i % 3]) for i in range(14)]
     P.put(s)
 
 
