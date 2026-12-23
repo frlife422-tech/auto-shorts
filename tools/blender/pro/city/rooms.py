@@ -45,6 +45,12 @@ def camera(n, v):
     return asp
 
 
+def dim(n, k):
+    """Soft fill lights of a place at share k: at night the visible lamps, the TV and the windows do the work."""
+    for o in bpy.data.collections['in_' + n].objects:
+        if o.type == 'LIGHT' and o.data.type == 'AREA': o.data['full'] = o.data.get('full', o.data.energy); o.data.energy = o.data['full'] * k
+
+
 def check(n, verbose=True):
     """Every joint swung through its range, movable things against the rest, resting height, room for an actor at every SNAP. Returns the list of faults."""
     import numpy as np
@@ -105,6 +111,13 @@ def check(n, verbose=True):
             for b, M in A.items():
                 if b > a: [hits.__setitem__(b, hits.get(b, 0) + len(h)) for p, u in M if near(t, u) and (h := t[0].overlap(u[0]))]
         hits and bad.append(('ACTOR', a, hits)); print('  actor', a, 'lowest point', round(low - PLACES[n][1][2], 3))
+    for v, q in place(n).VIEWS.items():                                         # preset cameras: nothing within 25 cm, and most of the frame looks further than 90 cm
+        p, t = [Vector([a + b for a, b in zip(PLACES[n][1], q[i])]) for i in (0, 1)]; R = (t - p).to_track_quat('-Z', 'Y'); hh = 12 / q[2]; D = []; hide = q[4] if len(q) > 4 else ()
+        dg = bpy.context.evaluated_depsgraph_get()
+        for i in range(-4, 5):
+            for j in range(-4, 5):
+                d = R @ Vector((i / 4 * hh * q[3], j / 4 * hh, -1)); r = bpy.context.scene.ray_cast(dg, p, d.normalized(), distance=30); D.append((r[1] - p).length if r[0] and r[4].get('wall') not in hide else 30)
+        if min(D) < 0.25 or sum(x < 0.9 for x in D) > 16: bad.append(('CAMERA', v, 'nearest', round(min(D), 2), 'share under 0.9 m', round(sum(x < 0.9 for x in D) / 81, 2)))
     if verbose:
         for b in bad: print('  FAULT', *b)
     print('check', n, 'joints', len(J), 'movable', len(mv), 'faults', len(bad)); return bad
@@ -119,7 +132,7 @@ def main():
     sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = spp; c.use_denoising = True; c.max_bounces = 8; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transparent_max_bounces = 16; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 5; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.03
     if os.environ.get('THREADS'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ['THREADS'])
     for v in views:
-        light.apply(mood, 0.6, 58); sc.view_settings.exposure += getattr(m, 'EXP', {}).get(mood, 0.0); asp = camera(n, v); sc.render.resolution_y = H if asp > 1 else int(H * 16 / 9); sc.render.resolution_x = int(sc.render.resolution_y * asp) // 2 * 2; t = time.time(); sc.render.filepath = os.path.join(out, f'{n}_{v}_{mood}.png'); bpy.ops.render.render(write_still=True); print('shot', n, v, mood, round(time.time() - t), 's', flush=True)
+        light.apply(mood, 0.6, 58); sc.view_settings.exposure += getattr(m, 'EXP', {}).get(mood, -0.55 if mood == 'night' else 0.0); dim(n, getattr(m, 'FILL', {}).get(mood, 1.0)); asp = camera(n, v); sc.render.resolution_y = H if asp > 1 else int(H * 16 / 9); sc.render.resolution_x = int(sc.render.resolution_y * asp) // 2 * 2; t = time.time(); sc.render.filepath = os.path.join(out, f'{n}_{v}_{mood}.png'); bpy.ops.render.render(write_still=True); print('shot', n, v, mood, round(time.time() - t), 's', flush=True)
 
 
 if __name__ == '__main__': main()

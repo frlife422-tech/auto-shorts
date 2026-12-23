@@ -1,7 +1,7 @@
 """Brick Mart: produce, four aisles of labelled goods, dairy wall, freezers, two checkouts, stock room with a roll-up door."""
 from .props import *
 
-VIEWS = {'front': ((7.6, 1.7, 1.95), (5.9, 11.0, 1.35), 16, 16 / 9), 'aisle': ((7.62, 13.6, 1.75), (7.35, 3.0, 1.35), 17, 16 / 9), 'check': ((6.9, 6.3, 2.0), (13.4, 1.9, 0.95), 16, 16 / 9), 'stock': ((14.1, 15.5, 1.95), (6.0, 18.9, 1.15), 16, 16 / 9), 'duo': ((7.65, 1.3, 1.5), (7.45, 6.0, 1.4), 18.5, 9 / 16)}
+VIEWS = {'front': ((7.6, 1.7, 1.95), (5.9, 11.0, 1.35), 16, 16 / 9), 'aisle': ((7.62, 13.6, 1.75), (7.35, 3.0, 1.35), 17, 16 / 9), 'check': ((7.7, 6.2, 2.0), (13.4, 1.9, 0.95), 16, 16 / 9), 'stock': ((14.1, 15.5, 1.95), (6.0, 18.9, 1.15), 16, 16 / 9), 'duo': ((7.65, 1.3, 1.5), (7.45, 6.0, 1.4), 18.5, 9 / 16)}
 DUO = [('brutus', 'Idle_Talking_Loop', 20, (6.85, 5.75, 0), 6, 'happy', (0, 0)), ('bix', 'Idle_Talking_Loop', 46, (8.45, 5.6, 0), -8, 'smug', (-0.3, 0.2))]
 X0, X1, Y0, YN, H = 0.32, 14.68, 0.32, 14.6, 3.8
 
@@ -126,7 +126,7 @@ def shop(P):
     # entry: automatic look, mats, carts, baskets, corkboard
     e = P.B('entry'); w_ = 1.25; k = d['whiteP']; [e.bz(a_, c_, -0.03, 0.03, u, v, k, 0.006) for a_, c_, u, v in ((0, 0.12, 0.02, 2.36), (w_ - 0.12, w_, 0.02, 2.36), (0.12, w_ - 0.12, 0.02, 0.3), (0.12, w_ - 0.12, 2.24, 2.36))]; e.quad([(0.12, 0, 0.3), (w_ - 0.12, 0, 0.3), (w_ - 0.12, 0, 2.24), (0.12, 0, 2.24)], d['glassc']); [e.box((w_ / 2, s * 0.05, 1.05), (1.0, 0.03, 0.1), d['green'], 0.01) for s in (-1, 1)]; P.joint(e, (6.875, 1.05, 0), 0, 'rot', 92, 0, name='entry'); P.snap('door', (7.5, 2.0, 0), 0, note='entry inside'); P.snap('door', (7.5, -0.5, 0), 180, note='entry outside')
     b = P.B('mat'); b.box((7.5, 1.9, 0.008), (2.0, 1.2, 0.014), d['dark'], 0.004); P.put(b); P.text('WELCOME, NICE WALLET', (7.5, 1.85, 0.017), 0.125, w, 180, rx=0, extrude=0.001)
-    [cart(P, (3.9 + 0.26 * i, 1.3, 0), 90, nest=1) for i in range(6)]; cart(P, (6.85, 8.7, 0), 84, 9, 3); cart(P, (11.55, 1.05, 0), 70, 4, 6)
+    [cart(P, (3.9 + 0.26 * i, 1.3, 0), 90, nest=1) for i in range(6)]; cart(P, (6.9, 8.25, 0), 5, 9, 3); cart(P, (11.55, 1.05, 0), 70, 4, 6)
     b = P.B('baskets'); [basket(b, 8.75, 1.75, 0.03 + 0.055 * i, i == 8, i) for i in range(9)]; bin_(b, 9.25, 1.35, 0, 0.17, 0.62, d['green'], seed=8)
     b.bz(13.7, 14.6, 0.6, 1.0, 0, 0.9, d['whiteP'], 0.02); b.lathe((14.15, 0.8, 0.9), [(0.14, 0), (0.19, 0.03), (0.19, 0.4), (0.14, 0.46)], d['glassc'], 22, caps=False); P.put(b); rk = P.B('claw')                       # gumball / toy machine
     for i in range(60): a, u = rnd.uniform(0, 6.28), rnd.uniform(0, 1) ** 0.5; rk.ball((14.15 + u * 0.14 * math.cos(a), 0.8 + u * 0.14 * math.sin(a), 0.94 + rnd.uniform(0, 0.24)), 0.032, d[('red', 'yellow', 'blue', 'green', 'whiteP')[i % 5]], 9, 6)
