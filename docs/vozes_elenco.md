@@ -96,6 +96,19 @@ Refeita a pedido do usuário: vozes de **personagem de desenho**, não de locuto
 - **Figurante mulher**: natural, do dia a dia.
 - **Figurante idoso**: idoso bem marcado.
 
+## Próxima audição gratuita: 8 personagens novos (pedido de 2026-12-23)
+
+Situação: **ainda não buscados.** Mesmo método da 2ª seleção, em PT e EN, 2 a 3 opções cada, sem gastar crédito.
+
+- **Pipoqueiro do cinema**: jovem, arrastado, entediado, sarcasmo seco.
+- **Feirante do parque**: pregoeiro malandro, rápido, projetado, sem estridência.
+- **Confeiteiro**: refinado, exigente, sotaque europeu leve, indignado com qualquer defeito.
+- **Diretor de teatro**: grandioso, vibrato dramático, pausas enormes.
+- **Segurança do shopping**: grave, seco, monótono, fala de rádio.
+- **Herói de ação**: gravíssimo, rouco, frases curtas de efeito.
+- **Vilão ou monstro cômico**: sombrio e teatral, que desmonta em voz insegura.
+- **Cientista maluco**: nervoso, acelerado, risada quebrada, sem agudo estridente.
+
 ## Já decididas
 
 - Bix e Brutus: seguem as vozes atuais.

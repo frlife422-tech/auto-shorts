@@ -35,6 +35,7 @@ Uma cidade só, com mapa fixo. Cada lugar fica sempre no mesmo ponto, e dá para
 | 1 | Academia | existe: ampliar |
 | 2 | Banco, delegacia, lavanderia, barbearia | novos |
 | 3 | Hospital, escola, escritório, casa da Vó | novos |
+| 4 | Cinema, shopping, padaria, teatro e parque de diversões (seção 11) | novos, pedidos em 2026-12-23 |
 
 Todo interior terá 1,5 a 2 vezes o espaço atual, paredes que somem para a câmera recuar, passagem livre entre os móveis e uma cor dominante própria. Janela e porta dão para a rua verdadeira da cidade.
 
@@ -84,10 +85,11 @@ Todo interior terá 1,5 a 2 vezes o espaço atual, paredes que somem para a câm
 |---|---|---|
 | 1 | Mapa da cidade, avenida e praça montadas, de dia e de noite, e Bix e Brutus na nova escala | imagens abertas |
 | 2 | Interiores da leva 1 | imagens de 4 ângulos de cada um |
-| 3 | Elenco fixo, moradores e veículos | imagem do elenco + clipe curto deles se movendo |
+| 2B | Ruas secundárias e becos no detalhe da avenida; terreno e volume externo dos 5 polos novos | mesma câmera em 6 ruas, lado a lado com a avenida |
+| 3 | Elenco fixo (15), 3 Personagens de Tela, moradores e veículos | imagem do elenco + clipe curto deles se movendo |
 | 4 | Objetos, efeitos e QA novo contra atravessar | clipe de teste com os dois usando objetos |
 | 5 | **Passeio pela cidade**, 30 a 40 s, colorido e sem voz | o vídeo |
-| 6 | Levas 2 e 3 dos interiores | imagens |
+| 6 | Interiores: 6A leva 2, 6B leva 3, 6C polos de entretenimento | imagens |
 | 7 | 10 histórias de 5 linhas; você escolhe 3 | as histórias |
 | 8 | Prévia colorida do primeiro episódio, depois o render final | cada uma |
 
@@ -166,3 +168,51 @@ Texto completo na `biblia_producao.md`, Parte II. Um pilar só conta como cumpri
 | Casa da Vó | rosa-antigo, creme e verde | quente e acolhedora |
 
 **Um ponto técnico do pilar 3:** nossos personagens são de blocos rígidos presos aos ossos, então o tronco não estica nem pinça como em malha macia. Preserve Volume e shape keys corretivas não têm onde agir. O equivalente aqui é calibrar o encaixe dos blocos de ombro, peito e dorsal nas poses extremas, e é isso que será feito e testado na Etapa 3.
+
+## 11. Adendo de 2026-12-23: polos de entretenimento e elenco icônico
+
+Especificação completa na `biblia_producao.md`, Parte III. Vale o mesmo padrão das Etapas 1 e 2.
+
+**Endereço de cada lugar no mapa** (metros; lotes que já existem, medida final confirmada na montagem)
+
+| Lugar | Onde fica | Lote | O que sai do lugar |
+|---|---|---|---|
+| Padaria | avenida, entre o Tony's e o mercado | 9 x 13 m, prédio que já existe | nada: a fachada ganha interior de verdade |
+| Cinema | avenida, lado sul, quarteirão oeste (x -99 a -72) | 27 x 30 m | 2 prédios de fundo |
+| Shopping | avenida, lado sul, quarteirão leste (x 73 a 114) | 41 x 38 m | 3 prédios de fundo e parte do bosque atrás |
+| Teatro | rua da prefeitura, no canto da praça (x -44 a -17) | 27 x 30 m | 2 prédios |
+| Parque de diversões | bosque leste, atrás das casas (x 88 a 137, y 26 a 102) | 49 x 76 m | árvores; ganha um caminho de entrada a partir da avenida |
+
+A roda-gigante fica alta o bastante para aparecer por cima dos telhados e servir de marco da cidade.
+
+**Quando entra cada parte**
+
+| Etapa | Entrega |
+|---|---|
+| 2B | reserva dos 5 terrenos e volume externo de cada um, para as ruas não serem refeitas depois |
+| 3 | 5 fixos novos e 3 Personagens de Tela, com 11 expressões, tique e pose sentada |
+| 4 | objetos: balde de pipoca, algodão-doce, churro, martelo, argola, pelúcia, bandeja, xícara, caixa de bolo, lupa, megafone, rádio, frascos; efeitos: ondulação do telão, feixe de projetor e holofote |
+| 5 | o passeio pela cidade já mostra os 5 por fora |
+| 6C | os 5 completos em 360°, com seus presets de luz |
+
+**Assinatura de cor e luz**
+
+| Lugar | Cor dominante | Presets |
+|---|---|---|
+| Cinema | vinho, dourado e azul-noite | pré-sessão; sessão (telão + degraus) |
+| Parque | ciano, magenta e amarelo | tarde de sol; noite de festa |
+| Shopping | branco, cobre e verde-planta | dia com claraboia; noite com vitrines |
+| Padaria | creme, madeira clara e azul-claro | manhã; noite |
+| Teatro | vermelho-escuro, madeira e dourado | ensaio; espetáculo com holofote |
+
+**Partes móveis para testar:** cabines e giro da roda-gigante, carrossel, martelo e pino, escada rolante, cortina, portas, vitrine refrigerada, caixa registradora.
+
+**Prova na entrega:** 4 ângulos ou mais por lugar, em cada preset; `rooms check`, `rooms planes` e `rooms town` com zero falhas; os dois sentados na poltrona, na cabine da roda-gigante e na praça de alimentação; teste da saída da tela.
+
+**Pontos técnicos**
+- **Piso coberto:** cada interior novo entra na lista de recortes da calçada (`HOLES` em `city/town.py`) e na checagem `town` antes da primeira imagem.
+- **Telão:** a cor média do quadro comanda uma luz de área na frente da tela; assim o rosto muda de cor junto com a cena.
+- **Feixe de luz:** cone próprio, leve, em vez de fumaça em toda a sala, que deixaria cada quadro muito mais lento.
+- **Noite no parque:** as lâmpadas brilham como material; só algumas luzes de verdade iluminam o chão e as pessoas.
+- **Cabine para o Brutus:** ele tem 2,29 m de altura e 1,41 m de tronco, então cabine, poltrona e cadeira são dimensionadas por ele.
+

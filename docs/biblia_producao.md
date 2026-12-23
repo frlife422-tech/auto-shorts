@@ -79,6 +79,8 @@ Nenhuma rua secundária ou beco pode parecer menos detalhado que a avenida princ
 - **Vegetação densa e natural:** grama com variação de cor e altura, pinheiros e árvores encorpadas, canteiros floridos na praça, folhas caídas acumuladas nos cantos das calçadas.
 
 ## Pilar 2. Os 12 interiores cinematográficos: regra das 3 camadas
+*(Ampliado pela Parte III: mais 4 interiores e 1 parque.)*
+
 Apartamento, Pizzaria do Tony, Supermercado, Academia, Banco, Delegacia, Lavanderia, Barbearia, Hospital, Escola, Escritório e Casa da Vó, todos em 360° completos.
 - **Macro (arquitetura e luz calibrada):** eliminar totalmente o excesso de laranja. Cada ambiente tem assinatura própria de cor e luz: fria e limpa no Hospital e no Supermercado; quente e acolhedora na Pizzaria e na Casa da Vó; dramática, com alto contraste, na Academia e na Delegacia.
 - **Média (mobiliário funcional):** balcões, estantes, aparelhos, cadeiras e portas com articulação real (abrir e fechar) e pontos de encaixe (`SNAP Points`), para qualquer personagem interagir sem atravessar nada.
@@ -88,7 +90,7 @@ Apartamento, Pizzaria do Tony, Supermercado, Academia, Banco, Delegacia, Lavande
 - **Escala oficial:** Bix 1,27 m, Brutus 2,29 m (1,8×).
 - **Deformação limpa:** peitoral, ombros e dorsais calibrados (Preserve Volume + Corrective Shape Keys): levantar os braços ou fazer força nunca estica nem pinça o tronco.
 - **Física secundária:** movimento sutil em roupas (moletom, avental), cabelos, bonés e acessórios em corridas, pulos e paradas bruscas.
-- **Os 10 fixos:** silhueta única, roupa texturizada e um tique próprio (Tony limpa as mãos no avental; a Vó ajeita os óculos; a policial segura o café).
+- **Os 10 fixos** (agora 15, mais 3 Personagens de Tela, na Parte III)**:** silhueta única, roupa texturizada e um tique próprio (Tony limpa as mãos no avental; a Vó ajeita os óculos; a policial segura o café).
 - **Os 24 moradores, zero clones:** altura, biotipo, penteado, roupa e acessório variados (mochila, fone, bolsa, guarda-chuva na chuva).
 - **Cidade viva:** ninguém parado como estátua. Conversar na praça, olhar vitrine, esperar ônibus, passear com cachorro, carregar sacola.
 - **Contato físico absoluto:** 100 % com os pés firmes no chão e as costas no encosto quando sentados.
@@ -136,3 +138,62 @@ Isto substitui a etapa 3 do workflow da Parte I (playblast com áudio real): o a
 
 ## Pilar 8. QA automático expandido, parado e em movimento
 Valida 100 % dos quadros críticos: personagem contra personagem, personagem contra móveis e paredes, pés flutuando ou afundando, mãos atravessando objetos, objetos soltos no ar, rosto tapado, cabeça cortada e áreas seguras da interface vertical (9:16).
+
+
+# Parte III: polos de entretenimento e elenco icônico
+
+Adendo do dono do canal, recebido em 23/12/2026. Segue os mesmos padrões das Etapas 1 e 2, sem exceção. Endereço no mapa, ordem e prova de cada item estão em `docs/plano_cidade.md`, seção 11.
+
+## A. Cinema completo (lobby + sala de exibição)
+- **Lobby:** bomboniere com máquina de pipoca iluminada e pipoca dentro, vitrine de doces, pôsteres de filmes paródia, fila com corda vermelha, bilheteria com vidro, lixeiras.
+- **Sala:** poltronas vermelhas em degraus com porta-copos, carpete com textura, luz de balizamento nos degraus, cabine de projeção visível ao fundo com feixe de luz volumétrico saindo da janela.
+- **Telão emissivo com UV próprio:** recebe qualquer imagem ou vídeo nosso e joga luz de verdade, na cor da cena, no rosto de quem está na plateia.
+- **Saída da tela (quebra da quarta parede):** espaço livre e `SNAP` na borda do palco e do telão, com ondulação e brilho opcionais, para um Personagem de Tela atravessar para o mundo real.
+- **Luz:** 1) pré-sessão, acesa; 2) escuro de cinema, só telão e degraus.
+
+## B. Parque de diversões (área externa do mapa)
+- **Entrada e chão:** arco com lâmpadas marquee, bilheteria, piso com faixas coloridas, bancos, lixeiras temáticas, carrinhos de algodão-doce e de churros.
+- **Atrações:** roda-gigante com cabines articuladas onde cabem Bix e Brutus sentados; tiro ao alvo e argolas com pelúcias penduradas; teste de força com martelo, pino que sobe e sino (feito para o Brutus); carrossel.
+- **Luz:** 1) tarde de sol vibrante; 2) noite de festa, com dezenas de luzes coloridas refletindo no chão.
+
+## C. Shopping (galeria + praça de alimentação)
+- **Galeria:** porcelanato com reflexo suave, claraboia com luz natural, guarda-corpo de vidro, plantas, bancos, totem de mapa, escada rolante com degraus alinhados.
+- **Lojas e praça:** vitrines fundas (roupas, eletrônicos, joalheria), balcões de fast-food, mesas, cadeiras, bandejas.
+- **SNAP:** mesas da praça, frente das vitrines, degraus da escada rolante.
+
+## D. Padaria e confeitaria artesanal
+- **Identidade:** clara, madeira acolhedora e azulejo de metrô. Nada que lembre a pizzaria do Tony.
+- **Itens:** vitrine refrigerada iluminada com bolos decorados, tortas, croissants e pães com relevo; máquina de espresso com vapor; prateleiras de pão; lousa de cafés; mesas bistrô.
+- **Objetos e SNAP:** balcão, caixa registradora, xícara com fumaça, bandeja de doces, caixa de bolo.
+
+## E. Teatro (palco de apresentações)
+- **Palco:** elevado, madeira envernizada, cortina vermelha pesada que abre e fecha, coxias, microfone vintage com pedestal no centro.
+- **Plateia:** poltronas e camarotes laterais.
+- **Luz:** 1) ensaio, luz geral; 2) espetáculo, ambiente apagado e holofote volumétrico que segue o personagem.
+
+## F. Novos personagens fixos
+Todos com proporção calibrada, rosto de 11 expressões, tique próprio, entrada no Asset Browser e perfil de voz em PT e EN.
+
+| Personagem | Visual | Postura e tique |
+|---|---|---|
+| Pipoqueiro do cinema | colete de uniforme e boné | caído, entediado e sarcástico; masca chiclete ou limpa o balcão devagar |
+| Feirante do parque | colete listrado colorido, chapéu, megafone | peito aberto, vendedor malandro |
+| Confeiteiro | dólmã branco impecável, chapéu alto, bigode | perfeccionista; inspeciona doce com lupa e pinça |
+| Diretor de teatro | terninho vistoso ou cartola, gravata-borboleta | gestos enormes e dramáticos |
+| Segurança do shopping | uniforme tático-social, rádio no ombro, óculos escuros | rígido, quase não se mexe |
+
+**Personagens de Tela** (para cinema e TV):
+
+| Arquétipo | Visual | Uso |
+|---|---|---|
+| Herói de ação exagerado | musculoso anos 80, faixa na cabeça, óculos escuros | pose épica fora de hora |
+| Vilão ou monstro de terror cômico | silhueta assustadora em bloco, capa dramática ou criatura desengonçada | suspense que vira piada, saída do telão |
+| Cientista maluco | jaleco bagunçado, cabelo espetado, óculos de proteção na testa, frascos brilhantes | invenção que dá errado |
+
+- **Óculos escuros escondem o olhar.** No segurança e no herói, sobrancelha, boca e cabeça levam a expressão, e os óculos podem descer para um olhar cômico.
+
+## G. Regras obrigatórias
+1. **Zero cópia genérica:** identidade visual própria, texturas PBR exclusivas, luz medida contra saturação demais e área escura.
+2. **Zero cruzamento:** móveis, atrações, poltronas e personagens novos passam pelo mesmo script: nada dentro do piso ou da parede, pé 100 % apoiado também sentado, piso nunca coberto pela malha da cidade.
+3. **Paródia é arquétipo, não cópia.** Nome, roupa, bordão, logotipo e pôster são criados por nós e não podem lembrar um filme ou personagem específico. O telão só mostra imagem nossa ou com licença, nunca trecho ou trailer de filme real: isso derruba vídeo e monetização.
+4. **Voz:** os 8 entram na próxima audição gratuita (Characters & Animation), com estereótipo marcado. Nenhuma gravação paga antes da aprovação.
