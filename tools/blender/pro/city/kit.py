@@ -6,7 +6,7 @@ rounded (chamfered, soft-shaded) edges, so a whole building costs one object ins
 Materials carry Value nodes labelled NIGHT and WET: `switch('NIGHT', 1.0)` turns lamps, windows and signs on in the
 whole city, `switch('WET', 1.0)` wets every road and pavement. Nothing is rebuilt between day, night and rain.
 """
-import bpy, math, os, sys, random
+import bpy, math, os, sys, random, zlib
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import sets
@@ -77,7 +77,7 @@ class Batch:
 
     def __init__(self, name):
         self.name = name; self.v = []; self.n = []; self.q = []; self.t = []; self.qm = []; self.tm = []; self.ng = []; self.count = 0
-        self.mats = []; self.M = None         # optional local transform (3x3, offset) applied to new parts
+        self.nb = 0; self.h0 = (zlib.crc32(name.encode()) % 997) / 997; self.mats = []; self.M = None         # optional local transform (3x3, offset) applied to new parts
 
     def at(self, off=(0, 0, 0), rz=0.0, R=None):
         """Following parts are placed in this local frame. Call at() with nothing to reset."""
@@ -105,7 +105,7 @@ class Batch:
 
     def box(self, c, d, m, ch=None, R=None, rz=0.0):
         """Box of size d centred at c; ch = chamfer (default: small and proportional, 0 = sharp)."""
-        h = np.array(d, float) / 2
+        h = np.array(d, float) / 2 + min(0.0007, 0.1 * float(min(d))) * ((self.nb * 0.6180339 + self.h0) % 1); self.nb += 1          # up to 0.7 mm larger, each its own: no two faces share a plane
         if ch is None: ch = min(0.03, 0.18 * float(min(d)))
         v = TS * (h - ch * (1 - _own))
         n = TN
@@ -121,6 +121,11 @@ class Batch:
     def quad(self, p, m):
         p = np.array(p, float); n = np.cross(p[1] - p[0], p[2] - p[0]); n /= max(1e-9, np.linalg.norm(n))
         self._add(p, np.repeat(n[None], 4, 0), [[0, 1, 2, 3]], [], m)
+
+    def grid(self, G, m):
+        """Soft sheet through a grid of points G[row][column], smooth shaded (cloth)."""
+        V = np.array(G, float); nr, nc = V.shape[:2]; N = np.cross(np.gradient(V, axis=1), np.gradient(V, axis=0)); N /= np.maximum(1e-9, np.linalg.norm(N, axis=2, keepdims=True)); I = np.arange(nr * nc).reshape(nr, nc)
+        self._add(V.reshape(-1, 3), N.reshape(-1, 3), np.stack([I[:-1, :-1], I[:-1, 1:], I[1:, 1:], I[1:, :-1]], -1).reshape(-1, 4), [], m)
 
     def tri(self, p, m):
         p = np.array(p, float); n = np.cross(p[1] - p[0], p[2] - p[0]); n /= max(1e-9, np.linalg.norm(n))

@@ -51,6 +51,49 @@ def dim(n, k):
         if o.type == 'LIGHT' and o.data.type == 'AREA': o.data['full'] = o.data.get('full', o.data.energy); o.data.energy = o.data['full'] * k
 
 
+def coplanar(n, tol=0.00002, least=0.0006):
+    """Faces that lie in one plane, look the same way and overlap: they fight each other and render as black patches."""
+    import numpy as np
+    from collections import defaultdict
+    G = defaultdict(list); O = np.array(PLACES[n][1])
+    for o in bpy.data.collections['in_' + n].objects:
+        if o.type != 'MESH' or o.name.startswith(n + '_pic'): continue
+        M = np.array(o.matrix_world); V = np.array([v.co[:] for v in o.data.vertices]).reshape(-1, 3) @ M[:3, :3].T + M[:3, 3] - O
+        for p in o.data.polygons:
+            if p.area < least: continue
+            w = V[list(p.vertices)]; k = M[:3, :3] @ np.array(p.normal); k /= max(1e-9, np.linalg.norm(k)); d = float(k @ w.mean(0)); q = tuple(np.round(k, 3) + 0.0)
+            G[(q, round(d / 0.004))].append((d, w, o.name, p.index, k)); G[(q, round(d / 0.004) + 1)].append((d, w, o.name, -1 - p.index, k))
+    out = defaultdict(lambda: [0.0, None])
+
+    def clip(A, B):
+        for i in range(len(B)):
+            a, b = B[i - 1], B[i]; e = b - a; s_ = lambda p: e[0] * (p[1] - a[1]) - e[1] * (p[0] - a[0]); R = []
+            for j in range(len(A)):
+                p, q = A[j - 1], A[j]; u, v = s_(p), s_(q)
+                if (u >= 0) != (v >= 0): R.append(p + (q - p) * (u / (u - v)))
+                if v >= 0: R.append(q)
+            A = R
+            if len(A) < 3: return 0.0, None
+        A = np.array(A); x, y = A[:, 0], A[:, 1]; return 0.5 * abs(float(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1)))), A.mean(0)
+    dg = bpy.context.evaluated_depsgraph_get(); cast_ = bpy.context.scene.ray_cast
+
+    def open_(c, k, t, u):                                                      # can anything look at this spot? true when some direction is free for 35 cm
+        p = Vector(c + O + k * 0.003); return any(not cast_(dg, p, Vector(k + a * t + b * u).normalized(), distance=0.35)[0] for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (2.5, 0), (-2.5, 0), (0, 2.5), (0, -2.5)))
+    seen = set()
+    for L in G.values():
+        if len(L) < 2: continue
+        k = L[0][4]; t = np.cross(k, (0, 0, 1) if abs(k[2]) < 0.9 else (1, 0, 0)); t /= np.linalg.norm(t); u = np.cross(k, t); P = [np.c_[w @ t, w @ u] for _, w, *_ in L]; lo = np.array([p.min(0) for p in P]); hi = np.array([p.max(0) for p in P]); D = np.array([q[0] for q in L]); order = np.argsort(lo[:, 0])
+        for ii, i in enumerate(order):
+            for j in order[ii + 1:]:
+                if lo[j, 0] > hi[i, 0] - 0.003: break
+                if abs(D[i] - D[j]) > tol or lo[j, 1] > hi[i, 1] - 0.003 or lo[i, 1] > hi[j, 1] - 0.003: continue
+                key = tuple(sorted(((L[i][2], L[i][3] if L[i][3] >= 0 else -1 - L[i][3]), (L[j][2], L[j][3] if L[j][3] >= 0 else -1 - L[j][3]))))
+                if key in seen: continue
+                seen.add(key); A, B = P[i], P[j]; ar = lambda Q: np.dot(Q[:, 0], np.roll(Q[:, 1], -1)) - np.dot(Q[:, 1], np.roll(Q[:, 0], -1)); A = A if ar(A) > 0 else A[::-1]; B = B if ar(B) > 0 else B[::-1]; s_, m = clip(list(A), B)
+                if s_ > least and open_(c := k * D[i] + t * m[0] + u * m[1], k, t, u): c = tuple(np.round(c, 2).tolist()); e = out[(L[i][2], L[j][2], tuple(np.round(k, 1).tolist()), round(float(D[i]), 2))]; e[0] += s_; e[1] = c
+    return sorted(((round(a * 1e4), n1, n2, k, d, c) for (n1, n2, k, d), (a, c) in out.items()), reverse=True)
+
+
 def check(n, verbose=True):
     """Every joint swung through its range, movable things against the rest, resting height, room for an actor at every SNAP. Returns the list of faults."""
     import numpy as np
@@ -125,6 +168,8 @@ def check(n, verbose=True):
 
 def main():
     A = sys.argv[1:]; t = time.time()
+    if A[0] == 'planes':
+        bpy.ops.wm.open_mainfile(filepath=A[1]); R = coplanar(A[2]); print('planes', A[2], len(R)); [print('  cm2', *r) for r in R[:int(A[3]) if len(A) > 3 else 60]]; print('%.0f s' % (time.time() - t)); return
     if A[0] == 'check': bpy.ops.wm.open_mainfile(filepath=A[1]); check(A[2]); print('%.0f s' % (time.time() - t)); return
     if A[0] == 'build':
         bpy.ops.wm.read_factory_settings(use_empty=True); cast(A[1]); shell(A[1]); place(A[1]).build(PLACES[A[1]][1]); C = [o for o in bpy.data.objects if o.name in bpy.context.scene.objects and o.type == 'MESH']; print(A[1], 'objects', len(C), 'faces', sum(len(o.data.polygons) for o in C), 'joints', sum('joint' in o for o in C), 'snaps', sum('snap' in o for o in bpy.data.objects), round(time.time() - t), 's'); bpy.ops.wm.save_as_mainfile(filepath=A[2]); return

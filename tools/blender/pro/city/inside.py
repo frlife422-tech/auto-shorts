@@ -174,6 +174,7 @@ class Goods:
         v = np.array(v, float) @ s.T[0].T + s.T[1]; n = len(s.V); s.V += v.tolist(); s.F += [tuple(n + i for i in q) for q in faces]; s.U += uvs; s.Mi += mi; s.Nn += (np.array(nn, float) @ s.T[0].T).tolist()
 
     def box(s, x, y, z, w, d, h, f, k, turn=0.0):
+        j_ = 0.0012 * ((len(s.V) * 0.6180339) % 1); w += j_; h += j_                      # packs are never exactly the same height
         u0, v0, u1, v1 = s._uv(f, k); e = 0.006; c, sn = math.cos(turn), math.sin(turn); R = lambda a, b_: (x + a * c - b_ * sn, y + a * sn + b_ * c)
         for (a0, b0), (a1, b1), n, uv in (((-w / 2, 0), (w / 2, 0), (0, -1, 0), (u0, v0, u1, v1)), ((w / 2, 0), (w / 2, d), (1, 0, 0), (u0 + 0.01, v0, u0 + 0.045, v1)), ((-w / 2, d), (-w / 2, 0), (-1, 0, 0), (u1 - 0.045, v0, u1 - 0.01, v1))):
             p, q = R(a0, b0), R(a1, b1); s.add([(*p, z), (*q, z), (*q, z + h), (*p, z + h)], [(0, 1, 2, 3)], [[(uv[0], uv[1]), (uv[2], uv[1]), (uv[2], uv[3]), (uv[0], uv[3])]], [0], [(n[0] * c - n[1] * sn, n[0] * sn + n[1] * c, 0)] * 4)
