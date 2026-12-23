@@ -27,27 +27,28 @@ VIS = {
 }
 
 EMO = {   # brow angle (deg, + = inner end down = angry), brow lift, mouth corner lift, eye scale, pupil scale, extra lid
-    'neutral': (0, 0.0, 0.0, 1.0, 1.0, 0.0), 'happy': (-6, 0.02, 0.32, 1.0, 1.0, 0.10),
-    'angry': (22, -0.025, -0.22, 0.95, 1.0, 0.18), 'sad': (-18, 0.015, -0.3, 1.0, 1.0, 0.12),
-    'shocked': (-8, 0.06, -0.05, 1.22, 0.62, -1.0), 'smug': (8, 0.0, 0.18, 1.0, 1.0, 0.22),
-    'tired': (-4, -0.01, -0.08, 1.0, 1.0, 0.25),
+    'neutral': (0, 0.0, 0.0, 1.0, 1.0, 0.0), 'happy': (-12, 0.035, 0.95, 1.04, 1.08, -0.02),
+    'angry': (30, -0.045, -1.15, 0.96, 0.85, 0.20), 'sad': (-30, 0.045, -1.1, 1.06, 1.22, 0.10),
+    'shocked': (-8, 0.075, -0.05, 1.22, 0.62, -1.0), 'smug': (10, -0.005, 0.5, 1.0, 1.0, 0.24),
+    'tired': (-14, -0.012, -0.35, 1.0, 0.95, 0.34),
     # exaggerated set (comedy library)
     'suspicious': (8, 0.0, -0.04, 0.96, 0.85, 0.22), 'panic': (-24, 0.075, -0.3, 1.3, 0.34, -1.0),
-    'scheming': (14, -0.012, 0.28, 1.0, 0.8, 0.32), 'rage': (34, -0.04, -0.38, 0.9, 0.7, 0.24),
+    'scheming': (24, -0.028, 0.8, 1.0, 0.8, 0.30), 'rage': (34, -0.04, -0.38, 0.9, 0.7, 0.24),
     'shock_x': (-12, 0.095, -0.1, 1.42, 0.28, -1.0),
 }
 
 # per-emotion extras: brow/lid per side (side +1 = image right), forced gaze, mouth when not speaking, overlays
 EXTRA = {
     'suspicious': dict(brow={1: (-16, 0.06), -1: (16, -0.02)}, lid={1: 0.0, -1: 0.3}, lidrest=0.3, look=(0.7, 0.05), mouth='flat_side'),
-    'smug': dict(brow={1: (-10, 0.04)}),
+    'happy': dict(mouth='grin', low=0.24, lidrest=0.5), 'angry': dict(mouth='scowl', low=0.16), 'sad': dict(mouth='pout', tear=True, lidrest=0.7), 'shocked': dict(mouth='oh'), 'tired': dict(mouth='slack', low=0.10),
+    'smug': dict(brow={1: (-16, 0.07)}, mouth='smirk', low=0.14, look=(0.55, 0.05)),
     'panic': dict(mouth='scream', sweat=True),
-    'scheming': dict(look=(0.85, 0.12), mouth='side_smile', lidrest=0.3),
+    'scheming': dict(look=(0.85, 0.12), mouth='evil', lidrest=0.3, low=0.22),
     'rage': dict(mouth='grit', flush=True, vein=True, lidrest=0.25),
     'shock_x': dict(mouth='drop', sweat=True),
 }
 # mouths that only show while the character is not speaking (open shapes use the VIS tuple layout)
-MOUTH = {'scream': (1.0, 1.45, 1, 0, 1, 1), 'drop': (0.62, 1.5, 0, 0, 1, 1)}
+MOUTH = {'scream': (1.0, 1.45, 1, 0, 1, 1), 'drop': (0.62, 1.5, 0, 0, 1, 1), 'grin': (1.32, 0.92, 1, 0, 1, 0), 'oh': (0.46, 0.72, 0, 0, 1, 1), 'slack': (0.58, 0.30, 0, 0, 1, 1), 'evil': (1.38, 0.50, 1, 1, 0, 0)}
 # The official set every character of the cast must be able to play (neutral + 11)
 CORE = ('happy', 'angry', 'sad', 'shocked', 'smug', 'tired', 'suspicious', 'panic', 'scheming', 'rage', 'shock_x')
 TREMBLE = {'rage': 0.006, 'panic': 0.004}   # decal jitter amplitude (fraction of the face) used by scene.py
@@ -81,12 +82,15 @@ def _eye(big, L, cx, cy, emo, blink, look, side, pupil=1.0):
     hr = ir * 0.32; d.ellipse((ix + ir * 0.18, iy - ir * 0.62, ix + ir * 0.18 + hr * 1.3, iy - ir * 0.62 + hr * 1.3), fill=(255, 255, 255, 255))
     d.ellipse((ix - ir * 0.55, iy + ir * 0.25, ix - ir * 0.55 + hr * 0.6, iy + ir * 0.25 + hr * 0.6), fill=(255, 255, 255, 200))
     lid = 0.0 if xlid < 0 else min(1.0, L['lid_rest'] * EXTRA.get(emo, {}).get('lidrest', 1.0) + xlid)
+    lid = min(lid, 0.62 - EXTRA.get(emo, {}).get('low', 0.0)) if emo != 'neutral' else lid          # heavy-lidded faces must still show the pupil
     lid = lid + (1 - lid) * blink
     if lid > 0.01:   # upper lid, clipped to the eye; angry tilts it down toward the nose
         top = cy - ry * 1.3; edge = cy - ry + 2 * ry * min(lid, 0.98)
         tilt = -(ang * 0.006) * r * side
         d.polygon([(cx - r * 1.3, top), (cx + r * 1.3, top), (cx + r * 1.3, edge + tilt), (cx - r * 1.3, edge - tilt)], fill=(*L['lid_col'], 255))
         d.line([(cx - r * 1.3, edge - tilt), (cx + r * 1.3, edge + tilt)], fill=INK, width=int(r * 0.12))
+    low = EXTRA.get(emo, {}).get('low', 0.0) * (1 - blink)
+    if low: y = cy + ry - 2 * ry * low; q = r * 0.16; P = [(cx - r * 1.3 + 2.6 * r * i / 12, y - q * math.sin(math.pi * i / 12)) for i in range(13)]; d.polygon(P + [(cx + r * 1.3, cy + ry * 1.4), (cx - r * 1.3, cy + ry * 1.4)], fill=(*L['lid_col'], 255)); d.line(P, fill=INK, width=int(r * 0.09))          # cheek pushes the lower lid up
     mask = Image.new('L', big.size, 0); ImageDraw.Draw(mask).ellipse(box, fill=255)
     big.paste(lay, (0, 0), mask)
     D = ImageDraw.Draw(big)
@@ -131,11 +135,11 @@ def _brow(d, L, cx, emo, side, talk):
 
 def _mouth(img, L, emo, vis, who):
     over = EXTRA.get(emo, {}).get('mouth') if vis in ('rest', 'M') else None
-    w0, h0, tt, tb, tongue, rnd = MOUTH.get(over) or VIS[vis]
+    w0, h0, tt, tb, tongue, rnd = MOUTH.get(over) or VIS['rest' if over else vis]
     corner = EMO[emo][2]
     cx, cy = _p(0.5), _p(L['mouth_y'])
     w = _p(L['mouth_w']) * w0; h = _p(L['mouth_w']) * h0
-    lift = _p(L['mouth_w']) * corner * 0.55
+    lift = _p(L['mouth_w']) * corner * (0.55 if over or h0 == 0 else 0.30)                    # speech shapes keep only a hint of the mood
     d = ImageDraw.Draw(img); lips = L.get('lips'); lw_ = 2.6 if lips else 1.0; ink = (*lips, 255) if lips else INK
     if over == 'grit':   # clenched teeth: wide flat box, teeth rows, tooth gaps, corners pulled down
         ww, hh = w * 1.1, _p(L['mouth_w']) * 0.36; y0 = cy - hh * 0.5 + _p(0.01)
@@ -147,18 +151,19 @@ def _mouth(img, L, emo, vis, who):
             x = cx + k * ww / 3.6; d.line([(x, y0 + 2), (x, y0 + hh - 2)], fill=(*INK[:3], 150), width=lw)
         d.line(box + [box[0]], fill=INK, width=int(_p(0.011)), joint='curve')
         return
-    if over in ('side_smile', 'flat_side'):   # one-sided: a closed line hooked up (smile) or tilted (doubt) on one side
+    if over in ('side_smile', 'flat_side', 'smirk'):   # one-sided: a closed line hooked up (smile) or tilted (doubt) on one side
         pts = []
         for i in range(25):
             t = -1 + 2 * i / 24
-            if over == 'side_smile': y = cy - _p(L['mouth_w']) * 0.32 * max(0, t) ** 2.2 + _p(0.004) * t
+            if over == 'smirk': y = cy + _p(L['mouth_w']) * (0.10 - 0.62 * max(0, (t + 0.35) / 1.35) ** 1.7)
+            elif over == 'side_smile': y = cy - _p(L['mouth_w']) * 0.32 * max(0, t) ** 2.2 + _p(0.004) * t
             else: y = cy + _p(L['mouth_w']) * 0.06 * t
             pts.append((cx + w * 0.8 * t + (w * 0.18 if over == 'side_smile' else w * 0.12), y))
         if lips: d.line(pts, fill=ink, width=int(_p(0.03)), joint='curve')
         d.line(pts, fill=INK, width=int(_p(0.014 if not lips else 0.008)), joint='curve')
         r = _p(0.0075)
         for x, y in (pts[0], pts[-1]): d.ellipse((x - r, y - r, x + r, y + r), fill=INK)
-        if over == 'side_smile':   # dimple on the raised corner
+        if over in ('side_smile', 'smirk'):   # dimple on the raised corner
             x, y = pts[-1]; d.arc((x - r * 3, y - r * 3.5, x + r * 2, y + r * 2.5), 300, 60, fill=INK, width=int(r))
         return
     if h < 1:   # closed: a curved line (pressed for M)
@@ -171,6 +176,7 @@ def _mouth(img, L, emo, vis, who):
         d.line(pts, fill=INK, width=int(_p(0.016 if vis == 'M' else 0.013) * (0.6 if lips else 1)), joint='curve')
         r = _p(0.007)
         for x, y in (pts[0], pts[-1]): d.ellipse((x - r, y - r, x + r, y + r), fill=INK)
+        if over in ('scowl', 'pout'): y = cy + lift * 0.35 + _p(0.052); d.arc((cx - w * 0.42, y - _p(0.02), cx + w * 0.42, y + _p(0.028)), 200, 340, fill=(*INK[:3], 170), width=int(_p(0.009)))          # crease under the lip
         return
     # open: top lip curve + bottom lip curve
     top, bot = [], []
@@ -232,7 +238,7 @@ def _under(big, L):
         for s_ in (-1, 1): x = 0.5 + s_ * ex; d.pieslice((_p(x - er * 1.22), _p(ey - er * 1.42), _p(x + er * 1.22), _p(ey + er * 1.1)), 185, 355, fill=(*L['shadow'], 255))
 
 
-def _overlays(big, emo):
+def _overlays(big, emo, L=None):
     ex = EXTRA.get(emo, {})
     d = ImageDraw.Draw(big)
     if ex.get('vein'):    # comic anger mark at the temple
@@ -241,6 +247,8 @@ def _overlays(big, emo):
             c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
             d.arc((x + c * r * 0.9 - r * 0.6, y + s_ * r * 0.9 - r * 0.6, x + c * r * 0.9 + r * 0.6, y + s_ * r * 0.9 + r * 0.6),
                   a + 90, a + 270, fill=(200, 30, 30, 255), width=w)
+    if ex.get('tear') and L:                                   # a tear hanging from the outer corner of each eye
+        for s_ in (-1, 1): x, y, r = _p(0.5 + s_ * (0.5 - L['eye_x']) + s_ * L['eye_r'] * 0.55), _p(L['eye_y'] + L['eye_r'] * 1.35), _p(0.026); d.polygon([(x, y - r * 2.3), (x - r, y), (x + r, y)], fill=(140, 205, 250, 255)); d.ellipse((x - r, y - r, x + r, y + r), fill=(140, 205, 250, 255)); d.ellipse((x - r * 0.45, y - r * 0.5, x, y), fill=(245, 252, 255, 255))
     if ex.get('sweat'):   # sweat drop at the side of the forehead
         x, y, r = _p(0.13), _p(0.2), _p(0.032)
         d.polygon([(x, y - r * 2.4), (x - r, y), (x + r, y)], fill=(150, 205, 245, 255))
@@ -275,7 +283,7 @@ def draw(who, emo='neutral', vis='rest', blink=0.0, look=(0.0, 0.0), talk=0.0, p
     else:
         d.arc((_p(0.47), _p(0.55), _p(0.53), _p(0.62)), 200, 340, fill=(*INK[:3], 90), width=int(_p(0.008)))
     _mouth(big, L, emo, vis, who)
-    _overlays(big, emo)
+    _overlays(big, emo, L)
     if jit != (0.0, 0.0):
         big = big.transform(big.size, Image.AFFINE, (1, 0, -_p(jit[0]), 0, 1, -_p(jit[1])), resample=Image.BILINEAR)
     return big.resize((S, S), Image.LANCZOS)
