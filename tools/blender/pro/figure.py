@@ -77,6 +77,9 @@ def hairmat(c): return cloth((c, 'hair'), rough=0.6, sheen=0.25)
 
 
 # ------------------------------------------------------------------ the figure
+HATS = {'cap', 'beanie', 'toque', 'garrison', 'boater', 'tophat', 'police', 'helmet', 'hardhat', 'sunhat', 'bucket', 'newsboy', 'beret', 'turban', 'hijab'}
+
+
 class Fig:
     """dims = (leg, torso height, torso width, torso depth, head, arm length, arm width, leg width) in metres."""
 
@@ -204,7 +207,7 @@ class Fig:
 
     def tails(s, spec, ln, z=0.06, split=True, flare=1.12, nm='coat', t=0.018, open_=0.12, kind=('front', 'back'), stiff=0.6, out=0.0):
         """Lower part of a coat, robe or skirt: a front piece per leg and one or two back pieces, wrapping round the sides."""
-        m = cloth(spec, soft=True); hw = s.width(s.L) / 2 + 0.012 + out; by = s.TD / 2 + 0.012 + out; f = min(s.fy(s.zat(z)), -s.TD / 2) - 0.012 - out; zz = s.zat(z); xi = open_ * s.TW / 2; g = 0.012
+        m = cloth(spec, soft=True); hw = max(s.width(s.L) / 2 + 0.012, s.lx + s.LW / 2 + 0.05) + out; by = s.TD / 2 + 0.012 + out; f = min(s.fy(s.zat(z)), -s.TD / 2) - 0.012 - out; zz = s.zat(z); xi = open_ * s.TW / 2; g = 0.012
         for sg, d in ((1, 'l'), (-1, 'r')):
             o = [(sg * xi, f), (sg * xi, f - t), (sg * (hw + t), f - t), (sg * (hw + t), -0.02), (sg * hw, -0.02), (sg * hw, f)]; s.flap(f'{nm}_f{d}', 'pelvis', o if sg > 0 else o[::-1], zz, ln, m, 'front', legs=d if xi > 0.002 else 'lr', stiff=stiff, flare=flare)
             o = [(sg * hw, 0.0 - g), (sg * (hw + t + 0.004), 0.0 - g), (sg * (hw + t + 0.004), by + t), (sg * 0.003, by + t), (sg * 0.003, by), (sg * hw, by)]
@@ -369,6 +372,10 @@ class Fig:
                 for j in range(3): x = (-0.7 + 0.7 * j) * u; y = (-0.95 + 0.6 * i) * v; z = s.crown + 0.075; b.cyl((x, y, z), 0.044, u * 0.62, s.hair, 12, 'x'); [b.cyl((x + e * u * 0.31, y, z), 0.05, 0.02, cm[(i + j) % 3], 12, 'x') for e in (-1, 1)]; b.box((x, y, z + 0.044), (u * 0.5, 0.012, 0.008), cm[(i + j + 1) % 3], 0.002)
             [(b.cyl((sg * (u + 0.07), -0.02 + 0.13 * i, s.chin + s.HH * 0.78), 0.04, 0.12, s.hair, 12, 'y'), b.cyl((sg * (u + 0.07), -0.085 + 0.13 * i, s.chin + s.HH * 0.78), 0.047, 0.018, cm[i % 3], 12, 'y')) for sg in (-1, 1) for i in range(2)]
         elif k == 'none': pass
+        hats = {a if isinstance(a, str) else a[0] for a in s.look.get('acc', [])} & HATS
+        if hats and b.v:                                                         # hair is pressed flat under a hat instead of poking through it
+            for v in b.v:
+                hi = v[:, 2] > s.crown - 0.17 * s.HH; v[hi, 0] = np.clip(v[hi, 0], -s.HW * 0.525, s.HW * 0.525); v[hi, 1] = np.clip(v[hi, 1], -s.HD * 0.528, s.HD * 0.535); np.minimum(v[:, 2], s.crown + 0.008 + 0.004 * (v[:, 0] / s.HW) ** 2, out=v[:, 2])
         if b.v: s.put(b, 'Head')
 
     def tail(s, nm, x, y, z, ln, w):

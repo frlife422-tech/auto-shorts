@@ -106,7 +106,7 @@ class Batch:
     def box(self, c, d, m, ch=None, R=None, rz=0.0):
         """Box of size d centred at c; ch = chamfer (default: small and proportional, 0 = sharp)."""
         h = np.array(d, float) / 2 + min(0.0007, 0.1 * float(min(d))) * ((self.nb * 0.6180339 + self.h0) % 1); self.nb += 1          # up to 0.7 mm larger, each its own: no two faces share a plane
-        if ch is None: ch = min(0.03, 0.18 * float(min(d)))
+        ch = min(0.03, 0.18 * float(min(d))) if ch is None else min(ch, 0.44 * float(min(d)))          # a chamfer over half the thickness turns the box inside out
         v = TS * (h - ch * (1 - _own))
         n = TN
         if rz: R = rotz(math.radians(rz))

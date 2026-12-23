@@ -64,9 +64,10 @@ class Actor(Fig):
     def x_visor(s, c=0xffffff): b = s.new('visor'); m = cloth(c); h = s.hb; h(b, -1.14, 1.14, -1.14, 1.2, 0.9, 1.0, m, 0.012); h(b, -0.95, 0.95, -1.85, -1.05, 0.9, 0.945, surf(0x3fc1c9, 0.15, coat=0.7), 0.01); s.put(b, 'Head')
 
     def x_turban(s, c=0xe07a1f):
-        b = s.new('turban'); m = cloth(c); h = s.hb; n = 6
-        for i in range(n): f = 1.13 - 0.02 * i - 0.022 * max(0, i - 2) ** 1.6; [h(b, -f, f, -f, f, 0.84 + 0.095 * i, 0.96 + 0.095 * i, m, 0.022, R=kit.roty((0.11 if i % 2 else -0.11)))]
-        h(b, -0.3, 0.3, -1.16, -0.98, 0.98, 1.24, m, 0.02, R=kit.roty(0.6)); s.put(b, 'Head')
+        b = s.new('turban'); m = cloth(c); m2 = cloth(shade(c, 0.88)); u, v = s.HW / 2, s.HD / 2; b.smooth_lathe((0, 0.01, s.crown - 0.06), [(u * 1.2, 0), (u * 1.38, 0.07), (u * 1.36, 0.15), (u * 1.05, 0.225), (u * 0.5, 0.262), (0.001, 0.27)], m, 28)
+        for i in range(6):                                                       # layered folds that cross over the forehead
+            for sg in (-1, 1): f = 1.17 + 0.10 * min(i, 2) - 0.07 * max(0, i - 2); s.hb(b, -f, f, -f * 1.04, f, 0.86 + 0.085 * i, 0.985 + 0.085 * i, m if (i + sg) % 2 else m2, 0.022, R=kit.roty(sg * (0.13 - 0.012 * i)))
+        s.hb(b, -0.16, 0.16, -1.36, -1.1, 0.96, 1.36, m, 0.02); s.put(b, 'Head')
 
     def x_hijab(s, c=0x3a7ca5):
         b = s.new('hijab'); m = cloth(c); h = s.hb; h(b, -1.14, 1.14, -1.14, 1.2, 0.95, 1.13, m, 0.05); h(b, -1.12, 1.12, 0.9, 1.24, -0.12, 1.0, m, 0.04); [h(b, sg * 0.96, sg * 1.17, -1.1, 1.1, -0.12, 1.02, m, 0.03) for sg in (-1, 1)]; h(b, -1.1, 1.1, -1.12, 1.1, -0.17, -0.005, m, 0.03); [h(b, sg * 0.78, sg * 1.04, -1.15, -0.95, 0.02, 1.0, m, 0.02) for sg in (-1, 1)]; s.put(b, 'Head')

@@ -35,8 +35,38 @@ def ik(arm, side, target, pole=None, thumb=None, hand=None):
     P, R = arm.pose.bones, arm.data.bones; sg = 1 if side == 'l' else -1; S = P[f'upperarm_{side}'].matrix.translation.copy(); a = (R[f'lowerarm_{side}'].head_local - R[f'upperarm_{side}'].head_local).length; hl = arm['fist'] if 'fist' in arm else 0.07; b0 = (R[f'hand_{side}'].head_local - R[f'lowerarm_{side}'].head_local).length; T = Vector(target)
     if hand is not None: T = T - Vector(hand).normalized() * hl; b = b0
     else: b = b0 + hl
-    d = T - S; ln = min(d.length, a + b - 1e-3); ln = max(ln, abs(a - b) + 0.02); dn = d.normalized(); pole = Vector(pole if pole is not None else (0.5 * sg, 0.45, -0.8)); x = (a * a - b * b + ln * ln) / (2 * ln); h = math.sqrt(max(0.0, a * a - x * x)); p = pole - dn * pole.dot(dn); p = p.normalized() if p.length > 1e-5 else Vector((0, 0, -1)); E = S + dn * x + p * h; H = S + dn * ln; U = (E - S).normalized(); F = (H - E).normalized()
+    d = T - S; ln = min(d.length, a + b - 1e-3); ln = max(ln, abs(a - b) + 0.02); dn = d.normalized(); pole = Vector(pole if pole is not None else (0.5 * sg, 0.45, -0.8)); x = (a * a - b * b + ln * ln) / (2 * ln); h = math.sqrt(max(0.0, a * a - x * x)); p = pole - dn * pole.dot(dn); p = p.normalized() if p.length > 1e-5 else Vector((0, 0, -1)); H = S + dn * ln; p = clear(arm, side, S, dn, x, h, p, H); E = S + dn * x + p * h; U = (E - S).normalized(); F = (H - E).normalized()
     set3(arm, f'upperarm_{side}', S, basis(U * sg, F - U * F.dot(U) if F.cross(U).length > 0.1 else Vector((0, -1, 0)))); up(); t = Vector(thumb) if thumb is not None else Vector((0, 0, 1)) if abs(F.z) < 0.75 else Vector((0, -1, 0)); set3(arm, f'lowerarm_{side}', E, basis(F * sg, t)); up(); K = Vector(hand).normalized() if hand is not None else F; set3(arm, f'hand_{side}', P[f'hand_{side}'].matrix.translation.copy(), basis(K * sg, t)); up()
+
+
+def trunk(arm):
+    """Trunk boxes in spine_02 rest space: [(lo, hi), ...] (chest with its taper taken at the widest, stomach)."""
+    if arm.name not in _TR:
+        out = []
+        for o in arm.children:
+            if o.type == 'MESH' and o.parent_type == 'BONE' and o.parent_bone == 'spine_02' and o.name.split('.')[0] in (arm.name + '_torso', arm.name + '_torso_belly'): M = arm.data.bones['spine_02'].matrix_local @ _rest(arm, o); P = np.array([M @ Vector(c) for c in o.bound_box]); out.append((P.min(0), P.max(0)))
+        _TR[arm.name] = out
+    return _TR[arm.name]
+
+
+def depth(arm, P, rad):
+    """How deep (m) spheres of radius rad at P (armature space, n x 3) sit in the trunk, summed; and the deepest one."""
+    Mi = np.array(frame(arm, 'spine_02').inverted()); q = P @ Mi[:3, :3].T + Mi[:3, 3]; d = np.zeros(len(P))
+    for lo, hi in trunk(arm): d = np.maximum(d, np.minimum(q - lo + rad, hi - q + rad).min(1))
+    return float(d.sum()), float(d.max())
+
+
+def clear(arm, side, S, dn, x, h, p, H):
+    """Swing the elbow round the shoulder-hand line to the angle nearest the wished one that keeps the arm out of the trunk."""
+    if h < 0.01 or not trunk(arm): return p
+    rad = arm['aw'] * 0.40 if 'aw' in arm else 0.06; best = None; k = f'sw_{side}'; last = Vector(arm[k]) if k in arm else None
+    for i in range(-12, 13):
+        a = math.radians(11 * i); q = Quaternion(dn, a) @ p; E = S + dn * x + q * h; P = np.array([S.lerp(E, t) for t in (.55, .8, 1.0)] + [E.lerp(H, t) for t in (.3, .6, .85)]); c = depth(arm, P, rad)[0] * 14 + abs(a) * 0.35 + (0.25 * (q - last).length if last is not None else 0)
+        if best is None or c < best[0]: best = (c, q)
+    arm[k] = tuple(best[1]); return best[1]
+
+
+_TR = {}
 
 
 def set3(arm, bone, at, R3): arm.pose.bones[bone].matrix = Matrix.Translation(at) @ (R3 @ arm.data.bones[bone].matrix_local.to_3x3()).to_4x4()
@@ -61,7 +91,7 @@ def _pts(arm):
 
 def _limits(arm, ch, R, H, pts, fwd, side, upv, theta):
     """Smallest forward (front pieces) or largest forward (= smallest backward, back pieces) angle that clears the legs, per bone."""
-    n = len(ch['bones']); sl = ch['len'] / n; sgn = 1 if ch['kind'] == 'front' else -1; out = []; h = H.copy(); off = ch['off'] - 0.008
+    n = len(ch['bones']); sl = ch['len'] / n; sgn = 1 if ch['kind'] == 'front' else -1; out = []; h = H.copy(); off = ch['off'] - 0.020
     P = [q for sd in ch['legs'] for q in pts[sd]]; prev = 0.0
     for i in range(n):
         need = -9.0
@@ -210,7 +240,7 @@ def T_snip(b, t): p = t % 2.6; s_ = .02 * math.sin(p * 26) * (p < 1.6); return d
 
 
 def T_gum(b, t):                                                                 # Pipoqueiro: slow wiping, a bubble that grows, pops, dead eyes
-    p = t % 4.2; g = hold(p, (1.0, .0), (2.6, 1), (2.75, 1.08), (2.79, 0), (4.2, 0)); return dict(r=dict(p=b.front(-.30 + .34 * math.sin(t * 1.9), .06, .22), pole=(-1, .2, -.4), thumb=(0, -1, .2), hand=(.1, -.95, -.15)), l=dict(p=b.front(.42, -.02, .10), pole=(1, .5, -.2), thumb=(0, -1, .1)), head=(hold(p, (0, 14), (1.2, 10), (2.7, 2), (2.85, 12), (4.2, 14)), 6 * math.sin(t * .8), 12), spine=(12, 0), gum=g, emo='shocked' if 2.78 < p < 3.02 else 'tired', vis='M' if g > .02 else ('M', 'rest')[int(t * 4) % 2])
+    p = t % 4.2; g = hold(p, (1.0, .0), (2.6, 1), (2.75, 1.08), (2.79, 0), (4.2, 0)); return dict(r=dict(p=b.front(-.48 + .26 * math.sin(t * 1.9), .06, .24), pole=(-1, .2, -.4), thumb=(0, -1, .2), hand=(.1, -.95, -.15)), l=dict(p=b.front(.42, -.02, .10), pole=(1, .5, -.2), thumb=(0, -1, .1)), head=(hold(p, (0, 14), (1.2, 10), (2.7, 2), (2.85, 12), (4.2, 14)), 6 * math.sin(t * .8), 12), spine=(12, 0), gum=g, emo='shocked' if 2.78 < p < 3.02 else 'tired', vis='M' if g > .02 else ('M', 'rest')[int(t * 4) % 2])
 
 
 def T_barker(b, t): p = t % 3.0; a = hold(p, (0, 1), (1.7, 1), (2.0, 0), (2.6, 0), (3.0, 1)); return dict(r=dict(mix=(b.front(-.55, .5, .16), b.face(-.10, -.02, .09), a), pole=(-1, .3, -.4), thumb=UP), aim=(hold(p, (0, 9), (1.7, 9), (2.0, -30), (2.6, -30), (3, 9)), -4), l=dict(p=('spine_02', (b.TW / 2 + b.AL * (.62 + .05 * math.sin(p * 4)), -.20, b.L + b.TH * (.92 + .22 * math.sin(p * 2.1)))), pole=(.4, .3, -1), thumb=UP, hand=(.8, -.35, .45)), head=(-5, 13 * math.sin(p * 2.1), 0), spine=(-5, 6 * math.sin(p * 2.1)), talk=a > .6, emo='happy')
@@ -219,14 +249,14 @@ def T_barker(b, t): p = t % 3.0; a = hold(p, (0, 1), (1.7, 1), (2.0, 0), (2.6, 0
 def T_inspect(b, t): p = t % 4.0; q = hold(p, (0, .0), (.8, 1), (2.8, 1), (3.4, 0)); return dict(r=dict(mix=(b.front(-.30, .72, .17), b.face(-.36, -.02, .11), q), pole=(-1, .2, -.5), thumb=UP), l=dict(p=b.front(.42 + .03 * math.sin(t * 2.1), .70, .30), pole=(1, .2, -.5), thumb=(-.35, 0, 1), hand=(-.55, -.7, .35)), head=(hold(p, (0, 4), (.8, 11), (2.8, 11), (3.4, 4)), 6, 0), spine=(4 * q, 0), emo='suspicious' if q > .4 else 'smug', pupil=.7)
 
 
-def T_maestro(b, t): w = t * 2.3; s1, s2 = math.sin(w), math.sin(w * .5 + .4); return dict(r=dict(p=('spine_02', (-(b.TW / 2 + b.AL * (.52 + .28 * s2)), -.26 - .10 * s1, b.L + b.TH * (1.02 + .36 * s1))), pole=(-.5, .4, -1), thumb=UP, hand=(-.55, -.45, .6)), l=dict(p=('spine_02', (b.TW / 2 + b.AL * (.52 - .28 * s2), -.26 + .10 * s1, b.L + b.TH * (1.02 - .36 * s1))), pole=(.5, .4, -1), thumb=UP, hand=(.55, -.45, .6)), head=(-9 + 5 * s1, 20 * s2, 7 * s1), spine=(-4, 11 * s2), emo='shocked' if s1 > .1 else 'happy', talk=True)
+def T_maestro(b, t): w = t * 2.3; s1, s2 = math.sin(w), math.sin(w * .5 + .4); return dict(r=dict(p=('spine_02', (-(b.TW / 2 + b.AL * (.52 + .28 * s2)), -.26 - .10 * s1, b.L + b.TH * (1.02 + .36 * s1))), pole=(-.5, .4, -1), thumb=UP, hand=(-.55, -.45, .6)), l=dict(p=('spine_02', (b.TW / 2 + b.AL * (.52 - .28 * s2), -.26 + .10 * s1, b.L + b.TH * (1.02 - .36 * s1))), pole=(.5, .4, -1), thumb=UP, hand=(.55, -.45, .6)), head=(-9 + 5 * s1, 20 * s2, 7 * s1), spine=(-4, 5 * s2), emo='shocked' if s1 > .1 else 'happy', talk=True)
 
 
 def T_radio_check(b, t):                                                          # Segurança: a statue; only one hand moves, then the glasses drop a little
-    p = t % 5.0; a = hold(p, (.8, 0), (1.3, 1), (2.6, 1), (3.1, 0)); k = hold(p, (3.3, 0), (3.6, 1), (4.5, 1), (4.75, 0)); return dict(l=dict(mix=(b.side(1, -.10, .05, -.05), b.front(.60, .90, .035), a), pole=(1, .25, -.6), thumb=UP), r=dict(p=b.side(-1, -.10, .05, -.05), pole=(-1, .5, 0), thumb=FWD), head=(hold(p, (3.3, 0), (3.6, 9), (4.5, 9), (4.8, 0)), hold(p, (.9, 0), (1.3, 17), (2.6, 17), (3.1, 0)), 0), slide=k, still=True, emo='suspicious' if k > .3 else 'neutral', talk=1.4 < p < 2.5)
+    p = t % 5.0; a = hold(p, (.8, 0), (1.3, 1), (2.6, 1), (3.1, 0)); k = hold(p, (3.3, 0), (3.6, 1), (4.5, 1), (4.75, 0)); return dict(l=dict(mix=(b.side(1, -.10, .05, -.05), b.front(.68, .90, .115), a), pole=(1, .25, -.6), thumb=UP), r=dict(p=b.side(-1, -.10, .05, -.05), pole=(-1, .5, 0), thumb=FWD), head=(hold(p, (3.3, 0), (3.6, 9), (4.5, 9), (4.8, 0)), hold(p, (.9, 0), (1.3, 17), (2.6, 17), (3.1, 0)), 0), slide=k, still=True, emo='suspicious' if k > .3 else 'neutral', talk=1.4 < p < 2.5)
 
 
-def T_epic(b, t): p = t % 4.0; a = hold(p, (1.6, 0), (1.85, 1), (3.3, 1), (3.7, 0)); k = hold(p, (2.1, 0), (2.4, 1), (3.1, 1), (3.35, 0)); return dict(r=dict(mix=(b.side(-1, .04, .08, -.06), ('spine_02', (-.10, b.f - b.AL * .92, b.L + b.TH * .92)), a), pole=(-1, .35, -.2), thumb=(1, 0, .4)), l=dict(p=b.side(1, .04, .08, -.06), pole=(1, .5, .15), thumb=FWD, hand=(-.7, -.5, -.4)), head=(hold(p, (0, -6), (1.6, -6), (1.9, 5), (3.4, 5), (4, -6)), hold(p, (0, 24), (1.55, 24), (1.8, 0), (3.5, 0), (4, 24)), 0), spine=(-6, hold(p, (0, 15), (1.55, 15), (1.8, -8), (3.5, -8), (4, 15))), slide=.9 * k, still=True, emo='smug' if k > .4 else 'angry')
+def T_epic(b, t): p = t % 4.0; a = hold(p, (1.6, 0), (1.85, 1), (3.3, 1), (3.7, 0)); k = hold(p, (2.1, 0), (2.4, 1), (3.1, 1), (3.35, 0)); return dict(r=dict(mix=(b.side(-1, .04, .08, -.06), ('spine_02', (-b.TW * .36, b.f - b.AL * .92, b.L + b.TH * .92)), a), pole=(-1, .35, -.2), thumb=(1, 0, .4)), l=dict(p=b.side(1, .04, .08, -.06), pole=(1, .5, .15), thumb=FWD, hand=(-.7, -.5, -.4)), head=(hold(p, (0, -6), (1.6, -6), (1.9, 5), (3.4, 5), (4, -6)), hold(p, (0, 24), (1.55, 24), (1.8, 0), (3.5, 0), (4, 24)), 0), spine=(-6, hold(p, (0, 15), (1.55, 15), (1.8, -8), (3.5, -8), (4, 15))), slide=.9 * k, still=True, emo='smug' if k > .4 else 'angry')
 
 
 def T_scare(b, t): p = t % 3.6; a = hold(p, (0, 0), (.45, 1), (1.7, 1), (2.1, 0), (3.6, 0)); s_ = .04 * math.sin(t * 19) * a; q = .5 * (1 - a); return dict(r=dict(mix=(b.side(-1, .55, .14, -.22), ('spine_02', (-(b.TW / 2 + b.AL * .52), -.30 + s_, b.top + b.HS * .30)), a), pole=(-1, .2, -.5), thumb=(1, 0, 0), hand=(0, -.7, .7 * a - .1)), l=dict(mix=(b.side(1, .62 + .16 * math.sin(t * 9) * (1 - a), .16, -.26), ('spine_02', (b.TW / 2 + b.AL * .52, -.30 - s_, b.top + b.HS * .30)), a), pole=(1, .2, -.5), thumb=(-1, 0, 0), hand=(0, -.7, .7 - .1)), head=(-7 * a + 3, 0, 9 * q * math.sin(t * 4)), spine=(-5 * a, 0), bob=.03 * abs(math.sin(t * 6)) * (1 - a), vis='A' if a > .5 else None, emo='rage' if a > .5 else 'happy')
@@ -238,7 +268,7 @@ def T_eureka(b, t): p = t % 3.4; a = hold(p, (0, 0), (1.5, 0), (1.75, 1), (2.9, 
 def T_phone(b, t): p = t % 3.0; return dict(r=dict(p=b.front(-.22, .82, .24), pole=(-.9, .2, -.8), thumb=UP, hand=(.3, -.8, .5)), head=(17, -4, 0), emo='tired')
 
 
-def T_lookaround(b, t): p = t % 3.6; y = hold(p, (0, -26), (1.1, -26), (1.6, 26), (2.8, 26), (3.4, -26)); return dict(l=dict(p=b.front(.22, .74, .30), pole=(1, .2, -.6), thumb=UP, hand=(-.2, -.9, .35)), r=dict(p=b.front(-.52, .70, .24), pole=(-1, .2, -.5), thumb=UP, hand=(.3, -.75, .6)), head=(hold(p, (0, 12), (1.1, 12), (1.5, -6), (2.8, -6), (3.4, 12)), y * .6, 0), emo='shocked' if 1.4 < p < 3 else 'neutral')
+def T_lookaround(b, t): p = t % 3.6; y = hold(p, (0, -26), (1.1, -26), (1.6, 26), (2.8, 26), (3.4, -26)); return dict(l=dict(p=b.front(.38, .74, .30), pole=(1, .2, -.6), thumb=UP, hand=(-.2, -.9, .35)), r=dict(p=b.front(-.52, .70, .24), pole=(-1, .2, -.5), thumb=UP, hand=(.3, -.75, .6)), head=(hold(p, (0, 12), (1.1, 12), (1.5, -6), (2.8, -6), (3.4, 12)), y * .6, 0), emo='shocked' if 1.4 < p < 3 else 'neutral')
 
 
 def T_rock_baby(b, t): s_ = math.sin(t * 3.0); return dict(r=dict(p=b.front(-.34, .32, .11), pole=(-1, .2, -.5), thumb=UP, hand=(.8, -.55, .1)), l=dict(p=b.front(.34, .46, .13), pole=(1, .2, -.5), thumb=UP, hand=(-.8, -.55, .1)), head=(16, 4 * s_, 6 * s_), spine=(0, 5 * s_), emo='happy')
@@ -246,7 +276,7 @@ def T_rock_baby(b, t): s_ = math.sin(t * 3.0); return dict(r=dict(p=b.front(-.34
 
 TICS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('T_') and callable(v)}
 HOLD = {   # default arm for a carried object while walking or idling (no tic): prop kind -> pose of that arm
-    'coffee': lambda b, sg: dict(p=b.front(sg * .46, .60, .16), pole=(sg, .2, -.6), thumb=UP), 'boba': lambda b, sg: dict(p=b.front(sg * .46, .62, .16), pole=(sg, .2, -.6), thumb=UP), 'phone': lambda b, sg: dict(p=b.front(sg * .30, .80, .22), pole=(sg, .2, -.8), thumb=UP, hand=(-sg * .3, -.8, .5)), 'clipboard': lambda b, sg: dict(p=b.front(sg * .30, .50, .10), pole=(sg, .2, -.6), thumb=(0, -.35, 1), hand=(-sg * .75, -.6, .1)), 'flask': lambda b, sg: dict(p=b.front(sg * .40, .80, .20), pole=(sg, .2, -.6), thumb=UP), 'magnifier': lambda b, sg: dict(p=b.front(sg * .35, .70, .18), pole=(sg, .2, -.6), thumb=UP), 'tweezers': lambda b, sg: dict(p=b.front(sg * .3, .85, .25), pole=(sg, .2, -.6), thumb=UP), 'megaphone': lambda b, sg: dict(p=b.front(sg * .50, .55, .16), pole=(sg, .2, -.6), thumb=UP), 'shaker': lambda b, sg: dict(p=b.front(sg * .55, .52, .14), pole=(sg, .2, -.5), thumb=UP), 'popcorn': lambda b, sg: dict(p=b.front(sg * .34, .55, .17), pole=(sg, .2, -.6), thumb=UP), 'umbrella': lambda b, sg: dict(p=b.front(sg * .46, .74, .14), pole=(sg, .2, -.8), thumb=UP), 'map': lambda b, sg: dict(p=b.front(sg * .22, .74, .28), pole=(sg, .2, -.6), thumb=UP, hand=(-sg * .2, -.9, .35)), 'balloon': lambda b, sg: dict(p=b.front(sg * .75, .80, .10), pole=(sg, .3, -.7), thumb=UP), 'broom': lambda b, sg: dict(p=('spine_02', (sg * (b.TW * .5 + .06), b.f - .14, b.L + b.TH * .62)), pole=(sg, .2, -.6), thumb=UP), 'grocery': lambda b, sg: dict(p=b.front(sg * .22, .36, .16), pole=(sg, .3, -.6), thumb=UP, hand=(-sg * .8, -.6, .0)),
+    'coffee': lambda b, sg: dict(p=b.front(sg * .46, .60, .16), pole=(sg, .2, -.6), thumb=UP), 'boba': lambda b, sg: dict(p=b.front(sg * .46, .62, .16), pole=(sg, .2, -.6), thumb=UP), 'phone': lambda b, sg: dict(p=b.front(sg * .30, .80, .22), pole=(sg, .2, -.8), thumb=UP, hand=(-sg * .3, -.8, .5)), 'clipboard': lambda b, sg: dict(p=b.front(sg * .30, .50, .10), pole=(sg, .2, -.6), thumb=(0, -.35, 1), hand=(-sg * .75, -.6, .1)), 'flask': lambda b, sg: dict(p=b.front(sg * .40, .80, .20), pole=(sg, .2, -.6), thumb=UP), 'magnifier': lambda b, sg: dict(p=b.front(sg * .35, .70, .18), pole=(sg, .2, -.6), thumb=UP), 'tweezers': lambda b, sg: dict(p=b.front(sg * .3, .85, .25), pole=(sg, .2, -.6), thumb=UP), 'megaphone': lambda b, sg: dict(p=b.front(sg * .50, .55, .16), pole=(sg, .2, -.6), thumb=UP), 'shaker': lambda b, sg: dict(p=b.front(sg * .55, .52, .14), pole=(sg, .2, -.5), thumb=UP), 'popcorn': lambda b, sg: dict(p=b.front(sg * .34, .55, .17), pole=(sg, .2, -.6), thumb=UP), 'umbrella': lambda b, sg: dict(p=b.front(sg * .46, .74, .14), pole=(sg, .2, -.8), thumb=UP), 'map': lambda b, sg: dict(p=b.front(sg * .38, .74, .30), pole=(sg, .2, -.6), thumb=UP, hand=(-sg * .2, -.9, .35)), 'balloon': lambda b, sg: dict(p=b.front(sg * .75, .80, .10), pole=(sg, .3, -.7), thumb=UP), 'broom': lambda b, sg: dict(p=('spine_02', (sg * (b.TW * .5 + .06), b.f - .14, b.L + b.TH * .62)), pole=(sg, .2, -.6), thumb=UP), 'grocery': lambda b, sg: dict(p=b.front(sg * .22, .36, .16), pole=(sg, .3, -.6), thumb=UP, hand=(-sg * .8, -.6, .0)),
     'ball': lambda b, sg: dict(p=b.side(sg, .10, .12, -.10), pole=(sg, .6, -.2), thumb=FWD, hand=(-sg * .25, -.35, -.9)), 'board': lambda b, sg: dict(p=b.side(sg, .02, .05, -.02), pole=(sg, .4, -.4), thumb=FWD, hand=(0, -.12, -1)), 'case': lambda b, sg: dict(p=b.side(sg, -.30, .085, -.02), pole=(sg, .4, 0), thumb=FWD, hand=(0, 0, -1)), 'bag': lambda b, sg: dict(p=b.side(sg, -.24, .15, -.03), pole=(sg, .4, 0), thumb=FWD, hand=(0, 0, -1)), 'can': lambda b, sg: dict(p=b.side(sg, -.16, .12, -.10), pole=(sg, .5, 0), thumb=FWD, hand=(0, -.1, -1)), 'cane': lambda b, sg: dict(p=b.side(sg, .02, .07, -.20), pole=(sg, .5, -.1), thumb=UP, hand=(0, -1, -.15)), 'scissors': lambda b, sg: dict(p=b.front(sg * .40, .80, .22), pole=(sg, .2, -.5), thumb=UP), 'comb': lambda b, sg: dict(p=b.front(sg * .40, .72, .20), pole=(sg, .2, -.5), thumb=UP), 'rag': lambda b, sg: dict(p=b.side(sg, -.05, .06, -.06), pole=(sg, .4, 0), thumb=FWD)}
 SWING = {'case', 'bag', 'can', 'board'}                                           # carried low: the arm keeps a little of the walk's swing
 
@@ -256,7 +286,16 @@ def arm_to(arm, side, s):
     pt = lambda q: (frame(arm, q[0]) if q[0] else Matrix()) @ Vector(q[1])
     if 'mix' in s: a, b, k = s['mix']; T = pt(a).lerp(pt(b), k); T.y -= 0.05 * math.sin(math.pi * k)     # arcs forward, round the chest
     else: T = pt(s['p'])
-    ik(arm, side, T, s.get('pole'), s.get('thumb'), s.get('hand'))
+    up_ = arm.pose.bones[f'upperarm_{side}']; F = frame(arm, 'spine_02').to_3x3(); sg = 1 if side == 'l' else -1; S0 = up_.matrix.translation.copy(); push = 0.0; aw = arm['aw']
+    for k in range(9):
+        if push: up_.matrix = Matrix.Translation(F @ Vector((0, -push, 0))) @ _at(up_.matrix, S0); up()
+        ik(arm, side, T, s.get('pole'), s.get('thumb'), s.get('hand')); P = arm.pose.bones; E, H = P[f'lowerarm_{side}'].head, P[f'hand_{side}'].head; q = np.array([E.lerp(H, t) for t in (0, .25, .5, .75, 1)]); d = depth(arm, q, aw * .40)[1]
+        if d < 0.010: break
+        if push < aw * .55: push = min(aw * .55, push + max(d * 1.2, aw * .12))                       # the shoulder comes forward first, as a real one does
+        else: T = T + F @ Vector((sg * d * .8, -d * .9, 0))                                      # then the hand stops short of the centre line
+
+
+def _at(M, p): M = M.copy(); M.translation = p; return M
 
 
 def wide(arm, deg):
@@ -284,7 +323,7 @@ def overlay(arm, b, spec, posture, t):
 
 
 def prepare(arm):
-    b = Body(arm); arm['fist'] = b.AW * 0.72 * 0.47
+    b = Body(arm); arm['fist'] = b.AW * 0.72 * 0.47; arm['aw'] = b.AW; [arm.pop(k) for k in ('sw_l', 'sw_r') if k in arm]; _TR.pop(arm.name, None); [_RM.pop(k) for k in list(_RM) if k[0] == arm.name]
     for o in arm.children:
         if o.get('mode') == 'hug': o['hug'] = [b.TW * .16, b.f - .105, b.L + b.TH * .56]
     return b
@@ -314,7 +353,7 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
     import cast, random
     sc = bpy.context.scene; key = arm.get('key', arm.name); look = cast.CAST.get(key, {}); b = prepare(arm); post = posture(key); act = blocky.play(arm, clips[base]); n = act.frame_range[1] - act.frame_range[0]; B = [p for p in arm.pose.bones if not p.name.startswith('x_')]; keep = []; f_ = TICS.get(tic)
     for f in range(f0, f1 + 1): q = act.frame_range[0] + ((f - f0) * speed + phase) % n; sc.frame_set(int(q), subframe=q % 1); keep.append([(p.name, p.rotation_quaternion.copy(), p.location.copy()) for p in B])
-    arm.animation_data_clear(); sway = Sway(arm); rec = {p.name: [] for p in arm.pose.bones}; loc = []; root = []; objs = {}; st = {}; r = random.Random(blink_seed if blink_seed is not None else key); nb = r.uniform(.6, 2.0); first = None; still0 = keep[0]
+    arm.animation_data_clear(); sway = Sway(arm); rec = {p.name: [] for p in arm.pose.bones}; loc = {n: [] for n in ('pelvis', 'upperarm_l', 'upperarm_r')}; root = []; objs = {}; st = {}; r = random.Random(blink_seed if blink_seed is not None else key); nb = r.uniform(.6, 2.0); first = None; still0 = keep[0]
     seq = list(range(f0 - 14, f1 + 1))                                           # a short run-in so the cloth starts settled
     for f in seq:
         i = max(0, f - f0); t = (f - f0) / FPS; spec = f_(b, t % 1e6 if t >= 0 else 0.0) if f_ else None; pose = still0 if spec and spec.get('still') else keep[i]
@@ -325,7 +364,8 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
         overlay(arm, b, spec, post, t); up(); sway.step(); up(); L = level(arm)
         if f < f0: continue
         for p in arm.pose.bones: rec[p.name].append(p.rotation_quaternion.copy()); 
-        loc.append(arm.pose.bones['pelvis'].location.copy()); root.append((arm.location.copy(), arm.rotation_euler.z, bob))
+        for nm in loc: loc[nm].append(arm.pose.bones[nm].location.copy())
+        root.append((arm.location.copy(), arm.rotation_euler.z, bob))
         if spec and 'slide' in spec: L = L + [o for o in [slide(arm, spec['slide'])] if o]
         for o in arm.children:
             if o.get('gum'): k = max(.001, (spec or {}).get('gum', 0.0)); o.scale = (k,) * 3; o.keyframe_insert('scale', frame=f)
@@ -342,7 +382,8 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
         for i, q in enumerate(Q):
             if prev is not None and prev.dot(q) < 0: q = -q
             p.rotation_quaternion = q; p.keyframe_insert('rotation_quaternion', frame=f0 + i); prev = q
-    for i, l in enumerate(loc): p = arm.pose.bones['pelvis']; p.location = l; p.keyframe_insert('location', frame=f0 + i)
+    for nm, LL in loc.items():
+        for i, l in enumerate(LL): p = arm.pose.bones[nm]; p.location = l; p.keyframe_insert('location', frame=f0 + i)
     z0 = arm.location.z
     for i, (l, z, bob) in enumerate(root): arm.location = (l.x, l.y, z0 + bob); arm.keyframe_insert('location', frame=f0 + i); arm.rotation_euler.z = z; arm.keyframe_insert('rotation_euler', index=2, frame=f0 + i)
     for nm, L in objs.items():
