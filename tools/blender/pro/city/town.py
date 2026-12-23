@@ -13,7 +13,7 @@
 """
 import math, random
 from .kit import *
-from . import kit, buildings as B, furniture as F, landmarks as LM, nature as NA, people as P, vehicles as V
+from . import kit, buildings as B, furniture as F, landmarks as LM, nature as NA, people as P, places as PL, streets as ST, vehicles as V
 
 Z = 0.155                      # top of the pavements
 PLAZA = (0.0, -28.0)
@@ -101,6 +101,11 @@ def ground():
 def CUR(n): kit.CURRENT[0] = n; kit.coll(n)
 
 
+FAR = ['HOT TAKES CAFE|7a3b2a|ffe9b8', 'PLOT TWIST|24544a|f7dfa0', '', 'CLIP JOINT|173a63|ffffff', 'STEMS & CO|5c3d78|ffe0f0', 'VINYL VILLAGE|2b1b3d|ff70d0', 'PAWS & CLAWS|139a8a|ffffff', 'WIND-UP WORLD|c8202a|ffe600', 'KNEAD MORE|b8472f|fff0d8',
+       '', '', '', '', '', 'NAP CAFE|3a4a7a|ffe9b8', 'OVERDUE BOOKS|6b2f2f|f7dfa0', 'SPIN CYCLE|1a7fae|ffffff', 'HAIR WE GO|8d2323|ffffff', 'THE GREEN THUMB|1f5a3a|fff4c8', '', 'GOOD BOY SUPPLY|e08a1a|ffffff', 'DICE & DOLLS|6a4c93|ffe600', 'ROLL WITH IT|e9527f|ffffff']
+GONE = {2, 9, 10, 11, 12, 13, 19}      # their plots went to Funland's gate, the mall, the cinema and the theatre
+
+
 def shops():
     CUR('buildings'); X = B.building; y = 10.0
     X('home', (-53, y, 0), 0, 12, 5, ['lobby', 'laundry'], 'brick', 0xa9482f, 'frame_w', 1, seed=1, balcony=True, tank=True, hollow=dict(shops=[0], floors=[1]))
@@ -115,18 +120,21 @@ def shops():
     # south side of the avenue (facing north) and the two sides of the plaza
     X('cafe', (-35, -10, 0), 180, 12, 3, ['cafe'], 'brick', 0x8f4a3a, 'frame_k', 2, seed=10, balcony=True)
     X('pet', (-47, -10, 0), 180, 11, 2, ['pet'], 'stucco', 0xf4a259, 'frame_w', 0, seed=11)
-    X('sw3', (-58, -10, 0), 180, 13, 4, ['lobby', 'flowers'], 'brick2', 0xcdd6c4, 'frame_g', 1, seed=12, tank=True)
+    X('sw3', (-58, -10, 0), 180, 13, 4, ['lobby', 'flowers|PETAL PUSHERS|8a3a5a|ffe6f0'], 'brick2', 0xcdd6c4, 'frame_g', 1, seed=12, tank=True)
     X('police', (47, -10, 0), 180, 12, 2, ['police'], 'stone', 0xc9d6e4, 'frame_b', 0, seed=13)
     X('record', (58, -10, 0), 180, 11, 3, ['record'], 'brick2', 0x8a5fb0, 'frame_k', 3, seed=14)
-    X('se3', (72, -10, 0), 180, 14, 4, ['cafe', 'lobby'], 'brick', 0xb8543a, 'frame_w', 2, seed=15, balcony=True)
-    X('pw1', (-35, -47, 0), 90, 12, 4, ['lobby', 'books'], 'stucco', 0xe9806e, 'frame_w', 3, seed=16, balcony=True); X('pw2', (-35, -35, 0), 90, 12, 3, ['bakery', 'lobby'], 'brick', 0xd8a24a, 'frame_g', 1, seed=17)
-    X('pe1', (35, -23, 0), -90, 12, 3, ['flowers', 'lobby'], 'stucco', 0x8fc9a3, 'frame_w', 2, seed=18, garden=True); X('pe2', (35, -35, 0), -90, 12, 4, ['lobby', 'toys'], 'brick2', 0xf2d27c, 'frame_r', 0, seed=19, tank=True)
+    X('se3', (72, -10, 0), 180, 14, 4, ['cafe|DRIP DROP CAFE|1f5f6b|ffe9b8', 'lobby'], 'brick', 0xb8543a, 'frame_w', 2, seed=15, balcony=True)
+    X('pw1', (-35, -47, 0), 90, 12, 4, ['lobby', 'books|SECOND STORY|24544a|f7dfa0'], 'stucco', 0xe9806e, 'frame_w', 3, seed=16, balcony=True); X('pw2', (-35, -35, 0), 90, 12, 3, ['bakery|PIE HARD|b8472f|fff0d8', 'lobby'], 'brick', 0xd8a24a, 'frame_g', 1, seed=17)
+    X('pe1', (35, -23, 0), -90, 12, 3, ['flowers', 'lobby'], 'stucco', 0x8fc9a3, 'frame_w', 2, seed=18, garden=True); X('pe2', (35, -35, 0), -90, 12, 4, ['lobby', 'toys|DR. TEDDY|c8202a|ffe600'], 'brick2', 0xf2d27c, 'frame_r', 0, seed=19, tank=True)
     LM.townhall((14, -64, 0), 180)
-    X('ph1', (30, -62, 0), 180, 13, 4, ['lobby', 'cafe'], 'brick', 0xb04a35, 'frame_w', 1, seed=20); X('ph2', (-17, -62, 0), 180, 13, 4, ['record', 'lobby'], 'stucco', 0x7fb0d8, 'frame_w', 2, seed=21, balcony=True)
+    X('ph1', (30, -62, 0), 180, 13, 4, ['lobby', 'cafe|JURY DUTY DINER|173a63|ffd76a'], 'brick', 0xb04a35, 'frame_w', 1, seed=20)
     # avenue ends and Hall Street, so every view closes on buildings
     pal = [(0xc65a3f, 'brick', 'frame_w'), (0xf0c987, 'stucco', 'frame_g'), (0x7fa7c9, 'stucco', 'frame_w'), (0xa14d38, 'brick', 'frame_k'), (0xe9e0cc, 'stone', 'frame_k'), (0x9ac4a8, 'stucco', 'frame_w'), (0xd98b6a, 'brick2', 'frame_g')]; rnd = random.Random(77); kinds = ['cafe', 'books', 'laundry', 'barber', 'flowers', 'record', 'pet', 'toys', 'bakery']; k = 0
     for x0, yy, rz, n in ((67, 10, 0, 5), (-125, 10, 0, 4), (86, -10, 180, 1), (100, -10, 180, 1), (114, -10, 180, 1), (-72, -10, 180, 1), (-86, -10, 180, 1), (-100, -10, 180, 1), (44, -62, 180, 1), (58, -62, 180, 1), (72, -62, 180, 1), (86, -62, 180, 1), (-31, -62, 180, 1), (-45, -62, 180, 1), (-59, -62, 180, 1), (-73, -62, 180, 1)):
-        for i in range(n): c = pal[k % 7]; X('far%d' % k, (x0 + i * 13.5 if rz == 0 else x0, yy, 0), rz, 13.4, rnd.choice((2, 3, 4)), [kinds[k % 9], 'lobby'] if k % 2 else [kinds[k % 9]], c[1], c[0], c[2], k % 4, seed=40 + k, tank=k % 3 == 0); k += 1
+        for i in range(n):
+            c = pal[k % 7]; fl = rnd.choice((2, 3, 4)); own = kinds[k % 9] + '|' + FAR[k]
+            if k not in GONE: X('far%d' % k, (x0 + i * 13.5 if rz == 0 else x0, yy, 0), rz, 13.4, fl, [own, 'lobby'] if k % 2 else [own], c[1], c[0], c[2], k % 4, seed=40 + k, tank=k % 3 == 0)
+            k += 1
     # alley behind the mart: fire escape side, bins, crates
     for i, yy in enumerate((12.5, 14.4)): kit.model('metal_trash_can', (26.7, yy, Z), 90, 0.75)
     for p, a in (((29.3, 13.6), 20), ((29.2, 14.6), -15), ((26.8, 17.5), 40)): kit.model('trashbag', (*p, Z), a, 1.0)
@@ -206,12 +214,14 @@ def avenue():
             if s > 0 and abs(abs(x) - 60) < 8: continue
             if s < 0 and abs(abs(x) - 28) < 8: continue
             if near(x, s, 2.0): continue
+            if s > 0 and x == 98: x = 93.6           # off the axis of Funland's gate
             F.lamp_avenue((x, s * 6.75, z), 0 if s > 0 else 180)
         for s in (1, -1):
             xx = x + 7
             if (s > 0 and abs(abs(xx) - 60) < 7) or (s < 0 and abs(abs(xx) - 28) < 7) or (s > 0 and 24 < xx < 32): continue
             if s < 0 and abs(xx) < 24: continue
-            if near(xx, s, 6.5) or (s > 0 and xx == -35): continue
+            if near(xx, s, 6.5) or xx == -35 or (s > 0 and xx == -105): continue
+            if (s < 0 and (-97 < xx < -74 or 82 < xx < 106)) or (s > 0 and 93 < xx < 108): k += 1; continue
             if s > 0 and xx == -7: continue                     # keep Tony's front open
             F.treepit((xx, s * 7.1, z), kinds[k % 4], 0.98, rnd); k += 1
     for x, s, st, a, n in ((-54.6, 1, 'g', 0, 'MAPLE ST'), (54.6, -1, 'g', 180, 'ELM ST'), (-22.7, -1, 'r', 180, 'PLAZA ST'), (33.3, -1, 'g', 180, 'PLAZA ST'), (-65.4, -1, 'g', 180, None), (65.4, 1, 'r', 0, 'ELM ST'), (-33.3, 1, 'r', 0, 'MAIN AVE'), (22.7, 1, 'g', 0, 'MAIN AVE')): F.traffic((x, s * 6.6, z), a, st, n)
@@ -221,7 +231,7 @@ def avenue():
     F.mailbox((-17.7, 6.9, z), 0); F.newsbox((-19.6, 6.9, z), 0, 'red'); F.newsbox((-19.05, 6.9, z), 0, 'blue'); F.newsbox((-18.5, 6.9, z), 0, 'yellow'); F.mailbox((37.6, -6.9, z), 180)
     F.busstop((8.0, -7.6, z), 180); F.busstop((-36.5, 7.6, z), 0)
     for x, s in ((-2.6, 1), (12.4, 1), (-30.5, 1), (33.0, 1), (4.5, -1), (-12.0, -1), (44.5, -1), (-43, -1)): F.bin_((x, s * 7.0, z), 0, 'green' if x > 0 else 'blue')
-    F.cafe((-9.6, 8.9, z), 10, (0xd8262c, 0xfff4e3), False); F.cafe((-6.9, 8.95, z), -15, (0xd8262c, 0xfff4e3), False); F.cafe((-37.5, -8.7, z), 0, (0x35524a, 0xf3e7c9)); F.cafe((-41.0, -8.8, z), 30, (0x35524a, 0xf3e7c9)); F.cafe((4.0, 8.9, z), 0, (0xf7a6c1, 0xfff6ee), False)
+    F.cafe((-9.6, 8.9, z), 10, (0xd8262c, 0xfff4e3), False); F.cafe((-6.9, 8.95, z), -15, (0xd8262c, 0xfff4e3), False); F.cafe((-37.5, -8.7, z), 0, (0x35524a, 0xf3e7c9), False); F.cafe((-41.0, -8.8, z), 30, (0x35524a, 0xf3e7c9), False); F.cafe((4.0, 8.9, z), 0, (0xf7a6c1, 0xfff6ee), False)
     kit.model('standing_chalkboard_01', (-4.1, 8.4, z), 12, 1.0); chalk(-4.1, 8.4, 12); kit.model('standing_chalkboard_01', (-35.6, -8.3, z), 170, 1.0)
     for i, (x, s, c) in enumerate(((-11.6, 1, 'red'), (1.6, 1, 'pink'), (10.6, 1, 'yellow'), (-22.4, 1, 'purple'), (39.6, 1, 'white'), (52.4, 1, 'white'), (-31.4, 1, 'red'), (36, -1, 'yellow'), (46.4, -1, 'white'), (-46.4, -1, 'pink'))): F.planter((x, s * 9.55, z), 0, c, 0.85)
     for i in range(3): F.planter((15.8 + 2.4 * i, 7.0, z), 0, ('yellow', 'red', 'pink')[i], 0.8)
@@ -236,7 +246,7 @@ def avenue():
     for x in (-90, -72, -54, -40, -20, 20, 40, 54, 72, 90): F.lamp_avenue((x, -58.75, z), 0) if False else F.lamp_avenue((x, -58.8, z), 180); 
     for x, k_ in ((-9, 'cypress'), (9, 'cypress'), (-12, 'round'), (12, 'round'), (-47, 'maple'), (47, 'pink'), (-63, 'round'), (63, 'gold')): F.treepit((x, -59.4, z), k_, 1.0, rnd)
     for yy in (-16, -30, -44):
-        for s in (-1, 1): F.lamp_plaza((s * 22.6, yy, z), 90); F.treepit((s * 33.4, yy + 5, z), kinds[(yy // 7) % 4], 0.85, rnd)
+        for s in (-1, 1): F.lamp_plaza((s * 22.6, yy, z), 90); F.treepit((s * 32.9, yy + 5, z), kinds[(yy // 7) % 4], 0.85, rnd)
     for yy in range(18, 104, 14):
         for xs in (-60, 60):
             F.lamp_avenue((xs - 4.75, yy, z), -90 + 180 * 0 + 0) if False else F.lamp_avenue((xs + 4.75, yy, z), -90); F.treepit((xs - 5.1, yy + 7, z), ('round', 'pink', 'maple', 'gold')[(yy // 14) % 4], 1.05, rnd)
@@ -255,7 +265,9 @@ def park():
     dk = plain('c_metal', 0x2a2d31, 0.4, metal=0.6)
     for y, s in ((41.2, 1), (60.8, -1)): b.bar((-26, y - s * 0.8, z), (-26, y - s * 0.8, z + 3.2), 0.09, dk, 10); b.bar((-26, y - s * 0.8, z + 3.0), (-26, y + s * 0.3, z + 3.3), 0.06, dk, 8); b.box((-26, y + s * 0.35, z + 3.45), (1.8, 0.05, 1.1), wl); b.lathe((-26, y + s * 0.62, z + 3.05), [(0.23, 0), (0.23, 0.03)], plain('f_red', 0xd22c2c, 0.35), 18, caps=False)
     b.done()
-    ok = lambda x, y: ((x - 10) / 35) ** 2 + ((y - 72) / 23.5) ** 2 > 1 and not (-36 < x < -16 and 38 < y < 64) and not (7 < x < 13 and y < 54) and not (y > 69 and y < 75 and x < -18)
+    FREE = B.FOOT + list(PL.SITES.values()) + [(-53, 53, 22, 33.4), (12, 36, 30, 38), (-82, -64, 32, 102), (-56, -38, 32, 102), (64, 82, 28, 102), (-86, -66, 22, 34), (-89, -81, 38, 76), (81, 89, 62, 88), (-138, 138, 104, 113.6), (-138, -34, -51, -48), (36, 138, -51, -48), (-38, 53, 99.5, 104), (-57, -47, 112, 116)]
+    clear = lambda x, y, r: not any(a - r < x < c + r and e - r < y < f + r for a, c, e, f in FREE)
+    ok = lambda x, y: clear(x, y, 2.4) and ((x - 10) / 35) ** 2 + ((y - 72) / 23.5) ** 2 > 1 and not (-36 < x < -16 and 38 < y < 64) and not (7 < x < 13 and y < 54) and not (y > 69 and y < 75 and x < -18)
     n = 0
     while n < 85:
         x, y = rnd.uniform(-37, 52), rnd.uniform(33.5, 100)
@@ -265,8 +277,10 @@ def park():
     for i in range(10): a = 2 * math.pi * i / 10; F.bench((10 + 22 * 1.15 * math.cos(a) * 1.21, 72 + 22 * 0.72 * math.sin(a) * 1.25, z), math.degrees(a) - 90); F.lamp_plaza((10 + 27.5 * 1.15 * math.cos(a + 0.2), 72 + 27.5 * 0.72 * math.sin(a + 0.2), z))
     for p in ((-10, 40), (-6, 44), (24, 40), (30, 43)): kit.model('wooden_picnic_table', (*p, z), rnd.uniform(0, 180))
     # green belt and woods around the town
-    for x0, x1, y0, y1, c in ((-137, -86, 26, 102, 120), (88, 137, 26, 102, 120), (-137, -36, -48, -27, 60), (50, 137, -48, -27, 60), (-137, 137, -107, -80, 150), (-137, 137, 115, 128, 110), (-53, -36, 34, 100, 10)):
-        for _ in range(c): NA.tree(rnd.choice(('round', 'pine', 'pine', 'gold', 'maple')), (rnd.uniform(x0, x1), rnd.uniform(y0, y1), z), rnd.uniform(1.0, 1.6), rnd)
+    for x0, x1, y0, y1, c in ((-137, -86, 26, 102, 120), (-137, -36, -48, -27, 60), (50, 137, -48, -27, 60), (-137, 137, -107, -80, 150), (-137, 137, 115, 128, 110), (-53, -36, 34, 100, 10)):
+        for _ in range(c):
+            k, x, y, q = rnd.choice(('round', 'pine', 'pine', 'gold', 'maple')), rnd.uniform(x0, x1), rnd.uniform(y0, y1), rnd.uniform(1.0, 1.6)
+            if clear(x, y, 2.7 * q): NA.tree(k, (x, y, z), q, rnd)
 
 
 def horizon():
@@ -294,11 +308,11 @@ def traffic(rnd=None):
         for s in (-1, 1):
             x = a + 1.0
             while x < c - 5.2:
-                xc = x + 2.8; free = (s < 0 and abs(xc - 8) < 7) or (s > 0 and abs(xc + 36.5) < 5) or abs(xc) < 2.6 or (s > 0 and -12.5 < xc < -2) or rnd.random() < 0.3
+                xc = x + 2.8; free = (s < 0 and abs(xc - 8) < 7) or (s > 0 and abs(xc + 36.5) < 5) or abs(xc) < 2.6 or (s > 0 and (-12.5 < xc < -2 or 92 < xc < 109)) or (s < 0 and (-92 < xc < -79 or 87 < xc < 100)) or rnd.random() < 0.3
                 if not free: V.car(ks[k % 6], pal[(k * 3) % 11], (xc + rnd.uniform(-0.15, 0.15), s * 4.78, 0), 180 if s > 0 else 0, seed=k, lights=False)
                 k += 1; x += 5.6
     V.car('van', 0xf4f1ea, (-16.8, 4.75, 0), 180, seed=60, lights=False, label=("TONY'S", 0xb3201f))
-    mv = [V.car('sedan', 0xffc21a, (-12.5, -1.9, 0), 0, seed=70, taxi=True), V.car('hatch', 0xe63946, (13.5, 1.9, 0), 180, seed=71), V.car('bus', 0xe4572e, (-41, -2.0, 0), 0, seed=72), V.car('suv', 0x2a9d8f, (43, 1.95, 0), 180, seed=73), V.car('pickup', 0x3a86c8, (30, -30, 0), 90, seed=74), V.car('sedan', 0x6a4c93, (-29.9, -40, 0), -90, seed=75), V.car('hatch', 0xffb703, (-12, -52, 0), 180, seed=76), V.car('sedan', 0xf28482, (-58.1, 44, 0), 90, seed=77), V.car('suv', 0xf4f1ea, (80, -1.9, 0), 0, seed=78)]
+    mv = [V.car('sedan', 0xffc21a, (-12.5, -1.9, 0), 0, seed=70, taxi=True), V.car('hatch', 0xe63946, (13.5, 1.9, 0), 180, seed=71), V.car('bus', 0xe4572e, (-41, -2.0, 0), 0, seed=72), V.car('suv', 0x2a9d8f, (43, 1.95, 0), 180, seed=73), V.car('pickup', 0x3a86c8, (28.95, -30, 0), 90, seed=74), V.car('sedan', 0x6a4c93, (-28.95, -41, 0), -90, seed=75), V.car('hatch', 0xffb703, (-12, -52, 0), 180, seed=76), V.car('sedan', 0xf28482, (-58.1, 44, 0), 90, seed=77), V.car('suv', 0xf4f1ea, (80, -1.9, 0), 0, seed=78)]
     for i, r in enumerate(mv): r['moving'] = 1; V.drive(r, 1.3 * i)
 
 
@@ -307,8 +321,21 @@ def interiors():
     for n, (_, o) in rooms.PLACES.items(): rooms.place(n).build(o)
 
 
+def fit_crowns():
+    """Street trees grow flat against a facade instead of through it: squeeze the crown on that side."""
+    bpy.context.view_layer.update()
+    for o in [q for q in bpy.data.collections['trees'].objects if q.name.startswith('tree')]:
+        x, y, _ = o.location; r = max(max(abs(c[0]), abs(c[1])) for c in o.bound_box) * o.scale[0]; dx = dy = 99.0
+        for a, c, e, f in B.FOOT + [q for k, q in PL.SITES.items() if k != 'funland']:
+            if a <= x <= c and e <= y <= f: continue
+            if e - r < y < f + r and not a <= x <= c: dx = min(dx, max(a - x, x - c))
+            if a - r < x < c + r and not e <= y <= f: dy = min(dy, max(e - y, y - f))
+        if min(dx, dy) - 0.95 < r:                                     # the farther axis may keep its size when only one side is tight
+            sx, sy = min(1, max(0.4, (dx - 0.95) / r)), min(1, max(0.4, (dy - 0.95) / r)); sx, sy = (sx, 1) if dx < dy else (1, sy); o.rotation_euler[2] = math.pi / 2 * round(o.rotation_euler[2] / (math.pi / 2)); q = round(o.rotation_euler[2] / (math.pi / 2)) % 2; o.scale[0] *= sy if q else sx; o.scale[1] *= sx if q else sy
+
+
 def build(part=None):
-    B.MATS.clear(); F.SRC.clear(); V.SRC.clear(); NA.SRC.clear(); kit.COL.clear(); import time
-    for f in (P.crowd, ground, shops, interiors, houses, plaza, avenue, park, horizon, traffic):     # people first: every part refreshes the scene, cheap only while it is empty
+    B.MATS.clear(); F.SRC.clear(); V.SRC.clear(); NA.SRC.clear(); B.FOOT.clear(); kit.COL.clear(); import time
+    for f in (P.crowd, ground, shops, interiors, houses, plaza, avenue, PL.build, ST.build, park, horizon, traffic, fit_crowns):     # people first: every part refreshes the scene, cheap only while it is empty
         if part and f.__name__ not in part: continue
-        t = time.time(); f(); print(f'{f.__name__:10s} {time.time() - t:5.1f}s', flush=True)
+        t = time.time(); f(); print(f'{f.__module__[5:]}.{f.__name__:10s} {time.time() - t:5.1f}s', flush=True)

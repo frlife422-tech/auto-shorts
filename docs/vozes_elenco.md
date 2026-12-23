@@ -4,6 +4,29 @@ Refeita a pedido do usuário: vozes de **personagem de desenho**, não de locuto
 
 **Regra:** nada é gerado no ElevenLabs antes de o usuário aprovar esta tabela e antes do animatic aprovado (Pilar 7).
 
+## Elenco travado (escolhas do usuário, 2026-12-23)
+
+São estas as vozes oficiais. As listas abaixo ficam só como histórico. Continua valendo: nada é gerado antes do animatic aprovado.
+
+| Personagem | Inglês | voice_id EN | Português | voice_id PT | Custo EN / PT |
+|---|---|---|---|---|---|
+| Tony | Antonio | `s2wvuS7SwITYg8dqsJdn` | Giovanni | `HyHGxQiODYfIg9zwQxeO` | 1x / 1x |
+| Vó | Grandma Rachel | `0rEo3eAjssGDUCXHYENf` | Edna | `FrCDCQwye0euHmliGxP9` | 1x / 2x |
+| Síndico | Grampa Werthers | `MKlLqCItoCkvdhrxgtLv` | Grampa Werthers | `MKlLqCItoCkvdhrxgtLv` | 1x / 1x |
+| Policial | Eryn | `wa4sQVgbDDzUDEzJwch3` | Klara | `vPFocGjG5CEBbSByU2UY` | 1x / 1x |
+| Entregador | Nelson | `EaX6rnyDKjJx35tchi80` | Zozo | `4dlXQwYXFHlCAUmQAu9j` | 1x / 1x |
+| Gerente | Olive | `IJJySUEVLg9C7TLap4r6` | Olive | `IJJySUEVLg9C7TLap4r6` | 1x / 1x |
+| Rival | Chadwitch | `eadgjmk4R4uojdsheG9t` | Rannox Elion | `NvHN9pLXN2C3JhUv7ZCi` | 1x / 1x |
+| Vizinha | Aerisita | `03vEurziQfq3V8WZhQvn` | Ailra | `XtDNqqtU5YUpm1etgl1C` | 1x / 1x |
+| Barbeiro | Jamal | `gEbPipggTRT0KI7IMYvs` | Rafael | `OnbWuebEBkyajRrZM9LQ` | 1x / 1x |
+| Figurante homem | Timmy | `mrQhZWGbb2k9qWJb5qeA` | Dagozin | `3gem3OI2VZ4v8d4ra5sM` | 1x / 1x |
+| Figurante mulher | Zibby | `wIzYfKZE8c87XZD7bDLH` | Rebeca | `0cbJtWrvYRsXFL9VQf9b` | 1x / 1x |
+| Figurante idoso | Herbie | `Kz0DA4tCctbPjLay2QT1` | Noel Natal | `oQL5kq26ctJzupM0mJot` | 1x / 2x |
+
+- **Atenção à Ailra (vizinha, PT):** o dono da voz só precisa avisar 30 dias antes de retirá-la. Reserva: a opção C (Carla rural, 3x) ou A (Aisyah).
+- **Antonio (Tony, EN) e Edna (Vó, PT):** aviso de 90 dias.
+- Edna e Noel Natal custam o dobro por letra.
+
 ## Como foi escolhido
 
 - Busca ampliada de 2.515 para 4.843 vozes, com os filtros Characters & Animation e as palavras raspy, italian, elderly, grumpy, energetic, cartoon.

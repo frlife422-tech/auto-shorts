@@ -309,8 +309,96 @@ def home():
     board('art1', 700, 500, 0, art); board('art2', 700, 500, 0, land)
 
 
+def streets():
+    """Traffic plates, murals, posters and billboards of the open town."""
+    W, K, G_, R, Y = 0xffffff, 0x15161a, 0x12704a, 0xc8202a, 0xffc21a
+    def octo(a): P = [(math.cos(math.radians(22.5 + 45 * i)), math.sin(math.radians(22.5 + 45 * i))) for i in range(8)]; a.poly([(200 + 214 * x, 200 + 214 * y) for x, y in P], W); a.poly([(200 + 198 * x, 200 + 198 * y) for x, y in P], R); a.text('STOP', 200, 204, 142, W, 330)
+    board('st_stop', 400, 400, W, octo)
+    def spd(a): a.rect(8, 8, 292, 372, None, 12, K, 6); a.text('SPEED', 150, 58, 66, K, 240); a.text('LIMIT', 150, 118, 66, K, 220); a.text('25', 150, 252, 210, K, 250)
+    board('st_speed', 300, 380, W, spd, 0.4)
+    def nop(a): a.rect(8, 8, 292, 372, None, 12, R, 6); a.text('P', 150, 108, 150, K); a.oval(150, 104, 84, None, None, R, 15); a.line([(92, 46), (208, 162)], R, 15); a.text('NO PARKING', 150, 232, 60, R, 256); a.text('ANY TIME', 150, 286, 44, R, 230); a.poly([(60, 334), (100, 312), (100, 326), (200, 326), (200, 312), (240, 334), (200, 356), (200, 342), (100, 342), (100, 356)], R)
+    board('st_nopark', 300, 380, W, nop, 0.4)
+    def one(a): a.rect(6, 6, 474, 154, None, 8, W, 5); a.poly([(30, 58), (350, 58), (350, 24), (456, 80), (350, 136), (350, 102), (30, 102)], W); a.text('ONE WAY', 186, 81, 40, K, 280)
+    board('st_oneway', 480, 160, K, one)
+    def walkm(a, kids=False):
+        a.poly([(200, 4), (396, 200), (200, 396), (4, 200)], K); a.poly([(200, 16), (384, 200), (200, 384), (16, 200)], Y if not kids else 0xc8f000)
+        for x, k in (((150, 1.0), (246, 0.78)) if kids else ((200, 1.25),)): y = 200 + (1.25 - k) * 40; a.oval(x, y - 66 * k, 17 * k, None, K); a.line([(x, y - 44 * k), (x - 4 * k, y + 14 * k)], K, 26 * k); a.line([(x - 4 * k, y + 10 * k), (x + 24 * k, y + 66 * k)], K, 14 * k); a.line([(x - 4 * k, y + 10 * k), (x - 28 * k, y + 64 * k)], K, 14 * k); a.line([(x, y - 34 * k), (x + 30 * k, y - 4 * k)], K, 10 * k); a.line([(x, y - 34 * k), (x - 28 * k, y + 2 * k)], K, 10 * k)
+    board('st_ped', 400, 400, K, walkm); board('st_school', 400, 400, K, lambda a: walkm(a, True))
+    def bump(a): a.poly([(200, 4), (396, 200), (200, 396), (4, 200)], K); a.poly([(200, 16), (384, 200), (200, 384), (16, 200)], Y); a.text('BUMP', 200, 172, 84, K, 250); a.text('(SORRY)', 200, 250, 44, K, 200)
+    board('st_bump', 400, 400, K, bump)
+    def bike(a): a.rect(8, 8, 292, 292, None, 14, W, 5); [a.oval(x, 180, 46, None, None, W, 10) for x in (88, 212)]; a.line([(88, 180), (128, 110), (196, 110), (212, 180)], W, 10); a.line([(128, 110), (150, 180), (196, 110)], W, 10); a.line([(88, 180), (150, 180)], W, 10); a.line([(196, 110), (188, 84), (214, 80)], W, 10); a.line([(112, 100), (142, 100)], W, 12); a.text('BIKE ROUTE', 150, 262, 40, W, 250)
+    board('st_bike', 300, 300, G_, bike)
+    def parks(a): a.rect(10, 10, 590, 290, None, 18, 0xf3e2b0, 7); a.text('BRICKVILLE PARK', 300, 92, 66, 0xf3e2b0, 520); a.text('DUCKS HAVE RIGHT OF WAY', 300, 168, 40, 0xffd76a, 500); a.text('OPEN DAWN TO DUSK', 300, 232, 32, 0xf3e2b0, 420)
+    board('st_park', 600, 300, 0x2f5a34, parks, 0.3)
+    def fair(a): a.rays(300, 300, 520, 0xffb52e, 20); a.rect(12, 12, 588, 288, None, 20, 0xffffff, 8); a.text('FUNLAND', 300, 100, 130, 0xc8202a, 500, out=0xffffff, ow=8); a.text('NEXT RIGHT', 300, 208, 76, 0x1f3f8f, 440, out=0xffffff, ow=6)
+    board('st_fair', 600, 300, 0xffd84a, fair, 0.2)
+    # murals and painted walls
+    def greet(a):
+        a.grad(0, 0, 1600, 520, 0x2a9d8f, 0xf6c04a); a.oval(1330, 210, 150, None, 0xff8a3d); a.rays(1330, 210, 900, 0xf7b045, 22); a.oval(1330, 210, 120, None, 0xffe08a); a.poly([(0, 520), (0, 430), (240, 330), (520, 450), (820, 340), (1180, 460), (1600, 360), (1600, 520)], 0x1f5f55)
+        [a.rect(980 + 62 * i, 430 - h, 1036 + 62 * i, 520, c) for i, (h, c) in enumerate(((90, 0xc8502f), (150, 0xe9e0cc), (110, 0x5aa9e6), (190, 0xc65a3f), (80, 0xf39ab0), (140, 0x8fc9a3), (100, 0xf0c069), (160, 0x8a5fb0), (70, 0xc65a3f)))]
+        a.text('GREETINGS FROM', 70, 92, 62, W, al='l', out=0x173a35, ow=5); L = [0xe63946, 0xffb703, 0x3a86c8, 0xf4f1ea, 0x8ac926, 0xff7f51, 0x6a4c93, 0x2ec4b6, 0xf28482, 0xffd23f]; x = 66
+        for i, c in enumerate('BRICKVILLE'): w = 118 if c not in 'I' else 62; a.text(c, x + w / 2 + 7, 262, 190, 0x173a35); a.text(c, x + w / 2, 254, 190, L[i], out=W, ow=7); x += w
+        a.text('POPULATION: ENOUGH', 74, 418, 44, 0xffe9b8, al='l')
+    board('mural_greet', 1600, 520, 0x2a9d8f, greet, 0.9, 3)
+    def pigeon(a):
+        a.grad(0, 0, 1400, 520, 0xf28482, 0xf6bd60); [a.oval(120 + 210 * i, 60 + 34 * (i % 3), 70 + 12 * (i % 2), 26, 0xffe9d0) for i in range(7)]
+        a.oval(560, 300, 250, 150, 0x7d8ca8); a.poly([(330, 300), (120, 220), (150, 350), (350, 380)], 0x5d6b88); a.oval(790, 170, 96, None, 0x8f9dba); a.poly([(700, 200), (860, 230), (790, 380), (640, 330)], 0x4f9a8a); a.oval(818, 150, 30, None, 0xffa63d); a.oval(822, 150, 15, None, K); a.poly([(872, 158), (968, 190), (872, 206)], 0xf3d9a0); [a.line([(x, 440), (x - 6, 505)], 0xd2603a, 13) for x in (520, 610)]; a.poly([(380, 260), (640, 230), (600, 370), (420, 390)], 0x4b5872)
+        a.rect(770, 40, 850, 82, 0xffd23f, 8); a.poly([(770, 42), (780, 4), (796, 40), (812, 0), (828, 40), (842, 4), (850, 42)], 0xffd23f); a.text('THE MAYOR', 1120, 210, 90, W, 440, out=0x5a2a3a, ow=6); a.text('(HE WON FAIR AND SQUARE)', 1120, 300, 40, 0x5a2a3a, 440)
+    board('mural_pigeon', 1400, 520, 0xf28482, pigeon, 0.9, 5)
+    def ghost(a): a.rect(20, 20, 1380, 500, None, 0, 0xf0e2c4, 12); a.text("TONY'S", 440, 170, 230, 0xf6e7c6, 720); a.text('PIZZA & PASTA', 440, 330, 96, 0xe9b84f, 720); a.text('EST. 1962 - SAME OVEN, SAME SPOON', 440, 430, 42, 0xf0e2c4, 720); pizza(a, 1110, 262, 200, missing=1)
+    board('mural_tony', 1400, 520, 0x8f3326, ghost, 1.6, 7)
+    def shapes(a):
+        rnd = random.Random(4); C = [0xe63946, 0xffb703, 0x3a86c8, 0x2ec4b6, 0xff7f51, 0x6a4c93, 0xf4f1ea]
+        for i in range(14):
+            for j in range(5):
+                x, y, c, e = i * 100, j * 104, rnd.choice(C), rnd.choice(C); a.rect(x, y, x + 101, y + 105, c); k = rnd.randint(0, 3)
+                if k == 0: a.oval(x + 50, y + 52, 40, None, e)
+                elif k == 1: a.poly([(x, y), (x + 100, y), (x, y + 104)], e)
+                elif k == 2: a.d.pieslice((*a.p(x - 100, y), *a.p(x + 100, y + 208)), 270, 360, fill=rgb(e))
+                else: [a.rect(x, y + 13 + 26 * q, x + 101, y + 26 + 26 * q, e) for q in range(4)]
+    board('mural_shapes', 1400, 520, W, shapes, 0.7, 9)
+    def cat(a): a.grad(0, 0, 900, 620, 0x2b2f6b, 0x7a4b8f); [a.oval(60 + 137 * i % 880, 40 + 71 * i % 300, 3 + i % 3, None, 0xfff1b8) for i in range(40)]; a.oval(700, 150, 90, None, 0xfff1b8); a.poly([(250, 620), (250, 330), (300, 190), (370, 270), (470, 270), (540, 190), (590, 330), (590, 620)], K); [(a.oval(x, 370, 46, 38, 0xc6f24a), a.oval(x, 370, 11, 34, K)) for x in (345, 495)]; a.poly([(402, 430), (438, 430), (420, 452)], 0xf28482); [a.line([(420 + s * 30, 446 + 8 * k), (420 + s * 190, 426 + 26 * k)], 0xb8b8c8, 4) for s in (-1, 1) for k in (0, 1, 2)]; a.text('FEED ME', 420, 556, 76, W, 320)
+    board('mural_cat', 900, 620, 0x2b2f6b, cat, 0.8, 11)
+    # flyers on poles and walls
+    def lost(a): a.text('LOST', 200, 60, 96, R); a.rect(60, 116, 340, 356, 0xcfe0ee); a.poly([(130, 340), (130, 210), (156, 150), (184, 196), (216, 196), (244, 150), (270, 210), (270, 340)], 0xe08a3a); [a.oval(x, 238, 13, None, K) for x in (172, 228)]; a.text('ANSWERS TO "RENT"', 200, 394, 34, K, 350); a.text('NEVER WHEN DUE', 200, 436, 34, K, 350); [(a.line([(i * 50, 470), (i * 50, 540)], 0x999999, 2), a.text('555-0142', i * 50 + 25, 505, 11, K)) for i in range(8)]
+    board('fly_cat', 400, 540, W, lost, 0.6, 2)
+    def sale(a): a.text('YARD SALE', 300, 70, 100, R, 540); a.text('SATURDAY 8 AM', 300, 160, 56, K, 500); a.text('EVERYTHING MUST GO', 300, 226, 44, K, 500); a.text('(EXCEPT GRANDPA)', 300, 278, 40, R, 440); a.poly([(150, 320), (400, 320), (400, 304), (470, 340), (400, 376), (400, 360), (150, 360)], R)
+    board('fly_sale', 600, 400, 0xffe94a, sale, 0.5, 4)
+    def coach(a): a.rect(0, 0, 400, 540, 0xffc21a); a.text('GET BIG', 200, 66, 90, K, 360); bust(a, 200, 230, 66, 0xe03a2f, **BRUTUS); a.rect(0, 400, 400, 540, K); a.text('OR GET MEDIUM', 200, 440, 44, W, 350); a.text('IRON BLOCK GYM', 200, 496, 38, 0xffc21a, 340)
+    board('fly_gym', 400, 540, 0xffc21a, coach, 0.4, 6)
+    def band(a): a.rect(0, 0, 400, 540, 0x2b1b3d); a.rays(200, 250, 420, 0x4a2a6b, 16); a.text('LIVE!', 200, 60, 90, 0xff70d0); a.rect(90, 150, 310, 330, K, 14); [a.oval(x, 240, 46, None, 0x55565c, 0x999999, 5) for x in (145, 255)]; a.text('THE LATE PAYMENTS', 200, 380, 50, W, 370); a.text('SPIN RECORDS - FRIDAY', 200, 440, 32, 0xffd23f, 350); a.text('BRING YOUR OWN CHAIR', 200, 488, 26, W, 320)
+    board('fly_band', 400, 540, 0x2b1b3d, band, 0.4, 8)
+    # billboards
+    def bb1(a): a.grad(0, 0, 1400, 480, 0xff9a3d, 0xffd84a); a.rays(1060, 240, 900, 0xffb04a, 20); [a.rect(860 + 46 * i, 330 - 46 * i, 1300 - 46 * i, 376 - 46 * i, (0xc8502f, 0xe07a4a)[i % 2], 4) for i in range(5)]; a.text('BRICKS!', 380, 150, 220, 0x8a2a1a, 700); a.text('BECAUSE STRAW DID NOT WORK', 380, 306, 50, 0x3a1a10, 700); a.text('PIG & SONS SUPPLY', 380, 400, 56, W, 600, out=0x8a2a1a, ow=5)
+    board('bill_bricks', 1400, 480, 0xff9a3d, bb1, 0.5, 1)
+    def bb2(a): a.rect(0, 0, 1400, 480, 0x173a63); a.text('YOUR AD HERE', 700, 170, 170, W, 1240); a.text('PLEASE. IT HAS BEEN YEARS.', 700, 320, 78, 0xffd23f, 1100); a.text('555-0177', 700, 420, 56, 0x9fd0ff)
+    board('bill_empty', 1400, 480, 0x173a63, bb2, 0.8, 2)
+    # film posters of the cinema: all invented here
+    def f1(a): a.grad(0, 0, 600, 900, 0xff6a1a, 0x3a0a14); a.rays(300, 430, 900, 0xff8a2a, 22); bust(a, 300, 360, 110, 0x2f3b2a, skin=0xd99a6a, hair=0x1a1410, band=0xd22c2c, mood='flat', brow=0.12); a.rect(0, 640, 600, 900, 0x120608); a.text('MAX', 130, 716, 100, 0xffc21a, 200); a.text('KNUCKLE', 412, 716, 82, W, 300); a.text('LUNCH BREAK OF JUSTICE', 300, 800, 44, 0xff8a2a, 540); a.text('HE HAS 45 MINUTES.', 300, 856, 32, W, 460)
+    def f2(a): a.grad(0, 0, 600, 900, 0x0a2a1a, 0x5aa03a); a.oval(300, 470, 230, 270, 0x7a3fa0); [a.oval(300 + 100 * k, 380, 62, None, W) for k in (-1, 0, 1)]; [a.oval(300 + 100 * k + 8, 388, 24, None, K) for k in (-1, 0, 1)]; a.d.chord((*a.p(150, 440), *a.p(450, 660)), 0, 180, fill=(60, 10, 40)); [a.poly([(180 + 40 * i, 552), (204 + 40 * i, 552), (192 + 40 * i, 588)], W) for i in range(6)]; a.text('GLORP', 300, 110, 170, 0xc6f24a, 520, out=0x0a1a10, ow=8); a.text('ATE MY HOMEWORK', 300, 780, 58, W, 540); a.text('AND THE DESK. AND THE TEACHER.', 300, 846, 28, 0xc6f24a, 520)
+    def f3(a): a.grad(0, 0, 600, 900, 0x10204a, 0x7ac8e8); a.poly([(300, 300), (60, 900), (540, 900)], 0xbfe6f5); bust(a, 300, 330, 96, 0xf4f1ea, skin=0xf0cdb0, hair=0xe8e8ee, glasses=True); [a.line([(300 + 130 * s, 300), (300 + 190 * s, 240), (300 + 180 * s, 300), (300 + 250 * s, 220)], 0xffe600, 9) for s in (-1, 1)]; a.text('PROFESSOR', 300, 84, 90, W, 540); a.text('OOPS', 300, 170, 120, 0xffe600); a.rect(0, 720, 600, 900, 0x10204a); a.text('AND THE BUTTON', 300, 780, 60, W, 520); a.text('HE WAS TOLD.', 300, 850, 36, 0xffe600)
+    def f4(a): a.grad(0, 0, 600, 900, 0xf7a6c1, 0xfff0d8); a.rect(180, 380, 420, 700, 0xb8743a, 20); a.oval(300, 380, 190, 120, 0xe8b06a); a.oval(300, 360, 170, 96, 0xf3c98a); [a.oval(240 + 120 * k, 500, 20, 28, K) for k in (0, 1)]; a.arc(300, 540, 60, 44, 20, 160, K, 9); a.text('LOVE', 300, 90, 150, 0xc8202a); a.text('& GLUTEN', 300, 210, 100, 0x8a3a5a, 520); a.text('A STORY WITH A LOT OF CRUST', 300, 800, 34, 0x8a3a5a, 520)
+    for i, f in enumerate((f1, f2, f3, f4)): board('film%d' % (i + 1), 600, 900, W, f, 0, i)
+    # theatre bills
+    def t1(a): a.rect(0, 0, 500, 900, 0x7a1220); a.rect(22, 22, 478, 878, None, 0, 0xe3b64a, 6); a.text('TO PAY', 250, 150, 110, 0xf6e2a8, 420); a.text('OR NOT', 250, 260, 110, 0xf6e2a8, 420); a.text('TO PAY', 250, 370, 110, 0xf6e2a8, 420); a.rect(190, 470, 310, 640, 0xf0e6d4, 40); [a.oval(250 + 26 * s, 540, 13, 17, 0x7a1220) for s in (-1, 1)]; a.text('A TRAGEDY IN RENT', 250, 730, 38, 0xe3b64a, 420); a.text('BY THE LANDLORD', 250, 790, 34, W, 400)
+    def t2(a): a.rect(0, 0, 500, 900, 0x17315a); a.rect(22, 22, 478, 878, None, 0, 0xe3b64a, 6); a.text('THE', 250, 110, 60, W); a.text('SWAN', 250, 200, 130, 0xf6e2a8, 420); a.text('LIFTS', 250, 320, 130, 0xf6e2a8, 420); barbell(a, 250, 480, 170, 0xe3b64a); a.oval(250, 600, 90, 54, W); a.line([(310, 590), (340, 520), (320, 480)], W, 20); a.text('A BALLET WITH WEIGHTS', 250, 740, 34, W, 420); a.text('TWO NIGHTS ONLY', 250, 800, 38, 0xe3b64a, 400)
+    def t3(a): a.rect(0, 0, 500, 900, 0x1f4d42); a.rect(22, 22, 478, 878, None, 0, 0xe3b64a, 6); a.text('OPEN', 250, 150, 130, 0xf6e2a8, 420); a.text('MIC', 250, 280, 150, 0xf6e2a8, 420); a.oval(250, 470, 64, 80, 0xb6bdc3); a.rect(226, 540, 274, 690, K, 10); a.text('BE BRAVE.', 250, 750, 46, W, 420); a.text('OR SIT IN FRONT.', 250, 806, 34, 0xe3b64a, 400)
+    for i, f in enumerate((t1, t2, t3)): board('bill%d' % (i + 1), 500, 900, W, f, 0, i)
+    # mall and bakery
+    def m1(a): a.grad(0, 0, 600, 1500, 0xff4f8b, 0xffb03a); a.text('MEGA', 300, 260, 190, W, 540); a.text('SALE', 300, 440, 210, W, 540); a.oval(300, 780, 210, None, 0xffe600); a.text('3%', 300, 790, 210, 0xc8202a, 330); a.text('OFF SOME THINGS', 300, 1120, 62, W, 540); a.text('MAYBE', 300, 1220, 80, 0x7a1240)
+    def m2(a): a.grad(0, 0, 600, 1500, 0x2ec4b6, 0x1a5fb4); a.text('FOOD', 300, 240, 190, W, 540); a.text('COURT', 300, 420, 170, W, 540); pizza(a, 300, 760, 210, missing=2); a.text('YOU BE THE JUDGE', 300, 1130, 60, 0xffe600, 540); a.text('LEVEL 2', 300, 1240, 80, W)
+    def m3(a): a.grad(0, 0, 600, 1500, 0x6a4c93, 0xff7f51); a.text('NEW', 300, 240, 220, 0xffe600); a.text('SHOES', 300, 430, 170, W, 540); a.poly([(120, 860), (120, 690), (230, 690), (300, 770), (470, 800), (490, 860)], W); a.rect(110, 860, 496, 896, 0xe63946, 12); a.text('SAME FEET', 300, 1140, 88, W, 520)
+    for i, f in enumerate((m1, m2, m3)): board('mall%d' % (i + 1), 600, 1500, W, f, 0, i)
+    def tick(a): a.rect(8, 8, 392, 292, None, 14, 0xc8202a, 7); a.text('TICKETS', 200, 60, 70, 0xc8202a, 340); prices(a, 40, 130, 320, (('HUMAN', '9'), ('KID', '6'), ('BRUTUS', '18')), 38, K, 0xc8202a, 52)
+    board('fair_prices', 400, 300, 0xfff4d8, tick)
+    def game(t, s, c, c2):
+        def f(a): a.rays(400, 120, 700, c2, 26); a.rect(8, 8, 792, 232, None, 20, W, 8); a.text(t, 400, 96, 116, W, 720, out=0x3a1020, ow=8); a.text(s, 400, 190, 44, 0xffe600, 700, out=0x3a1020, ow=5)
+        return f
+    for n, t, s, c, c2 in (('rings', 'RING TOSS', 'NOBODY HAS EVER WON', 0xd22c2c, 0xe8483a), ('shoot', 'QUACK SHOT', '3 CORKS - 1 DUCK - NO MERCY', 0x1f5fae, 0x2f76cc), ('strong', 'HIT IT!', 'WINNERS GET A SPONGE', 0x6a3fa0, 0x7f52b8), ('corn', 'POPCORN', 'FRESH-ISH', 0xe08a1a, 0xf2a030), ('candy', 'COTTON CANDY', '100% AIR, 200% SUGAR', 0xd8448a, 0xee6aa8), ('darts', 'POP IT!', 'PLEASE AIM AT THE BALLOONS', 0x1f8a6a, 0x2fa883), ('guess', 'WEIGH-IN', 'I GUESS. YOU CRY.', 0xb3541e, 0xcf6a2c)): board('fair_' + n, 800, 240, c, game(t, s, c, c2))
+
+
 def main():
-    atlas(); tonys(); market(); gym(); home(); print(len(os.listdir(OUT)), 'pictures in', OUT)
+    atlas(); tonys(); market(); gym(); home(); streets(); print(len(os.listdir(OUT)), 'pictures in', OUT)
 
 
 if __name__ == '__main__': main()

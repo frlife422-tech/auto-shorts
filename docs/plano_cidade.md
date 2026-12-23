@@ -1,6 +1,6 @@
 # Plano: a cidade primeiro, os vídeos depois
 
-**Status: Etapa 1 aprovada em 2026-12-22. Etapa 2 em andamento, com os 8 pilares da seção 10.**
+**Status: Etapa 1 aprovada em 2026-12-22. Etapa 2 aprovada em 2026-12-23. Etapa 2B em andamento, com os 8 pilares da seção 10.**
 
 ## 1. O que estava errado (medido no P001, P002 e P003)
 
@@ -127,7 +127,7 @@ Texturas PBR com relevo em chão, parede, madeira e metal. Vitrine tem espaço r
 
 - **Etapa 1: aprovada em 2026-12-22.** Código em `tools/blender/pro/city/` (`python3 -m city.shots build cidade.blend`). Mapa, avenida, praça, frente das lojas; dia, noite e chuva; Bix 1,27 m e Brutus 2,29 m (1,8x). `python3 -m city.qa_static cidade.blend`: zero toques entre pessoas, veículos, móveis e plantas.
 - Pessoas da etapa 1 são provisórias; o elenco único vem na etapa 3.
-- **Etapa 2: pronta, aguardando aprovação.** Quatro lugares em 360°, dentro dos prédios da cidade (a vitrine mostra o interior de verdade): Tony's (salão e cozinha), academia, mercado (loja, caixas, estoque) e o prédio do apartamento (portaria, corredor, sala, cozinha, quarto, banheiro).
+- **Etapa 2: aprovada em 2026-12-23.** Depois da aprovação: portão do estoque do mercado fechado de ponta a ponta e porta do elevador sem riscos claros. Quatro lugares em 360°, dentro dos prédios da cidade (a vitrine mostra o interior de verdade): Tony's (salão e cozinha), academia, mercado (loja, caixas, estoque) e o prédio do apartamento (portaria, corredor, sala, cozinha, quarto, banheiro).
   - Montar: `python3 -m city.rooms build <tony|gym|mart|home> arquivo.blend`. Quadro: `python3 -m city.rooms still arquivo.blend <lugar> <day|night> <câmeras> <pasta> [altura] [amostras]`.
   - Conferir: `python3 -m city.rooms check arquivo.blend <lugar>`. Abre cada porta, gaveta e tampa em 6 posições e acusa toque; objeto flutuando ou atravessado; espaço para o ator em cada SNAP; altura de cada assento; ator dentro de móvel ou de outro ator; câmera tapada. Resultado: 0 falhas nos quatro.
   - Conferir superfícies: `python3 -m city.rooms planes arquivo.blend <lugar>`. Acusa duas faces no mesmo plano que uma câmera consegue ver (apareciam como faixas pretas na imagem). As que sobram na lista são emendas da mesma cor.

@@ -292,8 +292,10 @@ SHOPS = {   # kind: (sign text, sign colour, letter colour, frame, awning colour
 def shopfront(b, d, kind, x0, x1, wall, rnd, G=G, real=False):
     """Ground floor of a shop on the front: bulkhead, big panes, recessed door, transom, sign, lamps, awning.
     Returns the positions of its light points (local)."""
-    txt, sc, lc, fr, aw = SHOPS[kind]; f = d[fr]; w = x1 - x0; cx = (x0 + x1) / 2; top = 3.05
-    pan = plain('c_bulk_' + kind, sc if kind not in ('bank', 'gym') else 0x2a2d31, 0.4, coat=0.2)
+    base, *own = kind.split('|'); txt, sc, lc, fr, aw = SHOPS[base]      # 'cafe|MOON BEANS|1a2b3c|ffffff' = a cafe with its own name and colours
+    if own: txt, sc, lc = own[0], int(own[1], 16), int(own[2], 16); aw = aw and (sc, 0xfff4e3)
+    f = d[fr]; w = x1 - x0; cx = (x0 + x1) / 2; top = 3.05
+    pan = plain('c_bulk_' + kind, sc if base not in ('bank', 'gym') else 0x2a2d31, 0.4, coat=0.2)
     dw = 1.25; dx = x0 + w * (0.5 if w > 9 else 0.74); gl = d['shopglass']
     for a, c in ((x0, x0 + 0.35), (x1 - 0.35, x1)): b.bz(a, c, -0.08, T, 0, G, f, 0.02); b.bz(a - 0.02, c + 0.02, -0.12, T, 0.1, 0.55, f, 0.02)
     b.bz(x0, x1, 0, T, top + 0.35, G, wall, 0)
@@ -315,7 +317,7 @@ def shopfront(b, d, kind, x0, x1, wall, rnd, G=G, real=False):
     b.quad([(dx - dw / 2, yd, 0.4), (dx + dw / 2, yd, 0.4), (dx + dw / 2, yd, 2.5), (dx - dw / 2, yd, 2.5)], gl); b.bar((dx + dw * 0.32, yd - 0.09, 1.0), (dx + dw * 0.32, yd - 0.09, 1.6), 0.02, d['galv'], 8)
     b.box((dx, yd - 0.03, 1.95), (0.34, 0.02, 0.2), d['white'], 0.005); b.box((dx, yd - 0.045, 1.95), (0.24, 0.01, 0.07), plain('opensign', 0xd7263d, 0.5), 0)
     b.quad([(x0, 0.3, top + 0.35), (x1, 0.3, top + 0.35), (x1, 4.6, top + 0.35), (x0, 4.6, top + 0.35)], d['white'])
-    interior(b, d, kind, x0 + 0.1, x1 - 0.1, rnd)
+    interior(b, d, base, x0 + 0.1, x1 - 0.1, rnd)
     b = keep
     # sign
     sm = plain('c_sign_' + kind, sc, 0.4, coat=0.3); sw = w - 0.7; sz = G - 0.42
@@ -324,7 +326,7 @@ def shopfront(b, d, kind, x0, x1, wall, rnd, G=G, real=False):
     lt = glow('c_let_' + kind, lc, 3.2 if lum > 0.3 else 5.0 if lum > 0.1 else 0.1, 0.25 if lum > 0.1 else 0.0)
     size = min(0.56, (sw - 0.5) / (0.66 * len(txt)))
     b.signs = getattr(b, 'signs', []) + [(txt, (cx, -0.26, sz), size, lt)]
-    if kind not in ('gym', 'record', 'police'): lights += [(*p, 'neck') for p in goosenecks(b, d, cx, G + 0.02, sw, max(2, int(sw / 2.6)))]
+    if base not in ('gym', 'record', 'police'): lights += [(*p, 'neck') for p in goosenecks(b, d, cx, G + 0.02, sw, max(2, int(sw / 2.6)))]
     if aw:
         m1, m2 = plain('c_aw1_' + kind, aw[0], 0.85, bump=0.3, bscale=300), plain('c_aw2_' + kind, aw[1], 0.85, bump=0.3, bscale=300)
         awning(b, cx, 3.18, w - 0.8, 1.35, m1, m2)
@@ -411,11 +413,12 @@ def building(name, loc, rz, w, floors, shops, wall='brick', tint=0xb5523b, frame
         if z1 - z > 0.2: b.bz(2.3, w - 2.3, T + 4.6, dep - 2.4, z, z1, d['black'], 0)
         z = G + 0.1 + ((f or 0) + 1) * FH
     roof(b, d, w, dep, H, rnd, tank, garden)
-    o = b.done(loc, rz, tint)
+    o = b.done(loc, rz, tint); c = [world(loc, rz, p) for p in ((0, 0, 0), (w, dep, 0))]; FOOT.append((min(c[0][0], c[1][0]), max(c[0][0], c[1][0]), min(c[0][1], c[1][1]), max(c[0][1], c[1][1])))
     return finish(b, o, loc, rz, L, shops)
 
 
 MATS = {}
+FOOT = []        # ground rectangles of everything built, so that no tree grows through a wall
 
 
 def world(loc, rz, p):

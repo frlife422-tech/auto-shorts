@@ -83,5 +83,5 @@ def house(loc, rz, seed, tint, roof, trimc='frame_w'):
         [b.box(((x0 + x1) / 2, -5.4, z), (x1 - x0, 0.05, 0.08), m2, 0.01) for z in (0.3, 0.65)]
         for k in range(int((x1 - x0) / 0.18) + 1): b.box((x0 + 0.18 * k, -5.44, 0.45), (0.09, 0.03, 0.85), m2, 0.01); b.prism([(-0.045, 0), (0.045, 0), (0, 0.07)], 0, 0.03, m2, R=rotx(math.pi / 2), off=(x0 + 0.18 * k, -5.425, 0.875))
     b.box((dx + 1.1, -5.6, 0.6), (0.08, 0.08, 1.2), d['wood']); b.box((dx + 1.1, -5.6, 1.25), (0.22, 0.45, 0.24), d[dm], 0.04); o = b.done(loc, rz, tint, coll='buildings')
-    for i in range(6): p = B.world(loc, rz, (rnd.choice((0.2, 0.9, 1.6, w - 1.8, w - 1.1, w - 0.4)), -2.7 if rnd.random() < 0.6 else -4.9, 0)); NA.bush(p, 0.9, rnd.choice(('green', 'red', 'pink', 'yellow', 'white', 'purple')), rnd)
+    for i in range(6): p = B.world(loc, rz, (rnd.choice((0.1, 0.8, 1.5, w + 0.5, 0.45, w + 0.4)), -3.25 if rnd.random() < 0.6 else -4.75, 0)); NA.bush(p, 0.9, rnd.choice(('green', 'red', 'pink', 'yellow', 'white', 'purple')), rnd)
     lamp('POINT', 'porch', B.world(loc, rz, (dx, -1.0, 2.8)), 40, 0xffc98a, 0.12); return o
