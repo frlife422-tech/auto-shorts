@@ -309,10 +309,10 @@ def traffic(rnd=None):
             x = a + 1.0
             while x < c - 5.2:
                 xc = x + 2.8; free = (s < 0 and abs(xc - 8) < 7) or (s > 0 and abs(xc + 36.5) < 5) or abs(xc) < 2.6 or (s > 0 and (-12.5 < xc < -2 or 92 < xc < 109)) or (s < 0 and (-92 < xc < -79 or 87 < xc < 100)) or rnd.random() < 0.3
-                if not free: V.car(ks[k % 6], pal[(k * 3) % 11], (xc + rnd.uniform(-0.15, 0.15), s * 4.78, 0), 180 if s > 0 else 0, seed=k, lights=False)
+                if not free: kd = 'hatch' if s < 0 and abs(xc + 105) < 1 else ks[k % 6]; V.car(kd, pal[(k * 3) % 11], (xc + rnd.uniform(-0.15, 0.15), s * (4.62 if kd == 'pickup' else 4.78), 0), 180 if s > 0 else 0, seed=k, lights=False)
                 k += 1; x += 5.6
     V.car('van', 0xf4f1ea, (-16.8, 4.75, 0), 180, seed=60, lights=False, label=("TONY'S", 0xb3201f))
-    mv = [V.car('sedan', 0xffc21a, (-12.5, -1.9, 0), 0, seed=70, taxi=True), V.car('hatch', 0xe63946, (13.5, 1.9, 0), 180, seed=71), V.car('bus', 0xe4572e, (-41, -2.0, 0), 0, seed=72), V.car('suv', 0x2a9d8f, (43, 1.95, 0), 180, seed=73), V.car('pickup', 0x3a86c8, (28.95, -30, 0), 90, seed=74), V.car('sedan', 0x6a4c93, (-28.95, -41, 0), -90, seed=75), V.car('hatch', 0xffb703, (-12, -52, 0), 180, seed=76), V.car('sedan', 0xf28482, (-58.1, 44, 0), 90, seed=77), V.car('suv', 0xf4f1ea, (80, -1.9, 0), 0, seed=78)]
+    mv = [V.car('sedan', 0xffc21a, (-12.5, -1.9, 0), 0, seed=70, taxi=True), V.car('hatch', 0xe63946, (13.5, 1.9, 0), 180, seed=71), V.car('bus', 0xe4572e, (-41, -2.0, 0), 0, seed=72), V.car('suv', 0x2a9d8f, (43, 1.95, 0), 180, seed=73), V.car('pickup', 0x3a86c8, (28.75, -31.1, 0), 90, seed=74), V.car('sedan', 0x6a4c93, (-28.95, -41, 0), -90, seed=75), V.car('hatch', 0xffb703, (-12, -52, 0), 180, seed=76), V.car('sedan', 0xf28482, (-58.1, 44, 0), 90, seed=77), V.car('suv', 0xf4f1ea, (80, -1.9, 0), 0, seed=78)]
     for i, r in enumerate(mv): r['moving'] = 1; V.drive(r, 1.3 * i)
 
 

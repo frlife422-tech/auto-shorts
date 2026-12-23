@@ -10,7 +10,7 @@ STRETCH = 1.62          # longest cartoon stretch of a shin that is hidden behin
 
 
 # upper arm and forearm directions (x: outwards, y: -1 = forwards, z: up) that keep block elbows close to the body
-ARMS = {'lap': ((0.10, -0.42, -0.90), (-0.30, -0.80, 0.52)), 'talk': ((0.16, -0.62, -0.77), (-0.10, -0.62, 0.78)), 'point': ((0.12, -0.85, -0.50), (-0.25, -0.95, 0.20)), 'wide': ((0.45, -0.35, -0.82), (0.45, -0.55, 0.70))}
+ARMS = {'lap': ((0.10, -0.42, -0.90), (-0.30, -0.80, 0.52)), 'table': ((0.16, -0.62, -0.60), (-0.35, -0.90, 0.20)), 'talk': ((0.16, -0.62, -0.77), (-0.10, -0.62, 0.78)), 'point': ((0.12, -0.85, -0.50), (-0.25, -0.95, 0.20)), 'wide': ((0.45, -0.35, -0.82), (0.45, -0.55, 0.70))}
 
 
 def arms(arm, left='lap', right='lap'):

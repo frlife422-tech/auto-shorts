@@ -448,7 +448,7 @@ def side_streets():
     for x, y, rz, im in ((-32.5, -47.4, 180, ('st_stop',)), (23.5, -47.4, 180, ('st_stop',)), (-32.5, -13.6, 180, ('st_speed',)), (32.5, -46.6, 0, ('st_speed',)), (-32.5, -26.9, 180, ('st_nopark',)), (32.5, -37.0, 0, ('st_nopark',)), (-3.3, -58.35, -90, ('st_ped',)), (3.3, -49.65, 90, ('st_ped',)), (-62.0, -58.35, -90, ('st_speed',)), (66.0, -49.65, 90, ('st_speed',)), (98.0, -49.65, 90, ('st_school',)), (-24.6, -58.35, -90, ('st_nopark',)), (36.0, -58.35, -90, ('st_nopark',))): sign(x, y, rz, *im)
     corner(-32.9, -48.6, 0, 'HALL ST', 'WEST SIDE'); corner(33.3, -48.4, 0, 'HALL ST', 'EAST SIDE')
     k = 0; pal = (0xffb703, 0x2ec4b6, 0xf4f1ea, 0x6a4c93, 0xe63946, 0x343a40, 0x8ac926, 0x3a86c8, 0xff7f51); ks = ('sedan', 'hatch', 'pickup', 'suv', 'hatch')
-    for x, a, Y in ((-31.0, -90, (-17.4, -23.6, -34.4)), (31.0, 90, (-15.6, -25.4, -36.8, -42.6))):
+    for x, a, Y in ((-30.72, -90, (-17.4, -23.6, -34.4)), (31.0, 90, (-15.6, -25.4, -36.8, -42.6))):
         for y in Y: V.car(ks[k % 5], pal[k % 9], (x, y, 0), a, seed=180 + k, lights=False); k += 1
     for x in list(range(-112, -50, 6)) + [34.5, 40.6, 46.8] + list(range(56, 122, 6)):
         if rnd.random() < 0.62 and abs(x + 60) > 2.8 and abs(x - 66) > 0: V.car(ks[k % 5], pal[(k * 2 + 1) % 9], (x + rnd.uniform(-0.2, 0.2), -57.0, 0), 0, seed=180 + k, lights=False)

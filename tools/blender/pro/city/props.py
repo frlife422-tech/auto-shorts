@@ -26,8 +26,7 @@ def register(P, loc, rz):
     b.box((0.33, -0.2, 0.07), (0.15, 0.2, 0.14), d['dark'], 0.012); b.box((0.33, -0.27, 0.19), (0.075, 0.003, 0.12), d['paper'], 0, R=rotx(0.35)); b.box((-0.34, -0.3, 0.045), (0.09, 0.16, 0.05), d['dark'], 0.012, R=rotx(0.25)); b.box((-0.34, -0.27, 0.085), (0.07, 0.05, 0.004), d['led_b'], 0, R=rotx(0.25))
     for i in range(3):
         for j in range(3): b.box((-0.362 + 0.022 * i, -0.355 + 0.02 * j, 0.062 + 0.005 * j), (0.015, 0.013, 0.008), d['greyp'], 0)
-    b.pipe([(-0.34 + 0.012 * math.cos(t * 2.2), -0.2 + 0.012 * t * 0.9, 0.05 + 0.012 * math.sin(t * 2.2)) for t in range(12)], 0.004, d['dark'], 5); screen(P, b, tf(loc, rz)(0, -0.06, 0.12), 0, 'register') if rz == 0 else None; P.put(b)
-    if rz: b = P.B('tillscr'); screen(P, b, tf(loc, rz)(0, -0.06, 0.12), rz, 'register', 0.4, 0.267); P.put(b)
+    b.pipe([(-0.34 + 0.012 * math.cos(t * 2.2), -0.2 + 0.012 * t * 0.9, 0.05 + 0.012 * math.sin(t * 2.2)) for t in range(12)], 0.004, d['dark'], 5); P.put(b); b = P.B('tillscr'); screen(P, b, tf(loc, rz)(*((0, -0.06, 0.12) if rz else (-0.46, 0.10, 0.0))), rz, *(('register', 0.4, 0.267) if rz else ('register_t', 0.27, 0.18))); P.put(b)
     q = P.B('drawer'); q.box((0, 0.2, 0.05), (0.42, 0.4, 0.075), d['dark'], 0.004); q.box((0, -0.004, 0.05), (0.43, 0.012, 0.09), d['steel'], 0.004); q.cyl((0, -0.014, 0.05), 0.012, 0.012, d['chrome'], 12, 'y')
     for i in range(4): q.box((-0.15 + 0.1 * i, 0.1, 0.092), (0.075, 0.15, 0.01), (d['green'], d['leaf2'], d['basil'], d['teal'])[i], 0)
     P.joint(q, tf(loc, rz)(0, -0.44, 0.002), rz, 'slide', 0.3, 0, name=f'till_{len(P.k)}_{int(loc[0] * 10)}')

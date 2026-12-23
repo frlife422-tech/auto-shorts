@@ -82,7 +82,7 @@ def dining(P):
     # tables
     b = P.B('tables')
     for i, (x, y, kind) in enumerate(((1.6, 3.9, 0), (4.0, 3.9, 1), (8.1, 3.7, 2), (10.5, 4.6, 3), (1.46, 1.25, 4), (3.35, 1.42, 5))):
-        rtable(P, b, x, y, 0, 0.44); z = 0.765; a = 0 if i not in (3, 5) else 90
+        rtable(P, b, x, y, 0, 0.44); z = TABLE + 0.015; a = 0 if i not in (3, 5) else 90
         for s in (-1, 1): dx, dy = (s * 0.76, 0) if a == 0 else (0, s * 0.76); chair(P, (x + dx, y + dy, 0), (-90 * s if a == 0 else (0 if s > 0 else 180)) + (7 * s if i % 2 else -5), 'woodd', 'leather')
         P.snap('put', (x, y, z), 0, z)
         if kind in (0, 3): b.cyl((x, y, z + 0.004), 0.2, 0.008, d['steel'], 26); pizza3(b, x, y, z + 0.01, 0.185, 3 if kind else 1, i); [plate(b, x + s * (0.3 if a == 0 else 0), y + (0 if a == 0 else s * 0.3), z, 0.085) for s in (-1, 1)]; glass_(b, x + 0.24, y + 0.24, z, d['cola'], straw=d['red']); glass_(b, x - 0.24, y - 0.2, z, d['oil'], straw=d['whiteP'])
@@ -91,7 +91,7 @@ def dining(P):
             if kind in (1, 5): plate(b, x - 0.05, y - 0.24, z, 0.1); b.box((x - 0.05, y - 0.24, z + 0.02), (0.1, 0.05, 0.02), d['crust'], 0.006, rz=30); mug(b, x + 0.2, y - 0.2, z, d['whiteP'], a=0.5)
             if kind in (2, 4): b.box((x + 0.05, y - 0.22, z + 0.009), (0.17, 0.24, 0.012), d['red'], 0.003, rz=12)
     for y0, y1 in ((2.16, 4.26), (4.36, 6.46)):
-        booth(P, 13.0, y0, 1.3, face=1); booth(P, 13.0, y1, 1.3, face=-1); ym = (y0 + y1) / 2; table4(b, 13.02, ym, 0, 1.26, 0.74); z = 0.755; P.snap('put', (13.0, ym, z), 0, z); napkins(b, 13.5, ym, z); [shaker(b, 13.5, ym - 0.13 + 0.06 * k, z, d[m]) for k, m in enumerate(('red', 'green', 'whiteP'))]
+        booth(P, 13.0, y0, 1.3, face=1); booth(P, 13.0, y1, 1.3, face=-1); ym = (y0 + y1) / 2; table4(b, 13.02, ym, 0, 1.26, 0.62, base=0.1); z = TABLE + 0.005; P.snap('put', (13.0, ym, z), 0, z); napkins(b, 13.5, ym, z); [shaker(b, 13.5, ym - 0.13 + 0.06 * k, z, d[m]) for k, m in enumerate(('red', 'green', 'whiteP'))]
         if y0 < 3: P.pic('menu1', (12.75, ym - 0.12, z + 0.003), 0.36, 0.24, 25, rx=0); glass_(b, 12.85, ym + 0.2, z, d['cola'], straw=d['red']); plate(b, 13.15, ym + 0.14, z, 0.11); [b.box((13.15 + 0.03 * math.cos(k * 1.7), ym + 0.14 + 0.03 * math.sin(k * 1.7), z + 0.022 + 0.004 * k), (0.07, 0.014, 0.014), d['cheese'], 0.002, rz=k * 47) for k in range(9)]
         else: b.cyl((12.95, ym, z + 0.004), 0.23, 0.008, d['steel'], 26); pizza3(b, 12.95, ym, z + 0.01, 0.215, 5, 9); [b.box((12.6 + 0.05 * k, ym + 0.24 - 0.03 * k, z + 0.012), (0.09, 0.03, 0.02), d['crust'], 0.006, rz=40 * k) for k in range(3)]; glass_(b, 13.25, ym - 0.22, z, d['oil'], straw=d['green'])
     P.put(b)

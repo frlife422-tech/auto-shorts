@@ -386,18 +386,21 @@ def booth(P, x, y, w=1.25, ln=0.62, face=1, m='leather', hb=1.15, z=0.0):
     b.box((x, y + f * 0.07, z + hb + 0.03), (w + 0.04, 0.15, 0.05), d['wood'], 0.015); P.put(b); P.snap('sit', (x, y + f * (ln * 0.55 + 0.03), z + 0.465), 0 if f < 0 else 180, 0.465, note='booth')
 
 
-def table4(b, x, y, z, w, l, h=0.75, top=None, leg=None, cloth=False):
-    d = mats(); b.box((x, y, z + h - 0.02), (w, l, 0.045), top or d['wood'], 0.012); b.box((x, y, z + h - 0.02), (w + 0.012, l + 0.012, 0.025), d['chrome'], 0.006); b.cyl((x, y, z + h / 2), 0.045, h - 0.05, leg or d['iron'], 14); b.lathe((x, y, z), [(0.28, 0), (0.26, 0.025), (0.06, 0.05)], leg or d['iron'], 20)
+TABLE = 0.87                                                                        # table top: the thick thighs of the cast (knees up to .81 on a .46 chair) go under it
 
 
-def rtable(P, b, x, y, z, r=0.42, h=0.75, cloth=True):
+def table4(b, x, y, z, w, l, h=TABLE, top=None, leg=None, cloth=False, base=0.2):
+    d = mats(); b.box((x, y, z + h - 0.02), (w, l, 0.045), top or d['wood'], 0.012); b.box((x, y, z + h - 0.02), (w + 0.012, l + 0.012, 0.025), d['chrome'], 0.006); b.cyl((x, y, z + h / 2), 0.045, h - 0.05, leg or d['iron'], 14); b.lathe((x, y, z), [(base, 0), (base - 0.01, 0.02), (0.06, 0.04)], leg or d['iron'], 20)
+
+
+def rtable(P, b, x, y, z, r=0.42, h=TABLE, cloth=True):
     d = mats(); b.cyl((x, y, z + h - 0.02), r, 0.04, d['wood'], 36); b.cyl((x, y, z + h / 2), 0.045, h - 0.05, d['iron'], 14); b.lathe((x, y, z), [(0.3, 0), (0.28, 0.025), (0.06, 0.055)], d['iron'], 22)
     if cloth:
         o = P.pic('gingham', (x, y, z + h + 0.012), 2 * r * 0.98, 2 * r * 0.98, 45, rx=0, rough=0.9); me = o.data; me.clear_geometry(); n = 48; V = [(0, 0, 0)]; R = r * 1.02
-        for q, zz in ((1.0, 0.0), (1.03, -0.012), (1.0, -0.16)): V += [(R * q * (1 + (0.03 * math.sin(9 * 2 * math.pi * i / n) if zz < -0.1 else 0)) * math.cos(2 * math.pi * i / n), R * q * (1 + (0.03 * math.sin(9 * 2 * math.pi * i / n) if zz < -0.1 else 0)) * math.sin(2 * math.pi * i / n), zz) for i in range(n)]
+        for q, zz in ((1.0, 0.0), (1.03, -0.012), (1.0, -0.055)): V += [(R * q * (1 + (0.03 * math.sin(9 * 2 * math.pi * i / n) if zz < -0.03 else 0)) * math.cos(2 * math.pi * i / n), R * q * (1 + (0.03 * math.sin(9 * 2 * math.pi * i / n) if zz < -0.03 else 0)) * math.sin(2 * math.pi * i / n), zz) for i in range(n)]
         F = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + k * n + i, 1 + (k + 1) * n + i, 1 + (k + 1) * n + (i + 1) % n, 1 + k * n + (i + 1) % n) for k in range(2) for i in range(n)]; me.from_pydata(V, [], F); u = me.uv_layers.new(); t = 1 / 0.5
         for p in me.polygons:
-            for li in p.loop_indices: v = V[me.loops[li].vertex_index]; k = 1 + (0.15 if v[2] < -0.1 else 0) / R; u.data[li].uv = (v[0] * k * t, v[1] * k * t)
+            for li in p.loop_indices: v = V[me.loops[li].vertex_index]; k = 1 + (0.05 if v[2] < -0.03 else 0) / R; u.data[li].uv = (v[0] * k * t, v[1] * k * t)
         me.materials.append(imgmat('gingham', 0, 0.9)); me.shade_smooth()
 
 
