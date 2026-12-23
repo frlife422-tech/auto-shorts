@@ -22,10 +22,27 @@ São estas as vozes oficiais. As listas abaixo ficam só como histórico. Contin
 | Figurante homem | Timmy | `mrQhZWGbb2k9qWJb5qeA` | Dagozin | `3gem3OI2VZ4v8d4ra5sM` | 1x / 1x |
 | Figurante mulher | Zibby | `wIzYfKZE8c87XZD7bDLH` | Rebeca | `0cbJtWrvYRsXFL9VQf9b` | 1x / 1x |
 | Figurante idoso | Herbie | `Kz0DA4tCctbPjLay2QT1` | Noel Natal | `oQL5kq26ctJzupM0mJot` | 1x / 2x |
+| Pipoqueiro | Deadpan Cynic with a Slight Lisp | `RIxlkEgVTlW2XuYWyYjL` | **em audição** | (ver abaixo) | 1x / 1x |
+| Feirante | Crazy Eddie | `OTMqA7lryJHXgAnPIQYt` | Nassif | `zhza6dIY7yb1xz5MKTvQ` | 1x / 1x |
+| Confeiteiro | Olivier | `GFj5Qf6cNQ3Lgp8VKBwc` | Gaspard | `33ritDQDbehrbmfcJgxF` | 1x / 1x |
+| Diretor | Edward | `zYcjlYFOd3taleS0gkk3` | Synchro Sam | `JTpoNHy6INFLV7b5DDwt` | 1x / 1x |
+| Segurança | Danny | `Nagtyt9MktF8AWSgjotJ` | Adriano | `hwnuNyWkl9DjdTFykrN6` | 1x / 1x |
+| Max Knuckle | Caelan | `482uNsgswFPs3grclyBu` | David | `7i7dgyCkKt4c16dLtwT3` | 1x / 1x |
+| Glorp | Lord Nyx | `KjuWmOt9t4c5YfNrJTvn` | Azrak | `GSg9QvjLdHGJoVVCDWGu` | 1x / 1x |
+| Professor Oops | Dr. Quibble | `RDSy0QN68yhrjuOgqzQ4` | Snorre | `JSV4pJFuHRMCWZTxkpoQ` | 1x / 1x |
 
 - **Atenção à Ailra (vizinha, PT):** o dono da voz só precisa avisar 30 dias antes de retirá-la. Reserva: a opção C (Carla rural, 3x) ou A (Aisyah).
 - **Antonio (Tony, EN) e Edna (Vó, PT):** aviso de 90 dias.
 - Edna e Noel Natal custam o dobro por letra.
+- **Danny (Segurança, EN):** a biblioteca não informa prazo de aviso; tratar como se pudesse sair a qualquer hora. Reserva: Dale (`YUV6QMQkHFvJu0y8DX2t`).
+- **Deadpan Cynic (Pipoqueiro, EN):** aviso de 365 dias.
+
+### Direção de voz pedida pelo usuário (2026-12-23)
+
+- **Feirante (PT, Nassif):** falar como vendedor malandro de parque, nunca como locutor de comercial. O roteiro cuida disso: gíria, promessa exagerada, frase interrompida, chamar o cliente de "chefia".
+- **Segurança (EN e PT):** filtro leve de rádio comunicador na mixagem: corte de graves abaixo de 300 Hz e de agudos acima de 3,4 kHz, saturação leve, clique curto ao abrir e fechar a fala. A voz tem de continuar clara no celular.
+- **Glorp:** quando "vira manteiga", a voz afina. Primeira opção: a mesma voz com tom mais alto. Segunda, em inglês: trocar para o Nib (`orASQhpwBqekbsFnmI9m`). O Nib não tem amostra em português; lá o equivalente é o Toby (`Z7RrOqZFTyLpIlzCgfsp`).
+- **Pipoqueiro (PT):** as 3 primeiras ficaram animadas demais. 2ª audição enviada em 2026-12-23: A Gappu ka Bhai (`tBPQ3sUKpdLEVpyeCHyk`), B Deivyd (`t38wph634Q68LK6XkJpL`), C Kavian R (`kNQlrGyEXK0N2D2pTcmn`), D Cory Nathan (`XyC7eRkxD74sSMKrYgmd`). Todas 1x.
 
 ## Como foi escolhido
 
@@ -119,18 +136,9 @@ São estas as vozes oficiais. As listas abaixo ficam só como histórico. Contin
 - **Figurante mulher**: natural, do dia a dia.
 - **Figurante idoso**: idoso bem marcado.
 
-## Próxima audição gratuita: 8 personagens novos (pedido de 2026-12-23)
+## Audição dos 8 personagens novos (2026-12-23)
 
-Situação: **ainda não buscados.** Mesmo método da 2ª seleção, em PT e EN, 2 a 3 opções cada, sem gastar crédito.
-
-- **Pipoqueiro do cinema**: jovem, arrastado, entediado, sarcasmo seco.
-- **Feirante do parque**: pregoeiro malandro, rápido, projetado, sem estridência.
-- **Confeiteiro**: refinado, exigente, sotaque europeu leve, indignado com qualquer defeito.
-- **Diretor de teatro**: grandioso, vibrato dramático, pausas enormes.
-- **Segurança do shopping**: grave, seco, monótono, fala de rádio.
-- **Herói de ação**: gravíssimo, rouco, frases curtas de efeito.
-- **Vilão ou monstro cômico**: sombrio e teatral, que desmonta em voz insegura.
-- **Cientista maluco**: nervoso, acelerado, risada quebrada, sem agudo estridente.
+Feita com 3 opções de cada, em PT e EN, só com amostras públicas. Nenhum crédito gasto. Escolhas na tabela do elenco travado; falta só o Pipoqueiro em português.
 
 ## Já decididas
 

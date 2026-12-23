@@ -1,6 +1,6 @@
 # Plano: a cidade primeiro, os vídeos depois
 
-**Status: Etapa 1 aprovada em 2026-12-22. Etapa 2 aprovada em 2026-12-23. Etapa 2B em andamento, com os 8 pilares da seção 10.**
+**Status: Etapa 1 aprovada em 2026-12-22. Etapa 2 aprovada em 2026-12-23. Etapa 2B construída (8 ruas e becos, volumes dos 5 lugares novos), elogiada pelo usuário em 2026-12-23 e já povoada. Etapa 3 em finalização: 15 fixos, 3 Personagens de Tela e 24 moradores prontos, sem clones; vozes dos 8 novos escolhidas, menos o Pipoqueiro em português.**
 
 ## 1. O que estava errado (medido no P001, P002 e P003)
 
