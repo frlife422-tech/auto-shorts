@@ -397,8 +397,33 @@ def streets():
     for n, t, s, c, c2 in (('rings', 'RING TOSS', 'NOBODY HAS EVER WON', 0xd22c2c, 0xe8483a), ('shoot', 'QUACK SHOT', '3 CORKS - 1 DUCK - NO MERCY', 0x1f5fae, 0x2f76cc), ('strong', 'HIT IT!', 'WINNERS GET A SPONGE', 0x6a3fa0, 0x7f52b8), ('corn', 'POPCORN', 'FRESH-ISH', 0xe08a1a, 0xf2a030), ('candy', 'COTTON CANDY', '100% AIR, 200% SUGAR', 0xd8448a, 0xee6aa8), ('darts', 'POP IT!', 'PLEASE AIM AT THE BALLOONS', 0x1f8a6a, 0x2fa883), ('guess', 'WEIGH-IN', 'I GUESS. YOU CRY.', 0xb3541e, 0xcf6a2c)): board('fair_' + n, 800, 240, c, game(t, s, c, c2))
 
 
+def cars():
+    """Dashboards and number plates."""
+    def cluster(a):
+        a.rect(0, 0, 680, 230, 0x0b0d12)
+        for x, mx, v, c, u in ((150, 160, 0.0, 0x4cc9f0, 'MPH'), (530, 8, 0.12, 0xffb703, 'RPM')):
+            a.oval(x, 122, 98, None, 0x141821, 0x2b3344, 3)
+            for i in range(41): t = math.radians(140 + 260 * i / 40); r0 = 80 if i % 5 else 70; a.line([(x + r0 * math.cos(t), 122 + r0 * math.sin(t)), (x + 90 * math.cos(t), 122 + 90 * math.sin(t))], c if i / 40 < 0.82 else 0xff3b30, 2 if i % 5 else 4)
+            for i in range(0, 9, 2): t = math.radians(140 + 260 * i / 8); a.text(str(int(mx * i / 8)), x + 52 * math.cos(t), 122 + 52 * math.sin(t), 20, 0xffffff)
+            t = math.radians(140 + 260 * v); a.line([(x, 122), (x + 74 * math.cos(t), 122 + 74 * math.sin(t))], 0xff3b30, 6); a.oval(x, 122, 12, None, 0xe8ebf2); a.text(u, x, 172, 18, 0x9aa6bd)
+        a.rect(264, 30, 416, 200, 0x111622, 12); a.text('E', 282, 176, 20, 0xff3b30); a.text('F', 398, 176, 20, 0xffffff); a.rect(296, 170, 384, 182, 0x2b3344, 5); a.rect(296, 170, 306, 182, 0xff3b30, 5); a.text('ALMOST EMPTY', 340, 146, 17, 0xffb703, 138); a.text('72\u00b0F', 340, 58, 30, 0xffffff); a.text('ODO 199,998', 340, 100, 20, 0x9fe870, 138)
+    board('dash_cluster', 680, 230, 0x0b0d12, cluster)
+    def nav(a):
+        a.rect(0, 0, 470, 300, 0xdfe7d6)
+        for x in range(-40, 480, 92): a.line([(x, -10), (x + 34, 310)], 0xffffff, 15)
+        for y in (46, 128, 214, 286): a.line([(-10, y + 8), (480, y - 14)], 0xffffff, 17)
+        a.rect(300, 60, 372, 112, 0xa8d5a2, 8); a.poly([(0, 236), (120, 226), (130, 300), (0, 300)], 0x9fd0ea); P = [(66, 262), (124, 222), (120, 128), (214, 122), (236, 206), (330, 200)]; a.line(P, 0x1f6fff, 14); a.oval(66, 262, 13, None, 0xffffff); a.oval(66, 262, 9, None, 0x1f6fff)
+        a.oval(330, 184, 17, None, 0xe63946); a.poly([(315, 192), (345, 192), (330, 214)], 0xe63946); a.oval(330, 184, 7, None, 0xffffff); a.rect(12, 10, 300, 62, 0x14532d, 10); a.poly([(30, 46), (30, 32), (52, 32), (52, 22), (72, 37), (52, 52), (52, 42), (40, 42), (40, 46)], 0xffffff); a.text("TONY'S PIZZA  0.4 MI", 90, 36, 21, 0xffffff, 200, 'l')
+        a.rect(384, 10, 458, 62, 0xffffff, 10); a.text('4', 421, 30, 26, 0x111111); a.text('MIN', 421, 50, 13, 0x555555); a.rect(0, 262, 470, 300, 0x10131a); a.text('NOW PLAYING: GYM ANTHEM 9 (AGAIN)', 235, 281, 16, 0xffffff, 440)
+    board('dash_map', 470, 300, 0xdfe7d6, nav)
+    for i, t in enumerate(('GYM 4EVR', 'NO CASH', 'PZA 1984', 'BIX OWES', 'RUN 2LAT', 'MMM PZA', 'SQT 500', 'BRK 0220', 'IM L8', 'OLD N SLO', 'NOT MINE', 'LFT HVY')):
+        top, c = ((0x1f4e8c, 0x14305c), (0xb3201f, 0x14305c), (0x1b8a4b, 0x23303a))[i % 3]
+        def plate(a, t=t, top=top, c=c, i=i): a.rect(4, 4, 536, 196, 0xf5f3e7, 18, c, 6); a.rect(8, 8, 532, 50, top, 14); a.rect(8, 34, 532, 50, top); a.text('BRICKVILLE', 270, 29, 30, 0xffffff); a.text(t, 270, 112, 96, c, 470); a.text('THE BLOCKY STATE', 270, 176, 20, c); [a.oval(x, 26, 7, None, 0x8a8f98) for x in (60, 480)]
+        board(f'plate_{i}', 540, 200, 0xf5f3e7, plate, 0.3, i + 1)
+
+
 def main():
-    atlas(); tonys(); market(); gym(); home(); streets(); print(len(os.listdir(OUT)), 'pictures in', OUT)
+    cars(); atlas(); tonys(); market(); gym(); home(); streets(); print(len(os.listdir(OUT)), 'pictures in', OUT)
 
 
 if __name__ == '__main__': main()

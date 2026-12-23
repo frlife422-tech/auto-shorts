@@ -169,6 +169,10 @@ class Batch:
         R = np.stack([x, np.cross(z, x), z], 1)
         self.lathe((p + q) / 2, [(r, -L / 2), (r if r2 is None else r2, L / 2)], m, seg, R=R)
 
+    def torus(self, c, R_, r, m, seg=32, sub=10):
+        """Ring lying in the xy plane."""
+        G = [[(c[0] + (R_ + r * math.cos(b)) * math.cos(a), c[1] + (R_ + r * math.cos(b)) * math.sin(a), c[2] + r * math.sin(b)) for a in [2 * math.pi * i / seg for i in range(seg + 1)]] for b in [2 * math.pi * j / sub for j in range(sub + 1)]]; return self.grid(G, m)
+
     def pipe(self, pts, r, m, seg=8):
         for a, b in zip(pts[:-1], pts[1:]): self.bar(a, b, r, m, seg)
 
