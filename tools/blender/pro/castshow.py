@@ -1,4 +1,4 @@
-"""Studio pictures of the cast: python3 castshow.py <out.png> <keys,comma> [cols] [height px] [spp] [mode: tic|idle|tpose|back|faces|walk] [t]"""
+"""Studio pictures of the cast: python3 castshow.py <out.png> <keys,comma> [cols] [height px] [spp] [mode: tic|idle|tpose|back|faces|walk|sit] [t]   (SIL=1: black silhouettes)"""
 import sys, os, math, time
 import bpy
 from mathutils import Vector
@@ -28,14 +28,19 @@ if __name__ == '__main__':
     for i, k in enumerate(keys):
         if k.startswith('dog'):
             import dog
-            d = dog.build(f'dog{i}'); dog.pose(d, k[4:] or 'stand', t); c, r = i % cols, i // cols; d['root'].location = ((c - (min(cols, len(keys)) - 1) / 2) * dx, r * 2.3, 0); d['root'].rotation_euler = (0, 0, math.radians(180 if mode == 'back' else -38)); print(k, {q: round(z, 4) for q, z in dog.lowest(d).items()}); continue
+            d = dog.build(f'dog{i}'); dog.pose(d, k[4:] or 'stand', t); c, r = i % cols, i // cols; d['root'].location = ((c - (min(cols, len(keys)) - 1) / 2 + (r % 2) * .5 - (rows > 1) * .25) * dx, r * 2.0, 0); d['root'].rotation_euler = (0, 0, math.radians(180 if mode == 'back' else -38)); print(k, {q: round(z, 4) for q, z in dog.lowest(d).items()}); continue
         if k in ('bix', 'brutus'): a = blocky.build(k)
         else: a = cast.build(k)
-        c, r = i % cols, i // cols; a.location = ((c - (min(cols, len(keys)) - 1) / 2) * dx, r * 2.3, 0); a.rotation_euler = (0, 0, math.radians(180 if mode == 'back' else -14 if mode != 'faces' else 0)); L = cast.CAST.get(k, {})
+        c, r = i % cols, i // cols; a.location = ((c - (min(cols, len(keys)) - 1) / 2 + (r % 2) * .5 - (rows > 1) * .25) * dx, r * 2.0, 0); a.rotation_euler = (0, 0, math.radians(180 if mode == 'back' else -14 if mode != 'faces' else 0)); L = cast.CAST.get(k, {})
         if mode == 'tpose': rig.prepare(a); rig.settle(a); rig.face(a, 'neutral')
         elif k in ('bix', 'brutus'): blocky.play(a, clips['Idle_Loop']); rig.face(a, 'happy')
         elif mode == 'sit':
             from city import kit as K; b = K.Batch('stool'); wd = chars.mat('wood', (0.35, 0.2, 0.1), rough=.6); x, y = a.location.x, a.location.y; b.bz(x - .5, x + .5, y - .45, y, .39, .45, wd, .01); b.bz(x - .5, x + .5, y, y + .05, .0, .95, wd, .01); b.done(); rig.sit_still(a, clips, (x, y), 0, frame_=8 + 5 * i, emo=L.get('emo'))
         else: rig.pose_still(a, clips, L.get('clip', 'Idle_Loop') if mode == 'walk' else 'Idle_Loop', 8 + 5 * i, L.get('tic') if mode in ('tic',) else None, t)
         print('built', k, round(time.time() - t0, 1), flush=True)
-    w = min(cols, len(keys)) * dx; z = 1.05 + (rows - 1) * .25; d = max(w / 2 / math.tan(math.atan(18 / 60)) * 1.0, 4.6); cam((0, -d - 1.0, 1.5 + (rows - 1) * 1.5), (0, (rows - 1) * 1.0, z), 60); setup(H, w / (2.45 + (rows - 1) * 1.15), spp); bpy.context.scene.render.filepath = out; bpy.ops.render.render(write_still=True); print('done', round(time.time() - t0, 1))
+    w = min(cols, len(keys)) * dx; z = 1.05 + (rows - 1) * .25; d = max(w / 2 / math.tan(math.atan(18 / 60)) * 1.0, 4.6); d += (rows > 1) * 1.6; cam((0, -d - 1.0, 1.5 + (rows - 1) * 2.1), (0, (rows - 1) * .9, z - (rows > 1) * .1), 60); setup(H, w / (2.45 + (rows - 1) * 1.15), spp); SIL = os.environ.get('SIL')
+    if SIL: bpy.data.objects['floor'].hide_render = True; bpy.context.scene.render.film_transparent = True; bpy.context.scene.cycles.use_denoising = False
+    elif rows > 1:
+        import castclip; castclip.cove(0, rows * 2.3 + 1.5)
+    bpy.context.scene.render.filepath = out; bpy.ops.render.render(write_still=True); print('done', round(time.time() - t0, 1))
+    if SIL: from PIL import Image; im = Image.open(out).convert('RGBA'); a = im.getchannel('A').point(lambda v: 0 if v > 90 else 255); a.save(out)          # shadow test: is everybody still recognisable?

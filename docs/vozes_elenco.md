@@ -22,7 +22,7 @@ São estas as vozes oficiais. As listas abaixo ficam só como histórico. Contin
 | Figurante homem | Timmy | `mrQhZWGbb2k9qWJb5qeA` | Dagozin | `3gem3OI2VZ4v8d4ra5sM` | 1x / 1x |
 | Figurante mulher | Zibby | `wIzYfKZE8c87XZD7bDLH` | Rebeca | `0cbJtWrvYRsXFL9VQf9b` | 1x / 1x |
 | Figurante idoso | Herbie | `Kz0DA4tCctbPjLay2QT1` | Noel Natal | `oQL5kq26ctJzupM0mJot` | 1x / 2x |
-| Pipoqueiro | Deadpan Cynic with a Slight Lisp | `RIxlkEgVTlW2XuYWyYjL` | **em audição** | (ver abaixo) | 1x / 1x |
+| Pipoqueiro | Deadpan Cynic with a Slight Lisp | `RIxlkEgVTlW2XuYWyYjL` | Cory Nathan | `XyC7eRkxD74sSMKrYgmd` | 1x / 1x |
 | Feirante | Crazy Eddie | `OTMqA7lryJHXgAnPIQYt` | Nassif | `zhza6dIY7yb1xz5MKTvQ` | 1x / 1x |
 | Confeiteiro | Olivier | `GFj5Qf6cNQ3Lgp8VKBwc` | Gaspard | `33ritDQDbehrbmfcJgxF` | 1x / 1x |
 | Diretor | Edward | `zYcjlYFOd3taleS0gkk3` | Synchro Sam | `JTpoNHy6INFLV7b5DDwt` | 1x / 1x |
@@ -42,7 +42,7 @@ São estas as vozes oficiais. As listas abaixo ficam só como histórico. Contin
 - **Feirante (PT, Nassif):** falar como vendedor malandro de parque, nunca como locutor de comercial. O roteiro cuida disso: gíria, promessa exagerada, frase interrompida, chamar o cliente de "chefia".
 - **Segurança (EN e PT):** filtro leve de rádio comunicador na mixagem: corte de graves abaixo de 300 Hz e de agudos acima de 3,4 kHz, saturação leve, clique curto ao abrir e fechar a fala. A voz tem de continuar clara no celular.
 - **Glorp:** quando "vira manteiga", a voz afina. Primeira opção: a mesma voz com tom mais alto. Segunda, em inglês: trocar para o Nib (`orASQhpwBqekbsFnmI9m`). O Nib não tem amostra em português; lá o equivalente é o Toby (`Z7RrOqZFTyLpIlzCgfsp`).
-- **Pipoqueiro (PT):** as 3 primeiras ficaram animadas demais. 2ª audição enviada em 2026-12-23: A Gappu ka Bhai (`tBPQ3sUKpdLEVpyeCHyk`), B Deivyd (`t38wph634Q68LK6XkJpL`), C Kavian R (`kNQlrGyEXK0N2D2pTcmn`), D Cory Nathan (`XyC7eRkxD74sSMKrYgmd`). Todas 1x.
+- **Pipoqueiro (PT, Cory Nathan):** seco, entediado e sarcástico, igual ao inglês. Escolhido na 2ª audição (2026-12-23), porque as 3 primeiras opções ficaram animadas demais. Voz neozelandesa falando português: conferir o sotaque na primeira fala gerada. Reserva brasileira: Deivyd (`t38wph634Q68LK6XkJpL`).
 
 ## Como foi escolhido
 
@@ -138,7 +138,7 @@ São estas as vozes oficiais. As listas abaixo ficam só como histórico. Contin
 
 ## Audição dos 8 personagens novos (2026-12-23)
 
-Feita com 3 opções de cada, em PT e EN, só com amostras públicas. Nenhum crédito gasto. Escolhas na tabela do elenco travado; falta só o Pipoqueiro em português.
+Feita com 3 opções de cada, em PT e EN, só com amostras públicas. Nenhum crédito gasto. Escolhas na tabela do elenco travado. **Elenco de vozes 100 % fechado em 2026-12-23.**
 
 ## Já decididas
 
