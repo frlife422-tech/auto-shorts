@@ -285,6 +285,7 @@ def litter(cells, rnd, z=0.156):
     for x, y, n in cells:
         for _ in range(n):
             px, py, a = x + rnd.gauss(0, 1.1), y + rnd.gauss(0, 0.6), rnd.uniform(0, 6.28); r = rnd.random()
+            if 10.0 < py < 30.0 and not 26.1 < px < 29.9: py = 9.9 - 0.3 * r                              # blown against the shop fronts, not through them
             if r < 0.9:
                 s = rnd.uniform(0.04, 0.085); c, d = math.cos(a) * s, math.sin(a) * s; b.quad([(px - c, py - d, z + 0.004), (px + d * 0.5, py - c * 0.5, z + 0.012), (px + c, py + d, z + 0.006), (px - d * 0.5, py + c * 0.5, z + 0.016)], rnd.choice(lf))
             elif r < 0.97: b.box((px, py, z + 0.006), (0.14, 0.1, 0.008), rnd.choice(pp), 0, rz=math.degrees(a))

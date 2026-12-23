@@ -1,5 +1,5 @@
 """Interiors runner. python3 -m city.rooms build <place> <file.blend> [street.blend] | still <file.blend> <place> <mood> <view,view> <outdir> [height] [samples] | check <file.blend>"""
-import sys, os, math, time, importlib
+import sys, os, math, time, importlib, collections
 import bpy
 from mathutils import Vector
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
@@ -49,6 +49,29 @@ def dim(n, k):
     """Soft fill lights of a place at share k: at night the visible lamps, the TV and the windows do the work."""
     for o in bpy.data.collections['in_' + n].objects:
         if o.type == 'LIGHT' and o.data.type == 'AREA': o.data['full'] = o.data.get('full', o.data.energy); o.data.energy = o.data['full'] * k
+
+
+def in_town():
+    """In the full city: nothing from outside may cover the floor of an interior or stick into its rooms."""
+    from . import town
+    dg = bpy.context.evaluated_depsgraph_get(); cast_ = bpy.context.scene.ray_cast; bad = collections.Counter(); own = {o.name for n in PLACES for o in bpy.data.collections['in_' + n].objects}; vol = []
+    for n, h in zip(('home', 'gym', 'tony', 'mart'), town.HOLES):
+        O = Vector(PLACES[n][1])
+        for i in range(40):
+            for j in range(40):
+                p = Vector((h[0] + 0.05 + (h[1] - h[0] - 0.1) * i / 39, h[2] + 0.05 + (h[3] - h[2] - 0.1) * j / 39, O.z + 0.3)); hit, l, _, _, o, _ = cast_(dg, p, Vector((0, 0, -1)), distance=0.6)
+                if (not hit or o.name not in own and o.name != n) and not (n == 'tony' and p.x > O.x + 11.8 and p.y > O.y + 10.3): bad[(n, 'FLOOR', o.name if hit else 'nothing')] += 1
+        vol.append((n, Vector((h[0] + 0.1, h[2] + 0.1, O.z + 0.05)), Vector((h[1] - 0.1, h[3] - 0.1, O.z + 3.6))))
+    O = Vector(PLACES['home'][1]); vol.append(('flat', O + Vector((0.4, 0.4, 7.35)), O + Vector((11.6, 9.1, 10.3))))
+    for o in bpy.context.scene.objects:
+        if o.type != 'MESH' or o.name in own or not len(o.data.vertices): continue
+        import numpy as np
+        B_ = np.array([o.matrix_world @ Vector(c) for c in o.bound_box]); lo, hi = B_.min(0), B_.max(0)
+        for n, a, c in vol:
+            if o.name != ('home' if n == 'flat' else n) and (lo < np.array(c)).all() and (hi > np.array(a)).all():
+                V = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', V); M = np.array(o.matrix_world); V = V.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; q = ((V > np.array(a)) & (V < np.array(c))).all(1)
+                if q.any(): bad[(n, 'INTRUDER', o.name, tuple(np.round(V[q].mean(0) - np.array(PLACES['home' if n == 'flat' else n][1]), 1).tolist()))] = int(q.sum())
+    return bad
 
 
 def coplanar(n, tol=0.00002, least=0.0006):
@@ -168,6 +191,8 @@ def check(n, verbose=True):
 
 def main():
     A = sys.argv[1:]; t = time.time()
+    if A[0] == 'town':
+        bpy.ops.wm.open_mainfile(filepath=A[1]); R = in_town(); [print('  FAULT', *k, v) for k, v in R.items()]; print('town faults', len(R)); return
     if A[0] == 'planes':
         bpy.ops.wm.open_mainfile(filepath=A[1]); R = coplanar(A[2]); print('planes', A[2], len(R)); [print('  cm2', *r) for r in R[:int(A[3]) if len(A) > 3 else 60]]; print('%.0f s' % (time.time() - t)); return
     if A[0] == 'check': bpy.ops.wm.open_mainfile(filepath=A[1]); check(A[2]); print('%.0f s' % (time.time() - t)); return

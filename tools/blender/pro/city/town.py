@@ -26,6 +26,29 @@ def rounded(x0, x1, y0, y1, r=3.0, n=8, ins=0.0):
     return P
 
 
+HOLES = [(-52.7, -47.1, 10.3, 22.7), (-40.69, -31.31, 10.31, 27.73), (-11.69, 1.69, 10.31, 22.76), (11.31, 25.69, 10.31, 29.81)]      # floors of home (lobby), gym, tony, mart: no pavement under a real interior
+
+
+def minus(poly, holes):
+    """Convex polygon minus rectangles, as a list of convex polygons."""
+    def cut(P, ax, v, keep):                                                    # keep = -1: the side below v, 1: above
+        R = []
+        for p, q in zip(P[-1:] + P[:-1], P):
+            u, w = keep * (p[ax] - v), keep * (q[ax] - v)
+            if (u > 0) != (w > 0): t = u / (u - w); R.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+            if w > 0: R.append(q)
+        return R
+    out = [list(poly)]
+    for x0, x1, y0, y1 in holes:
+        new = []
+        for P in out:
+            xs, ys = [p[0] for p in P], [p[1] for p in P]
+            if max(xs) <= x0 or min(xs) >= x1 or max(ys) <= y0 or min(ys) >= y1: new.append(P); continue
+            m = cut(cut(P, 0, x0, 1), 0, x1, -1); new += [q for q in (cut(P, 0, x0, -1), cut(P, 0, x1, 1), cut(m, 1, y0, -1) if m else [], cut(m, 1, y1, 1) if m else []) if len(q) > 2]
+        out = new
+    return out
+
+
 def road_paint():
     m = pbr('paint_w', 'asphalt_02', 0.3, tint=0xf4f2ea, grey=True, nrm=0.5, dirt=0.35, ground=True, wet=True, rough=0.8); y = pbr('paint_y', 'asphalt_02', 0.3, tint=0xf7b91c, grey=True, nrm=0.5, dirt=0.35, ground=True, wet=True, rough=0.8); return m, y
 
@@ -36,10 +59,10 @@ def ground():
     b = Batch('roads'); b.bz(-140, 140, -110, 130, -0.4, 0, asp, 0); b.done()
     b = Batch('blocks'); BL = [(-139, -64, -50, -6), (-24, 24, -50, -6), (32, 139, -50, -6), (-139, 139, -109, -58), (-139, -64, 6, 104), (-56, 56, 6, 104), (64, 139, 6, 104), (-139, 139, 112, 129), (-56, -32, -50, -6)]
     BL[0] = (-139, -32, -50, -6); BL.pop()
-    for x0, x1, y0, y1 in BL: b.prism(rounded(x0, x1, y0, y1), -0.2, 0.15, kerb); b.prism(rounded(x0, x1, y0, y1, ins=0.2), 0.0, Z, walk)
+    for x0, x1, y0, y1 in BL: [b.prism(q, -0.2, 0.15, kerb) for q in minus(rounded(x0, x1, y0, y1), HOLES)]; [b.prism(q, 0.0, Z, walk) for q in minus(rounded(x0, x1, y0, y1, ins=0.2), HOLES)]
     b.done()
     b = Batch('lots')
-    for x0, x1, y0, y1, m in ((-53, 53, 22, 31, lot), (-38, 53, 32, 101, lawn), (-53, -40, 32, 101, lawn), (-138, -67, 10, 103, lawn), (67, 138, 24, 103, lawn), (-138, -36, -49, -24, lawn), (48, 138, -49, -24, lawn), (-138, 138, -108, -78, lawn), (-138, 138, 114, 129, lawn)): b.prism(rounded(x0, x1, y0, y1, 1.5), 0.1, Z + 0.02, m)
+    for x0, x1, y0, y1, m in ((-53, 53, 22, 31, lot), (-38, 53, 32, 101, lawn), (-53, -40, 32, 101, lawn), (-138, -67, 10, 103, lawn), (67, 138, 24, 103, lawn), (-138, -36, -49, -24, lawn), (48, 138, -49, -24, lawn), (-138, 138, -108, -78, lawn), (-138, 138, 114, 129, lawn)): [b.prism(q, 0.1, Z + 0.02, m) for q in minus(rounded(x0, x1, y0, y1, 1.5), HOLES)]
     b.done()
     w, y = road_paint(); b = Batch('markings'); z0, z1 = 0.0, 0.006
     seg = [(-137, -68), (-52, -36), (-20, 20), (36, 52), (68, 137)]
@@ -81,7 +104,7 @@ def CUR(n): kit.CURRENT[0] = n; kit.coll(n)
 def shops():
     CUR('buildings'); X = B.building; y = 10.0
     X('home', (-53, y, 0), 0, 12, 5, ['lobby', 'laundry'], 'brick', 0xa9482f, 'frame_w', 1, seed=1, balcony=True, tank=True, hollow=dict(shops=[0], floors=[1]))
-    X('gym', (-41, y, 0), 0, 10, 2, ['gym'], 'brick2', 0x5b6470, 'frame_k', 0, seed=2, dep=18.0, hollow=dict(shops=[0], door=(7.6, 8.8, 2.75)))
+    X('gym', (-41, y, 0), 0, 10, 2, ['gym'], 'brick2', 0x5b6470, 'frame_k', 0, seed=2, dep=18.0, sides=(False, True), hollow=dict(shops=[0], door=(7.6, 8.8, 2.75)))
     X('barber', (-31, y, 0), 0, 9, 3, ['barber'], 'stucco', 0x74c0b4, 'frame_w', 2, seed=3, garden=True)
     X('books', (-22, y, 0), 0, 10, 3, ['books'], 'brick', 0xc8793a, 'frame_g', 3, seed=4)
     X('tony', (-12, y, 0), 0, 14, 4, ['pizza', 'lobby'], 'stucco', 0xf0c069, 'frame_g', 1, seed=5, tank=True, hollow=dict(shops=[0], door=(9.9, 11.1, 2.75)))
