@@ -101,7 +101,7 @@ def shop(P):
     ceiling_bits(c, [(4.3, 4.6), (10.7, 4.6), (4.3, 9.6), (10.7, 9.6)], H); ceiling_bits(c, [(7.5, 4.6), (7.5, 8.6)], H, 'vent')
     c.ball((7.5, 6.4, H - 0.1), 0.13, d['dark'], 18, 10); c.box((13.9, 0.9, H - 0.25), (0.12, 0.3, 0.12), w, 0.01); P.put(c, 'shop:C')
     for x, n, t in ((4.35, 1, 'CHIPS & REGRET'), (7.5, 2, 'CEREAL, SODA, HOPE'), (10.65, 3, 'CANS & CLEANING')):    # hanging aisle signs, two-sided
-        q = P.B('aisle'); [q.bar((x + s * 0.75, 6.1, 3.0), (x + s * 0.75, 6.1, H), 0.006, d['chrome'], 6) for s in (-1, 1)]; q.box((x, 6.1, 2.78), (1.9, 0.05, 0.5), g, 0.015); q.box((x - 0.7, 6.1, 2.78), (0.36, 0.056, 0.4), d['yellow'], 0.01); P.put(q)
+        q = P.B('aisle'); [q.bar((x + s * 0.75, 6.1, 3.0), (x + s * 0.75, 6.1, H), 0.006, d['chrome'], 6) for s in (-1, 1)]; q.box((x, 6.1, 2.78), (1.9, 0.05, 0.5), g, 0.015); [q.box((x + 0.7 * s, 6.1 + s * 0.014, 2.78), (0.36, 0.029, 0.4), d['yellow'], 0.01) for s in (-1, 1)]; P.put(q)
         for s, r in ((-1, 0), (1, 180)): P.text(str(n), (x + 0.7 * s, 6.1 + s * 0.031, 2.78), 0.34, d['dark'], r, extrude=0.003); P.text(t, (x - 0.22 * s, 6.1 + s * 0.028, 2.78), 1.3 / (0.72 * len(t)), w, r, extrude=0.003)
     F = [(1, 1, 7), (0, 0, 7), (5, 0), (2, 2, 3), (4, 3), (6, 6), (7, 0), (1, 5)]
     for i, (x, e) in enumerate(((2.75, ('promo1', 'promo3')), (5.93, ('promo1', 'promo2')), (9.08, ('promo2', 'promo1')), (12.2, ('promo3', 'promo2')))): gondola(P, x, 7.0, 12.0, [F[(q + 2 * i) % 8] for q in range(4)], rnd, ends=e)

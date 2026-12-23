@@ -54,7 +54,7 @@ class Room:
         """layers = [(z0, z1, material, proud)], holes = [(a, b, z0, z1)] in room coordinates."""
         d = mats(); b = s.P.B(s.key + '_' + side); L = (s.x1 - s.x0) if side in 'NS' else (s.y1 - s.y0); f = {'N': lambda c: c - s.x0, 'S': lambda c: s.x1 - c, 'E': lambda c: s.y1 - c, 'W': lambda c: c - s.y0}[side]
         o = {'N': (s.x0, s.y1), 'S': (s.x1, s.y0), 'E': (s.x1, s.y1), 'W': (s.x0, s.y0)}[side]; b.at((*o, s.z), RZ[side]); H = [(*sorted((f(a), f(c))), z0, z1) for a, c, z0, z1 in holes]
-        xs = sorted({0.0, L, *[q for h in H for q in h[:2] if 0 < q < L]})
+        xs = sorted({0.0, L, *[q for h in H for q in h[:2] if 0 < q < L]}); runs = {'base': [], 'rail': [], 'crown': []}
         for a, c in zip(xs[:-1], xs[1:]):
             m = (a + c) / 2; cov = [(h[2], h[3]) for h in H if h[0] < m < h[1]]
             for z0, z1, mt, pr in layers:
@@ -62,9 +62,14 @@ class Room:
                 for q0, q1 in cov: cuts = [r for u, v in cuts for r in ((u, min(v, q0)), (max(u, q1), v)) if r[1] - r[0] > 1e-4]
                 for u, v in cuts: b.bz(a, c, -pr, t, u, v, mt, 0)
             open_ = lambda z: any(q0 < z < q1 for q0, q1 in cov)
-            if base and not open_(0.05): b.bz(a, c, -0.03, 0, 0, 0.14, base, 0.006); b.bz(a, c, -0.04, 0, 0, 0.03, base, 0)
-            if rail and not open_(rail[0]): b.bz(a, c, -rail[2], 0, rail[0] - 0.03, rail[0] + 0.03, rail[1], 0.008)
-            if crown and not open_(s.h - 0.05): b.bz(a, c, -0.09, 0, s.h - 0.06, s.h, crown, 0.01); b.bz(a, c, -0.05, 0, s.h - 0.13, s.h - 0.06, crown, 0.01)
+            for k, on_, z in (('base', base, 0.05), ('rail', rail, rail and rail[0]), ('crown', crown, s.h - 0.05)):           # mouldings run in one piece from opening to opening
+                if on_ and not open_(z):
+                    q = runs[k]
+                    if q and abs(q[-1][1] - a) < 1e-6: q[-1][1] = c
+                    else: q.append([a, c])
+        for a, c in runs['base']: b.bz(a, c, -0.03, 0, 0, 0.14, base, 0.006); b.bz(a, c, -0.04, 0, 0, 0.03, base, 0)
+        for a, c in runs['rail']: b.bz(a, c, -rail[2], 0, rail[0] - 0.03, rail[0] + 0.03, rail[1], 0.008)
+        for a, c in runs['crown']: b.bz(a, c, -0.09, 0, s.h - 0.06, s.h, crown, 0.01); b.bz(a, c, -0.05, 0, s.h - 0.13, s.h - 0.06, crown, 0.01)
         if case:
             for a, c, z0, z1 in H:
                 for u in (a - 0.045, c + 0.045): b.bz(u - 0.045, u + 0.045, -0.035, t, max(0, z0 - 0.09 * (z0 > 0.02)), z1 + 0.09, case, 0.01)
@@ -176,7 +181,7 @@ class Goods:
     def box(s, x, y, z, w, d, h, f, k, turn=0.0):
         j_ = 0.0012 * ((len(s.V) * 0.6180339) % 1); w += j_; h += j_                      # packs are never exactly the same height
         u0, v0, u1, v1 = s._uv(f, k); e = 0.006; c, sn = math.cos(turn), math.sin(turn); R = lambda a, b_: (x + a * c - b_ * sn, y + a * sn + b_ * c)
-        for (a0, b0), (a1, b1), n, uv in (((-w / 2, 0), (w / 2, 0), (0, -1, 0), (u0, v0, u1, v1)), ((w / 2, 0), (w / 2, d), (1, 0, 0), (u0 + 0.01, v0, u0 + 0.045, v1)), ((-w / 2, d), (-w / 2, 0), (-1, 0, 0), (u1 - 0.045, v0, u1 - 0.01, v1))):
+        for (a0, b0), (a1, b1), n, uv in (((-w / 2, 0), (w / 2, 0), (0, -1, 0), (u0, v0, u1, v1)), ((w / 2, 0), (w / 2, d), (1, 0, 0), (u0 + 0.01, v0, u0 + 0.045, v1)), ((-w / 2, d), (-w / 2, 0), (-1, 0, 0), (u1 - 0.045, v0, u1 - 0.01, v1)), ((w / 2, d), (-w / 2, d), (0, 1, 0), (u0, v0, u1, v1))):
             p, q = R(a0, b0), R(a1, b1); s.add([(*p, z), (*q, z), (*q, z + h), (*p, z + h)], [(0, 1, 2, 3)], [[(uv[0], uv[1]), (uv[2], uv[1]), (uv[2], uv[3]), (uv[0], uv[3])]], [0], [(n[0] * c - n[1] * sn, n[0] * sn + n[1] * c, 0)] * 4)
         P4 = [R(-w / 2, 0), R(w / 2, 0), R(w / 2, d), R(-w / 2, d)]; s.add([(*p, z + h) for p in P4], [(0, 1, 2, 3)], [[(u0 + 0.02, v1 - 0.004)] * 4], [0], [(0, 0, 1)] * 4)
 
@@ -269,6 +274,17 @@ def glass_(b, x, y, z, liq=None, h=0.13, r=0.034, straw=None):
 
 
 def shaker(b, x, y, z, m): d = mats(); b.lathe((x, y, z), [(0.018, 0), (0.02, 0.05), (0.015, 0.062)], m, 12); b.lathe((x, y, z + 0.06), [(0.018, 0), (0.016, 0.016), (0.008, 0.022)], d['chrome'], 12)
+
+
+def sneaker(b, x, y, z, m, L=0.32, rz=0.0, stripe=None):
+    """Trainer on the floor, toe to -y: sole, rounded toe, upper with a dark opening, tongue, laces, side stripe."""
+    d = mats(); w = 0.4 * L; wh = d['whiteP']; b.push((x, y, z), rz)
+    b.box((0, 0, 0.055 * L), (w, L, 0.11 * L), wh, 0.045 * L); b.box((0, 0.01 * L, 0.025 * L), (w * 1.015, L * 0.98, 0.03 * L), d['dark'], 0.01 * L)
+    b.ball((0, -0.3 * L, 0.1 * L), w * 0.47, m, 16, 10, 0.72); b.box((0, -0.06 * L, 0.19 * L), (w * 0.88, 0.5 * L, 0.2 * L), m, 0.07 * L, R=rotx(-0.2)); b.box((0, 0.27 * L, 0.24 * L), (w * 0.9, 0.42 * L, 0.32 * L), m, 0.08 * L)
+    b.box((0, 0.25 * L, 0.397 * L), (w * 0.58, 0.28 * L, 0.016 * L), d['dark'], 0.004); b.box((0, 0.07 * L, 0.38 * L), (w * 0.5, 0.05 * L, 0.2 * L), m, 0.018 * L, R=rotx(0.35))
+    for i in range(4): t = i / 3; b.box((0, (-0.2 + 0.2 * t) * L, (0.268 + 0.043 * t) * L), (w * 0.52, 0.022 * L, 0.022 * L), wh, 0.006 * L)
+    for sx in (-1, 1): b.box((sx * w * 0.448, 0.06 * L, 0.2 * L), (0.012 * L, 0.05 * L, 0.2 * L), stripe or wh, 0.003, R=rotx(0.5))
+    b.pop()
 
 
 def bottle(b, x, y, z, m, h=0.3, r=0.037, label=None, cap=None):

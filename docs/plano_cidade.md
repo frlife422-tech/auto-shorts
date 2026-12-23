@@ -128,6 +128,7 @@ Texturas PBR com relevo em chão, parede, madeira e metal. Vitrine tem espaço r
 - **Etapa 2: pronta, aguardando aprovação.** Quatro lugares em 360°, dentro dos prédios da cidade (a vitrine mostra o interior de verdade): Tony's (salão e cozinha), academia, mercado (loja, caixas, estoque) e o prédio do apartamento (portaria, corredor, sala, cozinha, quarto, banheiro).
   - Montar: `python3 -m city.rooms build <tony|gym|mart|home> arquivo.blend`. Quadro: `python3 -m city.rooms still arquivo.blend <lugar> <day|night> <câmeras> <pasta> [altura] [amostras]`.
   - Conferir: `python3 -m city.rooms check arquivo.blend <lugar>`. Abre cada porta, gaveta e tampa em 6 posições e acusa toque; objeto flutuando ou atravessado; espaço para o ator em cada SNAP; altura de cada assento; ator dentro de móvel ou de outro ator; câmera tapada. Resultado: 0 falhas nos quatro.
+  - Conferir superfícies: `python3 -m city.rooms planes arquivo.blend <lugar>`. Acusa duas faces no mesmo plano que uma câmera consegue ver (apareciam como faixas pretas na imagem). As que sobram na lista são emendas da mesma cor.
   - Peças que se movem: 59 (Tony's 9, academia 13, mercado 21, apartamento 16).
   - Pose sentada própria para o corpo de bloco (`sitting.py`): costas no encosto, joelho na borda, sola no chão.
 
