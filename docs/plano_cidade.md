@@ -124,7 +124,12 @@ Texturas PBR com relevo em chão, parede, madeira e metal. Vitrine tem espaço r
 ## 9. Andamento
 
 - **Etapa 1: aprovada em 2026-12-22.** Código em `tools/blender/pro/city/` (`python3 -m city.shots build cidade.blend`). Mapa, avenida, praça, frente das lojas; dia, noite e chuva; Bix 1,27 m e Brutus 2,29 m (1,8x). `python3 -m city.qa_static cidade.blend`: zero toques entre pessoas, veículos, móveis e plantas.
-- Pessoas da etapa 1 são provisórias; o elenco único vem na etapa 3 (inclui pernas na altura certa dos bancos).
+- Pessoas da etapa 1 são provisórias; o elenco único vem na etapa 3.
+- **Etapa 2: pronta, aguardando aprovação.** Quatro lugares em 360°, dentro dos prédios da cidade (a vitrine mostra o interior de verdade): Tony's (salão e cozinha), academia, mercado (loja, caixas, estoque) e o prédio do apartamento (portaria, corredor, sala, cozinha, quarto, banheiro).
+  - Montar: `python3 -m city.rooms build <tony|gym|mart|home> arquivo.blend`. Quadro: `python3 -m city.rooms still arquivo.blend <lugar> <day|night> <câmeras> <pasta> [altura] [amostras]`.
+  - Conferir: `python3 -m city.rooms check arquivo.blend <lugar>`. Abre cada porta, gaveta e tampa em 6 posições e acusa toque; objeto flutuando ou atravessado; espaço para o ator em cada SNAP; altura de cada assento; ator dentro de móvel ou de outro ator; câmera tapada. Resultado: 0 falhas nos quatro.
+  - Peças que se movem: 59 (Tony's 9, academia 13, mercado 21, apartamento 16).
+  - Pose sentada própria para o corpo de bloco (`sitting.py`): costas no encosto, joelho na borda, sola no chão.
 
 ## 10. Os 8 pilares: quando entram e como são medidos
 
