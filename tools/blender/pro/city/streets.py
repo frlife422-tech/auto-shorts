@@ -117,15 +117,24 @@ def bump_(x, y, w, along='x'):
     return b.done((x, y, 0), 0 if along == 'x' else 90, coll='ground')
 
 
+def indoors(x, y, m=0.32):
+    """True where a real interior stands: nothing may be scattered there."""
+    from .town import HOLES
+    return any(a - m < x < b + m and c - m < y < d + m for a, b, c, d in HOLES)
+
+
 def leaves(b, x, y, n, rnd, sx=1.0, sy=1.0, z=Z, cols=None):
     """Fallen leaves, a few of them curled."""
     lf = [plain('ltr%d' % i, c, 0.8) for i, c in enumerate((0xd9822b, 0xc7431f, 0xe3b93a, 0x8a9a3a, 0xb06a2c))]
     for _ in range(n):
-        px, py, a, s = x + rnd.gauss(0, sx), y + rnd.gauss(0, sy), rnd.uniform(0, 6.28), rnd.uniform(0.045, 0.09); c, d = math.cos(a) * s, math.sin(a) * s; q = z + rnd.uniform(0.004, 0.02); b.quad([(px - c, py - d, q), (px + d * 0.5, py - c * 0.5, q + 0.008), (px + c, py + d, q + 0.002), (px - d * 0.5, py + c * 0.5, q + 0.012)], lf[rnd.choice(cols)] if cols else rnd.choice(lf))
+        px, py, a, s = x + rnd.gauss(0, sx), y + rnd.gauss(0, sy), rnd.uniform(0, 6.28), rnd.uniform(0.045, 0.09)
+        if indoors(px, py): continue
+        c, d = math.cos(a) * s, math.sin(a) * s; q = z + rnd.uniform(0.004, 0.02); b.quad([(px - c, py - d, q), (px + d * 0.5, py - c * 0.5, q + 0.008), (px + c, py + d, q + 0.002), (px - d * 0.5, py + c * 0.5, q + 0.012)], lf[rnd.choice(cols)] if cols else rnd.choice(lf))
 
 
 def weed(x, y, rnd, s=1.0, z=Z):
     """Small plant pushing through a crack, two of three shapes with a yellow flower."""
+    if indoors(x, y): return
     k = 'weed%d' % rnd.randint(0, 2)
     if k not in F.SRC:
         rng = np.random.default_rng(len(F.SRC) + 5); b = Batch(k); g = NA.leaf_mat('lf_grass', 0x3f8f35, 0x9bd151)
@@ -305,7 +314,7 @@ def back_lot():
     for i in range(6): x = 36.5 + 2.75 * i; b.bz(x - 0.05, x + 0.05, 26.6, 30.9, zz - 0.01, zz, w, 0)
     for i in range(9): b.bz(21.0 + 0.36 * i, 21.18 + 0.36 * i, 31.0, 34.6, zz - 0.01, zz, bpy.data.materials['paint_y'], 0)
     b.done(coll='ground'); [text(t, (x, y, zz + 0.001), 0.5, w, rz, 0.0005, rx=0, c='ground') for t, x, y, rz in (('STAFF ONLY', -26.9, 26.1, 0), ('NOT YOU BIX', -10.4, 26.1, 0), ('LOADING', 22.7, 35.2, 180), ('BANK STAFF', 41.4, 26.1, 0))]
-    c = Batch('lotcracks'); c.at((0, 0, Z + 0.02)); [asphalt(c, *q, rnd, 0.8) for q in ((-52, 10, 23.4, 31), (31, 52, 23.4, 31), (14, 33, 31, 37))]; c.done(coll='ground')
+    c = Batch('lotcracks'); c.at((0, 0, Z + 0.02)); [asphalt(c, *q, rnd, 0.8) for q in ((-52, -41.6, 23.4, 31), (-30.4, 10, 23.4, 31), (31, 52, 23.4, 31), (14, 33, 31, 37))]; c.done(coll='ground')
     for i, (x, w_, H, dr, du, fe, iv, av) in enumerate(((-41, 12, 20.5, (6.2,), False, 5, 0, ()), (-22, 9, 13.9, (4.6,), False, 3, 0, ()), (-12, 10, 13.9, (5.2,), False, 0, 5.5, ()), (2, 14, 17.2, (), True, 4, 0, (3.5,)), (11, 9, 10.6, (3.4,), True, 0, 4.0, ()), (39, 9, 13.9, (4.4,), False, 3, 0, ()), (53, 14, 13.9, (9.4,), False, 0, 0, ()))):
         wall_items(x, 23.0, 180, w_, H, 300 + i, dr, du, fe, iv, av, 0 if i == 6 else 2)
     wall_items(-31, 28.0, 180, 10, 10.6, 310, (), False, 0, 0, (1.8, 3.0), 2)

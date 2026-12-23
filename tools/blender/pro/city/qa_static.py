@@ -9,13 +9,16 @@ SKIP = ('roads', 'blocks', 'lots', 'markings', 'drains', 'plaza_floor', 'park', 
 
 
 def main(path):
-    bpy.ops.wm.open_mainfile(filepath=path); dg = bpy.context.evaluated_depsgraph_get(); items = []; root = lambda o: root(o.parent) if o.parent else o
+    bpy.ops.wm.open_mainfile(filepath=path); dg = bpy.context.evaluated_depsgraph_get(); items = []; root = lambda o: root(o.parent) if o.parent else o; soft = {}
+    for o in bpy.data.objects:                                                   # skinned cloth: check it as worn, not as sewn
+        if o.type == 'MESH' and any(m.type == 'ARMATURE' for m in o.modifiers): e = o.evaluated_get(dg); me = e.to_mesh(); soft[o.name] = ([o.matrix_world @ v.co for v in me.vertices], [p.vertices[:] for p in me.polygons]); e.to_mesh_clear()
     for o in bpy.data.objects:
         if o.type != 'MESH' or o.name.startswith(SKIP) or not o.users_collection or o.users_collection[0].name == 'ground': continue      # paint, cracks, leaves and slabs lie under wheels by design
-        B = [o.matrix_world @ Vector(c) for c in o.bound_box]; items.append((o, np.min(B, 0), np.max(B, 0), root(o)))
+        B = soft[o.name][0] if o.name in soft else [o.matrix_world @ Vector(c) for c in o.bound_box]; items.append((o, np.min(B, 0), np.max(B, 0), root(o)))
     act = [i for i in items if i[3].get('person') or 'r' in i[3].keys()]; lo = np.array([i[1] for i in items]); hi = np.array([i[2] for i in items]); T = {}; bad = {}
 
     def tree(o):
+        if o.name not in T and o.name in soft: T[o.name] = BVHTree.FromPolygons(*soft[o.name])
         if o.name not in T: T[o.name] = BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) if len(o.data.polygons) else None
         return T[o.name]
     for o, a, b, r in act:

@@ -335,9 +335,22 @@ def settle(arm, seated=False):
     for _ in range(3): s.step(still=True); up()
     if seated:
         for c in s.C:
+            if c['kind'] == 'front': lap(arm, c)
             if c['kind'] in ('back',) or (c['kind'] == 'rear' and c['len'] > .5): [setattr(arm.pose.bones[n], 'scale', (1, .06, 1)) for n in c['bones']]
         up()
     level(arm); up(); return s
+
+
+def lap(arm, c):
+    """Front piece of a seated actor: lies on top of the thighs and folds down over the knees; its side folds hang beside them."""
+    P = arm.pose.bones; top = -9; knee = 9
+    for sd in c['legs']:
+        for o in arm.children:
+            if o.type == 'MESH' and o.parent_type == 'BONE' and o.parent_bone in (f'thigh_{sd}', f'calf_{sd}') and any(k in o.name for k in ('thigh', 'shorts', 'pant', 'knee', 'calf')): M = arm.matrix_world.inverted() @ o.matrix_world; Q = [M @ Vector(v) for v in o.bound_box]; top = max(top, max(v.z for v in Q)); knee = min(knee, min(v.y for v in Q))
+    k = .42 if c['off'] > .05 else 1.0; sl = c['len'] / len(c['bones']); h = Vector((c['hinge'][0], c['hinge'][1], top + .012 - c['off'] * k)); y = h.y; a = 1.57
+    for nm in c['bones']:
+        if y - sl * .5 < knee - .012: a = .10; y = min(y, knee - .012); h.y = y
+        R = Matrix.Rotation(a, 3, 'X').inverted() @ arm.data.bones[nm].matrix_local.to_3x3(); P[nm].matrix = Matrix.Translation(h) @ R.to_4x4() @ Matrix.Diagonal((1, 1, k, 1)); up(); h = h + Vector((0, -math.sin(a), -math.cos(a))) * sl; y = h.y
 
 
 POSTURE = ('hunch', 'slouch', 'chestout')
@@ -410,6 +423,15 @@ def pose_still(arm, clips, clip='Idle_Loop', frame_=10, tic=None, t=0.0, emo=Non
 
 def face(arm, emo, look=(0, 0), **k):
     im = faces.draw(arm.name, emo=emo, look=look, **k); p = os.path.join(bpy.app.tempdir, f'{arm.name}_{emo}.png'); im.save(p); img = bpy.data.images.load(p); img.pack(); img.alpha_mode = 'STRAIGHT'; bpy.data.materials[arm['face_node']].node_tree.nodes['FACE'].image = img
+
+
+def sit_still(arm, clips, back, rz=0.0, seat=0.45, depth=0.45, floor=0.0, frame_=10, clip='Sitting_Idle_Loop', emo=None, look=(0, 0), high=0.55, left='lap', right='lap', **k):
+    """Seat an actor: back = world (x, y) on the backrest, seat and floor = world heights. Bags come off, soft pieces go over the lap."""
+    import sitting
+    for o in [o for o in arm.children if o.get('bag')]: bpy.data.objects.remove(o, do_unlink=True)
+    act = blocky.play(arm, clips[clip]); sc = bpy.context.scene; sc.frame_set(int(1 + frame_ % max(1, act.frame_range[1]))); q = [(p.name, p.rotation_quaternion.copy(), p.location.copy()) for p in arm.pose.bones if not p.name.startswith('x_')]; arm.animation_data_clear(); bpy.data.actions.remove(act)
+    for nm, r, l in q: p = arm.pose.bones[nm]; p.rotation_quaternion = r; p.location = l
+    up(); prepare(arm); sitting.sit(arm, back, rz, seat, depth, floor, high=high, left=left, right=right, **k); up(); settle(arm, seated=True); arm['seated'] = 1; face(arm, emo or arm.get('emo') or 'neutral', look); up()
 
 
 def stride(arm, clips, base='Walk_Loop'):

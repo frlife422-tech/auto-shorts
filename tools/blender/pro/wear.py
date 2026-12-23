@@ -29,8 +29,8 @@ class Actor(Fig):
 
     def x_garrison(s, c=0xfbfaf6, c2=0xc62828):
         b = s.new('garrison'); m = cloth(c); m2 = cloth(c2); W, D = s.HW * 0.46, s.HD * 0.66; z = s.crown - 0.022; P = [(-D, 0), (D, 0), (D * 0.92, 0.10), (0, 0.155), (-D * 0.92, 0.10)]
-        for sg in (-1, 1): b.prism([(x, y) for x, y in P], 0, 0.02, m, R=kit.rotz(math.pi / 2) @ kit.rotx(math.pi / 2) , off=(sg * 0.03 - 0.01, 0, z)); b.box((sg * 0.045, 0, z + 0.035), (0.022, D * 2.02, 0.07), m, 0.006); b.box((sg * 0.0465, 0, z + 0.06), (0.022, D * 2.03, 0.014), m2, 0.003)
-        b.box((0, 0, z + 0.006), (0.12, D * 1.98, 0.02), m, 0.006); s.put(b, 'Head', M=s.tilt(6))
+        for sg in (-1, 1): b.prism([(x, y) for x, y in P], 0, 0.02, m, R=kit.rotz(math.pi / 2) @ kit.rotx(math.pi / 2) , off=(sg * 0.05 - 0.01, 0, z)); b.box((sg * 0.075, 0, z + 0.035), (0.022, D * 2.02, 0.07), m, 0.006); b.box((sg * 0.0765, 0, z + 0.06), (0.022, D * 2.03, 0.014), m2, 0.003)
+        b.box((0, 0, z + 0.006), (0.18, D * 1.98, 0.02), m, 0.006); s.put(b, 'Head', M=s.tilt(6))
 
     def x_boater(s, band=0xd62828):
         b = s.new('boater'); m = cloth((0xecd9a0, 'check', 0xdfc684, None, 0.022), rough=0.7); r = s.HW * 0.58; z = s.crown - 0.03; b.lathe((0, 0, z), [(r * 1.62, 0), (r * 1.62, 0.018), (r, 0.02)], m, 32); b.lathe((0, 0, z), [(r, 0.0), (r, 0.125), (r - 0.012, 0.135)], m, 32); b.lathe((0, 0, z + 0.022), [(r + 0.005, 0), (r + 0.005, 0.055)], cloth((band, 'h', 0xffffff, None, 0.036)), 32, caps=False); b.box((r + 0.008, 0, z + 0.05), (0.02, 0.09, 0.05), cloth(band), 0.006); s.put(b, 'Head', M=s.tilt(-8))
@@ -237,7 +237,7 @@ class Actor(Fig):
         if k == 'chain' and big > 1: b.cyl((0, s.fy(s.top - dz - 0.05) - 0.016, s.top - dz - 0.045), 0.036, 0.012, m, 18, 'y')
         s.put(b, 'spine_02')
 
-    def x_towel(s, c=(0xffffff, 'h', 0x3a86ff, None, 0.16), sg=-1): m = cloth(c); b = s.new('towel'); x = sg * s.TW * 0.31; b.box((x, 0, s.top + 0.012), (0.15, s.TD + 0.05, 0.026), m, 0.01); s.put(b, 'spine_02'); ms = cloth(c, soft=True); f = s.fy(s.zat(0.8)) - 0.012; s.flap('towf', 'spine_02', [(x - 0.075, f - 0.024), (x + 0.075, f - 0.024), (x + 0.075, f - 0.002), (x - 0.075, f - 0.002)], s.top + 0.02, 0.32, ms, 'chest', n=2, stiff=0.5); y = s.TD / 2 + 0.004; s.flap('towb', 'spine_02', [(x - 0.075, y), (x + 0.075, y), (x + 0.075, y + 0.022), (x - 0.075, y + 0.022)], s.top + 0.02, 0.24, ms, 'rear', n=1, stiff=0.5)
+    def x_towel(s, c=(0xffffff, 'h', 0x3a86ff, None, 0.16), sg=-1): m = cloth(c); b = s.new('towel'); x = sg * s.TW * 0.31; b.box((x, 0, s.top + 0.012), (0.15, s.TD + 0.05, 0.026), m, 0.01); s.put(b, 'spine_02')['bag'] = 1; ms = cloth(c, soft=True); f = s.fy(s.zat(0.8)) - 0.012; s.flap('towf', 'spine_02', [(x - 0.075, f - 0.024), (x + 0.075, f - 0.024), (x + 0.075, f - 0.002), (x - 0.075, f - 0.002)], s.top + 0.02, 0.32, ms, 'chest', n=2, stiff=0.5); y = s.TD / 2 + 0.004; s.flap('towb', 'spine_02', [(x - 0.075, y), (x + 0.075, y), (x + 0.075, y + 0.022), (x - 0.075, y + 0.022)], s.top + 0.02, 0.24, ms, 'rear', n=1, stiff=0.5)
 
     def x_watch(s, sg=1, c=0xd9b24c): d = 'l' if sg > 0 else 'r'; x = sg * (s.ax + s.AL * 0.9); W = s.AW * 1.0 + 0.012; b = s.new('watch'); b.box((x, 0, s.az), (0.032, W, W), surf(0x5a3a22, 0.5), 0.006); b.cyl((x, 0, s.az + W / 2 + 0.006), 0.034, 0.016, surf(c, 0.2, 1.0), 18); b.cyl((x, 0, s.az + W / 2 + 0.0145), 0.027, 0.004, surf(0xffffff, 0.3), 18); s.put(b, f'lowerarm_{d}')
 

@@ -28,28 +28,47 @@ def put_person(who, look, clip, frame, loc, rz, emo='neutral', lk=(0, 0), seat=N
 def seat_at(loc, rz, dx, dy=0.0): a = math.radians(rz); return (loc[0] + dx * math.cos(a) - dy * math.sin(a), loc[1] + dx * math.sin(a) + dy * math.cos(a), loc[2])
 
 
-def crowd():
-    kit.CURRENT[0] = 'people'; clips = chars.load_clips(); n = [0]; cx, cy = 0.0, -28.0
+def put_cast(key, clip, frame, loc, rz, tic=None, t=1.0, emo=None, lk=(0, 0), seat=None, clips=None, without=(), extra=()):
+    """One member of the real cast (cast.py): standing or walking at loc, or seat=dict(z=, depth=, floor=, k=) with loc on the backrest."""
+    import cast, figure_rig as rig
+    a = cast.build(key, 'ch_' + key, without=without, extra=extra); bpy.context.view_layer.update()
+    if seat: rig.sit_still(a, clips, (loc[0], loc[1]), rz, seat['z'], seat['depth'], seat['floor'], frame, clip, emo=emo or cast.CAST[key].get('emo'), look=lk, **seat.get('k', {}))
+    else: rig.pose_still(a, clips, clip, frame, tic, t, emo, lk); low = min((o.matrix_world @ Vector(c)).z for o in a.children if o.parent_type == 'BONE' and o.parent_bone.startswith(('foot', 'ball')) for c in o.bound_box); a.location = (loc[0], loc[1], loc[2] - low); a.rotation_euler = (0, 0, math.radians(rz))
+    for o in [a] + list(a.children):
+        for c in list(o.users_collection): c.objects.unlink(o)
+        kit.coll('people').objects.link(o)
+    a.hide_render = True; a['person'] = 1; return a
 
-    def P(look, clip, frame, loc, rz, **k): n[0] += 1; return put_person('res%02d' % n[0], dict(look, seed=n[0] * 7), clip, frame, loc, rz, clips=clips, **k)
-    put_person('brutus', None, 'Idle_Talking_Loop', 20, (-0.62, -18.1, Z), 172, 'happy', clips=clips); put_person('bix', None, 'Idle_Talking_Loop', 46, (1.0, -17.5, Z), 190, 'smug' if 'smug' in str(getattr(faces, 'EMOS', '')) else 'happy', (-0.3, 0.3), clips=clips)
-    W = 'Walk_Loop'; F = 'Walk_Formal_Loop'
-    # avenue, north pavement
-    P(dict(base='mid', shirt=0x2a9d8f, pants=0x2b2d42, hair=0x2b1a10, skin=0x9a6544, acc=['hair_long'], shoes=0xffffff), W, 8, (-16.2, 8.2, Z), 95, emo='happy')
-    P(dict(base='big', shirt=0x3d5a80, pants=0x22223b, hair=0x9e9e9e, skin=0xf2c6a0, acc=['glasses', 'mustache']), F, 14, (-13.2, 8.1, Z), -88)
-    P(dict(base='mid', shirt=0xffb4a2, pants=0x355070, hair=0xd7b56d, skin=0xf5d2b8, acc=['bun'], scale=0.96), W, 20, (0.2, 8.3, Z), 92, emo='happy')
-    P(dict(base='small', shirt=0xffd166, pants=0x1d3557, hair=0x111111, skin=0xc68863, acc=['cap'], cap_col=0xe63946, scale=0.72), W, 4, (0.9, 7.8, Z), 90, emo='excited' if False else 'happy')
-    P(dict(base='mid', shirt=0xf4f1ea, pants=0x3a3a3a, hair=0x2b1a10, skin=0xe0a882, acc=['chef', 'mustache'], apron=0xb3201f, girth=1.15), 'Idle_Loop', 10, (-5.6, 9.3, Z), 0, emo='happy')
-    P(dict(base='mid', shirt=0x6a4c93, pants=0x212529, hair=0x111111, skin=0x6e4630), W, 26, (15.5, 8.4, Z), -90)
-    P(dict(base='old', shirt=0xa7c957, pants=0x6b705c, hair=0xe5e5e5, skin=0xf2c6a0, acc=['bun', 'glasses']), W, 12, (21.5, 8.2, Z), 90, emo='happy')
-    # crosswalk at x=-22
-    P(dict(base='mid', shirt=0xe76f51, pants=0x264653, hair=0x4a2c1c, skin=0xf5d2b8, scale=1.04), W, 10, (-22.3, -1.3, 0.0), 178); P(dict(base='mid', shirt=0x457b9d, pants=0x1d3557, hair=0x8d6e63, skin=0xf2c6a0, acc=['hair_long'], scale=0.95), W, 24, (-21.5, 2.2, 0.0), 2, emo='happy')
+
+def put_dog(act, t, loc, rz, name='dog'):
+    import dog
+    d = dog.build(name); dog.pose(d, act, t); d['root'].location = loc; d['root'].rotation_euler = (0, 0, math.radians(rz)); d['root']['person'] = 1
+    for e in d.values():
+        for o in [e] + list(e.children):
+            for c in list(o.users_collection): c.objects.unlink(o)
+            kit.coll('people').objects.link(o)
+    bpy.context.view_layer.update(); return d
+
+
+def crowd():
+    """The whole town out on the street: 14 regulars, the dog and the 24 residents, each one once."""
+    col = kit.coll('people'); home = [s.collection for s in bpy.data.scenes if col.name in s.collection.children]; [h.children.unlink(col) for h in home]       # each one is posed alone: the others would be re-evaluated every time
+    kit.CURRENT[0] = 'people'; clips = chars.load_clips(); cx, cy = 0.0, -28.0; W, F, I, J = 'Walk_Loop', 'Walk_Formal_Loop', 'Idle_Loop', 'Jog_Fwd_Loop'
+    P = lambda *a, **k: put_cast(*a, clips=clips, **k)
+    put_person('brutus', None, 'Idle_Talking_Loop', 20, (-0.62, -18.1, Z), 172, 'happy', clips=clips); put_person('bix', None, 'Idle_Talking_Loop', 46, (1.0, -17.5, Z), 190, 'happy', clips=clips)
+    # avenue, north pavement: Tony at his door, the pastry chef at his, the barber, the rival by the gym
+    P('tony', I, 10, (-5.35, 7.9, Z), 0, tic='wipe_hands', t=2.4); P('confeiteiro', I, 6, (7.6, 8.3, Z), 4, tic='inspect', t=1.6); P('barbeiro', I, 14, (-27.4, 8.9, Z), 0, tic='snip', t=.7); P('rival', I, 20, (-34.0, 8.7, Z), -20, tic='kiss_biceps', t=2.6)
+    P('r02', F, 14, (-13.4, 8.0, Z), -88, tic='phone'); P('r12', W, 20, (0.9, 7.9, Z), 92, tic='rock_baby', t=.5); P('r06', W, 4, (2.1, 7.2, Z), 90); P('r15', W, 26, (15.4, 8.2, Z), -90); P('r04', W, 12, (21.5, 8.0, Z), 90); P('r01', J, 8, (-20.6, 7.7, Z), 95); P('entregador', I, 3, (-9.4, 7.2, Z), -20, tic='late', t=1.4)
+    P('gerente', I, 9, (18.6, 8.9, Z), 0, tic='clap', t=.4); P('sindico', I, 5, (-49.6, 8.4, Z), 20, tic='tap_clipboard', t=.6); P('vizinha', I, 8, (-46.4, 8.3, Z), -10, tic='shush_broom', t=.2)
+    # crossing at x = -22
+    P('r18', W, 10, (-22.3, -1.3, 0.0), 178); P('vo', W, 24, (-21.5, 2.2, 0.0), 2)
     # plaza pavement and paths
-    P(dict(base='mid', shirt=0xf28482, pants=0xf7ede2, hair=0x2b1a10, skin=0x9a6544, acc=['bun']), W, 6, (-10.2, -7.6, Z), 88, emo='happy'); P(dict(base='big', shirt=0xf6bd60, pants=0x3d405b, hair=0x111111, skin=0x6e4630, acc=['cap'], cap_col=0x1d3557, girth=1.1), 'Idle_Talking_Loop', 30, (-7.3, -9.65, Z), 180, emo='happy')
-    P(dict(base='mid', shirt=0x118ab2, pants=0x343a40, hair=0xd7b56d, skin=0xf2c6a0), 'Idle_Loop', 12, (3.7, -8.7, Z), 60, emo='happy')
-    P(dict(base='mid', shirt=0x8ac926, pants=0x212529, hair=0x4a2c1c, skin=0xe0a882, acc=['cap'], cap_col=0xffffff), 'Jog_Fwd_Loop', 6, (-7.3, -25.0, Z), 160); P(dict(base='mid', shirt=0xff70a6, pants=0x1f1f24, hair=0x111111, skin=0xc68863, acc=['hair_long']), 'Jog_Fwd_Loop', 14, (-7.0, -22.7, Z), 160, emo='happy')
-    P(dict(base='small', shirt=0x00bbf9, pants=0xf15bb5, hair=0xd7b56d, skin=0xf5d2b8, scale=0.66), 'Jump_Loop', 3, (4.4, -21.0, Z + 0.22), 140, emo='happy'); P(dict(base='mid', shirt=0xe9c46a, pants=0x6d597a, hair=0x9e9e9e, skin=0xf2c6a0, acc=['glasses']), W, 16, (1.4, -39.5, Z), 0)
+    P('policial', I, 4, (-10.4, -8.0, Z), 175, tic='sip_coffee', t=3.0); P('r09', W, 6, (-16.6, -7.4, Z), 88, tic='sip_coffee', t=.4); P('r11', I, 12, (3.7, -8.7, Z), 160, tic='lookaround', t=2.0); P('r20', F, 6, (-7.3, -25.0, Z), 160); P('r07', W, 5, (4.4, -21.4, Z), 140); P('r21', W, 16, (1.4, -39.5, Z), 0); P('r13', W, 9, (8.2, -14.4, Z), -60); P('r03', W, 18, (10.8, -7.7, Z), 92)
     # on the benches, facing the fountain (bench i at 45*i + 22.5 degrees)
-    for i, dx, look, clip, fr in ((1, 0.0, dict(base='old', shirt=0x5e548e, pants=0x4a4e69, hair=0xe5e5e5, skin=0xe0a882, acc=['glasses', 'mustache', 'bald']), 'Sitting_Idle_Loop', 10), (5, 0.0, dict(base='mid', shirt=0xd62828, pants=0x003049, hair=0x2b1a10, skin=0xf2c6a0), 'Sitting_Talking_Loop', 12), (3, 0.0, dict(base='mid', shirt=0xfcbf49, pants=0x283618, hair=0x4a2c1c, skin=0xc68863, acc=['hair_long']), 'Sitting_Idle_Loop', 24), (7, 0.1, dict(base='small', shirt=0x06d6a0, pants=0x26547c, hair=0x111111, skin=0x9a6544, acc=['cap'], cap_col=0xffd166), 'Sitting_Idle_Loop', 4)):
-        a = 45 * i + 22.5; r = math.radians(a); b = (cx + 10.6 * math.sin(r), cy + 10.6 * math.cos(r), Z); P(look, clip, fr, seat_at(b, -a, dx, 0.21), -a, emo='happy', seat=dict(z=Z + 0.4, depth=0.48, floor=Z, k=dict(high=0.12, left=('lap', 'talk')[i == 5], right='lap')))
-    a = math.radians(25); c = (cx + 16.0, cy + 19.9, Z); P(dict(base='mid', shirt=0xffffff, pants=0x7f5539, hair=0xb5651d, skin=0xf5d2b8, acc=['hair_long']), 'Sitting_Talking_Loop', 20, (c[0] - 0.52 * math.cos(a), c[1] - 0.52 * math.sin(a), Z), 90 + 25, emo="happy", seat=Z + 0.425)
+    for i, dx, key, fr, L in ((1, 0.0, 'r16', 10, 'lap'), (5, 0.0, 'r10', 12, 'talk'), (3, 0.0, 'r19', 24, 'lap'), (7, 0.0, 'r05', 4, 'lap')):
+        a = 45 * i + 22.5; r = math.radians(a); b = (cx + 10.6 * math.sin(r), cy + 10.6 * math.cos(r), Z); P(key, 'Sitting_Idle_Loop', fr, seat_at(b, -a, dx, 0.21), -a, seat=dict(z=Z + 0.4, depth=0.48, floor=Z, k=dict(high=0.12, left=L, right='lap')))
+    # west and east side, Maple, Elm, Hall Street, back lane
+    P('r14', W, 7, (-24.0, -31.0, Z), 180); P('r17', W, 13, (23.6, -24.0, Z), 0); P('r08', W, 11, (33.2, -34.0, Z), 180); P('r23', W, 6, (-65.7, 47.0, Z), 180); P('r22', W, 15, (54.6, 41.0, Z), 0); put_dog('trot', .3, (54.9, 39.6, Z), 0); P('r24', W, 9, (54.4, 58.0, Z), 180)
+    # at work: cinema, Funland, theatre, mall
+    P('pipoqueiro', I, 6, (-88.4, -7.4, Z), 176, tic='gum', t=2.5); P('feirante', I, 11, (101.9, 50.6, Z + 0.02), 14, tic='barker', t=.8); P('diretor', I, 5, (-31.5, -58.7, Z), 172, tic='maestro', t=1.0); P('seguranca', I, 3, (90.6, -8.9, Z), 180, tic='radio_check', t=4.0)
+    [h.children.link(col) for h in home]; bpy.context.view_layer.update()

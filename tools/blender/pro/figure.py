@@ -192,7 +192,7 @@ class Fig:
         """Open garment over the shirt: back, sides, two front panels that follow the belly, shoulders and optional lapels."""
         m = cloth(spec); b = s.new(nm); a, c = s.zat(z0), s.zat(z1) - 0.004; n = 7; hw = lambda z: s.width(z) / 2; by = s.TD / 2; inner = s.HS * 0.30
         for i in range(n):
-            u0, u1 = a + (c - a) * i / n, a + (c - a) * (i + 1) / n; z = (u0 + u1) / 2; h = u1 - u0 + 0.004; w = hw(z); k = (z - a) / (c - a); xi = open_ * s.TW / 2 + max(0.0, k - 0.35) * vneck * s.TW * 0.32; f0, f1 = s.fy(u0 + 0.004), s.fy(u1 - 0.004); ang = math.atan2(f1 - f0, h); y = (f0 + f1) / 2 - t * 0.45
+            u0, u1 = a + (c - a) * i / n, a + (c - a) * (i + 1) / n; z = (u0 + u1) / 2; h = u1 - u0 + 0.004; w = hw(z); k = (z - a) / (c - a); xi = open_ * s.TW / 2 + max(0.0, k - 0.35) * vneck * s.TW * 0.32; f0, f1 = s.fy(u0 + 0.004), s.fy(u1 - 0.004); ang = math.atan2(f1 - f0, h); y = (f0 + f1) / 2 - t * 0.45 - min(0.022, abs(f1 - f0) * 0.45)
             for sg in (-1, 1): b.box((sg * (xi + w + t) / 2, y, z), (w + t - xi, t, math.hypot(h, f1 - f0) + 0.003), m, 0.003, R=kit.rotx(-ang))
             b.box((0, by + t * 0.45, z), (2 * w + 2 * t, t, h), m, 0.003)
             if sides and z < s.az - s.AW * 0.5 - 0.01: d0 = min(y, -s.TD / 2); [b.box((sg * (w + t * 0.4), (d0 + by) / 2, z), (t * 0.8, by - d0 + t, h), m, 0.003) for sg in (-1, 1)]

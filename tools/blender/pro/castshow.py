@@ -34,6 +34,8 @@ if __name__ == '__main__':
         c, r = i % cols, i // cols; a.location = ((c - (min(cols, len(keys)) - 1) / 2) * dx, r * 2.3, 0); a.rotation_euler = (0, 0, math.radians(180 if mode == 'back' else -14 if mode != 'faces' else 0)); L = cast.CAST.get(k, {})
         if mode == 'tpose': rig.prepare(a); rig.settle(a); rig.face(a, 'neutral')
         elif k in ('bix', 'brutus'): blocky.play(a, clips['Idle_Loop']); rig.face(a, 'happy')
+        elif mode == 'sit':
+            from city import kit as K; b = K.Batch('stool'); wd = chars.mat('wood', (0.35, 0.2, 0.1), rough=.6); x, y = a.location.x, a.location.y; b.bz(x - .5, x + .5, y - .45, y, .39, .45, wd, .01); b.bz(x - .5, x + .5, y, y + .05, .0, .95, wd, .01); b.done(); rig.sit_still(a, clips, (x, y), 0, frame_=8 + 5 * i, emo=L.get('emo'))
         else: rig.pose_still(a, clips, L.get('clip', 'Idle_Loop') if mode == 'walk' else 'Idle_Loop', 8 + 5 * i, L.get('tic') if mode in ('tic',) else None, t)
         print('built', k, round(time.time() - t0, 1), flush=True)
     w = min(cols, len(keys)) * dx; z = 1.05 + (rows - 1) * .25; d = max(w / 2 / math.tan(math.atan(18 / 60)) * 1.0, 4.6); cam((0, -d - 1.0, 1.5 + (rows - 1) * 1.5), (0, (rows - 1) * 1.0, z), 60); setup(H, w / (2.45 + (rows - 1) * 1.15), spp); bpy.context.scene.render.filepath = out; bpy.ops.render.render(write_still=True); print('done', round(time.time() - t0, 1))

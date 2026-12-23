@@ -27,7 +27,7 @@ def arms(arm, left='lap', right='lap'):
 def plan(arm, seat, depth, back):
     """seat = height of the seat top above the floor; depth = usable depth, backrest to front edge; back = how far the
     posed back sticks out behind the actor's origin. All metres."""
-    L, knee, LW, TD, lx, TH = arm['dims']; big = 'shorts' in ' '.join(o.name for o in arm.children); th = L - knee; w2 = LW / 2 + (0.026 if big else 0.004)
+    L, knee, LW, TD, lx, TH = arm['dims']; big = 'shorts' in ' '.join(o.name for o in arm.children); th = L - knee; w2 = LW / 2 + (0.032 if arm.get('cast') and big else 0.026 if big else 0.012 if arm.get('cast') else 0.004)
     need = depth + 0.03 + LW * 0.06 - (back + th - LW * 0.49)                     # how far the thighs must slide out of the body for the shins to clear the edge
     bent = need <= TD * 0.5 + 0.03; slide = max(0.0, need) if bent else min(TD * 0.45, max(0.0, depth + 0.03 + SHOE - (back + L)))
     if not bent and back + slide + L - SHOE < depth: w2 = LW / 2 + 0.024              # the heels rest on the seat too
@@ -40,7 +40,8 @@ def reach(arm, a, h0, h1):
     """Furthest point of the trunk behind the actor's origin between the heights h0 and h1, and its lowest point."""
     dx, dy = -math.sin(a), math.cos(a); o = arm.matrix_world.translation; m = 0.0; low = 9e9
     for c in arm.children:
-        if c.type == 'MESH' and any(k in c.name for k in ('torso', 'waist', 'hem', 'belt', 'jacket', 'coat', 'apron')):
+        if c.get('flap') or c.get('held') or c.hide_render: continue
+        if c.type == 'MESH' and (c.parent_type == 'BONE' and c.parent_bone in ('spine_02', 'pelvis') if arm.get('cast') else any(k in c.name for k in ('torso', 'waist', 'hem', 'belt', 'jacket', 'coat', 'apron'))):
             for v in c.data.vertices:
                 w = c.matrix_world @ v.co; low = min(low, w.z)
                 if h0 < w.z < h1: m = max(m, (w.x - o.x) * dx + (w.y - o.y) * dy)
