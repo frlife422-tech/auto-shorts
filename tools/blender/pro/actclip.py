@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, numpy as np
 from mathutils import Matrix, Vector
 import acts, cast, chars, effects, figure_rig as rig, hands
-from city import kit, light, rooms, inside
+from city import kit, light, rooms, inside, town
 from figure import surf
 FPS = 24; X = {}
 
@@ -22,8 +22,18 @@ class Set:
     """A place opened for acting: its own waxworks removed, coordinates of the place, camera, lights."""
     def __init__(s, place, blend, n, mood, fd):
         bpy.ops.wm.open_mainfile(filepath=blend); s.sc = sc = bpy.context.scene; s.place, s.n = place, n; kit.COL.update({c.name: c for c in bpy.data.collections}); s.o = Vector(rooms.PLACES[place][1]); s.clips = chars.load_clips(); sc.render.fps = FPS
-        for o in list(bpy.data.collections['people'].objects): bpy.data.objects.remove(o)
-        s.static = [o for o in bpy.data.objects if o.type == 'MESH' and not o.hide_render]; s.scene = acts.Scene(s.clips, 0, n, fd); s.floor = s.o.z; s.mood = mood; s.who = []; s.dims = {}; s.insert = []; s.off = {}          # actor -> function(frame): True while the shot is not about them
+        s.town = 'vehicles' in bpy.data.collections                              # the whole city around the room: passers-by stay, except those close to this place's door
+        def boss(o):
+            while o.parent: o = o.parent
+            return o
+        P = list(bpy.data.collections['people'].objects); D = next((o.matrix_world.translation.copy() for o in bpy.data.objects if o.get('note') == 'entry outside' and o.name.startswith(f'SNAP_{place}_')), s.o) if s.town else s.o; gone = [o for o in P if not s.town or (boss(o).matrix_world.translation - D).length < 5.5 or min(boss(o).matrix_world.translation.y, 99) > 10.2 and s.o.x < boss(o).matrix_world.translation.x < s.o.x + 14]
+        for o in gone: bpy.data.objects.remove(o)
+        if s.town:
+            crowd = bpy.data.collections.new('passers'); sc.collection.children.link(crowd)
+            for o in list(bpy.data.collections['people'].objects): crowd.objects.link(o); bpy.data.collections['people'].objects.unlink(o)
+        s.far = [l for l in bpy.context.view_layer.layer_collection.children if s.town and l.name in ('vehicles', 'trees', 'grass', 'passers', 'park', 'horizon', 'plaza', 'lights', 'places', 'walls') + tuple('in_' + q for q in rooms.PLACES if q != place)]; bpy.context.view_layer.update()
+        for l in s.far: l.exclude = True                                         # out of the way while the acting is computed; look() brings them back
+        s.static = [o for o in bpy.data.objects if o.type == 'MESH' and not o.hide_render and o.name in bpy.context.view_layer.objects and not (s.town and o.name.startswith(('litter', 'drains', 'treepit')))]; s.scene = acts.Scene(s.clips, 0, n, fd); s.floor = s.o.z; s.mood = mood; s.who = []; s.dims = {}; s.insert = []; s.off = {}          # actor -> function(frame): True while the shot is not about them
 
     def at(s, x, y, z=0.0): return s.o + Vector((x, y, z))
 
@@ -86,6 +96,7 @@ class Set:
         l = bpy.data.lights.new('key', 'AREA'); l.energy = watts; l.size = size; l.color = col; o = bpy.data.objects.new('key', l); s.sc.collection.objects.link(o); o.location = s.at(*at); o.rotation_euler = (s.at(*to) - o.location).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False
 
     def look(s, H=480, spp=24):
+        for l in s.far: l.exclude = False
         sc = s.sc; m = rooms.place(s.place); sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = spp; c.use_denoising = True; c.max_bounces = 6; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transparent_max_bounces = 24; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 5; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; sc.render.use_persistent_data = True
         if os.environ.get('THREADS'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ['THREADS'])
         light.apply(s.mood, 0.6, 58, getattr(m, 'GLOW', 0.3)); sc.view_settings.exposure += getattr(m, 'EXP', {}).get(s.mood, -1.45 if s.mood == 'night' else 0.0); rooms.dim(s.place, getattr(m, 'FILL', {}).get(s.mood, 0.75 if s.mood == 'night' else 1.0)); sc.render.resolution_y = H; sc.render.resolution_x = int(H * s.asp) // 2 * 2; sc.render.image_settings.file_format = 'PNG'
@@ -210,7 +221,7 @@ def enter(s):
     """Brutus arrives at Tony's: both fists on the glass doors, one shove, the leaves fly open, he walks through under the lintel (2.29 m in a door of 2.50 m), brakes, opens his arms."""
     s.fz = s.o.z; cx = 5.18; a, bd, M = s.actor('brutus', (cx, .0), 180); sh = a.data.bones['upperarm_l'].head_local; arr = 78; top = math.radians(103)
     J = {q: bpy.data.objects[f'JOINT_tony_entry_{"LR"[q > 0]}'] for q in (-1, 1)}; hinge = {q: o.matrix_world.translation.copy() for q, o in J.items()}; hz = sh.z - .12; R = abs(hinge[1].x - s.o.x - cx) - .52
-    plan = rig.entrance(a, s.clips, 0, s.n, (s.o.x + cx + .09, s.o.y - 1.0), (s.o.x + cx + .09, s.o.y + MARK), 180, arr, speed=.046); plan['floor'] = s.fz; by = lambda f: plan['path'](f)[1]; on = next(f for f in range(s.n) if by(f) > hinge[1].y - REACH); off = on + 4; a.location.y = by(on); a.location.x = plan['path'](on)[0]; rig.up(); print('   enter: push', on, 'starts', round(by(0) - s.o.y, 3), 'leaf', round(hinge[1].y - s.o.y, 3), 'walk', round(plan['speed'], 3), 'sway', round(max(abs(plan['path'](f)[0] - s.o.x - cx) for f in range(s.n)), 3))
+    plan = rig.entrance(a, s.clips, 0, s.n, (s.o.x + cx + .09, s.o.y - 1.0), (s.o.x + cx + .09, s.o.y + MARK), 180, arr, speed=.046); plan['floor'] = s.fz; plan.update({'step': (town.HOLES[2][2], .035)} if s.town else {}); by = lambda f: plan['path'](f)[1]; on = next(f for f in range(s.n) if by(f) > hinge[1].y - REACH); off = on + 4; a.location.y = by(on); a.location.x = plan['path'](on)[0]; rig.up(); print('   enter: push', on, 'starts', round(by(0) - s.o.y, 3), 'leaf', round(hinge[1].y - s.o.y, 3), 'walk', round(plan['speed'], 3), 'sway', round(max(abs(plan['path'](f)[0] - s.o.x - cx) for f in range(s.n)), 3))
     push = math.radians(18); v = 2 * push / (off - on)
 
     def ang(f):

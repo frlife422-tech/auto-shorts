@@ -1,0 +1,10 @@
+enter0 python3 -m city.shots build /tmp/town.blend && python3 actclip.py render enter /tmp/town.blend $OUT 0 13 1 720 40
+enter1 python3 -m city.shots build /tmp/town.blend && python3 actclip.py render enter /tmp/town.blend $OUT 14 26 1 720 40
+enter2 python3 -m city.shots build /tmp/town.blend && python3 actclip.py render enter /tmp/town.blend $OUT 27 40 1 720 40
+enter3 python3 -m city.shots build /tmp/town.blend && python3 actclip.py render enter /tmp/town.blend $OUT 41 54 1 720 40
+enter4 python3 -m city.shots build /tmp/town.blend && python3 actclip.py render enter /tmp/town.blend $OUT 55 67 1 720 40
+enter5 python3 -m city.shots build /tmp/town.blend && python3 actclip.py render enter /tmp/town.blend $OUT 68 81 1 720 40
+enter6 python3 -m city.shots build /tmp/town.blend && python3 actclip.py render enter /tmp/town.blend $OUT 82 95 1 720 40
+enter7 python3 -m city.shots build /tmp/town.blend && python3 actclip.py render enter /tmp/town.blend $OUT 96 109 1 720 40
+enter8 python3 -m city.shots build /tmp/town.blend && python3 actclip.py render enter /tmp/town.blend $OUT 110 122 1 720 40
+enter9 python3 -m city.shots build /tmp/town.blend && python3 actclip.py render enter /tmp/town.blend $OUT 123 136 1 720 40

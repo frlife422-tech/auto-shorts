@@ -422,6 +422,15 @@ def lift(arm, sd, v):
     T.matrix = Matrix.Translation(H) @ ((K - H).rotation_difference(K2 - H).to_matrix() @ T.matrix.to_3x3()).to_4x4(); up(); A1 = F.matrix.translation.copy(); K1 = C.matrix.translation.copy(); C.matrix = Matrix.Translation(K1) @ ((A1 - K1).rotation_difference(G - K1).to_matrix() @ C.matrix.to_3x3()).to_4x4(); up(); F.matrix = Matrix.Translation(F.matrix.translation) @ R.to_4x4(); up()
 
 
+def step(arm, S, y, h, run=.30):
+    """The ground is h higher before the line y (world) than beyond it: a pavement in front of a shop floor. Each shoe stands on its own level; it comes down only once its heel has cleared the edge."""
+    g = {}
+    for sd in 'lr': e = min((o.matrix_world @ Vector(c)).y for o in S if o.parent_bone.endswith('_' + sd) for c in o.bound_box); t = max(0.0, min(1.0, (e - y) / run)); g[sd] = h * (1 - t * t * (3 - 2 * t))
+    r = min(g.values()); arm.location.z += r; up()
+    for sd in 'lr':
+        if g[sd] - r > .0005: lift(arm, sd, (0, 0, (g[sd] - r) / arm.scale.z))
+
+
 def plant(arm, K, yaw, still=None, end=None, start=None, gap=.014, soft=3.0):
     """Lock the feet: K = pose per frame, yaw = degrees per frame. The body is carried by the shoe that bears the weight (its contact point does not move, in curves too)
     and the travelling shoe is lifted clear of the floor. still = frame index from which the root rests. Anchored at end (x, y) of the last frame or start of the first.
@@ -571,6 +580,7 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
         else: overlay(arm, b, spec, post, t)
         up()
         if plan: arm.location.z = 0.0; up(); low = min((o.matrix_world @ Vector(c)).z for o in O_ for c in o.bound_box); arm.location.z = plan.get('floor', 0.0) - low; bob *= k; up()
+        if plan and 'step' in plan: step(arm, O_, *plan['step'])
         hk = hook(f, b) if hook else None
         sway.step(); up(); L = level(arm)
         if f < f0: continue

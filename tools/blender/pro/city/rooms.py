@@ -62,6 +62,12 @@ def in_town():
                 p = Vector((h[0] + 0.05 + (h[1] - h[0] - 0.1) * i / 39, h[2] + 0.05 + (h[3] - h[2] - 0.1) * j / 39, O.z + 0.3)); hit, l, _, _, o, _ = cast_(dg, p, Vector((0, 0, -1)), distance=0.6)
                 if (not hit or o.name not in own and o.name != n) and not (n == 'tony' and p.x > O.x + 11.8 and p.y > O.y + 10.3): bad[(n, 'FLOOR', o.name if hit else 'nothing')] += 1
         vol.append((n, Vector((h[0] + 0.1, h[2] + 0.1, O.z + 0.05)), Vector((h[1] - 0.1, h[3] - 0.1, O.z + 3.6))))
+    for s in [o for o in bpy.data.objects if o.name.startswith('SNAP_') and '_door_' in o.name and o.get('note') == 'entry outside']:      # a wide actor walks straight up to every shop door
+        p = s.matrix_world.translation; a, c = p - Vector((1.35, 2.6, -.15 - .25)), p + Vector((1.35, .3, 2.3))
+        for o in bpy.data.objects:
+            if o.type != 'MESH' or o.name in own or not o.users_collection or o.users_collection[0].name not in ('street', 'plaza', 'trees', 'vehicles'): continue
+            q = [o.matrix_world @ Vector(k) for k in o.bound_box]; lo, hi = [min(v[i] for v in q) for i in range(3)], [max(v[i] for v in q) for i in range(3)]
+            if all(lo[i] < c[i] and hi[i] > a[i] for i in range(3)) and hi[1] > 6.9 and max(hi[0] - lo[0], hi[1] - lo[1]) < 9: bad[(s.name, 'DOOR BLOCKED', o.name)] += 1
     O = Vector(PLACES['home'][1]); vol.append(('flat', O + Vector((0.4, 0.4, 7.35)), O + Vector((11.6, 9.1, 10.3))))
     for o in bpy.context.scene.objects:
         if o.type != 'MESH' or o.name in own or not len(o.data.vertices): continue
