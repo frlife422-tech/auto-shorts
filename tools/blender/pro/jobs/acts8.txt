@@ -1,0 +1,3 @@
+mug3a python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render mug /tmp/home.blend $OUT 127 140 1 720 40
+mug3b python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render mug /tmp/home.blend $OUT 141 154 1 720 40
+mug3c python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render mug /tmp/home.blend $OUT 155 168 1 720 40
