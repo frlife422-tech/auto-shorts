@@ -167,7 +167,9 @@ def pizza_slice(b):
 @ob('hambúrguer', 'comida', 'plate', 1.3)
 def burger(b):
     n = tx(0xd9923f, 'bread', 0xb06a24); b.push((0, 0, .045), R=rotx(-math.pi / 2)); r = .056; b.smooth_lathe((0, 0, -.036), [(0, 0), (r * .9, .001), (r, .010), (r * .97, .020), (0, .021)], n, 32); b.smooth_lathe((0, 0, -.015), [(0, 0), (r * 1.04, .001), (r * 1.06, .008), (r * 1.02, .015), (0, .016)], tx(0x5a2e18, 'meat', 0x2f160a), 32)
-    b.push((0, 0, .003), 20); b.box((0, 0, 0), (.104, .104, .003), tx(0xffb52e, 'glaze'), .001); [b.grid([[tuple(np.array((sx * (.050 + .009 * sn(u * 1.5)), sy * (.050 + .009 * sn(u * 1.5)), .0012 - .016 * (1 - cs(u * 1.5)))) + np.array((sx, -sy, 0)) * v * .020 * (1 - u) + np.array((0, 0, w))) for v in ((-1, 0, 1) if (sx * sy > 0) == (w > 0) else (1, 0, -1))] for u in np.linspace(0, .97, 7)], tx(0xffb52e, 'glaze')) for sx in (-1, 1) for sy in (-1, 1) for w in (-.0012, .0012)]; b.pop(); b.cyl((0, 0, .0065), r * .95, .006, tx(0xd6321f, 'glaze'), 28)
+    L = np.linspace(-.056, .056, 17); D = lambda x, y: (lambda R, t: (x * R, y * R, .0012 - max(0, t - r * 1.05) * .85))(min(1, (r * 1.09 + max(0, math.hypot(x, y) - r * 1.05) * .35) / max(1e-6, math.hypot(x, y))), math.hypot(x, y))
+    for w in (-.0013, .0013): C = [[tuple(np.array(D(x, y)) + (0, 0, w)) for x in L] for y in L]; b.push((0, 0, .003), 20); b.grid(C if w > 0 else [g[::-1] for g in C], tx(0xffb52e, 'glaze')); b.pop()
+    b.cyl((0, 0, .0065), r * .95, .006, tx(0xd6321f, 'glaze'), 28)
     n2 = 64; b.grid([[((r * (.55 + .52 * j)) * cs(TAU * i / n2) * (1 + .05 * j * sn(9 * TAU * i / n2)), (r * (.55 + .52 * j)) * sn(TAU * i / n2) * (1 + .05 * j * sn(9 * TAU * i / n2)), .0115 + .0045 * j * sn(13 * TAU * i / n2)) for i in range(n2 + 1)] for j in (0, .5, 1)], tx(0x6fbf3b, 'fruit', 0x9ad95c))
     b.smooth_lathe((0, 0, .013), [(0, 0), (r * .96, .001), (r * 1.02, .010), (r * .93, .024), (r * .66, .036), (r * .3, .0425), (0, .044)], n, 32); [b.ball((x, y, .0135 + .0435 * math.sqrt(max(0, 1 - (x * x + y * y) / (r * 1.04) ** 2)) ** .85), .0024, tx(0xf7ead0, 'cake'), 7, 5, .6) for x, y in disc_pts(34, r * .8)]; b.pop()
 
@@ -359,7 +361,7 @@ def cash(b): b.box((0, 0, .012), (.066, .020, .150), tx(0xcfe3c4, 'paper', 0xb5c
 
 
 @ob('moeda', 'dinheiro', 'pinch', 1.35)
-def coin(b): g = GOLD(); b.push((0, 0, .012), R=rotz(math.pi / 2)); b.cyl((0, 0, 0), .020, .0032, g, 44, 'y'); b.pop(); b.push((0, 0, .012), R=roty(math.pi / 2)); [ring(b, .0185, z, .0011, g, 44) for z in (-.0017, .0017)]; b.star((0, 0, 0), .0125, .0025, g, R=rotz(math.pi / 2)); b.pop()
+def coin(b): g = GOLD(); b.push((0, 0, .012), R=rotz(math.pi / 2)); b.cyl((0, 0, 0), .020, .0032, g, 44, 'y'); b.pop(); b.push((0, 0, .012), R=roty(math.pi / 2)); [ring(b, .0185, z, .0011, g, 44) for z in (-.0017, .0017)]; b.star((0, 0, 0), .0130, .0026, tx(0xfff1a8, 'metal'), R=rotz(math.pi / 2)); b.pop()
 
 
 @ob('cartão de crédito', 'dinheiro', 'plate', 1.35)
@@ -379,8 +381,8 @@ def piggy(b):
 @ob('saco de dinheiro', 'dinheiro', 'under', 1.15)
 def money_bag(b):
     m = tx(0xc9ab7a, 'card'); n = 44; Q = [[(r * (1 + w * sn(9 * a) + w * .6 * sn(14 * a + 1)) * cs(a), r * (1 + w * sn(9 * a) + w * .6 * sn(14 * a + 1)) * sn(a), z) for a in [TAU * i / n for i in range(n + 1)]] for z, r, w in ((.001, .001, 0), (.0, .044, 0), (.006, .060, 0), (.030, .072, .01), (.060, .066, .015), (.084, .046, .035), (.100, .027, .07), (.108, .021, .10), (.116, .024, .10), (.130, .038, .09), (.138, .043, .08), (.134, .036, .08), (.120, .010, .05))]; b.grid(Q, m)
-    [ring(b, .0245, .106 + .0052 * k, .0032, tx(0x7a5230, 'card'), 28) for k in range(2)]; g = tx(0x2f7d4f); b.box((0, -.0735, .040), (.007, .004, .066), g, .001)
-    [b.pipe([(.018 * cs(a), -.0735, .040 + z + .0118 * sn(a)) for a in np.linspace(*r, 15)], .0040, g, 9) for z, r in ((.0118, (.5, 4.7)), (-.0118, (-2.6, 1.6)))]
+    [ring(b, .0245, .106 + .0052 * k, .0032, tx(0x7a5230, 'card'), 28) for k in range(2)]; g = tx(0x2f7d4f); b.box((0, -.0735, .046), (.006, .004, .054), g, .001)
+    [b.pipe([(.0150 * cs(a), -.0735, .046 + z + .0098 * sn(a)) for a in np.linspace(*r, 15)], .0040, g, 9) for z, r in ((.0098, (.5, 4.7)), (-.0098, (-2.6, 1.6)))]
 
 
 @ob('barra de ouro', 'dinheiro', 'post', 1.1)
@@ -732,7 +734,7 @@ def flashlight(b): b.lathe((0, 0, 0), [(.0150, -.070), (.0165, -.066), (.0165, .
 def bouquet(b):
     b.push((0, 0, .070)); P = [(.014, -.085), (.0165, .0), (.034, .055), (.066, .090)]; b.lathe((0, 0, 0), P, tx(0xe9f0e2, 'paper'), 26, caps=False); b.lathe((0, 0, 0), [(x - .0015, z) for x, z in P[::-1]], tx(0xcfe0c4, 'paper'), 26, caps=False); b.cyl((0, 0, -.083), .0135, .002, tx(0x3c8c3a), 20); ring(b, .0185, .004, .0040, tx(0xe63980, 'glaze'), 24); [b.pipe([(0, -.018, .004), (s * .020, -.026, .010), (s * .026, -.027, .002), (s * .012, -.024, -.006), (s * .020, -.026, -.040)], .0032, tx(0xe63980, 'glaze'), 8) for s in (-1, 1)]
     for i, (x, y) in enumerate(disc_pts(14, .062)):
-        z = .100 + .034 * (1 - (x * x + y * y) / .0040); c, d = ((0xd11f3a, 0x8f0f24), (0xff7eb6, 0xd94f8c), (0xfff4e3, 0xf0d9b8))[i % 3]; b.pipe([(x * .12, y * .12, -.03), (x * .2, y * .2, 0), (x * .55, y * .55, .055), (x, y, z)], .0018, tx(0x3c8c3a), 6); m = tx(c, 'fruit', d)
+        z = .100 + .034 * (1 - (x * x + y * y) / .0040); c, d = ((0xd11f3a, 0x8f0f24), (0xff7eb6, 0xd94f8c), (0xfff4e3, 0xf0d9b8))[i % 3]; b.pipe([(x * .12, y * .12, -.03), (x * .2, y * .2, 0), (x * .40, y * .40, .055), (x, y, z)], .0018, tx(0x3c8c3a), 6); m = tx(c, 'fruit', d)
         for k, (r, h, n) in enumerate(((.0165, .010, 6), (.0120, .015, 5), (.0070, .018, 4))):                    # three crowns of petals round a bud
             for j in range(n): a = TAU * j / n + k * .7; b.push((x, y, z), R=rotz(a)); b.grid([[(r * (.35 + .75 * u) * cs(v * 1.05), r * (.35 + .75 * u) * sn(v * 1.05), h * u ** .8 - .004 * u ** 4) for v in np.linspace(-1, 1, 5)] for u in np.linspace(0, 1, 5)][::-1], m); b.grid([[(r * (.35 + .75 * u) * cs(v * 1.05) + .0008, r * (.35 + .75 * u) * sn(v * 1.05), h * u ** .8 - .004 * u ** 4) for v in np.linspace(-1, 1, 5)] for u in np.linspace(0, 1, 5)], m); b.pop()
         b.ball((x, y, z + .009), .0050, m, 10, 7)
