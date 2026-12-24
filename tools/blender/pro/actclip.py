@@ -105,12 +105,12 @@ def mug(s):
     mouth = ('Head', (0, bd.fy - .012, bd.chin + bd.HH * .20)); tip = lambda t: ('ob', L, ('rim', R0 * .80, hi), mouth, (0, math.sin(math.radians(t)), math.cos(math.radians(t))), None); hold = lambda z: ('ob', L, (0, 0, 0), ('spine_02', (sx * .55, bd.f - R0 - H, z)), (0, 0, 1), None); S = bd.chin; ready = dict(p=('spine_02', (sx - .05, bd.f - .10, S - .16)), hand=(.15, -1, -.1), thumb=(0, 0, 1), pole=(-1, .4, -.4))
     RT = [(arr + 2, None), (arr + 14, ready), (g - 6, ('at', W0, L, .75, .07 * H)), (g, ('at', W0, L), dict(arc=(0, 0, 0))), (g + 5, ('at', W0, L)), (g + 24, hold(S - .10)), (g + 37, tip(8), dict(arc=(0, -.6 * H, 0))), (g + 45, tip(26)), (g + 58, tip(26)), (g + 76, hold(S - .16))]
     s.scene.actor(a, plan=plan, right=RT, fingers_r=[(arr + 2, 'relax'), (arr + 14, 'open'), (g, 'open'), (g + 6, G)], crouch=[(arr + 2, 0), (g - 3, h), (g + 6, h), (g + 24, 0)], bend=[(arr + 2, 0, 0, 0), (g - 3, 14, 0, 14), (g + 6, 14, 0, 14), (g + 24, 0, 0, 8), (g + 37, 11, 0, 14), (g + 58, 11, 0, 14), (g + 72, 0, 0, 0)], gaze=[(arr - 10, tuple(spot)), (g + 33, None)], mood=[(0, 'neutral'), (arr - 4, 'happy'), (g + 40, 'smug'), (g + 62, 'happy')])
-    s.scene.prop(o, (0, W0), (g + 6, a, 'r', L)); s.scene.bake(); effects.steam(s.scene.track(o, (0, 0, hi - .01)), 0, s.n, .026)
+    s.scene.prop(o, (0, W0), (g + 6, a, 'r', L)); s.scene.bake(); lip = s.scene.track(o, (0, 0, hi - .01)); effects.steam(lambda f: lip(f) if not g + 26 <= f <= g + 68 else Vector((s.o.x, s.o.y, s.o.z - 9)), 0, s.n, .026)          # none is born at the lips: it would hang in front of the eyes
     e = lambda f: a.matrix_world @ a.pose.bones['Head'].matrix.translation
     s.camera([(0, (1.40, 1.9, 8.30), (2.35, 4.9, 8.02)), (arr + 10, (1.45, 2.0, 8.22), (2.35, 4.5, 8.0)), (s.n, (1.60, 2.2, 8.26), (2.35, 4.45, 8.16))], 33, lambda f: Vector((s.o.x + 2.35, s.o.y + 4.4, s.fz + .9)), 2.8); s.key((.9, 2.9, 9.3), (2.4, 4.5, 8.0), 60)
 
 
-@shot('gym', 190)
+@shot('gym', 178)
 def deadlift(s):
     """Brutus grabs a giant bar with both hands, pulls it to the hips, shows off, drops it: dust, sparks, Bix gets a fright."""
     s.fz = s.o.z; a, bd, M = s.actor('brutus', (5.3, 7.55), 0); c, bc, Mc = s.actor('bix', (7.0, 8.5), -30); H = a['ha']; sh = a.data.bones['upperarm_r'].head_local; hx = abs(sh.x) * .98; r = .036; Rp = .34; half = hx + H * 1.0 + .22
@@ -122,7 +122,7 @@ def deadlift(s):
         b.cyl((sg * (q + .0), 0, 0), .068, .05, m['dark'], 24, 'x')
     o = b.done(coll='fx'); y0 = bd.f - .17; bar = lambda z, y=y0: M @ Matrix.Translation((0, y, z)); o.matrix_world = bar(Rp); rig.up(); LG = {}
     for sd, sg in (('r', -1), ('l', 1)): LG[sd] = acts.clasp(a, sd, o, M @ Vector((sg * hx, y0, Rp)), (-sg, 0, 0), (0, 1, 0), 'post')
-    g = 34; top = sh.z - bd.AL * .97; d = 118; grav = 9.81 / FPS / FPS
+    g = 34; top = sh.z - bd.AL * .97; d = 106; grav = 9.81 / FPS / FPS
     def Z(f):
         if f <= g + 8: return Rp
         if f < g + 38: return Rp + (top - Rp) * acts.ease((f - g - 8) / 30)
@@ -132,15 +132,15 @@ def deadlift(s):
             v -= grav; z += v
             if z < Rp: z = Rp + (Rp - z) * .3; v = -v * .30 if abs(v) > .02 else 0.0; z = Rp if v == 0 else z
         return z
-    W = lambda f: bar(Z(f)); h0 = max(.0, sh.z - Rp - bd.AL * .97); back = lambda sd: dict(p=('spine_02', ((1 if sd == 'l' else -1) * (hx + .16), .16, sh.z - bd.AL * .86)), hand=(0, -.12, -1), thumb=(0, -1, -.1), pole=((1 if sd == 'l' else -1), .5, 0)); tr = lambda sd: [(8, back(sd)), (g - 8, ('at', W, LG[sd][0], .55, .10 * H)), (g, ('at', W, LG[sd][0]), dict(arc=(0, 0, 0))), (d - 1, ('at', W, LG[sd][0]), dict(linear=1, arc=(0, 0, 0))), (d + 5, dict(p=('spine_02', ((1 if sd == 'l' else -1) * (hx + .10), bd.f - .16, sh.z - bd.AL * .80)), hand=(0, -.35, -1), thumb=(0, -1, .3)), dict(arc=(0, 0, 0))), (d + 26, back(sd))]
-    s.scene.actor(a, base='Idle_Loop', path=lambda f: (M.translation.x, M.translation.y, 0), right=tr('r'), left=tr('l'), fingers_r=[(8, 'relax'), (g - 9, 'open'), (g - 1, 'open'), (g + 5, LG['r'][1]), (d - 2, LG['r'][1]), (d + 1, 'open'), (d + 24, 'relax')], fingers_l=[(8, 'relax'), (g - 9, 'open'), (g - 1, 'open'), (g + 5, LG['l'][1]), (d - 2, LG['l'][1]), (d + 1, 'open'), (d + 24, 'relax')],
+    W = lambda f: bar(Z(f)); h0 = max(.0, sh.z - Rp - bd.AL * .97); back = lambda sd: dict(p=('spine_02', ((1 if sd == 'l' else -1) * (hx + .16), .16, sh.z - bd.AL * .86)), hand=(0, -.12, -1), thumb=(0, -1, -.1), pole=((1 if sd == 'l' else -1), .5, 0)); tr = lambda sd: [(8, back(sd)), (g - 8, ('at', W, LG[sd][0], .55, .10 * H)), (g, ('at', W, LG[sd][0]), dict(arc=(0, 0, 0))), (d, ('at', W, LG[sd][0]), dict(linear=1, arc=(0, 0, 0))), (d + 3, ('at', bar(top), LG[sd][0], .3, -.15 * H), dict(linear=1, arc=(0, 0, 0))), (d + 9, dict(p=('spine_02', ((1 if sd == 'l' else -1) * (hx + .10), bd.f - .16, sh.z - bd.AL * .80)), hand=(0, -.35, -1), thumb=(0, -1, .3)), dict(arc=(0, 0, 0))), (d + 26, back(sd))]
+    s.scene.actor(a, base='Idle_Loop', path=lambda f: (M.translation.x, M.translation.y, 0), right=tr('r'), left=tr('l'), fingers_r=[(8, 'relax'), (g - 9, 'open'), (g - 1, 'open'), (g + 5, LG['r'][1]), (d - 4, LG['r'][1]), (d, 'open'), (d + 24, 'relax')], fingers_l=[(8, 'relax'), (g - 9, 'open'), (g - 1, 'open'), (g + 5, LG['l'][1]), (d - 4, LG['l'][1]), (d, 'open'), (d + 24, 'relax')],
                   crouch=[(6, 0), (g - 4, .30), (g + 8, .30), (g + 38, 0)], bend=[(6, 0, 0, 0), (g - 4, 34, 0, 0), (g + 8, 34, 0, 0), (g + 38, -4, 0, 0), (d, -4, 0, 0), (d + 12, 0, 0, 0)], gaze=[(0, lambda f: M @ Vector((0, y0, Rp))), (g + 26, None), (d + 26, lambda f: Mc @ Vector((0, 0, 1.0)))], mood=[(0, 'suspicious'), (g + 2, 'angry'), (g + 36, 'smug'), (d + 28, 'happy')], touch=[('l', o.name), ('r', o.name)])
     up_ = lambda sd: [(d, None), (d + 7, dict(p=('Head', ((1 if sd == 'l' else -1) * (bc.hx + .10), bc.fy - .10, bc.chin + .05)), hand=((-1 if sd == 'l' else 1) * .15, -.35, 1), thumb=((-1 if sd == 'l' else 1), 0, .1), pole=((1 if sd == 'l' else -1), .1, -.8))), (d + 30, dict(p=('Head', ((1 if sd == 'l' else -1) * (bc.hx + .10), bc.fy - .10, bc.chin + .03)), hand=((-1 if sd == 'l' else 1) * .15, -.35, 1), thumb=((-1 if sd == 'l' else 1), 0, .1), pole=((1 if sd == 'l' else -1), .1, -.8))), (d + 48, None)]
-    s.scene.actor(c, base='Idle_Loop', phase=20, path=lambda f: (Mc.translation.x, Mc.translation.y, -30), right=up_('r'), left=up_('l'), fingers_r=[(d, 'relax'), (d + 6, 'open'), (d + 44, 'relax')], fingers_l=[(d, 'relax'), (d + 6, 'open'), (d + 44, 'relax')], crouch=[(d + 2, 0), (d + 7, .07), (d + 14, .02), (d + 40, 0)], bend=[(d + 1, 0, 0, 0), (d + 7, -12, 0, 0), (d + 34, -8, 0, 0), (d + 50, 0, 0, 0)], gaze=[(0, lambda f: M @ Vector((0, y0, max(.5, Z(f))))), (g + 30, lambda f: M @ Vector((0, bd.fy, bd.chin + .2))), (d + 3, lambda f: M @ Vector((0, y0, .3)))], mood=[(0, 'smug'), (g + 30, 'suspicious'), (d + 2, 'shocked')])
+    s.scene.actor(c, base='Idle_Loop', phase=20, path=lambda f: (Mc.translation.x, Mc.translation.y, -30), right=up_('r'), left=up_('l'), fingers_r=[(d, 'relax'), (d + 6, 'open'), (d + 44, 'relax')], fingers_l=[(d, 'relax'), (d + 6, 'open'), (d + 44, 'relax')], crouch=[(d + 2, 0), (d + 7, .07), (d + 14, .02), (d + 40, 0)], bend=[(d + 1, 0, 0, 0), (d + 7, -12, 0, 0), (d + 34, -8, 0, 0), (d + 50, 0, 0, 0)], gaze=[(0, lambda f: M @ Vector((0, y0, max(.5, Z(f))))), (g + 30, lambda f: M @ Vector((0, bd.fy, bd.chin + .2))), (d + 3, lambda f: M @ Vector((.9, y0 - .3, .3))), (d + 34, lambda f: M @ Vector((.85, bd.fy, bd.chin))), (d + 52, lambda f: s.at(7.10, 7.29, 1.08))], mood=[(0, 'smug'), (g + 30, 'suspicious'), (d + 2, 'shocked'), (d + 34, 'suspicious'), (d + 54, 'tired')])
     s.scene.prop(o, (0, W)); s.scene.bake(); hit = next(f for f in range(d, s.n) if Z(f) < Rp + .03)
     for sg in (-1, 1): p = M @ Vector((sg * (half + .30), y0 - .12, 0)); effects.dust(p, hit, .8); effects.sparks(p + Vector((0, -.12, .10)), hit, 1.1, seed=9 + sg)
     s.hit = hit; sk = lambda f: (.05 * math.exp(-(f - hit) / 4) * math.sin((f - hit) * 2.4) if f >= hit else 0.0)
-    s.camera([(0, lambda f: (4.75, 3.95, .62 + sk(f)), lambda f: (5.4, 7.2, .95 + sk(f))), (d - 10, lambda f: (4.85, 4.2, .50 + sk(f)), lambda f: (5.45, 7.2, 1.12 + sk(f))), (hit + 3, lambda f: (4.85, 4.2, .50 + sk(f)), lambda f: (5.45, 7.2, 1.12 + sk(f))), (hit + 4, lambda f: (7.35, 6.75, 1.12 + sk(f)), (6.95, 8.5, 1.0)), (s.n, (7.32, 6.90, 1.10), (6.95, 8.5, 1.0))], 23, lambda f: M @ Vector((0, bd.f, 1.2)) if f <= hit + 3 else Mc @ Vector((0, bc.fy, 1.0)), 4.0); s.off = {c.name: lambda f: f <= hit + 3, a.name: lambda f: f > hit + 3}; s.key((3.8, 4.4, 3.2), (5.4, 7.1, 1.2), 160)
+    s.camera([(0, lambda f: (4.75, 3.95, .62 + sk(f)), lambda f: (5.4, 7.2, .95 + sk(f))), (d - 10, lambda f: (4.90, 4.55, .52 + sk(f)), lambda f: (5.45, 7.2, 1.12 + sk(f))), (hit + 3, lambda f: (4.90, 4.55, .52 + sk(f)), lambda f: (5.45, 7.2, 1.12 + sk(f))), (hit + 4, lambda f: (7.10, 7.20, 1.12 + sk(f)), (6.99, 8.5, .94)), (s.n, (7.10, 7.29, 1.11), (6.99, 8.5, .97))], 23, lambda f: M @ Vector((0, bd.f, 1.2)) if f <= hit + 3 else Mc @ Vector((0, bc.fy, 1.0)), 4.0); s.off = {c.name: lambda f: f <= hit + 3, a.name: lambda f: f > hit + 3}; s.key((3.8, 4.4, 3.2), (5.4, 7.1, 1.2), 160)
 
 
 @shot('mart', 120)
@@ -159,7 +159,16 @@ def cart(s):
     s.camera([(0, lambda f: (cx(f) - 1.9, 3.90, 1.50), lambda f: (cx(f) - .30, 5.2, .84)), (s.n, lambda f: (cx(f) - 1.7, 3.90, 1.54), lambda f: (cx(f) - .26, 5.2, .88))], 26, lambda f: s.at(cx(f) - .2, 5.2, 1.0), 4.0); s.key((5.5, 2.6, 3.2), (7.5, 5.3, 1), 140)
 
 
-@shot('home', 200)
+def bitten(o, tip, k, n, ln):
+    """Copy of a slice with the point bitten off: three tooth arcs. tip, k (towards the point), n (out of the topping), ln = length, all in the slice's space."""
+    side = n.cross(k).normalized(); c = o.copy(); c.data = o.data.copy(); o.users_collection[0].objects.link(c); c.name = o.name + '_bitten'; r = ln * .17
+    b = kit.Batch('teeth'); m = next(iter(inside.mats().values()))
+    for q, d in ((-.20, .10), (0, .17), (.20, .10)): p = tip - k * ln * d + side * ln * q; b.ball(tuple(p), r, m)
+    t = b.done(coll='fx'); md = c.modifiers.new('bite', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.object = t; md.use_hole_tolerant = True; bpy.context.view_layer.update()
+    keep = o.matrix_world.copy(); c.matrix_world = t.matrix_world = Matrix(); rig.up(); e = c.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = bpy.data.meshes.new_from_object(e); c.modifiers.clear(); print('bite', len(o.data.vertices), '->', len(me.vertices)); c.data = me; bpy.data.objects.remove(t); c.matrix_world = keep; return c
+
+
+@shot('home', 184)
 def sofa(s):
     """Brutus drops onto the sofa (planted shoes, the cushion gives), then a close shot: he bites a steaming slice, crumbs fall."""
     from city.home import SB, SEAT
@@ -167,10 +176,10 @@ def sofa(s):
     B = acts.seat(a, s.clips, (s.o.x + SB, s.o.y + 3.62), -90, seat=s.o.z + SEAT['z'], depth=SEAT['depth'], floor=s.fz, left='lap', right='lap'); a.matrix_world = Matrix.Translation((*B['mark'], s.fz)) @ Matrix.Rotation(math.radians(-90), 4, 'Z'); rig.up()
     o, L, G = acts.grip(a, 'r', 'pizza_slice', H / .19 * 1.35); V = [v.co for v in o.data.vertices]; mouth = ('Head', (0, bd.fy - .02, bd.chin + bd.HH * .24)); far = Matrix.Translation((s.o.x + 3, s.o.y + 3, s.o.z - 5))
     K0, t0 = acts._split(a, 'r', L.inverted())[1:]; tipv = max(V, key=lambda v: v.dot(K0)); N = acts.face_up(a, 'r', L); flat = lambda at, k, u=(0, -.30, 1): ('ob', L, tuple(tipv), at, u, k, (-1, -.25, -.45), N); mz = bd.chin + bd.HH * .22
-    rest = flat(('spine_02', (-.22, bd.f - .52, bd.L + bd.TH * .86)), (.60, -.60, 0)); bite = lambda d: flat(('Head', (-.02 - d * .8, bd.fy - .060 - d, mz - d * .5)), (.90, .30, 0), (0, -.35, 1))
-    s.scene.actor(a, base='Idle_Loop', path=lambda f: (*B['mark'], -90), sit=(g, e, B), right=[(0, None), (cut - 1, None), (cut, rest), (cut + 14, rest), (cut + 30, bite(.10)), (cut + 36, bite(0)), (cut + 42, bite(0)), (cut + 50, bite(.16)), (cut + 90, bite(.18))], fingers_r=[(0, 'relax'), (cut - 1, 'relax'), (cut, G)], gaze=[(0, lambda f: s.at(1.0, 3.55, 8.7))], mood=[(0, 'tired'), (g + 18, 'happy'), (cut, 'happy'), (cut + 34, 'smug'), (cut + 66, 'happy')], extra=lambda f, b: dict(vis='A' if f < cut + 39 else ('M', 'E')[(f // 4) % 2]) if cut + 26 <= f < cut + 66 else {})
-    s.scene.prop(o, (0, far), (cut, a, 'r', L)); s.scene.bake(); s.moving = ['home_sofa']; tip = s.scene.track(o, tipv); effects.hot(tip, cut, s.n, .030); effects.crumbs(tip(cut + 40), cut + 40, s.n, n=14, size=.012, floor=s.fz + .5)
-    s.camera([(0, (.80, 2.35, 8.35), (4.0, 3.5, 8.50)), (e, (.80, 2.35, 8.35), (4.0, 3.5, 8.38)), (cut - 1, (1.0, 2.5, 8.35), (4.1, 3.5, 8.22)), (cut, (2.35, 2.95, 8.62), (4.0, 3.55, 8.60)), (s.n, (2.55, 3.05, 8.62), (4.0, 3.55, 8.62))], 24, lambda f: s.at(3.9, 3.55, 8.6), 4.0); s.key((1.4, 1.6, 9.5), (4, 3.5, 8.2), 70)
+    rest = flat(('spine_02', (-.22, bd.f - .52, bd.L + bd.TH * .86)), (.60, -.60, 0)); bite = lambda d: flat(('Head', (-.03 - d * .8, bd.fy - .115 - d, mz - d * .5)), (.90, .30, 0), (0, -.80, 1)); nip = cut + 40; ln = max(abs((v - tipv).dot(K0)) for v in V); o2 = bitten(o, tipv, K0, Vector(N), ln)
+    s.scene.actor(a, base='Idle_Loop', path=lambda f: (*B['mark'], -90), sit=(g, e, B), left=[(g + 2, None), (g + 13, ('off', (0, .06, .12))), (e - 6, None)], right=[(0, None), (cut - 1, None), (cut, rest), (cut + 14, rest), (cut + 30, bite(.10)), (cut + 36, bite(0)), (cut + 42, bite(0)), (cut + 50, bite(.16)), (cut + 90, bite(.18))], fingers_r=[(0, 'relax'), (cut - 1, 'relax'), (cut, G)], gaze=[(0, lambda f: s.at(1.0, 3.55, 8.7))], mood=[(0, 'tired'), (g + 18, 'happy'), (cut, 'happy'), (cut + 34, 'smug'), (cut + 66, 'happy')], extra=lambda f, b: dict(vis='A' if f < cut + 39 else ('M', 'E')[(f // 4) % 2]) if cut + 26 <= f < cut + 66 else {})
+    s.scene.prop(o, (0, far), (cut, a, 'r', L), (nip, far)); s.scene.prop(o2, (0, far @ Matrix.Translation((0, 0, -2))), (nip, a, 'r', L)); s.scene.bake(); s.moving = ['home_sofa']; tip = s.scene.track(o, tipv); mid = tipv - K0 * ln * .62; h1, h2 = s.scene.track(o, mid), s.scene.track(o2, mid); effects.hot(lambda f: h1(f) if f < nip else h2(f), cut, s.n, .030); effects.crumbs(tip(nip - 1), nip, s.n, n=14, size=.012, floor=s.fz + .5)
+    s.camera([(0, (.80, 2.35, 8.35), (4.0, 3.5, 8.50)), (e, (.80, 2.35, 8.35), (4.0, 3.5, 8.38)), (cut - 1, (1.0, 2.5, 8.35), (4.1, 3.5, 8.22)), (cut, (2.10, 3.00, 9.22), (4.0, 3.60, 8.72)), (s.n, (2.32, 3.10, 9.20), (4.0, 3.60, 8.76))], 24, lambda f: s.at(3.9, 3.55, 8.6), 4.0); s.key((1.4, 1.6, 9.5), (4, 3.5, 8.2), 70)
 
 
 @shot('home', 130)

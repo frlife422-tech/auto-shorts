@@ -1,0 +1,12 @@
+mug0 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render mug /tmp/home.blend $OUT 0 41 1 720 40
+mug1 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render mug /tmp/home.blend $OUT 42 83 1 720 40
+mug2 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render mug /tmp/home.blend $OUT 84 126 1 720 40
+mug3 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render mug /tmp/home.blend $OUT 127 168 1 720 40
+deadlift0 python3 -m city.rooms build gym /tmp/gym.blend && python3 actclip.py render deadlift /tmp/gym.blend $OUT 0 44 1 720 40
+deadlift1 python3 -m city.rooms build gym /tmp/gym.blend && python3 actclip.py render deadlift /tmp/gym.blend $OUT 45 89 1 720 40
+deadlift2 python3 -m city.rooms build gym /tmp/gym.blend && python3 actclip.py render deadlift /tmp/gym.blend $OUT 90 133 1 720 40
+deadlift3 python3 -m city.rooms build gym /tmp/gym.blend && python3 actclip.py render deadlift /tmp/gym.blend $OUT 134 178 1 720 40
+sofa0 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render sofa /tmp/home.blend $OUT 0 45 1 720 40
+sofa1 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render sofa /tmp/home.blend $OUT 46 91 1 720 40
+sofa2 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render sofa /tmp/home.blend $OUT 92 138 1 720 40
+sofa3 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render sofa /tmp/home.blend $OUT 139 184 1 720 40

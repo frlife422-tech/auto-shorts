@@ -86,6 +86,7 @@ def resolve(arm, side, T, f):
     """Target of a key at frame f -> (wrist, fingers, thumb, pole) in actor space."""
     sg = 1 if side == 'l' else -1; H = arm['ha']
     if T is None: B = arm.pose.bones; return (*_split(arm, side, B[f'hand_{side}'].matrix), B[f'lowerarm_{side}'].matrix.translation - B[f'upperarm_{side}'].matrix.translation)
+    if isinstance(T, tuple) and T[0] == 'off': p, K, t, pole = resolve(arm, side, None, f); return p + Vector(T[1]), K, t, pole          # the pose as it is, moved a little (a hand that must pass over a table)
     if isinstance(T, dict):
         F = lambda q: (rig.frame(arm, q[0]) if q[0] else Matrix()) @ Vector(q[1]); K = Vector(T['hand']).normalized(); t = Vector(T.get('thumb', UP)); return F(T['p']) - K * arm['fist'], K, t, T.get('pole')
     if T[0] == 'at':
@@ -120,7 +121,7 @@ def lay(arm, side, L, at):
 def seat(arm, clips, back, rz, **k):
     """Solve the seated pose (figure_rig.sit_still) and the mark in front of it where the standing shoes cover the seated ones. -> dict for Actor(sit=(from, to, this)); mark = (x, y) of the standing actor."""
     ank = lambda: [(arm.matrix_world @ arm.pose.bones[f'foot_{s}'].matrix).translation.copy() for s in 'lr']; B = [p for p in arm.pose.bones if not p.name.startswith('x_')]; act = rig.blocky.play(arm, clips['Idle_Loop']); bpy.context.scene.frame_set(int(act.frame_range[0])); up(); keep = [(p, p.rotation_quaternion.copy(), p.location.copy()) for p in B]; arm.animation_data_clear(); rig.overlay(arm, rig.prepare(arm), None, rig.posture(arm.get('key', arm.name)), 0); arm.matrix_world = Matrix.Rotation(math.radians(rz), 4, 'Z'); up(); a0 = ank()
-    rig.sit_still(arm, clips, back, rz, **k); up(); a1 = ank(); P = arm.pose.bones; out = dict(q={p.name: p.rotation_quaternion.copy() for p in B}, l={p.name: p.location.copy() for p in B}, pelvis=arm.matrix_world @ P['pelvis'].matrix, ankles=dict(zip('lr', a1)), rz=rz, x={p.name: (p.matrix_basis.copy()) for p in arm.pose.bones if p.name.startswith('x_')}); m = (a1[0] + a1[1] - a0[0] - a0[1]) / 2; out['mark'] = (m.x, m.y)
+    rig.sit_still(arm, clips, back, rz, **k); up(); a1 = ank(); P = arm.pose.bones; out = dict(q={p.name: p.rotation_quaternion.copy() for p in B}, l={p.name: p.location.copy() for p in B}, z={p.name: p.scale.copy() for p in B if p.name.startswith('calf')}, pelvis=arm.matrix_world @ P['pelvis'].matrix, ankles=dict(zip('lr', a1)), rz=rz, x={p.name: (p.matrix_basis.copy()) for p in arm.pose.bones if p.name.startswith('x_')}); m = (a1[0] + a1[1] - a0[0] - a0[1]) / 2; out['mark'] = (m.x, m.y)
     for p, q, l in keep: p.rotation_quaternion, p.location, p.scale = q, l, (1, 1, 1)
     arm.pop('seated', None); up(); return out
 
@@ -170,6 +171,7 @@ class Actor:
             g0, g1, B = k['sit']; w = max(0.0, min(1.0, (f - g0) / (g1 - g0))); e = ease(w); inv = arm.matrix_world.inverted(); T = inv @ B['pelvis']; m = P['pelvis'].matrix.copy(); ank = {sd: P[f'foot_{sd}'].matrix.translation.copy() for sd in 'lr'}; foot = {sd: P[f'foot_{sd}'].matrix.to_quaternion() for sd in 'lr'}
             for p in P:
                 if p.name in B['q'] and p.name != 'pelvis': p.rotation_quaternion = p.rotation_quaternion.slerp(B['q'][p.name], e); p.location = p.location.lerp(B['l'][p.name], e)
+                if p.name in B['z']: p.scale = Vector((1, 1, 1)).lerp(B['z'][p.name], e)          # the shin that stretches behind the knee: without it the knees drop and the hands hover over the lap
             up(); n = Matrix.Translation(m.translation.lerp(T.translation, ease(min(1, w * 1.12))) + Vector((0, 0, (m.translation.z - T.translation.z) * .16 * math.sin(math.pi * w)))) @ m.to_quaternion().slerp(T.to_quaternion(), e).to_matrix().to_4x4(); n.translation.z -= .018 * math.exp(-max(0, f - g1) / 3.0) * math.sin(max(0, f - g1) * 1.1) if f > g1 else 0; P['pelvis'].matrix = n; up()
             for sd in 'lr':
                 want = inv @ B['ankles'][sd]; h = ease((f - g1 - (2 if sd == 'l' else 9)) / 7); p = ank[sd].lerp(want, h) + Vector((0, 0, .03 * math.sin(math.pi * h))); rig.lift(arm, sd, p - P[f'foot_{sd}'].matrix.translation); F_ = P[f'foot_{sd}']; t = F_.matrix.translation.copy(); F_.matrix = Matrix.Translation(t) @ foot[sd].slerp(F_.matrix.to_quaternion(), h).to_matrix().to_4x4(); up()

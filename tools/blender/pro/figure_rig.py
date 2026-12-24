@@ -395,6 +395,7 @@ def _snap(arm, soft=False): return [(p.name, p.rotation_quaternion.copy(), p.loc
 
 def _put(arm, S):
     for n, q, l in S: p = arm.pose.bones[n]; p.rotation_quaternion = q; p.location = l
+    for n in ("calf_l", "calf_r"): arm.pose.bones[n].scale = (1, 1, 1)
 
 
 def soles(arm): return [o for o in arm.children if o.parent_type == 'BONE' and o.parent_bone.startswith(('foot', 'ball'))]
@@ -552,7 +553,7 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
     for f in range(f0, f1 + 1): q = act.frame_range[0] + ((f - f0) * speed + phase) % n; sc.frame_set(int(q), subframe=q % 1); keep.append([(p.name, p.rotation_quaternion.copy(), p.location.copy()) for p in B])
     if plan: keep, path = plan['keep'], plan['path']
     cue = plan.get('cue', f0) if plan else f0; gz = (plan or {}).get('gaze')
-    arm.animation_data_clear(); sway = Sway(arm); rec = {p.name: [] for p in arm.pose.bones}; loc = {n: [] for n in ('pelvis', 'upperarm_l', 'upperarm_r')}; root = []; objs = {}; st = {}; r = random.Random(blink_seed if blink_seed is not None else key); nb = r.uniform(.6, 2.0); first = None; still0 = keep[-1] if plan else keep[0]
+    arm.animation_data_clear(); sway = Sway(arm); rec = {p.name: [] for p in arm.pose.bones}; loc = {n: [] for n in ('pelvis', 'upperarm_l', 'upperarm_r', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r')}; siz = {n: [] for n in ('calf_l', 'calf_r')}; root = []; objs = {}; st = {}; r = random.Random(blink_seed if blink_seed is not None else key); nb = r.uniform(.6, 2.0); first = None; still0 = keep[-1] if plan else keep[0]
     O_ = soles(arm)
     seq = list(range(f0 - 14, f1 + 1))                                           # a short run-in so the cloth starts settled
     for f in seq:
@@ -575,6 +576,7 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
         if f < f0: continue
         for p in arm.pose.bones: rec[p.name].append(p.rotation_quaternion.copy()); 
         for nm in loc: loc[nm].append(arm.pose.bones[nm].location.copy())
+        for nm in siz: siz[nm].append(arm.pose.bones[nm].scale.copy())
         root.append((arm.location.copy(), arm.rotation_euler.z, bob))
         if spec and 'slide' in spec: L = L + [o for o in [slide(arm, spec['slide'])] if o]
         for o in arm.children:
@@ -598,6 +600,9 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
             p.rotation_quaternion = q; p.keyframe_insert('rotation_quaternion', frame=f0 + i); prev = q
     for nm, LL in loc.items():
         for i, l in enumerate(LL): p = arm.pose.bones[nm]; p.location = l; p.keyframe_insert('location', frame=f0 + i)
+    for nm, LL in siz.items():                                                     # shins that stretch while somebody sits
+        if max((v - Vector((1, 1, 1))).length for v in LL) < 1e-4: arm.pose.bones[nm].scale = (1, 1, 1); continue
+        for i, v in enumerate(LL): p = arm.pose.bones[nm]; p.scale = v; p.keyframe_insert('scale', frame=f0 + i)
     z0 = arm.location.z
     for i, (l, z, bob) in enumerate(root): arm.location = (l.x, l.y, (l.z if plan else z0) + bob); arm.keyframe_insert('location', frame=f0 + i); arm.rotation_euler.z = z; arm.keyframe_insert('rotation_euler', index=2, frame=f0 + i)
     for nm, L in objs.items():
@@ -637,12 +642,30 @@ def on_lap(arm, side, table=None):
     tree = BVHTree.FromPolygons(V, T); kn = P[f'calf_{side}'].matrix.translation; b = prepare(arm); LW = arm['dims'][2]; ha = arm['ha']; down = Vector((0, 0, -1))
     top = (lambda x, y: table[0]) if table is not None else lambda x, y: next((h[0].z for h in [tree.ray_cast(Vector((x, y, kn.z + LW * .5 + .12)), down)] if h[0]), kn.z + LW * .5)
     mine = [o for o in arm.children if (o.get('fingers') and o.name.split('.')[0].endswith('_' + side)) or (o.type == 'MESH' and o.parent_type == 'BONE' and o.parent_bone == f'hand_{side}' and not o.get('held'))]
-    x = kn.x + sg * LW * .10 if table is None else sg * b.TW * .30; y = table[1] if table is not None else min(kn.y + LW * .05, b.f - ha * .42) + (.0 if side == 'l' else -.02); hand = Vector((-sg * .80, -.60, -.10) if table is None else (-sg * .45, -.70, -.62)).normalized(); thumb = (-sg * .6, .8, 0); z = top(x, y) + ha * .3; gap = 9.0
-    for _ in range(6):
-        ik(arm, side, (x, y, z), (sg, .5, -.15) if table is None else (sg, -.1, 1.2), thumb, hand); hands.pose(arm, side, hands.SHAPES['flat']); up(); dg = bpy.context.evaluated_depsgraph_get(); Q = [v for o in mine for v in geo(o)[0]]; gap = min(v.z for v in Q) - table[0] if table is not None else min(((v.z - h[0].z) for v in Q for h in [tree.ray_cast(Vector((v.x, v.y, kn.z + LW * .5 + .12)), down)] if h[0] and h[1].z > .5), default=0.0)
-        if abs(gap - .001) < .0015: break
-        z -= gap - .001
-    return gap
+    own = {o.name for o in mine if o.get('fingers')}; thumb = (-sg * .6, .8, 0); best = None
+    y0 = table[1] if table is not None else min(kn.y + LW * .05, b.f - ha * .42) + (.0 if side == 'l' else -.02)
+    # thick cuffs touch the leg before the palm does: then the wrist goes outside the thigh, or the hand comes down steeper, until it is the palm that rests
+    ways = [(sg * b.TW * .30, y0, (-sg * .45, -.70, -.62))] if table is not None else [(kn.x + sg * LW * q, y0 + ha * fy, (-sg * hx, -hy, -hz)) for q, fy, (hx, hy, hz) in
+            ((.10, 0, (.80, .60, .10)), (.55, 0, (.92, .38, .10)), (.75, 0, (.95, .30, .10)), (.75, .25, (.90, .35, .25)), (.45, .25, (.70, .50, .50)), (.60, .3, (.75, .35, .55)))]
+
+    def lay_down(x, y, hand):
+        z = top(x, y) + ha * .3; gap = soft_ = 9.0; hand = Vector(hand).normalized()
+        for _ in range(6):
+            ik(arm, side, (x, y, z), (sg, .5, -.15) if table is None else (sg, -.1, 1.2), thumb, hand); hands.pose(arm, side, hands.SHAPES['flat']); up(); Q = [(v, o.name in own) for o in mine for v in geo(o)[0]]
+            if table is not None: gap = soft_ = min(v.z for v, _ in Q) - table[0]
+            else:
+                D = [(v.z - h[0].z, w) for v, w in Q for h in [tree.ray_cast(Vector((v.x, v.y, kn.z + LW * .5 + .12)), down)] if h[0] and h[1].z > .5]; gap = min((d for d, _ in D), default=0.0); soft_ = min((d for d, w in D if w), default=9.0)
+            if abs(gap - .001) < .0015: break
+            z -= gap - .001
+        return gap, soft_
+    dg = bpy.context.evaluated_depsgraph_get()
+    for w in ways:
+        g, s_ = lay_down(*w)
+        if best is None or s_ < best[0] - .004: best = (s_, w)
+        if s_ < .02: break
+    if best[1] is not w: g, s_ = lay_down(*best[1])
+    if s_ > .03: print('LAP', arm.name, side, f'palm {s_ * 1000:.0f} mm above the leg')
+    return s_
 
 
 def clear_back(arm, z0, z1):
