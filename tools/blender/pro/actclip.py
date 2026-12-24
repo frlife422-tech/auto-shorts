@@ -248,6 +248,17 @@ def make(name, blend, fd):
     f, place, n, mood = X[name]; s = Set(place, blend, n, mood, fd); f(s); return s
 
 
+@shot('home', 150)
+def squeeze(s):
+    """Brutus is wider than the door of flat 3B: he goes in sideways, belly in, holding his breath, and is proud of it."""
+    s.fz = s.o.z + 7.3; X = 2.245; a, bd, M = s.actor('brutus', (X, 7.60), 90, 7.3); j = next(o for o in bpy.data.objects if o.name.startswith('JOINT_home_3B')); inside.set_joint(j, -88); [setattr(o, 'location', o.location + Vector((1.05, 0, 0))) for o in bpy.data.objects if o.name.startswith('home_shoes')]
+    W = acts.sidle((s.o.x + X, s.o.y + 7.60), (s.o.x + X + .10, s.o.y + 5.42), 90, 10); e = W['end']; sh = a.data.bones['upperarm_l'].head_local; aw = a['aw']
+    tuck = lambda q: dict(p=('spine_02', (q * (bd.TW / 2 + aw * .56), .02, sh.z - bd.AL * .86)), hand=(0, -.15, -1), thumb=(0, -1, 0), pole=(q, 0, -.1)); proud = lambda q: dict(p=('spine_02', (q * (bd.TW / 2 + .06), bd.f - .06, bd.L + .20)), hand=(-q, -.2, -.3), thumb=(0, 0, 1), pole=(q, .3, .1))
+    T = lambda q: [(0, tuck(q)), (e, tuck(q)), (e + 16, proud(q))]
+    s.scene.actor(a, base='A_TPose', path=W['path'], feet=W['feet'], left=T(1), right=T(-1), fingers_l=[(0, 'flat'), (e, 'flat'), (e + 14, 'fist')], fingers_r=[(0, 'flat'), (e, 'flat'), (e + 14, 'fist')], crouch=[(0, .06), (e, .06), (e + 14, .012), (e + 24, .02), (e + 36, .012)], bend=[(0, 0, 0, 0), (12, 0, -3, 0), (e - 4, 0, -3, 0), (e + 8, -5, 0, 0), (e + 22, -3, 0, 0), (e + 36, -5, 0, 0)], gaze=[(0, (s.o.x + 2.6, s.o.y + 3.0, s.fz + 1.7)), (e - 6, (s.o.x + 4.6, s.o.y + 3.9, s.fz + 1.7))], mood=[(0, 'suspicious'), (30, 'panic'), (e - 4, 'neutral'), (e + 6, 'happy')])
+    s.scene.bake(); s.camera([(0, (4.35, 4.6, 8.75), (2.2, 7.0, 8.65)), (e - 10, (4.6, 3.7, 8.55), (2.3, 5.9, 8.6)), (s.n, (4.75, 3.4, 8.5), (2.3, 5.2, 8.6))], 22, lambda f: a.matrix_world.translation + Vector((0, 0, 1.9)), 4); s.key((4.2, 3.4, 9.7), (2.4, 5.6, 8.4), 70)
+
+
 def main():
     A = sys.argv[1:]; t0 = time.time()
     if A[0] == 'jobs':

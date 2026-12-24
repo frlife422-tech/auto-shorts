@@ -1,0 +1,3 @@
+squeeze0 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render squeeze /tmp/home.blend $OUT 0 49 1 720 40
+squeeze1 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render squeeze /tmp/home.blend $OUT 50 100 1 720 40
+squeeze2 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render squeeze /tmp/home.blend $OUT 101 150 1 720 40

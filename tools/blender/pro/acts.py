@@ -133,6 +133,21 @@ def face_up(arm, side, L):
 def ease(x): x = max(0.0, min(1.0, x)); return x * x * x * (x * (6 * x - 15) + 10)
 
 
+def sidle(p0, p1, yaw, f0, step=.46, beat=18, lift=.075, lead=None):
+    """Side steps from p0 to p1 without turning (doors narrower than the shoulders): the leading shoe reaches out, the other closes, the weight rides between them.
+    Returns dict(path=, feet=, end=last frame) for an actor facing yaw: path for Actor(path=), feet for Actor(feet=)."""
+    A, B = Vector(p0).to_2d(), Vector(p1).to_2d(); D = B - A; L = D.length; u = D.normalized(); n = max(1, round(L / step)); q = L / n; c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); left = Vector((c, s_)); lead = lead or ('l' if u.dot(left) > 0 else 'r'); trail = 'r' if lead == 'l' else 'l'
+    def go(f, off):                                                                 # metres travelled by a shoe, height
+        t = (f - f0) / beat - off; k = math.floor(t); w = min(1.0, max(0.0, (t - k) / .44)) if 0 <= k < n else 0.0; d = q * (min(max(k, 0), n) if k < 0 or k >= n else k + ease(w)); return min(L, max(0.0, d)), lift * math.sin(math.pi * w) if 0 < w < 1 else 0.0
+    mean = lambda f: (go(f, 0)[0] + go(f, .5)[0]) / 2; G = [math.exp(-(i / 3.2) ** 2 / 2) for i in range(-8, 9)]; T = sum(G); body = lambda f: sum(g * mean(f + i) for g, i in zip(G, range(-8, 9))) / T
+    def path(f): p = A + u * body(f); return p.x, p.y, yaw
+    def feet(f):
+        b = body(f); out = {}
+        for sd, off in ((lead, 0), (trail, .5)): d, h = go(f, off); v = u * (d - b); out[sd] = Vector((v.x * c + v.y * s_, -v.x * s_ + v.y * c, h))
+        return out
+    return dict(path=path, feet=feet, end=round(f0 + (n + .5) * beat))
+
+
 class Actor:
     def __init__(s, arm, **k):
         """k: plan (figure_rig.entrance or stroll), left / right (tracks), fingers_l / fingers_r [(frame, shape)], crouch [(frame, metres)], bend [(frame, degrees forward, sideways, twist: + brings the right shoulder forward)], gaze [(frame, world point | function | None)], mood [(frame, emotion)], extra(f, body) -> face dict, sit (from, to, seat(...)), base clip, tic"""
@@ -150,6 +165,7 @@ class Actor:
         arm = s.arm; P = arm.pose.bones; k = s.k; h = s.curve('crouch', f); bend, side_, twist = s.curve('bend', f, 3); out = {}
         if abs(h) > .0005:                                                          # hips down and a little back over planted shoes
             m = P['pelvis'].matrix.copy(); bk = h * k.get('back', .42); m.translation += Vector((0, bk, -h)); P['pelvis'].matrix = m; up(); [rig.lift(arm, sd, (0, -bk, h)) for sd in 'lr']
+        if k.get('feet'): up(); [rig.lift(arm, sd, v) for sd, v in k['feet'](f).items()]          # shoes placed one by one (sidle)
         if k.get('sit') and f > k['sit'][0]:                                        # really sitting down: weight back and down over planted shoes, the trunk leans forward and comes up again
             g0, g1, B = k['sit']; w = max(0.0, min(1.0, (f - g0) / (g1 - g0))); e = ease(w); inv = arm.matrix_world.inverted(); T = inv @ B['pelvis']; m = P['pelvis'].matrix.copy(); ank = {sd: P[f'foot_{sd}'].matrix.translation.copy() for sd in 'lr'}; foot = {sd: P[f'foot_{sd}'].matrix.to_quaternion() for sd in 'lr'}
             for p in P:

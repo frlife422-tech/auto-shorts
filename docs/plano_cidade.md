@@ -223,7 +223,7 @@ Pedido do usuário (2026-12-23), cinco pontos: proporção pessoas × ambientes;
 
 **Escala (Brutus 2,29 m, Bix 1,27 m)**
 - Entradas dos quatro lugares: porta dupla de 2,52 × 2,50 m, folhas abrem 104° (academia 94°, por causa da esteira). O Brutus precisa juntar os braços na frente do peito: com os braços soltos ele ocupa 2,56 m.
-- Portas internas de 1,0 a 1,1 m: o Brutus passa de lado (vira gesto recorrente dele).
+- Portas internas de 1,0 a 1,1 m: o Brutus passa de lado (`acts.sidle`; de lado ele ocupa 0,85 m). Cena de prova: `actclip.py` `squeeze`, na porta do 3B. Vira gesto recorrente dele.
 - Nada pendurado abaixo de 2,55 m em caminho de gente. Os toldos das lojas tinham a barra a 2,09 m e foram erguidos.
 - Mesa 0,87 m, assento comum 0,46 m; Brutus tem cadeira reforçada no Tony's (assento 0,41 m, `inside.bigchair`). Balcões de 1,06 a 1,10 m ficam na altura dos olhos do Bix: ele sobe no banquinho dele (0,30 m, `inside.stepstool`).
 - Dois atores lado a lado: pelo menos 1,9 m entre Bix e Brutus quando os dois gesticulam.
