@@ -53,6 +53,27 @@ def poke(arm, side, o, at, d, palm, shape='point'):
     return (Matrix.Translation(Vector(at) - R @ tip) @ (R @ _bone(arm, side).to_3x3()).to_4x4()).inverted()
 
 
+def carry(arm, b, hw, dy, z):
+    """How this body carries a box (half width hw, half depth dy, underside at height z of the actor) on two palms: the box may come in from behind (wrists back of the rear edge) or from the sides (wide shoulders),
+    whichever leaves forearm, wrist and fingers in one line and the cuffs outside the box. -> (y of the middle of the box, wrist x, wrist y, turn of the fingers in degrees: 0 forward, 90 inward, pole of the left elbow)."""
+    P = arm.data.bones; S = P['upperarm_l'].head_local; l1, l2 = P['upperarm_l'].length, P['lowerarm_l'].length; H = arm['ha']; r = arm['aw'] * .75; best = (9e9, b.f - .3 * b.AL - dy, hw, b.f - .2 * b.AL, 45, (1, 0, -1))
+    for gap in np.arange(.02, .9 * b.AL, .02):
+        yb = b.f - gap                                                             # rear face
+        for ph in range(0, 91, 5):
+            s, c = math.sin(math.radians(ph)), math.cos(math.radians(ph))
+            for face in ('back', 'side'):
+                m = .06 * H + r * (s if face == 'back' else c)
+                if m > .7 * H: continue
+                for u in ((.45, .7, .9) if face == 'back' else (.25, .5, .75)):
+                    w = Vector((hw * u, yb + m, z - .10 * H)) if face == 'back' else Vector((hw + m, yb - 2 * dy * u, z - .10 * H)); e = w + Vector((s, c, -.12)).normalized() * l2; d = (e - S).length
+                    if w.x < b.TW / 2 + r * .5 and w.y > b.f - r * .8: continue              # the wrist stays in front of the belly
+                    if e.x < b.TW / 2 and e.y > b.f: continue
+                    if e.x < b.TW / 2 + r * .3: d += .03
+                    dz = max(0.0, l1 - d); err = max(0.0, d - l1 - arm['aw'] * .30) * 6 + dz * .5 + gap * .35 + .02 * m / H
+                    if err < best[0]: best = (err, yb - dy, w.x, w.y, ph, tuple(e - (S + w) / 2))
+    return best[1:]
+
+
 # ------------------------------------------------------------------ hand frames: wrist, finger direction, thumb direction (actor space)
 def _split(arm, side, M):
     sg = 1 if side == 'l' else -1; R = M.to_3x3().normalized() @ _bone(arm, side).to_3x3().inverted(); return M.translation.copy(), (R.col[0] * sg).normalized(), (-R.col[1]).normalized()
