@@ -1,0 +1,5 @@
+sofab0 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render sofa /tmp/home.blend $OUT 122 134 1 720 40
+sofab1 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render sofa /tmp/home.blend $OUT 135 147 1 720 40
+sofab2 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render sofa /tmp/home.blend $OUT 148 160 1 720 40
+sofab3 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render sofa /tmp/home.blend $OUT 161 172 1 720 40
+sofab4 python3 -m city.rooms build home /tmp/home.blend && python3 actclip.py render sofa /tmp/home.blend $OUT 173 184 1 720 40

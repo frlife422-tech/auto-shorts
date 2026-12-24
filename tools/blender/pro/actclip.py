@@ -176,7 +176,18 @@ def bitten(o, tip, k, n, ln):
     b = kit.Batch('teeth'); m = next(iter(inside.mats().values()))
     for q, d in ((-.20, .10), (0, .17), (.20, .10)): p = tip - k * ln * d + side * ln * q; b.ball(tuple(p), r, m)
     t = b.done(coll='fx'); md = c.modifiers.new('bite', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.object = t; md.use_hole_tolerant = True; bpy.context.view_layer.update()
-    keep = o.matrix_world.copy(); c.matrix_world = t.matrix_world = Matrix(); rig.up(); e = c.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = bpy.data.meshes.new_from_object(e); c.modifiers.clear(); print('bite', len(o.data.vertices), '->', len(me.vertices)); c.data = me; bpy.data.objects.remove(t); c.matrix_world = keep; return c
+    keep = o.matrix_world.copy(); c.matrix_world = t.matrix_world = Matrix(); rig.up(); e = c.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = bpy.data.meshes.new_from_object(e); c.modifiers.clear()
+    import bmesh                                                                 # shreds beyond the tooth marks went down with the bite
+    bm = bmesh.new(); bm.from_mesh(me); todo = set(bm.verts); gone = []
+    while todo:
+        q = [todo.pop()]; isle = list(q)
+        while q:
+            for e_ in q.pop().link_edges:
+                for w in e_.verts:
+                    if w in todo: todo.discard(w); q.append(w); isle.append(w)
+        if min((w.co - tip).dot(k) for w in isle) > -ln * .34: gone += isle
+    print('shreds', len(gone)); bmesh.ops.delete(bm, geom=gone, context='VERTS'); bm.to_mesh(me); bm.free()
+    print('bite', len(o.data.vertices), '->', len(me.vertices)); c.data = me; bpy.data.objects.remove(t); c.matrix_world = keep; return c
 
 
 @shot('home', 184)
