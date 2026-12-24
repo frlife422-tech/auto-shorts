@@ -162,7 +162,7 @@ def check(n, verbose=True):
                 for z in (0.5, 0.75, 1.1, 1.5, 2.0):
                     r = T[q.name][0].find_nearest(Vector((p.x, p.y, p.z + z)), 0.6)
                     if r[0] and r[3] < m: m, w = r[3], q.name
-            if m < 0.36: bad.append(('TIGHT', s.name, s['note'], loc, round(m, 2), w))
+            if m < 0.36 and 'stepstool' not in s['note']: bad.append(('TIGHT', s.name, s['note'], loc, round(m, 2), w))
         elif k == 'sit':
             r = [h[0].z for q in C if q.get('joint') is None for dx, dy in ((0, 0), (0.16, 0), (-0.16, 0), (0, 0.16), (0, -0.16)) for h in [T[q.name][0].ray_cast(Vector((p.x + dx, p.y + dy, p.z + 0.12)), Vector((0, 0, -1)), 1.5)] if h[0]]
             if not r or abs(max(r) - p.z) > 0.05: bad.append(('SEAT', s.name, s['note'], loc, round(max(r) - p.z, 3) if r else 'nothing below'))

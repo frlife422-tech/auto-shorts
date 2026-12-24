@@ -376,6 +376,31 @@ def chair(P, loc, rz, frame='woodd', seat='leather', h=0.46, sc=1.0, snap=True, 
     o = P.copy(SRC[k], loc, rz, sc); o['movable'] = 1; snap and P.snap('sit', (loc[0], loc[1], loc[2] + h * sc), rz, h * sc, note='chair'); return o
 
 
+def bigchair(P, loc, rz, h=0.41, name='BRUTUS'):
+    """The reinforced chair of the big one: square steel legs with welded gussets, bolted oak planks, his name on a brass plate. Front is -y; seat 1.20 x 0.62."""
+    d = mats(); b = P.B('bigchair'); b.push((loc[0], loc[1], loc[2]), rz); w, l = 1.20, 0.62; f, o = d['dark'], d['wood']
+    for x in (-1, 1):
+        for y in (-1, 1): b.box((x * (w / 2 - 0.05), y * (l / 2 - 0.05), (h - 0.06) / 2), (0.075, 0.075, h - 0.06), f, 0.008); b.box((x * (w / 2 - 0.05), y * (l / 2 - 0.05), 0.008), (0.12, 0.12, 0.016), d['steel'], 0.003)
+        b.box((x * (w / 2 - 0.05), 0, h - 0.085), (0.06, l - 0.1, 0.05), f, 0.006); b.box((x * (w / 2 - 0.05), 0, 0.14), (0.045, l - 0.16, 0.045), f, 0.005); b.box((x * (w / 2 - 0.07), l / 2 - 0.045, h + 0.36), (0.075, 0.06, 0.78), f, 0.008)
+        for y in (-1, 1): b.prism([(x * (w / 2 - 0.09), h - 0.11), (x * (w / 2 - 0.25), h - 0.11), (x * (w / 2 - 0.09), h - 0.25)][::-x], -0.008, 0.008, f, R=rotx(math.pi / 2), off=(0, y * (l / 2 - 0.05), 0))
+    [b.box((0, y * (l / 2 - 0.05), h - 0.085), (w - 0.1, 0.05, 0.05), f, 0.006) for y in (-1, 0, 1)]
+    for i in range(4): y = -l / 2 + 0.075 + i * 0.152; b.box((0, y, h - 0.028), (w, 0.142, 0.056), o, 0.012); [(b.cyl((x * (w / 2 - 0.05), y, h + 0.002), 0.016, 0.008, d['steel'], 6)) for x in (-1, 1)]
+    for zz in (0.25, 0.44, 0.63): b.box((0, l / 2 - 0.095, h + zz), (w - 0.02, 0.045, 0.165), o, 0.012); [b.cyl((x * (w / 2 - 0.07), l / 2 - 0.121, h + zz), 0.015, 0.008, d['steel'], 6, 'y') for x in (-1, 1)]
+    b.box((0, l / 2 - 0.1205, h + 0.63), (0.62, 0.008, 0.125), d['brass'], 0.003); b.box((0, l / 2 - 0.012, h + 0.44), (0.74, 0.008, 0.20), d['brass'], 0.003); [b.box((x, l / 2 - 0.040, h + 0.44), (0.05, 0.05, 0.05), f, 0.004) for x in (-0.3, 0.3)]; b.pop(); P.put(b)
+    c, s = math.cos(math.radians(rz)), math.sin(math.radians(rz)); at = lambda x, y, z: (loc[0] + x * c - y * s, loc[1] + x * s + y * c, loc[2] + z)
+    P.text(name, at(0, l / 2 - 0.126, h + 0.63), 0.085, d['dark'], rz, extrude=0.002); P.text('RESERVED', at(0, l / 2 - 0.007, h + 0.485), 0.055, d['dark'], rz + 180, extrude=0.002); P.text(name, at(0, l / 2 - 0.007, h + 0.405), 0.085, d['dark'], rz + 180, extrude=0.002)
+    P.snap('sit', (loc[0], loc[1], loc[2] + h), rz, h, 'brutus', note='bigchair')
+
+
+def stepstool(P, loc, rz, h=0.30, name='BIX'):
+    """Two-step stool: the small one reaches counters (his eyes are at 1.08 m, a counter is 1.06-1.10). Front is -y, he climbs towards +y."""
+    d = mats(); b = P.B('stepstool'); b.push((loc[0], loc[1], loc[2]), rz); w = 0.70
+    for s in (-1, 1): X = s * (w / 2 - 0.03); b.box((X, -0.19, h / 4 - 0.01), (0.024, 0.24, h / 2 - 0.02), d['wood'], 0.006); b.box((X, 0.12, h / 2 - 0.01), (0.024, 0.36, h - 0.02), d['wood'], 0.006)
+    for y, z, q in ((-0.19, h / 2 - 0.008, 0.26), (0.12, h - 0.008, 0.40)): b.box((0, y, z), (w, q, 0.024), d['wood'], 0.007); [b.box((0, y - q / 2 + 0.03 + 0.03 * i, z + 0.0135), (w - 0.06, 0.010, 0.003), d['dark'], 0.001) for i in range(3)]
+    b.box((0, -0.066, h * 0.72), (w - 0.07, 0.014, h * 0.38), d['yellow'], 0.003); b.pop(); P.put(b); c, s = math.cos(math.radians(rz)), math.sin(math.radians(rz)); P.text(name, (loc[0] + 0.0735 * s, loc[1] - 0.0735 * c, loc[2] + h * 0.72), 0.085, d['dark'], rz, extrude=0.002)
+    P.snap('stand', (loc[0] - 0.10 * s, loc[1] + 0.10 * c, loc[2] + h + 0.004), rz + 180, h, 'bix', note='stepstool')
+
+
 SRC = {}
 
 

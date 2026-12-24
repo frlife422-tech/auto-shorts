@@ -1,8 +1,9 @@
 """Tony's Pizza: dining room with the brick oven, kitchen, washroom."""
 from .props import *
+BIG = 5.86                                      # y of the reinforced chair of Brutus, clear of the table edge for his knees
 
 VIEWS = {'door': ((5.6, 1.75, 1.8), (3.7, 8.2, 1.5), 16, 16 / 9), 'booth': ((3.9, 5.3, 1.75), (13.7, 4.9, 1.2), 17, 16 / 9), 'kitchen': ((9.35, 11.7, 1.95), (2.6, 9.3, 0.85), 16, 16 / 9), 'duo': ((9.2, 2.15, 1.5), (6.1, 6.3, 1.45), 16.5, 9 / 16)}
-DUO = [('brutus', 'Idle_Talking_Loop', 20, (6.0, 4.95, 0), 42, 'happy', (0, 0)), ('bix', 'Idle_Talking_Loop', 46, (7.85, 4.95, 0), 40, 'smug', (-0.3, 0.2))]
+DUO = [('brutus', 'Idle_Talking_Loop', 20, (6.35, 4.75, 0), 42, 'happy', (0, 0)), ('bix', 'Idle_Talking_Loop', 46, (7.85, 4.95, 0), 40, 'smug', (-0.3, 0.2))]
 
 
 def oven(P):
@@ -46,7 +47,7 @@ def counter(P):
     napkins(b, 6.65, 6.4, z); [shaker(b, 6.8 + 0.055 * i, 6.36, z, d[m]) for i, m in enumerate(('red', 'green', 'whiteP'))]; b.cyl((7.08, 6.32, z + 0.008), 0.05, 0.016, d['dark'], 18); b.smooth_lathe((7.08, 6.32, z + 0.014), [(0.045, 0), (0.04, 0.03), (0.015, 0.045), (0.001, 0.046)], d['brass'], 18); b.cyl((7.08, 6.32, z + 0.064), 0.008, 0.012, d['chrome'], 10); papers(b, 7.3, 6.42, z, 9, w=0.16, h=0.24, m=d['cream'])
     for i in range(7): b.box((8.62 + 0.004 * (i % 3), 6.5, z + 0.024 + 0.046 * i), (0.42, 0.42, 0.042), d['paper'] if i % 2 else d['whiteP'], 0.004, rz=(i * 37) % 7 - 3)
     P.put(b); P.pic('boxlid', (8.62, 6.5, z + 0.343), 0.4, 0.4, 3, rx=0); register(P, (7.85, 6.66, z), 0); P.pic('ticket', (6.62, 6.195, 0.62), 0.14, 0.18, 0); P.pic('banned', (8.4, 6.19, 0.56), 0.36, 0.48, 0, frame=d['woodd'])
-    [stool(P, (x, 5.72, 0)) for x in (4.55, 5.5, 6.9, 7.85)]; P.snap('stand', (7.4, 5.3, 0), 180, note='order here'); P.snap('stand', (7.8, 7.3, 0), 0, note='behind till'); P.snap('put', (7.25, 6.3, z), 0, z); P.snap('lean', (8.9, 5.75, 0), 180, z, note='counter')
+    [stool(P, (x, 5.72, 0)) for x in (4.4, 5.25, 7.0, 7.85)]; stepstool(P, (6.12, 5.71, 0), 0); P.snap('stand', (7.4, 5.3, 0), 180, note='order here'); P.snap('stand', (7.8, 7.3, 0), 0, note='behind till'); P.snap('put', (7.25, 6.3, z), 0, z); P.snap('lean', (8.9, 5.75, 0), 180, z, note='counter')
     q = P.B('backbar'); X0, X1 = 4.1, 9.1; q.bz(X0, X1, 7.78, 8.2, 0, 0.94, d['frame_g'], 0.01); q.bz(X0 - 0.02, X1 + 0.02, 7.74, 8.2, 0.94, 0.98, d['wood'], 0.01); z = 0.98
     [q.box((X0 + 0.36 + 0.71 * i, 7.775, 0.5), (0.6, 0.02, 0.7), d['frame_g'], 0.012) for i in range(7)]; [q.ball((X0 + 0.6 + 0.71 * i, 7.755, 0.72), 0.016, d['brass'], 8, 6) for i in range(7)]
     q.box((8.55, 8.0, z + 0.2), (0.62, 0.36, 0.36), d['red'], 0.03); q.box((8.55, 7.86, z + 0.05), (0.56, 0.2, 0.03), d['chrome'], 0.005); [(q.cyl((8.55 + s * 0.14, 7.79, z + 0.2), 0.035, 0.05, d['chrome'], 14), q.bar((8.55 + s * 0.14, 7.76, z + 0.19), (8.55 + s * 0.14, 7.62, z + 0.18), 0.014, d['dark'], 8)) for s in (-1, 1)]; [mug(q, 8.32 + 0.085 * i, 8.0, z + 0.38, d['whiteP'], r=0.032, h=0.06) for i in range(6)]
@@ -83,7 +84,7 @@ def dining(P):
     b = P.B('tables')
     for i, (x, y, kind) in enumerate(((1.6, 3.9, 0), (4.0, 3.9, 1), (8.1, 3.7, 2), (10.5, 4.6, 3), (1.46, 1.25, 4), (3.35, 1.42, 5))):
         rtable(P, b, x, y, 0, 0.44); z = TABLE + 0.015; a = 0 if i not in (3, 5) else 90
-        for s in (-1, 1): dx, dy = (s * 0.76, 0) if a == 0 else (0, s * 0.76); chair(P, (x + dx, y + dy, 0), (-90 * s if a == 0 else (0 if s > 0 else 180)) + (7 * s if i % 2 else -5), 'woodd', 'leather')
+        for s in (-1, 1): dx, dy = (s * 0.76, 0) if a == 0 else (0, s * 0.76); chair(P, (x + dx, y + dy, 0), (-90 * s if a == 0 else (0 if s > 0 else 180)) + (7 * s if i % 2 else -5), 'woodd', 'leather') if (i, s) != (3, 1) else bigchair(P, (x, BIG, 0), 0)
         P.snap('put', (x, y, z), 0, z)
         if kind in (0, 3): b.cyl((x, y, z + 0.004), 0.2, 0.008, d['steel'], 26); pizza3(b, x, y, z + 0.01, 0.185, 3 if kind else 1, i); [plate(b, x + s * (0.3 if a == 0 else 0), y + (0 if a == 0 else s * 0.3), z, 0.085) for s in (-1, 1)]; glass_(b, x + 0.24, y + 0.24, z, d['cola'], straw=d['red']); glass_(b, x - 0.24, y - 0.2, z, d['oil'], straw=d['whiteP'])
         else:
