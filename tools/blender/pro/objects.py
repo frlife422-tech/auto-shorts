@@ -139,7 +139,11 @@ def make(key, name=None, scale=1.0, **k):
 def give(arm, side, key, scale=None, o=None, **k):
     """Object into the hand of an actor, sized to the hand like every prop of the cast."""
     import hands
-    q = OB[key]; s = scale or max(1.0, arm['ha'] / .19) ** q.get('grow', 1.0); o = o or make(key, f'{key}_{arm.name}_{side}', s, **k); hands.grip(arm, side, o, q['grip'], turn=Matrix.Rotation(math.radians(q.get('spin', 0) * (1 if side == 'l' else -1)), 3, q.get('axis', 'Z'))); return o
+    q = OB[key]; s = scale or max(1.0, arm['ha'] / .19) ** q.get('grow', 1.0); o = o or make(key, f'{key}_{arm.name}_{side}', s, **k); hands.grip(arm, side, o, q['grip'], turn=Matrix.Rotation(math.radians(q.get('spin', 0) * (1 if side == 'l' else -1)), 3, q.get('axis', 'Z')))
+    o['mode'] = q.get('mode') or ('fist' if q['grip'] in ('plate', 'ball', 'pinch', 'under', 'tray') else 'up'); o['kind'] = q.get('hold') or CARRY[q['grip']]; o['ob'] = key; return o
+
+
+CARRY = dict(handle='bag', post='coffee', plate='phone', ball='ball', tray='phone', under='phone', pinch='flask')          # how an object is carried when no gesture asks for more (figure_rig.HOLD)
 
 
 def ring(b, r, z, t, m, seg=32, c=(0, 0)): b.torus((*c, z), r, t, m, seg, 8)
