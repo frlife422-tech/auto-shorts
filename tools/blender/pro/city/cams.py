@@ -59,7 +59,7 @@ class Cams:
         v = 1 - near * .035; X = []
         for n in who:
             I = s.I[n]; r = Vector((-I['front'].y, I['front'].x, 0)); P = [I['face'] + r * (x * I['hw'] * .6) + Vector((0, 0, z * I['HH'] * .3)) for x in (-1, 0, 1) for z in (-1, 0, 1)]; bad = sum(bool(s.ray(e, p, s.own[n])) for p in P)
-            if bad > 2: return 0
+            if bad > (0 if over else 2): return 0          # past a shoulder: nothing of the other one in front of the face
             v -= bad * .1
             for p in (I['crown'] + Vector((0, 0, .04)), I['chin'], I['c'] + r * I['hw'], I['c'] - r * I['hw']):
                 x, y = s.uv(sh, p)
@@ -111,6 +111,8 @@ class Cams:
                     for lens in (45, 35, 28, 24):
                         e = O['at'] + ax * back + side * sg * O['half'] * off; e.z = min(max(I['c'].z + .10, O['chin'].z - .05), O['chin'].z + .25) if O['H'] < 1.8 else max(I['c'].z + .15, O['foot'] + O['H'] * .62); aim = I['c'] - Vector((0, 0, I['HH'] * .35)) + side * sg * -.10; sh = dict(kind='ots', eye=e, aim=aim, lens=lens, stop=2.0, focus=I['face'].copy(), who=[n]); v = s.judge(sh, [n], over); x, y = s.uv(sh, O['chin'] + side * sg * O['half'] * .5)
                         d = e - I['at']; seen = any(-.05 < q[0] < 1.05 and -.1 < q[1] < 1 for q in (s.uv(sh, O['chin'] + side * t * O['half'] * .8 - Vector((0, 0, .1))) for t in (-1, 0, 1))); v = v - (.45 if not seen else 0) - (45 - lens) * .004
+                        r = Vector((-I['front'].y, I['front'].x, 0)); X = [s.uv(sh, I['c'] + r * I['hw'] * k + I['front'] * I['hw'] * j)[0] for k in (-1, 1) for j in (-1, 1)]          # the whole head, side to side
+                        if min(X) < .04 or max(X) > .96: continue
                         if v > .1 and (out is None or v > out['score']): sh['score'] = v; out = sh
         return out
 
