@@ -46,6 +46,13 @@ def knuckles(arm, side, o, at, d, thumb=(0, 0, 1)):
     return (Matrix.Translation(Vector(at) - f * (ext + .001)) @ (R @ _bone(arm, side).to_3x3()).to_4x4()).inverted() @ o.matrix_world
 
 
+def poke(arm, side, o, at, d, palm, shape='point'):
+    """The tip of the index finger on a point of a thing (its own space), the finger pointing along d, the palm looking along `palm`. -> hand-to-thing matrix."""
+    H = arm['ha']; sg = 1 if side == 'l' else -1; f = Vector(d).normalized(); p = Vector(palm); p = (p - f * p.dot(f)).normalized(); t = p.cross(f) * sg; R = Matrix((f * sg, -t, -p)).transposed(); B = hands._boxes(H, sg, 0, hands.rots(sg, hands.SHAPES[shape])[0])[1]
+    n = Vector(d).normalized(); far = max(B, key=lambda q: (R @ q).dot(n)); tip = sum((q for q in B if (R @ q).dot(n) > (R @ far).dot(n) - .004), Vector()) / max(1, sum((R @ q).dot(n) > (R @ far).dot(n) - .004 for q in B))
+    return (Matrix.Translation(Vector(at) - R @ tip) @ (R @ _bone(arm, side).to_3x3()).to_4x4()).inverted()
+
+
 # ------------------------------------------------------------------ hand frames: wrist, finger direction, thumb direction (actor space)
 def _split(arm, side, M):
     sg = 1 if side == 'l' else -1; R = M.to_3x3().normalized() @ _bone(arm, side).to_3x3().inverted(); return M.translation.copy(), (R.col[0] * sg).normalized(), (-R.col[1]).normalized()

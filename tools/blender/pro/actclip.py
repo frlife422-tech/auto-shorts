@@ -23,7 +23,7 @@ class Set:
     def __init__(s, place, blend, n, mood, fd):
         bpy.ops.wm.open_mainfile(filepath=blend); s.sc = sc = bpy.context.scene; s.place, s.n = place, n; kit.COL.update({c.name: c for c in bpy.data.collections}); s.o = Vector(rooms.PLACES[place][1]); s.clips = chars.load_clips(); sc.render.fps = FPS
         for o in list(bpy.data.collections['people'].objects): bpy.data.objects.remove(o)
-        s.static = [o for o in bpy.data.objects if o.type == 'MESH' and not o.hide_render]; s.scene = acts.Scene(s.clips, 0, n, fd); s.floor = s.o.z; s.mood = mood; s.who = []; s.dims = {}; s.off = {}          # actor -> function(frame): True while the shot is not about them
+        s.static = [o for o in bpy.data.objects if o.type == 'MESH' and not o.hide_render]; s.scene = acts.Scene(s.clips, 0, n, fd); s.floor = s.o.z; s.mood = mood; s.who = []; s.dims = {}; s.insert = []; s.off = {}          # actor -> function(frame): True while the shot is not about them
 
     def at(s, x, y, z=0.0): return s.o + Vector((x, y, z))
 
@@ -60,7 +60,7 @@ class Set:
             for dx in (-.10, 0, .10):
                 for dz in (-.08, 0, .08):
                     d = (fw + s.cam.matrix_world.to_3x3() @ Vector((dx * 3, dz * 3, 0))).normalized(); h, p, _, _, o, _ = sc.ray_cast(dg, c + d * .05, d, distance=.7)
-                    if h: bad.setdefault(('in front of the lens', o.name), []).append(f)
+                    if h and not any(a_ <= f < z_ and (o.name in N or o.parent == w) for a_, z_, N, w in s.insert): bad.setdefault(('in front of the lens', o.name), []).append(f)
             for a in s.who:
                 if a.name in s.off and s.off[a.name](f): continue
                 b = rig.prepare(a) if a.name not in seen else None; seen.setdefault(a.name, [0, 0]); P = a.pose.bones; hd = a.matrix_world @ rig.frame(a, 'Head'); bd = s.dims.setdefault(a.name, b) or b; pts = [hd @ Vector((x * bd.hx * .7, bd.fy * z, bd.chin + bd.HH * y)) for x in (-1, 0, 1) for y, z in ((.25, .9), (.75, .9))]
@@ -72,6 +72,14 @@ class Set:
                     if not (margin < v.x < 1 - margin and margin < v.y < 1 - margin): bad.setdefault((a.name, 'head out of frame', 'top' if y else 'chin'), []).append(f)
         for k, F in sorted(bad.items(), key=lambda t: -len(t[1])): print('   SIGHT', *k, f'{len(F)}x frames {F[0]}-{F[-1]}')
         low = [n for n, (g, t) in seen.items() if g / t < want]; print('SIGHT', 'FAIL ' + ' '.join(low) if low or any(k[0] == 'in front of the lens' or 'out of' in k[1] for k in bad) else 'PASS', {n: f'{g / t:.0%}' for n, (g, t) in seen.items()}, flush=True)
+
+    def close(s, a, f0, f1, *names):
+        """Insert from f0 to f1 - 1: the camera sits where the actor's eyes are, so the head is not drawn; names = what the insert is about."""
+        s.insert.append((f0, f1, set(names), a))
+        for o in a.children:
+            if o.parent_bone == 'Head' or o.name.endswith(('_head', '_hair', '_face')):
+                for p in ('hide_render', 'hide_viewport'):
+                    for f, v in ((0, False), (f0, True), (f1, False)): setattr(o, p, v); o.keyframe_insert(p, frame=f)
 
     def key(s, at, to, watts=120, size=1.2, col=(1, .93, .84)):
         """Soft light that shapes the actors; the set keeps its own lamps."""
@@ -188,6 +196,20 @@ def door(s):
     s.off = {a.name: lambda f: f < off + 10}; s.camera([(0, (3.05, 3.5, 8.45), (2.25, 7.1, 8.35)), (s.n, (3.0, 2.7, 8.35), (2.3, 5.9, 8.15))], 27, lambda f: Vector((s.o.x + 2.3, max(s.o.y + 5.3, by(f)), s.fz + .9)), 2.8); s.key((1.2, 3.4, 9.3), (2.3, 5.4, 8.1), 60)
 
 
+@shot('tony', 156)
+def phone(s):
+    """Bix taps on his phone at Tony's; insert of the real screen, one tap opens the bank; back to his face."""
+    s.fz = s.o.z; a, bd, M = s.actor('bix', (5.95, 3.1), 0); H = a['ha']; sh = a.data.bones['upperarm_l'].head_local; c1, c2 = 58, 110; t3 = 86
+    o, L, G = acts.grip(a, 'l', 'phone'); b, Lb, _ = acts.grip(a, 'l', 'phone_bank'); K0 = acts._split(a, 'l', L.inverted())[1]; Z = [v.co.z for v in o.data.vertices]; Y = max(v.co.y for v in o.data.vertices); zm = (min(Z) + max(Z)) / 2; hz = max(Z) - min(Z); far = Matrix.Translation(s.at(3, 3, -5))
+    hold = ('ob', L, (0, 0, zm), ('spine_02', (.0, bd.f - .215, sh.z + .005)), (0, -.62, .80), (-.6, -.6, .4), (1, .1, -.9)); Wp = lambda f: a.matrix_world @ a.pose.bones['hand_l'].matrix @ L
+    spot = lambda x, z: acts.poke(a, 'r', o, (x * hz, Y + .0008, zm + z * hz), (.45, -.80, .30), (0, -.5, -1)); P1, P2, P3 = spot(.08, .02), spot(-.05, .16), spot(.05, -.12); up_ = lambda q: ('at', Wp, q, .20, 0, 0, (-1, .1, -.8)); dn = lambda q: ('at', Wp, q, 0, 0, 0, (-1, .1, -.8)); R = [(0, up_(P1))]
+    for t, q in ((20, P1), (34, P2), (46, P1), (t3, P3)): R += [(t - 7, up_(q)), (t, dn(q)), (t + 2, dn(q)), (t + 8, up_(q))]
+    R += [(c2 + 4, up_(P3)), (c2 + 16, dict(p=('Head', (-bd.hx - .03, bd.fy * .45, bd.chin + bd.HH * .30)), hand=(.1, -.12, 1), thumb=(.3, .9, 0), pole=(-1, .1, -.5)))]
+    s.scene.actor(a, base='Idle_Loop', path=lambda f: (*s.at(5.95, 3.1).xy, 0), left=[(0, hold)], right=[(k[0], k[1], dict(arc=(0, 0, 0))) for k in R], fingers_l=[(0, G)], fingers_r=[(0, 'point'), (c2 + 4, 'point'), (c2 + 14, 'open')], gaze=[(0, lambda f: Wp(f) @ Vector((0, 0, zm))), (c2 + 22, lambda f: s.at(6.3, 1.0, 1.3))], touch=[('r', o.name), ('r', b.name)], mood=[(0, 'smug'), (c1, 'happy'), (c2, 'shocked'), (c2 + 26, 'panic')], bend=[(0, 2, 0, 0), (c2, 2, 0, 0), (c2 + 6, -7, 0, 0), (c2 + 14, -3, 0, 0)])
+    s.scene.prop(o, (0, a, 'l', L), (t3 + 1, far)); s.scene.prop(b, (0, far), (t3 + 1, a, 'l', Lb)); s.scene.bake(); W = lambda f: s.scene.hold[(o if f <= t3 else b).name][f]; rel = lambda f, v: tuple(W(f) @ Vector(v) - s.o); s.moving = []; s.off = {a.name: lambda f: c1 <= f < c2}; s.close(a, c1, c2, o.name, b.name)
+    s.camera([(0, (6.66, 1.62, 1.06), (5.95, 3.0, .93)), (c1 - 1, (6.52, 1.68, 1.06), (5.96, 3.0, .93)), (c1, lambda f: rel(f, (0, .34, zm + .03)), lambda f: rel(f, (0, 0, zm))), (c2 - 1, lambda f: rel(f, (0, .30, zm + .02)), lambda f: rel(f, (0, 0, zm))), (c2, (6.62, 1.72, 1.12), (5.95, 3.0, .99)), (s.n, (6.52, 1.90, 1.12), (5.95, 3.0, 1.02))], 32, lambda f: Vector(rel(f, (0, Y, zm))) + s.o if c1 <= f < c2 else s.at(5.95, 2.85, 1.0), 3.2); s.key((7.3, 1.3, 1.9), (5.95, 3.0, 1.0), 130, 1.4, (1, .97, .94))
+
+
 # ------------------------------------------------------------------ runner
 def make(name, blend, fd):
     f, place, n, mood = X[name]; s = Set(place, blend, n, mood, fd); f(s); return s
@@ -196,9 +218,9 @@ def make(name, blend, fd):
 def main():
     A = sys.argv[1:]; t0 = time.time()
     if A[0] == 'jobs':
-        L = []
+        L = []                                                                      # 20 runners: every shot in pieces of about the same length
         for k, (f, pl, n, _) in X.items():
-            c = max(1, math.ceil((n + 1) / 24)); e = [round((n + 1) * i / c) for i in range(c + 1)]; L += [f'{k} {pl} {e[i]} {e[i + 1] - 1}' for i in range(c)]
+            c = max(1, round((n + 1) / 48)); e = [round((n + 1) * i / c) for i in range(c + 1)]; L += [f'{k}{i} python3 -m city.rooms build {pl} /tmp/{pl}.blend && python3 actclip.py render {k} /tmp/{pl}.blend $OUT {e[i]} {e[i + 1] - 1} 1 720 40' for i in range(c)]
         print('\n'.join(L)); return
     name, blend = A[1], A[2]; fd = os.path.join(os.environ.get('TMPDIR', '/tmp'), f'faces_{name}_{os.getpid()}'); s = make(name, blend, fd if A[0] != 'gate' else None); print('built', round(time.time() - t0), 's', flush=True)
     if A[0] == 'gate':
