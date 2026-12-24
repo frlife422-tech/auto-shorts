@@ -244,7 +244,7 @@ def coffee(b):
 @ob('caneca', 'bebida', 'post', 1.65, spin=160)
 def mug(b):
     """Held round the body; the ear shows between the fingertips and the thumb."""
-    m = tx(0xffc21a, 'glaze'); b.lathe((0, 0, 0), [(.033, -.045), (.036, -.042), (.0365, .043), (.0350, .046), (.0330, .046), (.0325, .040), (.0325, -.036), (0, -.036)], m, 40); b.cyl((0, 0, .030), .0322, .002, tx(0x3a1d0e, 'glaze'), 30); b.pipe([(0, .034 + .028 * sn(a), .026 * cs(a)) for a in np.linspace(0, math.pi, 15)], .0062, m, 12)
+    m = tx(0xd42a22, 'glaze'); b.lathe((0, 0, 0), [(.033, -.045), (.036, -.042), (.0365, .043), (.0350, .046), (.0330, .046), (.0325, .040), (.0325, -.036), (0, -.036)], m, 40); b.cyl((0, 0, .030), .0322, .002, tx(0x3a1d0e, 'glaze'), 30); b.pipe([(0, .034 + .028 * sn(a), .026 * cs(a)) for a in np.linspace(0, math.pi, 15)], .0062, m, 12)
 
 
 @ob('boba tea', 'bebida', 'post', 1.32)

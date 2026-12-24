@@ -33,10 +33,10 @@ def grip(arm, side, key, scale=None, o=None, table=False, **k):
     arm.data.pose_position = pp; up(); o['loose'] = 1; return o, L, S
 
 
-def clasp(arm, side, o, at, thumb, palm, kind='post'):
-    """The hand laid on a thing where it stands now; the arm itself is not moved."""
-    H = arm['ha']; sg = 1 if side == 'l' else -1; t = Vector(thumb).normalized(); p = Vector(palm); p = (p - t * p.dot(t)).normalized(); f = t.cross(p) * sg; at = Vector(at); R = Matrix((f * sg, -t, -p)).transposed(); V, F = hands._near(o, at, H * 1.5); P = np.array([(v.x + sg * hands.GX * H, v.y, v.z) for v in (R.transposed() @ (v - at) for v in V)])
-    near = hands._slab(P, F, sg, 0.0, H, 'post' if kind in ('post', 'handle', 'ball') else 'plate'); dz = hands.UNDER * H - .0006 - near; S = hands.solve(H, sg, hands.BVHTree.FromPolygons([(q[0], q[1], q[2] + dz) for q in P], F), kind); w = at - R @ Vector((sg * hands.GX * H, 0, dz)); Hw = Matrix.Translation(w) @ (R @ _bone(arm, side).to_3x3()).to_4x4(); return Hw.inverted() @ o.matrix_world, S
+def clasp(arm, side, o, at, thumb, palm, kind='post', out=0.0):
+    """The hand laid on a thing where it stands now; the arm itself is not moved. out = how much nearer the finger roots it is held (x hand size): room for a thick cuff."""
+    H = arm['ha']; sg = 1 if side == 'l' else -1; t = Vector(thumb).normalized(); p = Vector(palm); p = (p - t * p.dot(t)).normalized(); f = t.cross(p) * sg; at = Vector(at); R = Matrix((f * sg, -t, -p)).transposed(); V, F = hands._near(o, at, H * 1.5); P = np.array([(v.x + sg * (hands.GX + out) * H, v.y, v.z) for v in (R.transposed() @ (v - at) for v in V)])
+    near = hands._slab(P, F, sg, 0.0, H, 'post' if kind in ('post', 'handle', 'ball') else 'plate'); dz = hands.UNDER * H - .0006 - near; S = hands.solve(H, sg, hands.BVHTree.FromPolygons([(q[0], q[1], q[2] + dz) for q in P], F), kind); w = at - R @ Vector((sg * (hands.GX + out) * H, 0, dz)); Hw = Matrix.Translation(w) @ (R @ _bone(arm, side).to_3x3()).to_4x4(); return Hw.inverted() @ o.matrix_world, S
 
 
 def knuckles(arm, side, o, at, d, thumb=(0, 0, 1)):

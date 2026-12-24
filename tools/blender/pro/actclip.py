@@ -137,15 +137,18 @@ def deadlift(s):
 
 @shot('mart', 120)
 def cart(s):
-    """Bix pushes a full trolley he can hardly see over: both hands on the bar, castors rolling, the shopping riding along."""
-    s.fz = s.o.z; a, bd, M = s.actor('bix', (9.7, 5.2), -90); H = a['ha']; src = bpy.data.objects['cart.007']; load = min((o for o in bpy.data.objects if o.name.startswith('mart_cartload')), key=lambda o: (o.matrix_world.translation - src.matrix_world.translation).length)
-    speed = .034; st = rig.stroll(a, s.clips, 0, s.n + 3, lambda q: (M.translation.x - q, M.translation.y, -90), speed, 'Walk_Loop'); st['floor'] = s.fz; gap = -bd.f + .18; bar = Vector((0, .5, 1.02)); inv = src.matrix_world.inverted(); D = inv @ load.matrix_world; body = lambda f: Matrix.Translation((*st['path'](f)[:2], s.fz)) @ Matrix.Rotation(math.radians(st['path'](f)[2]), 4, 'Z')
-    W = lambda f: body(f) @ Matrix.Translation((0, -gap - .5, 0)); src.parent = load.parent = None; src.matrix_world = W(0); load.matrix_world = W(0) @ D; rig.up(); LG = {}; hx = .135
-    for sd, sg in (('r', -1), ('l', 1)): LG[sd] = acts.clasp(a, sd, src, W(0) @ Vector((sg * hx, .5, 1.02)), W(0).to_3x3() @ Vector((-sg, 0, 0)), W(0).to_3x3() @ Vector((0, -.6, -.8)), 'post')
-    tr = lambda sd: [(0, ('at', W, LG[sd][0]))]
+    """Bix pushes the compact trolley (.80 of the big one: its bar stays under his chin): both hands on the bar, castors rolling, the shopping riding along."""
+    s.fz = s.o.z; a, bd, M = s.actor('bix', (9.5, 5.2), -90); H = a['ha']; src = bpy.data.objects['cart.007']; load = min((o for o in bpy.data.objects if o.name.startswith('mart_cartload')), key=lambda o: (o.matrix_world.translation - src.matrix_world.translation).length)
+    KS = .80; D0 = src.matrix_world.inverted() @ load.matrix_world
+    for o in (src, load): o.data = o.data.copy()
+    src.data.transform(Matrix.Scale(KS, 4)); load.data.transform(Matrix.Scale(KS, 4)); D0.translation *= KS
+    speed = .034; st = rig.stroll(a, s.clips, 0, s.n + 3, lambda q: (M.translation.x - q, M.translation.y, -90), speed, 'Walk_Loop'); st['floor'] = s.fz; gap = -bd.f + .18; D = D0; body = lambda f: Matrix.Translation((*st['path'](f)[:2], s.fz)) @ Matrix.Rotation(math.radians(st['path'](f)[2]), 4, 'Z')
+    W = lambda f: body(f) @ Matrix.Translation((0, -gap - .5 * KS, 0)); src.parent = load.parent = None; src.matrix_world = W(0); load.matrix_world = W(0) @ D; rig.up(); LG = {}; hx = .115
+    for sd, sg in (('r', -1), ('l', 1)): LG[sd] = acts.clasp(a, sd, src, W(0) @ Vector((sg * hx, .5 * KS, 1.02 * KS)), W(0).to_3x3() @ Vector((-sg, 0.15, 0)), W(0).to_3x3() @ Vector((0, 0, -1)), 'post', .10)
+    tr = lambda sd: [(0, ('at', W, LG[sd][0], 0, 0, 0, (.9 if sd == 'l' else -.9, .5, 1)))]
     s.scene.actor(a, plan=st, right=tr('r'), left=tr('l'), fingers_r=[(0, LG['r'][1])], fingers_l=[(0, LG['l'][1])], bend=[(0, 8, 0, 0)], gaze=[(0, lambda f: W(f) @ Vector((0, -3, 1.0))), (60, lambda f: W(f) @ Vector((1.6, -.6, 1.5))), (100, lambda f: W(f) @ Vector((0, -3, 1.0)))], mood=[(0, 'tired'), (56, 'happy'), (104, 'smug')], touch=[('l', src.name), ('r', src.name)])
     s.scene.prop(src, (0, W)); s.scene.prop(load, (0, lambda f: W(f) @ D)); s.scene.bake(); load['load'] = 1; s.moving = [src.name, load.name]; cx = lambda f: st['path'](f)[0] - s.o.x
-    s.camera([(0, lambda f: (cx(f) - 2.9, 4.45, 1.62), lambda f: (cx(f) - .55, 5.2, .92)), (s.n, lambda f: (cx(f) - 2.3, 4.35, 1.58), lambda f: (cx(f) - .45, 5.2, .95))], 27, lambda f: s.at(cx(f) - .2, 5.2, 1.0), 4.0); s.key((5.5, 2.6, 3.2), (7.5, 5.3, 1), 140)
+    s.camera([(0, lambda f: (cx(f) - 1.9, 3.90, 1.50), lambda f: (cx(f) - .30, 5.2, .84)), (s.n, lambda f: (cx(f) - 1.7, 3.90, 1.54), lambda f: (cx(f) - .26, 5.2, .88))], 26, lambda f: s.at(cx(f) - .2, 5.2, 1.0), 4.0); s.key((5.5, 2.6, 3.2), (7.5, 5.3, 1), 140)
 
 
 @shot('home', 200)
