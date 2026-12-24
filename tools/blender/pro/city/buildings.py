@@ -150,14 +150,15 @@ def balcony_(b, d, x, z, w, rnd):
     b.cyl((x + w * 0.3, -0.75, z + 0.22), 0.16, 0.3, d['pot'], 10); b.ball((x + w * 0.3, -0.75, z + 0.6), 0.3, plain('c_leafy', 0x3f8f45, 0.7), 9, 6)
 
 
-def awning(b, x, z, w, depth, m1, m2, drop=0.30, n=None):
-    """Striped fabric awning with a scalloped valance. Its lowest point is z - drop - 0.12 - half a stripe: keep that above 2.55 m, Brutus wears a cap at 2.34."""
+def awning(b, x, z, w, depth, m1, m2, drop=0.36, n=None):
+    """Striped fabric awning with a scalloped valance. Its lowest point is z - drop - 0.12 - a quarter stripe: keep that above 2.55 m, Brutus wears a cap at 2.34."""
     n = n or max(4, int(w / 0.42)); s = w / n
     for i in range(n):
         m = m1 if i % 2 == 0 else m2; xa, xb = x - w / 2 + i * s, x - w / 2 + (i + 1) * s
         b.quad([(xa, -depth, z - drop), (xb, -depth, z - drop), (xb, 0, z), (xa, 0, z)], m); b.quad([(xb, -depth, z - drop - 0.012), (xa, -depth, z - drop - 0.012), (xa, 0, z - 0.012), (xb, 0, z - 0.012)], m)
         b.box(((xa + xb) / 2, -depth, z - drop - 0.06), (s, 0.022, 0.12), m, 0)
-        b.cyl(((xa + xb) / 2, -depth, z - drop - 0.12), s / 2 * 0.995, 0.012, m, 12, 'y')
+        c, zs, R = (xa + xb) / 2, z - drop - 0.12, s / 2 * 0.985; P = [(c + R * math.cos(math.pi * (1 + k / 10)), zs + R * 0.55 * math.sin(math.pi * (1 + k / 10))) for k in range(11)]
+        for (xp, zp), (xq, zq) in zip(P, P[1:]): b.tri([(c, -depth - 0.006, zs + 0.001), (xp, -depth - 0.006, zp), (xq, -depth - 0.006, zq)], m); b.tri([(c, -depth + 0.006, zs + 0.001), (xq, -depth + 0.006, zq), (xp, -depth + 0.006, zp)], m)
     for e in (-1, 1): b.tri([(x + e * w / 2, 0, z), (x + e * w / 2, 0, z - drop), (x + e * w / 2, -depth, z - drop)][::e], m1)
 
 
@@ -332,7 +333,7 @@ def shopfront(b, d, kind, x0, x1, wall, rnd, G=G, real=False):
     if base not in ('gym', 'record', 'police'): lights += [(*p, 'neck') for p in goosenecks(b, d, cx, G + 0.02, sw, max(2, int(sw / 2.6)))]
     if aw:
         m1, m2 = plain('c_aw1_' + kind, aw[0], 0.85, bump=0.3, bscale=300), plain('c_aw2_' + kind, aw[1], 0.85, bump=0.3, bscale=300)
-        awning(b, cx, 3.38, w - 0.8, 1.35, m1, m2)
+        awning(b, cx, 3.24, w - 0.8, 1.35, m1, m2)
     return lights
 
 
