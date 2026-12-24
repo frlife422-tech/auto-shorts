@@ -506,8 +506,9 @@ def stroll(arm, clips, f0, f1, at, speed=.045, walk='Walk_Loop', phase=0):
     return dict(keep=K, path=lambda f: (*X[f - f0], A[f - f0][2]) if f >= f0 else (X[0][0] + vx[0] / 2 * (f0 - f), X[0][1] + vx[1] / 2 * (f0 - f), A[0][2]), lean=lambda f: 0.0, cue=10 ** 6, speed=r * m / n)
 
 
-def entrance(arm, clips, f0, f1, start, mark, yaw, arrive, walk='Walk_Loop', idle='Idle_Loop', speed=.05, brake=16):
+def entrance(arm, clips, f0, f1, start, mark, yaw, arrive, walk='Walk_Loop', idle='Idle_Loop', speed=.05, brake=16, depart=None):
     """Walk in on a curve, brake (over `brake` frames) and settle on the mark facing yaw. The feet drive the body (footing), so the planted shoe stays put.
+    depart = frame on which a standing actor sets off (before it they stand still).
     Returns dict(keep=[pose per frame], path=f -> (x, y, yaw), lean=f -> degrees) for perform(plan=)."""
     go, n, m = footing(arm, clips, walk); rate = cadence(n, m, speed); d3 = Vector((math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)))); p0, p3 = Vector(start), Vector(mark); L = (p3 - p0).length * .45; p2 = p3 - d3 * L; p1 = p0.lerp(p2, .5)
     bz = lambda t: p0 * (1 - t) ** 3 + p1 * 3 * t * (1 - t) ** 2 + p2 * 3 * t * t * (1 - t) + p3 * t ** 3; pts = [bz(i / 200) for i in range(201)]; acc = [0.0]
@@ -517,7 +518,12 @@ def entrance(arm, clips, f0, f1, start, mark, yaw, arrive, walk='Walk_Loop', idl
     sc.frame_set(int(act.frame_range[0])); fi = feet(); act = blocky.play(arm, clips[walk]); a0 = act.frame_range[0]; best = (9e9, 0)
     for i in range(int(n)): sc.frame_set(int(a0) + i); best = min(best, (sum((a - c).length for a, c in zip(feet(), fi)), i))                # stop on the step that is closest to standing
 
-    def left(f): r = arrive - f; return 0.0 if r <= 0 else rate * (r * r / (2 * brake) if r < brake else r - brake / 2)                       # loop frames still to go
+    if depart is not None: t_ = arrive - depart - 4 - brake / 2; rate = max(1, round(rate * t_ / (n / 2))) * (n / 2) / t_                        # whole half-steps: the walk also starts from the passing pose, feet together
+
+    def left(f):
+        r = arrive - f; u = 99 if depart is None else f - depart
+        if u < 8: r = arrive - depart - 4 - max(0, u) ** 2 / 16                                                                                 # the first 8 frames pick up speed
+        return 0.0 if r <= 0 else rate * (r * r / (2 * brake) if r < brake else r - brake / 2)                       # loop frames still to go
 
     def dist(f): return S - (go(best[1]) - go(best[1] - left(f)))
 
@@ -531,6 +537,7 @@ def entrance(arm, clips, f0, f1, start, mark, yaw, arrive, walk='Walk_Loop', idl
         q = a0 + (best[1] - left(f)) % n; w = W(f, arrive - 4, arrive + 5)
         if w < 1: sc.frame_set(int(q), subframe=q % 1); K.append(_blend(_snap(arm), idl, w) if w else _snap(arm))
         else: K.append(idl)
+        if depart is not None and f < depart + 7: K[-1] = _blend(idl, K[-1], W(f, depart, depart + 7))
     Y = np.degrees(np.unwrap([math.radians(path(f + 5)[2]) for f in F])); g_ = np.exp(-.5 * (np.arange(-14, 15) / 5.0) ** 2); Y = np.convolve(np.pad(Y, 14, 'edge'), g_ / g_.sum(), 'valid'); Y = [float(v) for v in Y]          # no snap turns, and the body turns a little ahead of the path
     K, X = plant(arm, K, Y, still=arrive + 6 - f0, end=mark); vx = (X[0][0] - X[2][0], X[0][1] - X[2][1]); route = lambda f: (*X[f - f0], Y[f - f0]) if f >= f0 else (X[0][0] + vx[0] / 2 * (f0 - f), X[0][1] + vx[1] / 2 * (f0 - f), Y[0])
     return dict(keep=K, path=route, speed=rate * m / n, lean=lambda f: 5 * W(f, arrive - 8, arrive) * (1 - W(f, arrive, arrive + 7)) - 3 * W(f, arrive + 1, arrive + 6) * (1 - W(f, arrive + 6, arrive + 14)))

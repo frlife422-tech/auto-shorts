@@ -164,20 +164,25 @@ def sofa(s):
 
 @shot('home', 130)
 def door(s):
-    """Bix comes home: the palm on the red door pushes it open, the leaf swings with the hand, he walks in, brakes, looks around."""
-    s.fz = s.o.z + 7.3; a, bd, M = s.actor('bix', (2.18, 8.75), 0, 7.3); H = a['ha']; leaf = bpy.data.objects['JOINT_home_3B']; sh = a.data.bones['upperarm_r'].head_local; arr = 88; sg = -1 if leaf['lim'] < 0 else 1
-    plan = rig.entrance(a, s.clips, 0, s.n, (s.o.x + 2.275, s.o.y + 9.0), (s.o.x + 2.275, s.o.y + 5.35), 0, arr); plan['floor'] = s.fz; hinge = leaf.matrix_world.translation.copy(); r0 = math.radians(leaf['rest']); R = .47; reach = bd.AL * .86; by = lambda f: plan['path'](f)[1]; hz = sh.z + .06; face = leaf.ray_cast(Vector((R, 1, hz)), Vector((0, -1, 0)))[1].y; y0 = hinge.y + face; top = math.radians(86)
-    raw = lambda f: max(0.0, min(1.0, (y0 - (by(f) - reach)) / R)); th = lambda f: min(top, math.asin(raw(f)) * 1.0); on = next(f for f in range(s.n) if th(f) > 0); off = next(f for f in range(s.n) if th(f) > math.radians(56)); v = th(off) - th(off - 1)
+    """Bix comes home: one shove with the fist (arm, shoulder and trunk behind it), the red door flies open and shows him, he walks in, brakes, looks around."""
+    s.fz = s.o.z + 7.3; cx = 2.212; a, bd, M = s.actor('bix', (cx, 7.8), 0, 7.3); H = a['ha']; leaf = bpy.data.objects['JOINT_home_3B']; sh = a.data.bones['upperarm_l'].head_local; sg = -1 if leaf['lim'] < 0 else 1; on, off, go, arr = 16, 21, 33, 88; R = .84; top = math.radians(95)
+    plan = rig.entrance(a, s.clips, 0, s.n, (s.o.x + cx, s.o.y + 9.0), (s.o.x + cx + .05, s.o.y + 5.83), 0, arr, depart=go); plan['floor'] = s.fz; by = lambda f: plan['path'](f)[1]; hinge = leaf.matrix_world.translation.copy(); r0 = math.radians(leaf['rest']); hz = sh.z + .10; face = leaf.ray_cast(Vector((R, 1, hz)), Vector((0, -1, 0)))[1].y; a.location.y = by(0)
+    push = math.radians(14); v = 2 * push / (off - on); print('   door: start', round(by(0) - hinge.y - face, 3), 'm from the leaf, walk', round(plan['speed'], 3))
     def ang(f):
-        if f <= off: return th(f)
-        t, w = th(off), v
-        for _ in range(int(f - off)): w *= .96; t = min(top, t + w)
+        u = f - on
+        if u <= 0: return 0.0
+        if f <= off: return push * (u / (off - on)) ** 2
+        t, w = push, v
+        for _ in range(int(f - off)):
+            t += w; w = w * .95 if w > 0 else w + math.radians(.25)
+            if t > top: t, w = 2 * top - t, -w * .10                                 # the stop on the wall sends it back a little
         return t
-    W = lambda f: Matrix.Translation(hinge) @ Matrix.Rotation(r0 + sg * ang(f), 4, 'Z'); leaf.matrix_world = W(0); rig.up(); L, G = acts.clasp(a, 'r', leaf, hinge + Vector((R, face, hz)), (1, 0, .0), (0, -1, 0), 'plate'); G = hands.SHAPES['flat'] if 'flat' in hands.SHAPES else G
-    out = next(f for f in range(s.n) if by(f) < hinge.y - 1.34); tuck = lambda q: dict(p=('spine_02', (q * bd.TW * .36, bd.f - .07, sh.z - .20)), hand=(-q * .75, -.55, .2), thumb=(0, 0, 1), pole=(q * .5, .45, -.8))
-    s.scene.actor(a, plan=plan, right=[(on - 16, None), (on - 6, dict(p=('spine_02', (hinge.x + R - s.o.x - 2.275 - .0, bd.f - .26, hz + H * .45)), hand=(0, -.25, 1), thumb=(1, 0, 0), pole=(-.8, .3, -.8))), (on, ('at', W, L), dict(arc=(0, 0, 0))), (off, ('at', W, L), dict(linear=1, arc=(0, 0, 0))), (off + 7, tuck(-1)), (out, tuck(-1)), (out + 14, None)], left=[(on - 16, None), (on - 2, tuck(1)), (out, tuck(1)), (out + 14, None)], fingers_r=[(on - 16, 'relax'), (on - 6, 'flat'), (off, 'flat'), (off + 12, 'relax')], gaze=[(0, lambda f: s.at(2.3, 7.0, 8.4)), (off, lambda f: s.at(3.6, 3.0, 8.0)), (arr + 6, lambda f: s.at(.9, 3.2, 8.1))], mood=[(0, 'tired'), (off, 'happy'), (arr + 8, 'smug')], touch=[('r', leaf.name)])
+    W = lambda f: Matrix.Translation(hinge) @ Matrix.Rotation(r0 + sg * ang(f), 4, 'Z'); leaf.matrix_world = W(0); rig.up(); L = acts.knuckles(a, 'l', leaf, hinge + Vector((R, face, hz)), (0, -1, 0))
+    out = next(f for f in range(s.n) if by(f) < hinge.y - 1.25); tuck = lambda q: dict(p=('spine_02', (q * bd.TW * .34, bd.f - .045, sh.z - .22)), hand=(-q, -.10, .12), thumb=(0, 0, 1), pole=(q * .05, .35, -1))
+    s.scene.actor(a, plan=plan, left=[(0, tuck(1)), (on - 12, tuck(1)), (on - 4, ('at', W, L, .06)), (on, ('at', W, L), dict(arc=(0, 0, 0))), (off, ('at', W, L), dict(linear=1, arc=(0, 0, 0))), (off + 9, tuck(1)), (out, tuck(1)), (out + 14, None)], right=[(0, tuck(-1)), (out, tuck(-1)), (out + 14, None)], fingers_l=[(0, 'relax'), (on - 12, 'relax'), (on - 5, 'fist'), (off + 2, 'fist'), (off + 10, 'relax')],
+        bend=[(on - 10, 0, 0, 0), (on - 6, -3, 0, 8), (on, 5, 0, -8), (off, 20, 0, -26), (off + 2, 18, 0, -26), (go, 4, 0, -36), (out - 6, 4, 0, -36), (out + 6, 0, 0, 0)], gaze=[(0, lambda f: s.at(2.3, 6.0, 8.4)), (off + 22, lambda f: s.at(3.6, 3.0, 8.0)), (arr + 6, lambda f: s.at(.9, 3.2, 8.1))], mood=[(0, 'tired'), (off, 'happy'), (arr + 8, 'smug')], touch=[('l', leaf.name)])
     s.scene.prop(leaf, (0, W)); s.scene.bake(); s.moving = [leaf.name, 'home_shoes'] + [c.name for c in leaf.children]
-    s.off = {a.name: lambda f: f < off + 6}; s.camera([(0, (3.05, 3.5, 8.45), (2.25, 7.1, 8.35)), (s.n, (3.0, 2.7, 8.35), (2.3, 5.9, 8.15))], 27, lambda f: Vector((s.o.x + 2.3, max(s.o.y + 5.3, by(f)), s.fz + .9)), 2.8); s.key((1.2, 3.4, 9.3), (2.3, 5.4, 8.1), 60)
+    s.off = {a.name: lambda f: f < off + 10}; s.camera([(0, (3.05, 3.5, 8.45), (2.25, 7.1, 8.35)), (s.n, (3.0, 2.7, 8.35), (2.3, 5.9, 8.15))], 27, lambda f: Vector((s.o.x + 2.3, max(s.o.y + 5.3, by(f)), s.fz + .9)), 2.8); s.key((1.2, 3.4, 9.3), (2.3, 5.4, 8.1), 60)
 
 
 # ------------------------------------------------------------------ runner

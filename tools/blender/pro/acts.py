@@ -39,6 +39,13 @@ def clasp(arm, side, o, at, thumb, palm, kind='post'):
     near = hands._slab(P, F, sg, 0.0, H, 'post' if kind in ('post', 'handle', 'ball') else 'plate'); dz = hands.UNDER * H - .0006 - near; S = hands.solve(H, sg, hands.BVHTree.FromPolygons([(q[0], q[1], q[2] + dz) for q in P], F), kind); w = at - R @ Vector((sg * hands.GX * H, 0, dz)); Hw = Matrix.Translation(w) @ (R @ _bone(arm, side).to_3x3()).to_4x4(); return Hw.inverted() @ o.matrix_world, S
 
 
+def knuckles(arm, side, o, at, d, thumb=(0, 0, 1)):
+    """A fist set against a thing at the world point `at`, pushing along d: knuckles on the surface, wrist and forearm straight behind them. -> hand-to-thing matrix (fingers: 'fist')."""
+    H = arm['ha']; sg = 1 if side == 'l' else -1; f = Vector(d).normalized(); t = Vector(thumb); t = (t - f * t.dot(f)).normalized(); p = f.cross(t) * sg; R = Matrix((f * sg, -t, -p)).transposed()
+    ext = max(sg * q[0] for i, r_ in enumerate(hands.rots(sg, hands.SHAPES['fist'])) for B in hands._boxes(H, sg, i, r_) for q in B)
+    return (Matrix.Translation(Vector(at) - f * (ext + .001)) @ (R @ _bone(arm, side).to_3x3()).to_4x4()).inverted() @ o.matrix_world
+
+
 # ------------------------------------------------------------------ hand frames: wrist, finger direction, thumb direction (actor space)
 def _split(arm, side, M):
     sg = 1 if side == 'l' else -1; R = M.to_3x3().normalized() @ _bone(arm, side).to_3x3().inverted(); return M.translation.copy(), (R.col[0] * sg).normalized(), (-R.col[1]).normalized()
