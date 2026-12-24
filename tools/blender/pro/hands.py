@@ -214,7 +214,9 @@ def grip(arm, side, o, kind='post', out=0.0, drop=0.0, turn=None, edge=None):
     elif kind == 'handle': dx = GX * H
     elif kind == 'tray': dx = .60 * H
     elif kind == 'pinch': dx = PINCH[0] * H
-    else: dx = GX * H
+    else:
+        dx = GX * H
+        if kind == 'post' and not out: m = abs(P[:, 1]) < .46 * H; back = float(x[m].min()) if m.any() else 0.0; dx = min(.66 * H, max(dx, .12 * H - back))          # a fat cup sits further out, clear of the sleeve when the wrist bends
     dx += out; near = _slab(P, faces, sg, -dx, H, kind); dz = (u - .0006) - near if kind != 'pinch' else PINCH[2] * H; dy = PINCH[1] * H if kind == 'pinch' else 0.0
     M = Matrix.Translation(Vector((sg * dx, dy, dz))) @ G.to_4x4() @ Matrix.Translation((0, 0, drop)); Q = P + np.array((sg * dx, dy, dz)); tree = BVHTree.FromPolygons([tuple(v) for v in Q], faces); S = solve(H, sg, tree, kind)
     w = arm.data.bones[f'hand_{side}'].head_local; import blocky
@@ -239,9 +241,9 @@ def _slab(P, faces, sg, x0, H, kind):
     return top if top > -8 else float(P[:, 2].max())
 
 
-def check(arm, side, o):
+def check(arm, side, o, shape=None):
     """(fingers that cross the object, gap in mm of every digit and the palm) in the pose the actor is in now."""
-    dg = bpy.context.evaluated_depsgraph_get(); H = arm['ha']; sg = 1 if side == 'l' else -1; S = unpack(arm[f'shape_{side}']); W = arm.data.bones[f'hand_{side}']; Mh = arm.matrix_world @ arm.pose.bones[f'hand_{side}'].matrix @ W.matrix_local.inverted() @ Matrix.Translation(W.head_local); inv = Mh.inverted() @ o.matrix_world
+    dg = bpy.context.evaluated_depsgraph_get(); H = arm['ha']; sg = 1 if side == 'l' else -1; S = shape or unpack(arm[f'shape_{side}']); W = arm.data.bones[f'hand_{side}']; Mh = arm.matrix_world @ arm.pose.bones[f'hand_{side}'].matrix @ W.matrix_local.inverted() @ Matrix.Translation(W.head_local); inv = Mh.inverted() @ o.matrix_world
     V = [inv @ v.co for v in o.data.vertices]; tr = BVHTree.FromPolygons(V, [tuple(p.vertices) for p in o.data.polygons]); bad = []; gap = []
     for i, R in enumerate(rots(sg, S)):
         B = _boxes(H, sg, i, R); bad += [(i, j) for j in range(2) if _hit(B[j], [tr])]; g = 9.0

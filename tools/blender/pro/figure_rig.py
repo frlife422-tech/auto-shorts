@@ -536,9 +536,10 @@ def entrance(arm, clips, f0, f1, start, mark, yaw, arrive, walk='Walk_Loop', idl
     return dict(keep=K, path=route, speed=rate * m / n, lean=lambda f: 5 * W(f, arrive - 8, arrive) * (1 - W(f, arrive, arrive + 7)) - 3 * W(f, arrive + 1, arrive + 6) * (1 - W(f, arrive + 6, arrive + 14)))
 
 
-def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, speed=1.0, face_dir=None, emo=None, blink_seed=None, plan=None):
+def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, speed=1.0, face_dir=None, emo=None, blink_seed=None, plan=None, hook=None):
     """Bake the performance as plain keys. path(f) -> (x, y, yaw degrees) moves the actor (walk speed is the caller's business: see stride()).
-    plan = entrance() plus cue (frame on which the tic starts; the face changes 5 frames, 0.2 s, earlier), gaze=(first frame, yaw, pitch) towards a partner, react=emotion on seeing them."""
+    plan = entrance() plus cue (frame on which the tic starts; the face changes 5 frames, 0.2 s, earlier), gaze=(first frame, yaw, pitch) towards a partner, react=emotion on seeing them, floor=height of the ground.
+    hook(f, body) = last word on the pose of every frame, feet already on the ground (acts.py: hands on things, crouching, looking); what it returns (emo, vis, look, pupil...) goes to the face."""
     import cast, random
     sc = bpy.context.scene; key = arm.get('key', arm.name); look = cast.CAST.get(key, {}); b = prepare(arm); post = posture(key); act = blocky.play(arm, clips[base]); n = act.frame_range[1] - act.frame_range[0]; B = [p for p in arm.pose.bones if not p.name.startswith('x_')]; keep = []; f_ = TICS.get(tic)
     for f in range(f0, f1 + 1): q = act.frame_range[0] + ((f - f0) * speed + phase) % n; sc.frame_set(int(q), subframe=q % 1); keep.append([(p.name, p.rotation_quaternion.copy(), p.location.copy()) for p in B])
@@ -561,7 +562,8 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
         if 0 < k < 1: Q = _snap(arm); overlay(arm, b, None, post, t); up(); A_ = _snap(arm); _put(arm, Q); up(); overlay(arm, b, spec, post, t); up(); _put(arm, _blend(A_, _snap(arm), k))
         else: overlay(arm, b, spec, post, t)
         up()
-        if plan: arm.location.z = 0.0; up(); low = min((o.matrix_world @ Vector(c)).z for o in O_ for c in o.bound_box); arm.location.z = -low; bob *= k; up()
+        if plan: arm.location.z = 0.0; up(); low = min((o.matrix_world @ Vector(c)).z for o in O_ for c in o.bound_box); arm.location.z = plan.get('floor', 0.0) - low; bob *= k; up()
+        hk = hook(f, b) if hook else None
         sway.step(); up(); L = level(arm)
         if f < f0: continue
         for p in arm.pose.bones: rec[p.name].append(p.rotation_quaternion.copy()); 
@@ -579,6 +581,7 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
         if (spec or {}).get('pupil'): s['pupil'] = spec['pupil']
         if (spec or {}).get('talk'): s['vis'] = ('A', 'E', 'O', 'M', 'I', 'U', 'A', 'L')[int(t * 7.3 + r.random() * .4) % 8]; s['talk'] = .5
         elif (spec or {}).get('vis'): s['vis'] = spec['vis']
+        if hk: s.update(hk)
         st[f] = s
     ad = arm.animation_data_create(); ad.action = bpy.data.actions.new(arm.name + '_perf')
     for nm, Q in rec.items():
