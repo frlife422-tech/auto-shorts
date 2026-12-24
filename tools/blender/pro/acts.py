@@ -25,11 +25,12 @@ def _bone(arm, side): return arm.data.bones[f'hand_{side}'].matrix_local
 def grip(arm, side, key, scale=None, o=None, table=False, **k):
     """table: the thing is taken from a table, so the hand holds it high enough for the little finger to clear the top."""
     import objects
+    pp, arm.data.pose_position = arm.data.pose_position, 'REST'; up()              # props are fitted in the rest pose
     made = o is None; o = objects.give(arm, side, key, scale, o, **k)
     if table: drop = -max(0.0, .50 * arm['ha'] + min(v.co.z for v in o.data.vertices)); bpy.data.objects.remove(o) if made else None; o = objects.give(arm, side, key, scale, None if made else o, drop, **k)
     rig._RM.pop((arm.name, o.name), None); L = rig._rest(arm, o).copy(); S = hands.unpack(o['shape']); M = o.matrix_world.copy(); o.parent = None; o.matrix_parent_inverse = Matrix(); o.matrix_world = M; rig._RM.pop((arm.name, o.name), None)
     for n in ('held', 'mode'): n in o and o.__delitem__(n)
-    o['loose'] = 1; return o, L, S
+    arm.data.pose_position = pp; up(); o['loose'] = 1; return o, L, S
 
 
 def clasp(arm, side, o, at, thumb, palm, kind='post'):
@@ -56,7 +57,7 @@ def resolve(arm, side, T, f):
         Wo = T[1](f) if callable(T[1]) else T[1]; p, K, t = _split(arm, side, arm.matrix_world.inverted() @ Wo @ T[2].inverted()); back = T[3] if len(T) > 3 else 0.0; off = T[4] if len(T) > 4 else 0.0; palm = K.cross(t) * -sg; lift = T[5] if len(T) > 5 else 0.0; return p - K * back * H - palm * off + UP * lift, K, t, T[6] if len(T) > 6 else None
     _, L, q, (bone, pt), u, k = T[:6]
     if k is None: k = relaxed(arm, side, lambda v: resolve(arm, side, T[:5] + (v,), f))
-    Li = L.inverted(); K0, t0 = _split(arm, side, Li)[1:]; u = Vector(u).normalized(); z = UP; a = K0 - z * K0.dot(z); k = Vector(k); b = k - u * k.dot(u)          # turn the thing: z to u, the fingers as near to k as that allows
+    Li = L.inverted(); K0, t0 = _split(arm, side, Li)[1:]; u = Vector(u).normalized(); z = Vector(T[7]).normalized() if len(T) > 7 else UP; a = K0 - z * K0.dot(z); k = Vector(k); b = k - u * k.dot(u)          # turn the thing: z to u, the fingers as near to k as that allows
     A = Matrix((a.normalized(), z.cross(a).normalized(), z)).transposed(); B = Matrix((b.normalized(), u.cross(b).normalized(), u)).transposed(); R = B @ A.transposed(); at = (rig.frame(arm, bone) if bone else Matrix()) @ Vector(pt); e = Vector((0, 1, 0)); e = (e - u * e.dot(u)).normalized(); O = Matrix.Translation(at - (u * q[2] + e * q[1] if q[0] == 'rim' else R @ Vector(q))) @ R.to_4x4(); return (*_split(arm, side, O @ Li), T[6] if len(T) > 6 else None)
 
 
@@ -81,12 +82,25 @@ def lay(arm, side, L, at):
     return W_(relaxed(arm, side, lambda k: _split(arm, side, inv @ W_(k) @ L.inverted()), 16))
 
 
+def seat(arm, clips, back, rz, **k):
+    """Solve the seated pose (figure_rig.sit_still) and the mark in front of it where the standing shoes cover the seated ones. -> dict for Actor(sit=(from, to, this)); mark = (x, y) of the standing actor."""
+    ank = lambda: [(arm.matrix_world @ arm.pose.bones[f'foot_{s}'].matrix).translation.copy() for s in 'lr']; B = [p for p in arm.pose.bones if not p.name.startswith('x_')]; act = rig.blocky.play(arm, clips['Idle_Loop']); bpy.context.scene.frame_set(int(act.frame_range[0])); up(); keep = [(p, p.rotation_quaternion.copy(), p.location.copy()) for p in B]; arm.animation_data_clear(); rig.overlay(arm, rig.prepare(arm), None, rig.posture(arm.get('key', arm.name)), 0); arm.matrix_world = Matrix.Rotation(math.radians(rz), 4, 'Z'); up(); a0 = ank()
+    rig.sit_still(arm, clips, back, rz, **k); up(); a1 = ank(); P = arm.pose.bones; out = dict(q={p.name: p.rotation_quaternion.copy() for p in B}, l={p.name: p.location.copy() for p in B}, pelvis=arm.matrix_world @ P['pelvis'].matrix, ankles=dict(zip('lr', a1)), rz=rz, x={p.name: (p.matrix_basis.copy()) for p in arm.pose.bones if p.name.startswith('x_')}); m = (a1[0] + a1[1] - a0[0] - a0[1]) / 2; out['mark'] = (m.x, m.y)
+    for p, q, l in keep: p.rotation_quaternion, p.location, p.scale = q, l, (1, 1, 1)
+    arm.pop('seated', None); up(); return out
+
+
+def face_up(arm, side, L):
+    """Axis of a held flat thing (its own space) that points out of the palm: turned upwards, the thing lies on the hand like a slice or a tray."""
+    K, t = _split(arm, side, L.inverted())[1:]; return tuple((K.cross(t) * (1 if side == 'l' else -1)).normalized())
+
+
 def ease(x): x = max(0.0, min(1.0, x)); return x * x * x * (x * (6 * x - 15) + 10)
 
 
 class Actor:
     def __init__(s, arm, **k):
-        """k: plan (figure_rig.entrance or stroll), left / right (tracks), fingers_l / fingers_r [(frame, shape)], crouch [(frame, metres)], bend [(frame, degrees forward, sideways, twist: + brings the right shoulder forward)], gaze [(frame, world point | function | None)], mood [(frame, emotion)], extra(f, body) -> face dict, base clip, tic"""
+        """k: plan (figure_rig.entrance or stroll), left / right (tracks), fingers_l / fingers_r [(frame, shape)], crouch [(frame, metres)], bend [(frame, degrees forward, sideways, twist: + brings the right shoulder forward)], gaze [(frame, world point | function | None)], mood [(frame, emotion)], extra(f, body) -> face dict, sit (from, to, seat(...)), base clip, tic"""
         s.arm = arm; s.k = k; s.miss = {}; s.shape = {}
 
     def curve(s, name, f, n=1):
@@ -101,6 +115,14 @@ class Actor:
         arm = s.arm; P = arm.pose.bones; k = s.k; h = s.curve('crouch', f); bend, side_, twist = s.curve('bend', f, 3); out = {}
         if abs(h) > .0005:                                                          # hips down and a little back over planted shoes
             m = P['pelvis'].matrix.copy(); bk = h * k.get('back', .42); m.translation += Vector((0, bk, -h)); P['pelvis'].matrix = m; up(); [rig.lift(arm, sd, (0, -bk, h)) for sd in 'lr']
+        if k.get('sit') and f > k['sit'][0]:                                        # really sitting down: weight back and down over planted shoes, the trunk leans forward and comes up again
+            g0, g1, B = k['sit']; w = max(0.0, min(1.0, (f - g0) / (g1 - g0))); e = ease(w); inv = arm.matrix_world.inverted(); T = inv @ B['pelvis']; m = P['pelvis'].matrix.copy(); ank = {sd: P[f'foot_{sd}'].matrix.translation.copy() for sd in 'lr'}; foot = {sd: P[f'foot_{sd}'].matrix.to_quaternion() for sd in 'lr'}
+            for p in P:
+                if p.name in B['q'] and p.name != 'pelvis': p.rotation_quaternion = p.rotation_quaternion.slerp(B['q'][p.name], e); p.location = p.location.lerp(B['l'][p.name], e)
+            up(); n = Matrix.Translation(m.translation.lerp(T.translation, ease(min(1, w * 1.12))) + Vector((0, 0, (m.translation.z - T.translation.z) * .16 * math.sin(math.pi * w)))) @ m.to_quaternion().slerp(T.to_quaternion(), e).to_matrix().to_4x4(); n.translation.z -= .018 * math.exp(-max(0, f - g1) / 3.0) * math.sin(max(0, f - g1) * 1.1) if f > g1 else 0; P['pelvis'].matrix = n; up()
+            for sd in 'lr':
+                want = inv @ B['ankles'][sd]; h = ease((f - g1 - (2 if sd == 'l' else 9)) / 7); p = ank[sd].lerp(want, h) + Vector((0, 0, .03 * math.sin(math.pi * h))); rig.lift(arm, sd, p - P[f'foot_{sd}'].matrix.translation); F_ = P[f'foot_{sd}']; t = F_.matrix.translation.copy(); F_.matrix = Matrix.Translation(t) @ foot[sd].slerp(F_.matrix.to_quaternion(), h).to_matrix().to_4x4(); up()
+            rig.turn(arm, 'spine_02', 24 * math.sin(math.pi * w) ** 1.5, 0)
         if abs(bend) + abs(side_) + abs(twist) > .05: rig.turn(arm, 'spine_02', bend, twist, side_); abs(twist) > .05 and rig.turn(arm, 'Head', 0, -twist * .8)
         G = k.get('gaze')
         if G:
@@ -115,11 +137,11 @@ class Actor:
         for sd in 'lr':
             T = k.get('left' if sd == 'l' else 'right')
             if T:
-                if f < T[0][0] or (f >= T[-1][0] and T[-1][1] is None): pass
+                if (f < T[0][0] and T[0][1] is None) or (f >= T[-1][0] and T[-1][1] is None): pass
                 else:
-                    i = max(j for j in range(len(T)) if T[j][0] <= f); sg = 1 if sd == 'l' else -1; p, K, t, pole = resolve(arm, sd, T[i][1], f); pole = -K if pole is None else Vector(pole).normalized(); o = T[i + 1][2] if i + 1 < len(T) and len(T[i + 1]) > 2 else {}
+                    i = max([j for j in range(len(T)) if T[j][0] <= f], default=0); sg = 1 if sd == 'l' else -1; p, K, t, pole = resolve(arm, sd, T[i][1], f); pole = -K if pole is None else Vector(pole).normalized(); o = T[i + 1][2] if i + 1 < len(T) and len(T[i + 1]) > 2 else {}
                     if i + 1 < len(T):
-                        w = (f - T[i][0]) / (T[i + 1][0] - T[i][0]); w = w if o.get('linear') else ease(w); p1, K1, t1, pole1 = resolve(arm, sd, T[i + 1][1], f); pole = pole.lerp(-K1 if pole1 is None else Vector(pole1).normalized(), w); q = _quat(K, t, sg).slerp(_quat(K1, t1, sg), w).to_matrix(); K, t = q.col[0] * sg, -q.col[1]; p = p.lerp(p1, w) + Vector(o.get('arc', (0, -.03, .02))) * math.sin(math.pi * w)
+                        w = max(0.0, (f - T[i][0]) / (T[i + 1][0] - T[i][0])); w = w if o.get('linear') else ease(w); p1, K1, t1, pole1 = resolve(arm, sd, T[i + 1][1], f); pole = pole.lerp(-K1 if pole1 is None else Vector(pole1).normalized(), w); q = _quat(K, t, sg).slerp(_quat(K1, t1, sg), w).to_matrix(); K, t = q.col[0] * sg, -q.col[1]; p = p.lerp(p1, w) + Vector(o.get('arc', (0, -.03, .02))) * math.sin(math.pi * w)
                     aim = p + K * arm['fist']; rig.ik(arm, sd, aim, pole, t, K, 0); d = p - P[f'hand_{sd}'].matrix.translation
                     if d.length > .0008: ua = P[f'upperarm_{sd}']; m = ua.matrix.copy(); m.translation += d.normalized() * min(d.length + .001, arm['aw'] * .62); ua.matrix = m; up(); rig.ik(arm, sd, aim, pole, t, K, 0)          # the shoulder follows the hand, as a real one does
                     s.miss.setdefault(sd, {})[f] = (P[f'hand_{sd}'].matrix.translation - p).length; s.want = (p.copy(), P[f'upperarm_{sd}'].matrix.translation.copy(), P[f'hand_{sd}'].matrix.translation.copy()) if f == k.get('spy') else getattr(s, 'want', None)
@@ -168,7 +190,7 @@ class Scene:
         """Every frame: digits against what they hold, the body against props, furniture and the other actors, hands that stop short, planted shoes that slide."""
         from city import folk
         sc = bpy.context.scene; bad = {}; feet = {a.arm.name: [] for a in s.A}; kids = lambda a: [o for o in a.children if o.type == 'MESH' and not o.hide_render]; move = [o for o, _ in s.P]
-        def note(k, f, v): q = bad.setdefault(k, [0, f, f, v]); q[0] += 1; q[2] = f; q[3] = max(q[3], v)
+        def note(k, f, v): q = bad.setdefault(k, [0, f, f, v, f]); q[0] += 1; q[2] = f; q[4] = f if v > q[3] else q[4]; q[3] = max(q[3], v)
         for a in s.A:
             for sd, M in a.miss.items():
                 for f, v in M.items(): v > reach and s.f0 <= f <= s.f1 and note((a.arm.name, 'reach ' + sd), f, round(v * 1000))
@@ -180,6 +202,15 @@ class Scene:
                 a = next(x for x in s.A if x.arm == e[1]); a.arm[f'shape_{e[2]}'] = a.shape[e[2], f]; X, gap = hands.check(e[1], e[2], o); tol = 3 * e[1]['ha'] / .19
                 if X: note((a.arm.name, 'digits', str(X), o.name), f, 9)
                 if sum(g <= tol for g in gap[:4]) < 2: note((a.arm.name, 'loose grip', o.name), f, round(sorted(gap[:4])[1]))
+            dg = bpy.context.evaluated_depsgraph_get()
+            for o in move:                                                         # props against the set and against each other: resting contact is fine, passing through is not
+                lo, hi = folk.boxof(o); V, F, t = folk.tree(o, dg)
+                for q in list(solid) + [m for m in move if m.name > o.name and not (o.get('load') or m.get('load'))]:
+                    a_, b_ = folk.boxof(q)
+                    if t is None or (a_ > hi - .002).any() or (b_ < lo + .002).any(): continue
+                    if q.name not in folk._T: folk._T[q.name] = folk.tree(q, dg)
+                    u = folk._T[q.name][2]; h = t.overlap(u) if u else []
+                    if h: P = np.array([V[i] for k, _ in h for i in F[k]]); d = float(min((np.minimum(P.max(0), b_) - np.maximum(P.min(0), a_)))) * 1000; d > 8 and note(('prop', o.name, 'through', q.name), f, round(d))
             for i, a in enumerate(s.A):
                 hold = {(e[2], o.name) for o, E in s.P for e in [([q for q in E if q[0] <= f] or E[:1])[-1]] if len(e) == 4 and e[1] == a.arm} | {(sd, n) for sd, n in a.k.get('touch', ())}
                 O = list(solid) + move + [o for b in s.A[i + 1:] for o in kids(b.arm)]
@@ -191,5 +222,5 @@ class Scene:
             for j in range(1, len(L)):
                 p, q = L[j - 1], L[j]; z = np.maximum(p[:, 2], q[:, 2]) - fl; on = z < .004
                 if on.any(): v = float(np.hypot(*(q - p)[on, :2].T).max()) * 1000; v > 12 and note((a.arm.name, 'shoe slides'), s.f0 + j, round(v))
-        for k, (n, a_, z_, v) in sorted(bad.items(), key=lambda q: -q[1][3]): print('  ', *k, f'{v} mm, {n} frames {a_}-{z_}')
+        for k, (n, a_, z_, v, w_) in sorted(bad.items(), key=lambda q: -q[1][3]): print('  ', *k, f'{v} mm, {n} frames {a_}-{z_}, worst {w_}')
         print('GATE', 'PASS' if not bad else f'FAIL {len(bad)}', f'{s.f0}-{s.f1}', flush=True); return bad
