@@ -164,7 +164,7 @@ def phone_map(a, i, n, t):
 @screen(400, 800, 6, 5, 4, 0xffffff)
 def phone_bank(a, i, n, t):
     a.grad(0, 0, 400, 330, 0x1f3c88, 0x3f62bd); bar(a, 400); a.text('BLOK BANK', 200, 86, 26, 0xc9d6ff); v = 214.08 * (1 - S(cl((t - .1) / .6))) + .37 * S(cl((t - .1) / .6)); a.text(f'${v:,.2f}', 200, 170, 78 if t < .72 else 78 + 10 * math.sin(i * 1.6), 0xffffff if t < .5 else 0xff9f9f, 350); a.text('AVAILABLE. BARELY.', 200, 240, 22, 0xc9d6ff)
-    for k, (s, p) in enumerate((("TONY'S PIZZA", '-47.50'), ('MYSTERY GYM FEE', '-89.00'), ('GLITTER, 5 KG', '-64.21'), ('PARKING (NO CAR)', '-13.00'))):
+    for k, (s, p) in enumerate((("TONY'S PIZZA", '-47.50'), ('MYSTERY GYM FEE', '-89.00'), ('GLITTER, 5 KG', '-64.21'), ('PARKING FINE', '-13.00'))):
         q = S(cl((t - .1 - .15 * k) / .08)); y = 370 + 98 * k; q > 0 and (a.rect(20 + 60 * (1 - q), y, 380, y + 82, 0xf3f5fa, 16), a.oval(62 + 60 * (1 - q), y + 41, 22, None, (0xff7f51, 0x2ec4b6, 0xff4f9a, 0xffb703)[k]), a.text(s, 98, y + 41, 20, 0x222831, 176, al='l'), a.text(p, 364, y + 41, 24, 0xc1121f, al='r'))
 
 
@@ -212,7 +212,7 @@ def calc_lcd(a, i, n, t): s = ('4', '47', '47.5', '47.5 x', '47.5 x 1', '47.5 x 
 
 
 @screen(420, 170, 5, 4, 6, 0x140606)
-def alarm_lcd(a, i, n, t): c = 0xff3b30; s = '6:59' if t < .5 else '7:00'; a.text(s.replace(':', ' ' if i % 4 > 1 else ':'), 180, 98, 128, c if t < .5 or i % 2 else 0x5a1512, 280); a.text('AM', 372, 70, 34, c); t >= .5 and a.text('GET UP', 372, 126, 21, c if i % 2 else 0x5a1512)
+def alarm_lcd(a, i, n, t): c = 0xff3b30; s = '6:59' if t < .5 else '7:00'; a.text(s.replace(':', ' ' if i % 6 == 5 else ':'), 180, 98, 128, c if t < .5 or i % 2 else 0x5a1512, 280); a.text('AM', 372, 70, 34, c); t >= .5 and a.text('GET UP', 372, 126, 21, c if i % 2 else 0x5a1512)
 
 
 @screen(480, 320, 6, 5, 3, 0x05070c)
