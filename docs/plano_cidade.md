@@ -1,6 +1,6 @@
 # Plano: a cidade primeiro, os vídeos depois
 
-**Status: Etapa 1 aprovada em 2026-12-22. Etapa 2 aprovada em 2026-12-23. Etapa 2B construída (8 ruas e becos, volumes dos 5 lugares novos), elogiada pelo usuário em 2026-12-23 e já povoada. Etapa 3 entregue em 2026-12-23, aguardando aprovação (vídeo do elenco em movimento, fotos de grupo, expressões; ficam para o começo da Etapa 4: blocos de ombro, cotovelo e joelho de Bix e Brutus, personagens verdadeiros dentro dos interiores, acabamento dos veículos): 15 fixos, 3 Personagens de Tela e 24 moradores prontos, sem clones; elenco de vozes 100 % fechado (EN e PT).**
+**Status: Etapas 1 (2026-12-22), 2, 2B e 3 (2026-12-23) aprovadas. Etapa 4 em andamento desde 2026-12-23: objetos, interações, efeitos e câmeras; regras e testes na seção 12.**
 
 ## 1. O que estava errado (medido no P001, P002 e P003)
 
@@ -217,3 +217,28 @@ A roda-gigante fica alta o bastante para aparecer por cima dos telhados e servir
 - **Noite no parque:** as lâmpadas brilham como material; só algumas luzes de verdade iluminam o chão e as pessoas.
 - **Cabine para o Brutus:** ele tem 2,29 m de altura e 1,41 m de tronco, então cabine, poltrona e cadeira são dimensionadas por ele.
 
+## 12. Etapa 4: escala, pegada, efeitos e câmeras (regras e testes)
+
+Pedido do usuário (2026-12-23), cinco pontos: proporção pessoas × ambientes; ombro, cotovelo e joelho de Bix e Brutus; freada sem deslize e apoio de pé; personagens fixos nos interiores e acabamento dos veículos; pegada firme com dedos e telas com conteúdo real.
+
+**Escala (Brutus 2,29 m, Bix 1,27 m)**
+- Entradas dos quatro lugares: porta dupla de 2,52 × 2,50 m, folhas abrem 104° (academia 94°, por causa da esteira). O Brutus precisa juntar os braços na frente do peito: com os braços soltos ele ocupa 2,56 m.
+- Portas internas de 1,0 a 1,1 m: o Brutus passa de lado (vira gesto recorrente dele).
+- Nada pendurado abaixo de 2,55 m em caminho de gente. Os toldos das lojas tinham a barra a 2,09 m e foram erguidos.
+- Mesa 0,87 m, assento comum 0,46 m; Brutus tem cadeira reforçada no Tony's (assento 0,41 m, `inside.bigchair`). Balcões de 1,06 a 1,10 m ficam na altura dos olhos do Bix: ele sobe no banquinho dele (0,30 m, `inside.stepstool`).
+- Dois atores lado a lado: pelo menos 1,9 m entre Bix e Brutus quando os dois gesticulam.
+- Testes: `python3 -m city.scale <blend> <lugar>`, `python3 -m city.rooms check <blend> <lugar>`, `python3 -m city.folk <lugar> <blend> <saida>` (fixos nos interiores, sem atravessar nada).
+
+**Objetos (`objects.py`, 118)**
+- Toda pegada passa em três corpos (Bix, morador médio, Brutus), mão direita e esquerda: `python3 obqa.py` (uma mão, 112) e `python3 obqa.py two` (duas mãos, 6). Reprova dedo dentro do objeto ou pega frouxa.
+- Telas, papéis e rótulos são desenhados em `obart.py`, com texto que se lê de perto e sem marca real.
+- Objetos pequenos (chave, moeda, cartão, apito, tubo de ensaio) somem na mão em plano aberto: filmar em close. `obview.py` mede.
+- Folha: `python3 obsheet.py saida.jpg 6 @grupo`. Blender (Asset Browser): `asset_library.py`, arquivo `objects.blend`.
+
+**Efeitos (`effects.py`, 16)**: vapor de café, comida quente, poeira de queda, farinha, farelos, lascas, impacto, brilho, estrelas de tontura, pisão na poça, chuva no chão, suor, confete, telão que ondula, feixe do projetor, holofote que segue.
+
+**Atuação (`acts.py`, `actclip.py`)**: entrar andando, frear, olhar, reagir com o rosto e só então agir. `actclip.py gate <cena> <blend>` compara a malha do ator com a sala e os objetos quadro a quadro, e confere se a câmera vê o rosto. Cena só é renderizada com GATE PASS e SIGHT PASS.
+
+**Câmeras (`city/cams.py`)**: geral, baixa no Brutus, na altura do Bix, os dois, por cima do ombro, close, detalhe e chicote. A posição é calculada a partir dos atores e da sala e só vale se a lente não estiver encostada em nada, o rosto não estiver tapado e a cabeça couber inteira. Por cima do ombro só quando os dois se olham. Folha: `python3 -m city.cams <blend> <lugar> day saida.jpg`.
+
+**Veículos**: motorista com as duas mãos no volante e corpo sem atravessar a cabine (testado: van com o Gerente, SUV com o Policial e com o rival, sedã com o Tony, hatch com o Bix e com a Vó, picape com o Brutus). Resta o ombro do Brutus encostando 9 mm no forro da porta da picape.

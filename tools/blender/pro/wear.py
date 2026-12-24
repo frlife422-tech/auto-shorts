@@ -324,6 +324,12 @@ class Actor(Fig):
     BIG = {'coffee': 1.32, 'boba': 1.32, 'shaker': 1.32, 'phone': 1.3, 'comb': 1.35, 'scissors': 1.45, 'magnifier': 1.25, 'tweezers': 1.3, 'flask': 1.15, 'popcorn': 1.25, 'dumbbell': 1.35, 'scripts': 1.1, 'map': 1.15}       # hand things are drawn a third larger than life, like the hands
     GRIP = {'phone': 'plate', 'clipboard': 'plate', 'map': 'plate', 'bag': 'handle', 'case': 'handle', 'can': 'handle', 'board': 'plate', 'ball': 'ball', 'rag': 'under', 'tweezers': 'pinch', 'comb': 'post', 'scissors': 'post'}
 
+    def lib(s, side, key, nm, mode='up', **k):
+        """An object of the library (objects.py) in the hand of a cast member: built for the size of the hand and held the way its own grip test passed."""
+        import objects
+        q = objects.OB[key]; z = max(1.0, s.HA / .19); o = objects.make(key, f'{s.name}_{nm}', z, **k); o.name = f'{s.name}_{nm}'; [c.objects.unlink(o) for c in list(o.users_collection)]; kit.coll('cast').objects.link(o)
+        o['held'] = side; o['mode'] = mode; o['kind'] = nm; o['ob'] = key; s.grips.append((side, o, dict(kind=q['grip'], out=q.get('out', 0) * s.HA, drop=q.get('drop', 0) * s.HA, turn=Matrix.Rotation(math.radians(q.get('spin', 0) * (1 if side == 'l' else -1)), 3, q.get('axis', 'Z'))))); return o
+
     def held(s, side, b, mode='fist', out=0.0, nm=None, drop=0.0, grip=None, turn=None, **k):
         """An object in the hand. Its axes: x right, y towards the actor, z up. mode 'fist': goes with the hand; 'up' (cup, bag) and 'side' (case): the wrist
         keeps it upright; 'aim': points where the tic says; 'hug': lies on the chest. The fingers are closed on it by hands.grip() once the bones exist."""
@@ -398,7 +404,9 @@ class Actor(Fig):
 
     def x_balloon(s, side='r', c=0xff3d7f): b = s.new('balloon'); b.smooth_lathe((0, 0, 1.0), [(0.001, -0.17), (0.05, -0.14), (0.115, -0.05), (0.135, 0.04), (0.11, 0.12), (0.06, 0.16), (0.001, 0.175)], surf(c, 0.12, coat=0.9), 24); b.lathe((0, 0, 0.82), [(0.018, 0), (0.004, 0.015)], surf(c, 0.2), 10); b.pipe([(0.012 * math.sin(i * 0.9), 0.012 * math.cos(i * 0.7), 0.045 * i) for i in range(19)], 0.002, surf(0xf0f0f0, 0.6), 4); s.held(side, b, 'up', 0.0)
 
-    def x_wateringcan(s, side='r'): b = s.new('can'); m = surf(0x5aa469, 0.35, coat=0.4); b.lathe((0, 0, -0.17), [(0.075, -0.08), (0.075, 0.07), (0.05, 0.085)], m, 22); b.bar((0, -0.06, -0.21), (0, -0.24, -0.08), 0.016, m, 10); b.lathe((0, -0.25, -0.073), [(0.018, -0.02), (0.045, 0.02)], m, 16, R=kit.rotx(0.9)); b.pipe([(0, 0.07, -0.09), (0, 0.085, -0.01), (0, 0.07, 0.02), (0, -0.07, 0.02), (0, -0.085, -0.01), (0, -0.07, -0.09)], 0.012, m, 8); s.held(side, b, 'up', 0.0, 'can', turn=kit_rz(90))
+    def x_shopbag(s, side='l', c=0xf28482): s.lib(side, 'shopping_bag', 'bag', c=c)
+
+    def x_wateringcan(s, side='r'): s.lib(side, 'watering_can', 'can')
 
     def x_portfolio(s, side='l'): b = s.new('portfolio'); b.box((0, 0, -0.26), (0.03, 0.56, 0.44), surf(0x1c1c22, 0.6), 0.01); [b.box((sg * 0.017, y, -0.26 + dz), (0.004, 0.14, 0.11), surf(c, 0.5), 0.001) for sg in (-1, 1) for y, dz, c in ((-0.15, 0.08, 0xffbe0b), (0.02, -0.05, 0xff006e), (0.17, 0.09, 0x3a86ff))]; b.pipe([(0, -0.10, -0.045), (0, -0.10, 0.02), (0, -0.085, 0.036), (0, 0.085, 0.036), (0, 0.10, 0.02), (0, 0.10, -0.045)], 0.012, surf(0x1c1c22, 0.6), 8); s.held(side, b, 'side', 0.0, 'case', turn=kit_rz(90))
 
