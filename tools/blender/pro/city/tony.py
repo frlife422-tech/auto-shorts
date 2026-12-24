@@ -3,7 +3,7 @@ from .props import *
 BIG = 5.86                                      # y of the reinforced chair of Brutus, clear of the table edge for his knees
 
 VIEWS = {'door': ((5.6, 1.75, 1.8), (3.7, 8.2, 1.5), 16, 16 / 9), 'booth': ((3.9, 5.3, 1.75), (13.7, 4.9, 1.2), 17, 16 / 9), 'kitchen': ((9.35, 11.7, 1.95), (2.6, 9.3, 0.85), 16, 16 / 9), 'duo': ((9.2, 2.15, 1.5), (6.1, 6.3, 1.45), 16.5, 9 / 16)}
-DUO = [('brutus', 'Idle_Talking_Loop', 20, (6.35, 4.75, 0), 42, 'happy', (0, 0)), ('bix', 'Idle_Talking_Loop', 46, (7.85, 4.95, 0), 40, 'smug', (-0.3, 0.2))]
+DUO = [('brutus', 'Idle_Talking_Loop', 20, (6.35, 4.75, 0), 42, 'happy', (0, 0)), ('bix', 'Idle_Talking_Loop', 46, (8.1, 4.95, 0), 40, 'smug', (-0.3, 0.2))]
 
 
 def oven(P):
@@ -78,7 +78,7 @@ def dining(P):
     # doors
     def hanger(e, s, W): e.box((-s * W * 0.5, 0.02, 1.85), (0.36, 0.012, 0.2), d['whiteP' if s < 0 else 'red'], 0.004); e.box((-s * W * 0.5, -0.02, 1.85), (0.36, 0.012, 0.2), d['red' if s < 0 else 'whiteP'], 0.004)
     leaf = entry(P, 5.18, d['frame_g'], 'brass', plate=hanger); [stick(P.text(t_, (5.18 + x, y, 1.85), h_, d[m], rz, extrude=0.002), leaf[x > 0]) for t_, x, y, h_, m, rz in (('OPEN', -0.55, 1.022, 0.1, 'whiteP', 0), ('PIZZA', 0.55, 1.022, 0.1, 'red', 0), ('CLOSED', -0.55, 1.082, 0.066, 'red', 180), ('GRAZIE', 0.55, 1.082, 0.08, 'whiteP', 180))]
-    t = P.B('bell'); t.pipe([(5.18, 1.02, 2.75), (5.18, 1.0, 2.95), (5.18, 0.92, 2.93)], 0.006, d['brass'], 6); t.lathe((5.18, 0.92, 2.85), [(0.04, 0), (0.028, 0.03), (0.01, 0.06)], d['brass'], 14); t.box((5.18, 1.75, 0.008), (1.3, 0.8, 0.014), d['dark'], 0.004); P.put(t); P.text('CIAO!', (5.18, 1.7, 0.017), 0.24, d['yellow'], 180, rx=0, extrude=0.001)
+    t = P.B('bell'); t.pipe([(5.18, 1.02, 2.75), (5.18, 1.0, 2.95), (5.18, 0.92, 2.93)], 0.006, d['brass'], 6); t.lathe((5.18, 0.92, 2.85), [(0.04, 0), (0.028, 0.03), (0.01, 0.06)], d['brass'], 14); P.put(t); t = P.B('doormat'); t.box((5.18, 1.75, 0.003), (1.3, 0.8, 0.005), d['dark'], 0.002); P.put(t); P.text('CIAO!', (5.18, 1.7, 0.0065), 0.24, d['yellow'], 180, rx=0, extrude=0.001)
     door(P, R, 'N', 10.2, 1.3, 2.65, 'swing', name='kitchen_a'); door(P, R, 'N', 12.75, 0.9, 2.55, 'panel', d['woodd'], hinge=1, name='wc', lim=74); P.text('RESTROOM', (12.75, 8.16, 2.72), 0.11, d['brass'], 0, 'din:N', extrude=0.008); P.pic('photo_open', (12.75, 8.17, 3.2), 0.6, 0.45, 0, 'din:N', frame=d['brass'])
     # tables
     b = P.B('tables')
@@ -124,8 +124,8 @@ def dining(P):
     for i in range(110): a, u = rnd.uniform(0, 6.28), rnd.uniform(0, 1) ** 0.5; zz = rnd.uniform(0.02, 0.2); k.ball((11.45 + u * (0.08 + 0.32 * zz) * math.cos(a), 2.5 + u * (0.08 + 0.32 * zz) * math.sin(a), 0.98 + zz), 0.019, rnd.choice(C), 7, 5)
     k.lathe((7.3, 2.45, 0), [(0.2, 0), (0.18, 0.03), (0.03, 0.06)], d['woodd'], 20); k.bar((7.3, 2.45, 0.05), (7.3, 2.45, 1.85), 0.022, d['woodd'], 10); k.ball((7.3, 2.45, 1.87), 0.035, d['brass'], 10, 7)
     for i in range(6): a = i * math.pi / 3; k.pipe([(7.3, 2.45, 1.68), (7.3 + 0.1 * math.cos(a), 2.45 + 0.1 * math.sin(a), 1.66), (7.3 + 0.16 * math.cos(a), 2.45 + 0.16 * math.sin(a), 1.74)], 0.01, d['brass'], 6)
-    k.smooth_lathe((7.42, 2.55, 0.85), [(0.17, 0), (0.15, 0.4), (0.09, 0.72), (0.02, 0.84)], d['teal'], 14); k.smooth_lathe((7.2, 2.6, 1.05), [(0.13, 0), (0.12, 0.35), (0.07, 0.58), (0.02, 0.66)], d['mustard'], 14); k.lathe((6.72, 1.85, 0), [(0.11, 0), (0.13, 0.45)], d['brass'], 18); [k.bar((6.72 + 0.03 * q, 1.85, 0.05), (6.72 + 0.07 * q, 1.85 - 0.03, 0.85), 0.018, d[m], 8, 0.03) for q, m in ((-1, 'red'), (1, 'blue'))]
-    pot(k, 0.72, 2.6, 0, 1.5, 'palm', 3, d['terra']); pot(k, 0.75, 0.62, 0, 1.2, 'snake', 6, d['green']); pot(k, 6.5, 0.7, 0, 1.3, 'bush', 7, d['green']); P.put(k); wet_sign(P, (9.3, 6.2, 0), 40)
+    k.smooth_lathe((7.42, 2.55, 0.85), [(0.17, 0), (0.15, 0.4), (0.09, 0.72), (0.02, 0.84)], d['teal'], 14); k.smooth_lathe((7.2, 2.6, 1.05), [(0.13, 0), (0.12, 0.35), (0.07, 0.58), (0.02, 0.66)], d['mustard'], 14); k.lathe((7.85, 2.4, 0), [(0.11, 0), (0.13, 0.45)], d['brass'], 18); [k.bar((7.85 + 0.03 * q, 2.4, 0.05), (7.85 + 0.07 * q, 2.4 - 0.03, 0.85), 0.018, d[m], 8, 0.03) for q, m in ((-1, 'red'), (1, 'blue'))]
+    pot(k, 0.72, 2.6, 0, 1.5, 'palm', 3, d['terra']); pot(k, 0.75, 0.62, 0, 1.2, 'snake', 6, d['green']); P.put(k); wet_sign(P, (9.3, 6.2, 0), 40)
     f = P.B('floorbits'); rnd = random.Random(5)
     for _ in range(26): x, y = rnd.uniform(0.6, 12), rnd.uniform(2.3, 5.6); f.box((x, y, 0.004), (rnd.uniform(0.015, 0.04), rnd.uniform(0.01, 0.03), 0.006), rnd.choice([d['crust'], d['cheese'], d['basil'], d['paper']]), 0, rz=rnd.uniform(0, 180))
     f.box((8.75, 4.45, 0.004), (0.13, 0.13, 0.004), d['paper'], 0, rz=25); f.box((3.0, 4.75, 0.012), (0.1, 0.05, 0.02), d['crust'], 0.004, rz=60); P.put(f)

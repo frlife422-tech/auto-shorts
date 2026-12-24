@@ -2,7 +2,7 @@
 from .props import *
 
 VIEWS = {'front': ((5.0, 1.9, 1.85), (4.6, 12.0, 1.45), 15, 16 / 9), 'weights': ((8.9, 12.3, 1.8), (1.2, 5.6, 1.1), 16, 16 / 9), 'desk': ((3.4, 6.3, 1.85), (7.9, 1.2, 1.2), 16, 16 / 9), 'duo': ((5.6, 3.2, 1.45), (5.05, 9.0, 1.5), 20, 9 / 16)}
-DUO = [('brutus', 'Idle_Talking_Loop', 20, (4.55, 8.4, 0), 14, 'happy', (0, 0)), ('bix', 'Idle_Talking_Loop', 46, (6.1, 8.1, 0.003), -6, 'smug', (-0.3, 0.2))]
+DUO = [('brutus', 'Idle_Talking_Loop', 20, (4.55, 8.4, 0), 14, 'happy', (0, 0)), ('bix', 'Idle_Talking_Loop', 46, (6.45, 8.1, 0.003), -6, 'smug', (-0.3, 0.2))]
 X0, X1, Y0, Y1, H = 0.32, 9.68, 0.32, 17.62, 3.8
 PC = ('red', 'blue', 'yellow', 'green', 'greyp', 'blackrub')
 
@@ -78,7 +78,7 @@ def shellroom(P):
     for y in (2.0, 3.9): c.box((4.6, y, 3.4), (6.6, 0.08, 0.06), d['iron'], 0.006); c.box((4.6, y, 3.368), (6.5, 0.05, 0.01), d['tube'], 0)
     P.put(c, 'gym:C'); [P.light('AREA', (x, y, 3.42), w, col, 1.8, aim=(x, y, 0)) for x, y, w, col in ((2.4, 7.0, 290, 0xf4f9ff), (5.6, 7.6, 290, 0xf4f9ff), (2.4, 11.5, 290, 0xf4f9ff), (5.6, 11.8, 290, 0xf4f9ff), (3.6, 15.2, 280, 0xf4f9ff), (2.6, 3.0, 200, 0xffffff), (7.2, 3.0, 200, 0xffffff))]
     l = P.B('led'); l.bz(0.33, 0.35, 5.2, 17.5, 3.02, 3.05, d['led_y'], 0); l.bz(9.65, 9.67, 5.2, 17.5, 3.02, 3.05, d['led_b'], 0); l.bz(0.5, 9.5, 17.58, 17.6, 3.02, 3.05, d['led_b'], 0); P.put(l); [P.light('AREA', p, 22, c_, 1.5, aim=q) for p, c_, q in (((9.4, 9.0, 3.0), 0x4aa8ff, (7.5, 9, 0)), ((9.4, 14.0, 3.0), 0x4aa8ff, (7.5, 14, 0)), ((0.6, 9.0, 3.0), 0xffc21a, (3, 9, 0)), ((0.6, 14.0, 3.0), 0xffc21a, (3, 14, 0)))]
-    leaf = entry(P, 5.0, d['iron'], 'chrome'); [stick(P.text(t_, (5.0 + x, 1.09, 1.68), 0.1, d['yellow'], 180, extrude=0.002), leaf[x > 0]) for t_, x in (('PUSH', 0.55), ('(HARD)', -0.55))]
+    leaf = entry(P, 5.0, d['iron'], 'chrome', lim=94); [stick(P.text(t_, (5.0 + x, 1.09, 1.68), 0.1, d['yellow'], 180, extrude=0.002), leaf[x > 0]) for t_, x in (('PUSH', 0.55), ('(HARD)', -0.55))]
     door(P, R, 'N', 8.2, 1.1, 2.6, 'steel', d['yellow'], name='back'); P.text('EXIT', (8.2, 17.56, 2.82), 0.16, d['led_g'], 0, 'gym:N', extrude=0.01)
     return R
 

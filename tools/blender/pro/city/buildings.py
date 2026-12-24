@@ -150,14 +150,14 @@ def balcony_(b, d, x, z, w, rnd):
     b.cyl((x + w * 0.3, -0.75, z + 0.22), 0.16, 0.3, d['pot'], 10); b.ball((x + w * 0.3, -0.75, z + 0.6), 0.3, plain('c_leafy', 0x3f8f45, 0.7), 9, 6)
 
 
-def awning(b, x, z, w, depth, m1, m2, drop=0.55, n=None):
-    """Striped fabric awning with a scalloped valance."""
+def awning(b, x, z, w, depth, m1, m2, drop=0.30, n=None):
+    """Striped fabric awning with a scalloped valance. Its lowest point is z - drop - 0.12 - half a stripe: keep that above 2.55 m, Brutus wears a cap at 2.34."""
     n = n or max(4, int(w / 0.42)); s = w / n
     for i in range(n):
         m = m1 if i % 2 == 0 else m2; xa, xb = x - w / 2 + i * s, x - w / 2 + (i + 1) * s
         b.quad([(xa, -depth, z - drop), (xb, -depth, z - drop), (xb, 0, z), (xa, 0, z)], m); b.quad([(xb, -depth, z - drop - 0.012), (xa, -depth, z - drop - 0.012), (xa, 0, z - 0.012), (xb, 0, z - 0.012)], m)
-        b.box(((xa + xb) / 2, -depth, z - drop - 0.1), (s, 0.022, 0.2), m, 0)
-        b.cyl(((xa + xb) / 2, -depth, z - drop - 0.2), s / 2 * 0.995, 0.012, m, 12, 'y')
+        b.box(((xa + xb) / 2, -depth, z - drop - 0.06), (s, 0.022, 0.12), m, 0)
+        b.cyl(((xa + xb) / 2, -depth, z - drop - 0.12), s / 2 * 0.995, 0.012, m, 12, 'y')
     for e in (-1, 1): b.tri([(x + e * w / 2, 0, z), (x + e * w / 2, 0, z - drop), (x + e * w / 2, -depth, z - drop)][::e], m1)
 
 
@@ -289,7 +289,7 @@ SHOPS = {   # kind: (sign text, sign colour, letter colour, frame, awning colour
 }
 
 
-ENTRY_W = 2.4        # clear width of the double doors of the real places (Brutus measures 2.23 with his arms down)
+ENTRY_W = 2.52       # clear width of the double doors of the real places (Brutus measures 2.23 with his arms down)
 
 
 def shopfront(b, d, kind, x0, x1, wall, rnd, G=G, real=False):
@@ -314,7 +314,7 @@ def shopfront(b, d, kind, x0, x1, wall, rnd, G=G, real=False):
     b.quad([(dx - dw / 2 - 0.1, yd, 2.62 + zb), (dx + dw / 2 + 0.1, yd, 2.62 + zb), (dx + dw / 2 + 0.1, yd, top + 0.3), (dx - dw / 2 - 0.1, yd, top + 0.3)], gl)
     for s in (-1, 1):
         xs = dx + s * (dw / 2 + 0.1); b.bz(min(xs, xs + s * 0.05), max(xs, xs + s * 0.05), 0.1, yd, 0.1, 0.62, pan, 0); b.quad([(xs, 0.1, 0.62), (xs, yd, 0.62), (xs, yd, top + 0.3), (xs, 0.1, top + 0.3)], gl); b.box((xs, 0.09, 1.7), (0.1, 0.14, 3.3), f, 0.012); b.box((xs, yd, 1.7), (0.1, 0.1, 3.3), f, 0.012)
-    b.box((dx, yd, 2.6 + zb), (dw + 0.2, 0.12, 0.1), f); b.box((dx, yd * 0.5, 0.115), (dw + 0.1, yd + 0.2, 0.03), d['trimd'], 0)
+    b.box((dx, yd, 2.6 + zb), (dw + 0.2, 0.12, 0.1), f); b.box((dx, yd * 0.5, 0.107), (dw + 0.1, yd + 0.2, 0.03), d['trimd'], 0)
     keep = b; b = Batch('scrap') if real else b        # real: the place behind brings its own door, ceiling and furniture
     for bx, bz, bw, bh in ((dx - dw / 2 + 0.06, 1.35, 0.12, 2.42), (dx + dw / 2 - 0.06, 1.35, 0.12, 2.42), (dx, 0.3, dw, 0.34), (dx, 2.5, dw, 0.12)): b.box((bx, yd, bz), (bw, 0.07, bh), f)
     b.quad([(dx - dw / 2, yd, 0.4), (dx + dw / 2, yd, 0.4), (dx + dw / 2, yd, 2.5), (dx - dw / 2, yd, 2.5)], gl); b.bar((dx + dw * 0.32, yd - 0.09, 1.0), (dx + dw * 0.32, yd - 0.09, 1.6), 0.02, d['galv'], 8)
@@ -332,7 +332,7 @@ def shopfront(b, d, kind, x0, x1, wall, rnd, G=G, real=False):
     if base not in ('gym', 'record', 'police'): lights += [(*p, 'neck') for p in goosenecks(b, d, cx, G + 0.02, sw, max(2, int(sw / 2.6)))]
     if aw:
         m1, m2 = plain('c_aw1_' + kind, aw[0], 0.85, bump=0.3, bscale=300), plain('c_aw2_' + kind, aw[1], 0.85, bump=0.3, bscale=300)
-        awning(b, cx, 3.18, w - 0.8, 1.35, m1, m2)
+        awning(b, cx, 3.38, w - 0.8, 1.35, m1, m2)
     return lights
 
 

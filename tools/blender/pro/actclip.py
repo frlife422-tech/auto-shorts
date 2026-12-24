@@ -196,6 +196,39 @@ def door(s):
     s.off = {a.name: lambda f: f < off + 10}; s.camera([(0, (3.05, 3.5, 8.45), (2.25, 7.1, 8.35)), (s.n, (3.0, 2.7, 8.35), (2.3, 5.9, 8.15))], 27, lambda f: Vector((s.o.x + 2.3, max(s.o.y + 5.3, by(f)), s.fz + .9)), 2.8); s.key((1.2, 3.4, 9.3), (2.3, 5.4, 8.1), 60)
 
 
+@shot('tony', 136)
+def enter(s):
+    """Brutus arrives at Tony's: both fists on the glass doors, one shove, the leaves fly open, he walks through under the lintel (2.29 m in a door of 2.50 m), brakes, opens his arms."""
+    s.fz = s.o.z; cx = 5.18; a, bd, M = s.actor('brutus', (cx, .0), 180); sh = a.data.bones['upperarm_l'].head_local; arr = 78; top = math.radians(103)
+    J = {q: bpy.data.objects[f'JOINT_tony_entry_{"LR"[q > 0]}'] for q in (-1, 1)}; hinge = {q: o.matrix_world.translation.copy() for q, o in J.items()}; hz = sh.z - .12; R = abs(hinge[1].x - s.o.x - cx) - .52
+    plan = rig.entrance(a, s.clips, 0, s.n, (s.o.x + cx + .09, s.o.y - 1.0), (s.o.x + cx + .09, s.o.y + MARK), 180, arr, speed=.046); plan['floor'] = s.fz; by = lambda f: plan['path'](f)[1]; on = next(f for f in range(s.n) if by(f) > hinge[1].y - REACH); off = on + 4; a.location.y = by(on); a.location.x = plan['path'](on)[0]; rig.up(); print('   enter: push', on, 'starts', round(by(0) - s.o.y, 3), 'leaf', round(hinge[1].y - s.o.y, 3), 'walk', round(plan['speed'], 3), 'sway', round(max(abs(plan['path'](f)[0] - s.o.x - cx) for f in range(s.n)), 3))
+    push = math.radians(18); v = 2 * push / (off - on)
+
+    def ang(f):
+        u = f - on
+        if u <= 0: return 0.0
+        if f <= off: return push * (u / (off - on)) ** 2
+        t, w = push, v
+        for _ in range(int(f - off)):
+            t += w; w = w * .97 if w > 0 else w + math.radians(.25)
+            if t > top: t, w = 2 * top - t, -w * .10
+        return t
+    W = {q: (lambda f, q=q: Matrix.Translation(hinge[q]) @ Matrix.Rotation(-q * ang(f), 4, 'Z')) for q in J}; L = {}
+    for q, sd in ((1, 'r'), (-1, 'l')): J[q].matrix_world = W[q](0)
+    rig.up()
+    for q, sd in ((1, 'l'), (-1, 'r')):                                            # he faces +y: his left hand is on the leaf at -x
+        o = J[-q]; g = o.ray_cast(Vector((q * R, -1, hz)), Vector((0, 1, 0)))[1].y; L[q] = acts.knuckles(a, sd, o, hinge[-q] + Vector((q * R, g, hz)), (0, 1, 0)); s.scene.prop(o, (0, W[-q]))
+    out = next(f for f in range(s.n) if by(f) > hinge[1].y + 1.35); tuck = lambda q: dict(p=('spine_02', (q * bd.TW * .22, bd.f - .30, sh.z - .30)), hand=(-q * .6, -.6, .3), thumb=(0, 0, 1), pole=(q * .15, .1, -1)); ahead = lambda q: dict(p=('spine_02', (q * bd.TW * .26, bd.f - .62, sh.z - .16)), hand=(0, -1, .1), thumb=(0, 0, 1), pole=(q * .1, .1, -1)); wide = lambda q: dict(p=('spine_02', (q * (bd.TW / 2 + .40), bd.f - .30, sh.z - .05)), hand=(q * .7, -.5, .5), thumb=(0, .3, 1), pole=(q * .6, .3, -1))
+    arms = lambda q: [(0, tuck(q)), (on - 10, tuck(q)), (on - NN, ('at', W[-q], L[q], .06)), (on, ('at', W[-q], L[q]), dict(arc=(0, 0, 0))), (off, ('at', W[-q], L[q]), dict(linear=1, arc=(0, 0, 0))), (off + EE[0], dict(p=('spine_02', (q * EE[1], bd.f - EE[2], sh.z - .14)), hand=(0, -1, 0), thumb=(0, 0, 1), pole=(q * EE[3], .2, -1)), dict(arc=(0, 0, 0))), (off + 10, ahead(q)), (off + 14, ahead(q)), (off + 24, tuck(q)), (max(out, arr - 6), tuck(q)), (max(out, arr - 6) + 14, wide(q)), (s.n - 6, wide(q))]
+    fg = [(0, 'relax'), (max(1, on - 11), 'relax'), (on - 5, 'fist'), (off + 2, 'fist'), (off + 10, 'relax'), (arr - 2, 'relax'), (arr + 8, 'open')]
+    s.scene.actor(a, plan=plan, left=arms(1), right=arms(-1), fingers_l=fg, fingers_r=fg, bend=[(on - 10, 0, 0, 0), (on - 6, -4, 0, 0), (on, 4, 0, 0), (off, 16, 0, 0), (off + 8, 3, 0, 0), (arr, 0, 0, 0), (arr + 12, -5, 0, 0)], gaze=[(0, lambda f: s.at(cx, 3.0, 1.9)), (off + 20, lambda f: s.at(7.8, 7.3, 1.6))], mood=[(0, 'neutral'), (off, 'happy')], touch=[('l', J[-1].name), ('r', J[1].name)])
+    s.scene.bake(); s.moving = [o.name for o in J.values()] + [c.name for o in J.values() for c in o.children]; s.off = {a.name: lambda f: f < off + 12}
+    s.camera([(0, (6.9, 4.9, .95), (5.18, .9, 1.35)), (s.n, (6.6, 5.9, .85), (5.18, 2.4, 1.40))], 24, lambda f: Vector((s.o.x + cx, by(f) + .5, s.fz + 1.7)), 4.0); s.key((3.6, 4.6, 2.9), (5.18, 2.2, 1.5), 90)
+
+
+MARK, REACH = 2.75, 1.28; NN = 2; EE = (5, .55, .6, .1)
+
+
 @shot('tony', 156)
 def phone(s):
     """Bix taps on his phone at Tony's; insert of the real screen, one tap opens the bank; back to his face."""

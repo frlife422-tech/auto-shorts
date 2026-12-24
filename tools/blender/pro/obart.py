@@ -61,7 +61,7 @@ def bill(a):
 
 
 @label(856, 540, 0x1d2b64)
-def credit(a): a.grad(0, 0, 856, 540, 0x1f3c88, 0x0b132b); [a.arc(700, 60, 120 + 46 * i, 120 + 46 * i, 90, 200, 0x3f62bd, 3) for i in range(9)]; a.text('BLOK BANK', 60, 82, 52, 0xffffff, al='l'); a.rect(64, 170, 178, 262, 0xe6c15a, 14); [a.line([(64, 170 + 23 * i), (178, 170 + 23 * i)], 0xa8842c, 3) for i in (1, 2, 3)]; a.text('4000  1234  5678  9010', 60, 338, 56, 0xf2f4fa, 740, al='l'); a.text('MAXED OUT SINCE 09/21', 60, 406, 28, 0xb9c6ea, al='l'); a.text('BIX', 60, 474, 44, 0xffffff, al='l'); a.oval(700, 456, 46, None, 0xff5a5f); a.oval(752, 456, 46, None, 0xffb703)
+def credit(a): a.grad(0, 0, 856, 540, 0x1f3c88, 0x0b132b); [a.arc(700, 60, 120 + 46 * i, 120 + 46 * i, 90, 200, 0x3f62bd, 3) for i in range(9)]; a.text('BLOK BANK', 60, 82, 52, 0xffffff, al='l'); a.rect(64, 170, 178, 262, 0xe6c15a, 14); [a.line([(64, 170 + 23 * i), (178, 170 + 23 * i)], 0xa8842c, 3) for i in (1, 2, 3)]; a.text('4000  1234  5678  9010', 60, 338, 56, 0xf2f4fa, 740, al='l'); a.text('MAXED OUT SINCE 09/21', 60, 406, 28, 0xb9c6ea, al='l'); a.text('BIX', 60, 474, 44, 0xffffff, al='l'); [a.rect(676 + 34 * i, 484 - 30 * i, 704 + 34 * i, 500, c, 5) for i, c in enumerate((0xf2f4fa, 0x8fd3ff, 0xffb703))]
 
 
 @label(420, 1000, 0xfdfcf7)

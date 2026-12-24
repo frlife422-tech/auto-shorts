@@ -1,0 +1,3 @@
+enter0 python3 -m city.rooms build tony /tmp/tony.blend && python3 actclip.py render enter /tmp/tony.blend $OUT 0 45 1 720 40
+enter1 python3 -m city.rooms build tony /tmp/tony.blend && python3 actclip.py render enter /tmp/tony.blend $OUT 46 90 1 720 40
+enter2 python3 -m city.rooms build tony /tmp/tony.blend && python3 actclip.py render enter /tmp/tony.blend $OUT 91 136 1 720 40
