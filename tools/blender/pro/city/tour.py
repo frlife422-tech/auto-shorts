@@ -241,7 +241,7 @@ def mall(s):
 def plaza(s):
     """End of the afternoon: in through the plaza, the fountain, the town hall behind."""
     s.camera([(0, (2.6, -8.2, 1.75), (-.2, -30, 4.2), 21), (92, (-1.6, -15.6, 2.5), (.2, -32, 4.4), 21)]); c = (0, -28); s.fountain()
-    s.ring('r09', c, 7.4, 104, 1, tic='sip_coffee'); s.ring('r24', c, 6.4, 60, -1); s.ring('r02', c, 7.6, 175, 1); s.ring('r21', c, 6.5, 330, 1, phase=6); s.come('r11', (.6, -20.6), (1.3, -16.9), -150, 40, 'lookaround'); s.walk('r07', (-2.4, -13.2), 178, speed=.05, phase=3); s.walk('r13', (1.8, -41.2), N)
+    s.ring('r09', c, 7.4, 104, 1, tic='sip_coffee'); s.ring('r24', c, 6.4, 60, -1); s.ring('r02', c, 7.6, 175, 1); s.ring('r21', c, 6.5, 330, 1, phase=6); s.come('r11', (.2, -22.3), (.9, -19.6), -150, 40, 'lookaround'); s.walk('r07', (-2.4, -13.2), 178, speed=.05, phase=3); s.walk('r13', (1.8, -41.2), N)
 
 
 @shot(76, 'dusk')
