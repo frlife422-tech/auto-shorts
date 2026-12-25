@@ -19,4 +19,3 @@ cinema1 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render
 fair0 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 0 52 1 720 40
 fair1 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 53 106 1 720 40
 fair2 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 107 159 1 720 40
-peak memory 0.3 GB

@@ -216,9 +216,9 @@ def duo(s):
 @shot(76, 'day')
 def bakery(s):
     """The bakery between Tony's and the market, a taxi passes in front of the lens."""
-    s.camera([(0, (-2.6, -3.6, 1.7), (3.6, 10, 3.6), 24), (76, (2.6, -3.4, 2.0), (6.6, 10, 3.2), 24)])
+    s.camera([(0, (11.0, -.1, 1.6), (5.4, 10, 2.9), 22), (76, (8.3, .3, 1.8), (5.6, 10, 2.5), 22)])
     s.come('confeiteiro', (9.6, 8.6), (7.4, 8.5), 6, 26, 'inspect'); s.walk('r12', (2.0, 7.55), E, tic='rock_baby', phase=4); s.walk('r06', (3.9, 7.95), E, phase=11); s.walk('r17', (13.0, 8.7), O, tic='sip_coffee'); s.walk('r04', (15.4, 7.9 + .6), O, speed=.036)
-    s.car('sedan', 0xffc21a, (-9.5, -1.0), 0, 7.0, who='r08', taxi=True, seed=201); s.car('suv', 0x2a9d8f, (24, 1.95), 180, 6.5, who='r19', seed=204)
+    s.car('sedan', 0xffc21a, (24.5, 2.1), 180, 9.0, who='r08', taxi=True, seed=201); s.car('suv', 0x2a9d8f, (40, 1.95), 180, 6.5, who='r19', seed=204)
 
 
 @shot(80, 'day')
@@ -264,7 +264,7 @@ def rain(s):
 @shot(78, 'night')
 def cinema(s):
     """The cinema at night."""
-    s.camera([(0, (-93.4, .9, 1.6), (-85.0, -10, 5.4), 19), (78, (-89.4, 2.2, 2.9), (-84.8, -10, 5.4), 19)])
+    s.camera([(0, (-90.6, .4, 1.6), (-85.4, -10, 5.2), 18), (78, (-86.6, 1.6, 2.9), (-85.0, -10, 5.2), 18)])
     s.come('pipoqueiro', (-85.2, -9.3), (-85.7, -7.6), 178, 28, 'gum'); s.walk('r03', (-94.6, -7.2), E, phase=4); s.walk('r24', (-96.4, -8.6), E, phase=10); s.walk('r21', (-76.2, -6.75), O, phase=6); s.walk('r17', (-78.0, -7.55), O, tic='sip_coffee')
     s.car('hatch', 0xe63946, (-103, -1.9), 0, 7.5, who='r19', seed=202); s.car('suv', 0xf4f1ea, (-123, -1.9), 0, 7.3, who='r15', seed=204)
 
@@ -296,7 +296,7 @@ def main():
     for f in range(a, min(z, s.n - 1) + 1, st):
         p = os.path.join(A[3], f'f_{f:04d}.png')
         if os.path.exists(p): continue
-        t = time.time(); s.picture(f, p); f % 8 or print('Saved frame', A[1], f, round(time.time() - t, 1), flush=True)
+        t = time.time(); s.picture(f, p); (f % 8 and f > a + 1) or print('Saved frame', A[1], f, round(time.time() - t, 1), flush=True)
 
 
-if __name__ == '__main__': import resource; main(); print('peak memory', round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 1), 'GB', flush=True)
+if __name__ == '__main__': import resource; main(); sys.argv[1] == 'jobs' or print('peak memory', round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 1), 'GB', flush=True)
