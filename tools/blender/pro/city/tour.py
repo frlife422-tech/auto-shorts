@@ -216,8 +216,8 @@ def duo(s):
 @shot(76, 'day')
 def bakery(s):
     """The bakery between Tony's and the market, a taxi passes in front of the lens."""
-    s.camera([(0, (11.0, -.1, 1.6), (5.4, 10, 2.9), 22), (76, (8.3, .3, 1.8), (5.6, 10, 2.5), 22)])
-    s.come('confeiteiro', (9.6, 8.6), (7.4, 8.5), 6, 26, 'inspect'); s.walk('r12', (2.0, 7.55), E, tic='rock_baby', phase=4); s.walk('r06', (3.9, 7.95), E, phase=11); s.walk('r17', (13.0, 8.7), O, tic='sip_coffee'); s.walk('r04', (15.4, 7.9 + .6), O, speed=.036)
+    s.camera([(0, (3.6, -.6, 1.6), (6.0, 10, 3.0), 22), (76, (5.6, .3, 1.8), (6.6, 10, 2.6), 22)])
+    s.come('confeiteiro', (9.6, 8.6), (7.4, 8.5), 6, 26, 'inspect'); s.walk('r12', (3.2, 7.45), E, tic='rock_baby', phase=4); s.walk('r06', (5.0, 7.35), E, phase=11, look=[(12, 46, 38, 12, 'happy')]); s.walk('r17', (13.0, 8.7), O, tic='sip_coffee'); s.walk('r04', (15.4, 7.9 + .6), O, speed=.036)
     s.car('sedan', 0xffc21a, (24.5, 2.1), 180, 9.0, who='r08', taxi=True, seed=201); s.car('suv', 0x2a9d8f, (40, 1.95), 180, 6.5, who='r19', seed=204)
 
 
@@ -264,7 +264,7 @@ def rain(s):
 @shot(78, 'night')
 def cinema(s):
     """The cinema at night."""
-    s.camera([(0, (-90.6, .4, 1.6), (-85.4, -10, 5.2), 18), (78, (-86.6, 1.6, 2.9), (-85.0, -10, 5.2), 18)])
+    s.camera([(0, (-94.6, 2.4, 1.6), (-86.4, -10, 8.4), 18), (34, (-92.8, 2.6, 1.9), (-86.0, -10, 6.4), 18), (78, (-90.8, 2.8, 2.4), (-85.8, -10, 5.4), 18)])
     s.come('pipoqueiro', (-85.2, -9.3), (-85.7, -7.6), 178, 28, 'gum'); s.walk('r03', (-94.6, -7.2), E, phase=4); s.walk('r24', (-96.4, -8.6), E, phase=10); s.walk('r21', (-76.2, -6.75), O, phase=6); s.walk('r17', (-78.0, -7.55), O, tic='sip_coffee')
     s.car('hatch', 0xe63946, (-103, -1.9), 0, 7.5, who='r19', seed=202); s.car('suv', 0xf4f1ea, (-123, -1.9), 0, 7.3, who='r15', seed=204)
 

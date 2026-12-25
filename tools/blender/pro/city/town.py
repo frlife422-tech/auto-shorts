@@ -215,7 +215,7 @@ def avenue():
             if s < 0 and abs(abs(x) - 28) < 8: continue
             if near(x, s, 2.0): continue
             if s > 0 and x == 98: x = 93.6           # off the axis of Funland's gate
-            F.lamp_avenue((x, s * 6.75, z), 0 if s > 0 else 180)
+            F.lamp_avenue((x + (2.75 if s < 0 and x == -84 else 0), s * 6.75, z), 0 if s > 0 else 180)          # -84: beside the cinema's marquee, not over its title
         for s in (1, -1):
             xx = x + 7
             if (s > 0 and abs(abs(xx) - 60) < 7) or (s < 0 and abs(abs(xx) - 28) < 7) or (s > 0 and 24 < xx < 32): continue
@@ -223,6 +223,7 @@ def avenue():
             if near(xx, s, 6.5) or xx == -35 or (s > 0 and xx == -105): continue
             if (s < 0 and (-97 < xx < -74 or 82 < xx < 106)) or (s > 0 and 93 < xx < 108): k += 1; continue
             if s > 0 and xx == -7: continue                     # keep Tony's front open
+            if s > 0 and xx == 7: xx = 2.2                     # beside the bakery, not over its sign
             F.treepit((xx, s * (6.95 if xx == 35 else 7.1), z), kinds[k % 4], 0.92 if s > 0 and xx == 35 else 0.98, rnd); k += 1          # the toy shop's awning is close
     for x, s, st, a, n in ((-54.6, 1, 'g', 0, 'MAPLE ST'), (54.6, -1, 'g', 180, 'ELM ST'), (-22.7, -1, 'r', 180, 'PLAZA ST'), (33.3, -1, 'g', 180, 'PLAZA ST'), (-65.4, -1, 'g', 180, None), (65.4, 1, 'r', 0, 'ELM ST'), (-33.3, 1, 'r', 0, 'MAIN AVE'), (22.7, 1, 'g', 0, 'MAIN AVE')): F.traffic((x, s * 6.6, z), a, st, n)
     for x, s in ((-50, 1), (-26, 1), (-19, 1), (-8, 1), (3.2, 1), (14, 1), (34, 1), (48, 1), (-40, -1), (-52, -1), (40, -1), (52, -1), (68, -1)):
