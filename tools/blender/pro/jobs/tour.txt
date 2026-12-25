@@ -1,0 +1,22 @@
+aerial0 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render aerial /tmp/base.blend $OUT 0 54 1 720 40
+aerial1 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render aerial /tmp/base.blend $OUT 55 109 1 720 40
+duo0 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render duo /tmp/base.blend $OUT 0 51 1 720 40
+duo1 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render duo /tmp/base.blend $OUT 52 103 1 720 40
+bakery0 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render bakery /tmp/base.blend $OUT 0 37 1 720 40
+bakery1 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render bakery /tmp/base.blend $OUT 38 75 1 720 40
+maple0 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render maple /tmp/base.blend $OUT 0 39 1 720 40
+maple1 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render maple /tmp/base.blend $OUT 40 79 1 720 40
+mall0 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render mall /tmp/base.blend $OUT 0 38 1 720 40
+mall1 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render mall /tmp/base.blend $OUT 39 77 1 720 40
+plaza0 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render plaza /tmp/base.blend $OUT 0 45 1 720 40
+plaza1 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render plaza /tmp/base.blend $OUT 46 91 1 720 40
+theatre0 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render theatre /tmp/base.blend $OUT 0 37 1 720 40
+theatre1 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render theatre /tmp/base.blend $OUT 38 75 1 720 40
+rain0 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render rain /tmp/base.blend $OUT 0 39 1 720 40
+rain1 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render rain /tmp/base.blend $OUT 40 79 1 720 40
+cinema0 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render cinema /tmp/base.blend $OUT 0 38 1 720 40
+cinema1 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render cinema /tmp/base.blend $OUT 39 77 1 720 40
+fair0 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 0 52 1 720 40
+fair1 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 53 106 1 720 40
+fair2 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 107 159 1 720 40
+peak memory 0.3 GB

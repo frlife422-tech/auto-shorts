@@ -200,15 +200,15 @@ def aerial(s):
     """Morning from above: over the town hall, down to the plaza and the avenue."""
     s.camera([(0, (56, -84, 46), (2, -12, 0), 25), (55, (40, -68, 33), (-1, -18, 0), 25), (110, (22, -53, 20), (-5, -22, 1), 25)])
     c = (0, -28); s.fountain(); s.ring('r09', c, 7.2, 200, 1); s.ring('r02', c, 6.4, 20, -1); s.ring('r21', c, 7.6, 100, 1); s.ring('r07', c, 6.6, 300, 1, speed=.04)
-    s.walk('r13', (1.2, -46.5), N); s.walk('r15', (-1.0, -41.0), S); s.walk('r24', (14.5, -28.6), O); s.walk('r10', (-15.0, -27.4), E); s.walk('r01', (-12.0, -48.9), E, speed=.09); s.walk('brutus', (-1.6, -13.0), S, z=Z + .006, speed=.05); s.walk('bix', (.85, -13.4), S, speed=.045, clip=J)
-    s.car('sedan', 0xffc21a, (-34, -1.9), 0, 7.5, taxi=True, seed=201); s.car('hatch', 0xe63946, (34, 1.9), 180, 7, seed=202); s.car('bus', 0xe4572e, (-2, -2.0), 0, 6, seed=203); s.car('suv', 0x2a9d8f, (4, 1.8), 180, 6.5, seed=204); s.car('hatch', 0xffb703, (20, -52), 180, 6, seed=205); s.car('sedan', 0x6a4c93, (-22, -56), 0, 6, seed=206); s.car('pickup', 0x3a86c8, (28.75, -44), 90, 5.5, seed=207)
+    s.walk('r13', (1.2, -46.5), N); s.walk('r15', (-1.0, -41.0), S); s.walk('r24', (14.5, -28.6), O); s.walk('r10', (-15.0, -27.4), E); s.walk('r01', (-12.0, -48.9), E, speed=.09); s.walk('brutus', (-1.6, -13.0), S, z=Z + .006, speed=.05); s.walk('bix', (.95, -13.6), S, speed=.054, clip=J)
+    s.car('sedan', 0xffc21a, (-34, -1.9), 0, 7.5, taxi=True, seed=201); s.car('hatch', 0xe63946, (34, 1.9), 180, 7, seed=202); s.car('bus', 0xe4572e, (-2, -2.0), 0, 6, seed=203); s.car('suv', 0x2a9d8f, (4, 1.8), 180, 6.5, seed=204); s.car('hatch', 0xffb703, (20, -52), 180, 6, seed=205); s.car('sedan', 0x6a4c93, (-22, -56), 0, 6, seed=206); s.car('pickup', 0x3a86c8, (28.0, -44), 90, 5.5, seed=207)
 
 
 @shot(104, 'day')
 def duo(s):
     """The two of them walk past the gym, the camera backs up in front of them."""
-    s.camera([(0, (-33.6, 7.7, 1.45), (-39.4, 8.05, 1.42), 25), (104, (-28.9, 7.95, 1.6), (-35.0, 8.05, 1.42), 25)])
-    s.walk('brutus', (-40.1, 8.6), E, speed=.045, look=[(18, 58, -34, 16, 'happy'), (72, 104, 26, -4, 'smug')]); s.walk('bix', (-38.4, 7.35), E, speed=.045, clip=J, phase=9, look=[(30, 78, 38, -20, 'suspicious')], emo='happy')
+    s.camera([(0, (-33.6, 7.7, 1.45), (-39.4, 8.05, 1.42), 25), (104, (-27.4, 8.2, 1.6), (-33.4, 8.1, 1.42), 25)])
+    s.walk('brutus', (-39.9, 8.5), E, speed=.045, look=[(18, 58, -34, 16, 'happy'), (72, 104, 26, -4, 'smug')]); s.walk('bix', (-37.8, 7.52), E, speed=.054, clip=J, phase=9, look=[(30, 78, 38, -20, 'suspicious')], emo='happy')
     s.walk('r05', (-44.2, 8.95), O, phase=5); s.come('rival', (-41.4, 8.9 - .0), (-43.2, 8.8), 60, 40, 'kiss_biceps') if False else None
     s.car('sedan', 0xffc21a, (-62, -1.9), 0, 7.5, who='r08', taxi=True, seed=201); s.car('hatch', 0xe63946, (-24, 1.9), 180, 7, who='r19', seed=202)
 
@@ -225,15 +225,15 @@ def bakery(s):
 def maple(s):
     """Maple Street: houses, a jogger, the dog out for its walk."""
     s.camera([(0, (-54.2, 24.8, 1.8), (-62.0, 60, 2.6), 21), (80, (-56.3, 28.6, 2.1), (-61.0, 62, 2.6), 21)])
-    s.walk('r01', (-53.7, 37.2), S, speed=.085); s.walk('r22', (-53.9, 44.2), S, phase=5); s.pet((-54.75, 42.9), S, .045); s.walk('r07', (-62.4, 34.2), 100, z=0.0, speed=.045); s.walk('vo', (-60.6, 34.9), 100, z=0.0, speed=.04, phase=6); s.walk('r23', (-53.8, 54.6), S, phase=3); s.walk('sindico', (-65.7, 28.4 + 6), N, tic='tap_clipboard')
-    s.car('hatch', 0x2ec4b6, (-59.8, 56), -90, 6.0, who='r16', seed=205, stop=(78, 12))
+    s.walk('r01', (-53.7, 37.2), S, speed=.085); s.walk('r22', (-53.9, 44.2), S, phase=5); s.pet((-54.8, 42.5), S, .045); s.walk('r07', (-62.4, 34.2), 100, z=0.0, speed=.045); s.walk('vo', (-60.6, 34.9), 100, z=0.0, speed=.04, phase=6); s.walk('r23', (-53.8, 54.6), S, phase=3); s.walk('sindico', (-65.7, 28.4 + 6), N, tic='tap_clipboard')
+    s.car('hatch', 0x2ec4b6, (-59.8, 54), -90, 6.0, who='r16', seed=205, stop=(78, 12))
 
 
 @shot(78, 'day')
 def mall(s):
     """The mall, camera rising."""
     s.camera([(0, (85.6, 2.4, 1.6), (93.2, -10, 3.9), 19), (78, (90.4, 3.2, 4.0), (94.2, -10, 4.6), 19)])
-    s.come('seguranca', (94.4, -9.4), (91.9, -9.0), 176, 24, 'radio_check'); s.walk('r15', (97.9, -9.1), O, phase=4); s.walk('r11', (95.0, -7.95), E); s.walk('r02', (88.0, -7.75), E, tic='phone', phase=8); s.walk('r20', (104.5, -8.0), O, speed=.05)
+    s.come('seguranca', (92.6, -9.0), (90.4, -8.95), 176, 24, 'radio_check'); s.walk('r15', (96.0, -8.5), O, phase=4); s.walk('r11', (98.7, -7.8), O); s.walk('r02', (88.0, -7.75), E, tic='phone', phase=8); s.walk('r20', (104.5, -7.7), O, speed=.05)
     s.car('hatch', 0xffb703, (76, -1.9), 0, 7.5, who='r05', seed=206); s.car('pickup', 0x3a86c8, (58, -1.9), 0, 7.2, who='r08', seed=207)
 
 
@@ -241,7 +241,7 @@ def mall(s):
 def plaza(s):
     """End of the afternoon: in through the plaza, the fountain, the town hall behind."""
     s.camera([(0, (2.6, -8.2, 1.75), (-.2, -30, 4.2), 21), (92, (-1.6, -15.6, 2.5), (.2, -32, 4.4), 21)]); c = (0, -28); s.fountain()
-    s.ring('r09', c, 7.4, 104, 1, tic='sip_coffee'); s.ring('r24', c, 6.4, 60, -1); s.ring('r02', c, 7.6, 175, 1); s.ring('r21', c, 6.5, 330, 1, phase=6); s.come('r11', (1.9, -21.0), (2.3, -17.4), -150, 40, 'lookaround'); s.walk('r07', (-2.4, -13.2), 178, speed=.05, phase=3); s.walk('r13', (1.8, -41.2), N)
+    s.ring('r09', c, 7.4, 104, 1, tic='sip_coffee'); s.ring('r24', c, 6.4, 60, -1); s.ring('r02', c, 7.6, 175, 1); s.ring('r21', c, 6.5, 330, 1, phase=6); s.come('r11', (.6, -20.6), (1.3, -16.9), -150, 40, 'lookaround'); s.walk('r07', (-2.4, -13.2), 178, speed=.05, phase=3); s.walk('r13', (1.8, -41.2), N)
 
 
 @shot(76, 'dusk')
@@ -257,7 +257,7 @@ def rain(s):
     """Rain on the avenue at night: umbrellas, headlights, wipers."""
     s.camera([(0, (-12.6, 6.9, 1.5), (0, 4.9, 2.5), 20), (80, (-11.8, 6.6, 1.95), (1, 4.6, 2.5), 20)])
     s.rain((-15, 14, -8, 10)); U = lambda a, b=0xffffff: [('umbrella', dict(c=(a, b)))]
-    s.walk('r19', (-3.7, 7.75), O, extra=U(0xd62828), without=('tablet',), phase=4, look=[(24, 60, 24, 0, 'happy')]); s.walk('r10', (-3.4, 5.0), O, z=0.0, clip=J, speed=.075, emo='panic'); s.walk('r05', (.2, -.6), N, z=0.0, extra=U(0xffc21a), phase=8, speed=.05); s.walk('r16', (1.5, 8.0), E, extra=U(0x2a9d8f), without=('satchel',), phase=3)
+    s.walk('r19', (-4.8, 7.7), O, extra=U(0xd62828), without=('tablet',), phase=4, look=[(24, 60, 24, 0, 'happy')]); s.walk('r10', (-3.4, 5.0), O, z=0.0, clip=J, speed=.075, emo='panic'); s.walk('r05', (.2, -.6), N, z=0.0, extra=U(0xffc21a), phase=8, speed=.05); s.walk('r16', (1.5, 7.75), E, extra=U(0x2a9d8f), without=('satchel',), phase=3)
     s.car('sedan', 0xffc21a, (15.0, 1.9), 180, 7.5, who='r08', taxi=True, seed=201, stop=(60, 8)); s.car('suv', 0x2a9d8f, (22.0, 1.95), 180, 7.5, who='r15', seed=204, stop=(60, 8)); s.car('hatch', 0xe63946, (-14.0, -1.9), 0, 6.5, who='r23', seed=202)
 
 
@@ -265,7 +265,7 @@ def rain(s):
 def cinema(s):
     """The cinema at night."""
     s.camera([(0, (-93.4, .9, 1.6), (-85.0, -10, 5.4), 19), (78, (-89.4, 2.2, 2.9), (-84.8, -10, 5.4), 19)])
-    s.come('pipoqueiro', (-85.4, -9.4), (-86.4, -7.6), 178, 28, 'gum'); s.walk('r03', (-94.6, -7.2), E, phase=4); s.walk('r24', (-96.4, -8.6), E, phase=10); s.walk('r21', (-76.2, -7.0), O, phase=6); s.walk('r17', (-78.0, -7.8), O, tic='sip_coffee')
+    s.come('pipoqueiro', (-85.2, -9.3), (-85.7, -7.6), 178, 28, 'gum'); s.walk('r03', (-94.6, -7.2), E, phase=4); s.walk('r24', (-96.4, -8.6), E, phase=10); s.walk('r21', (-76.2, -6.75), O, phase=6); s.walk('r17', (-78.0, -7.55), O, tic='sip_coffee')
     s.car('hatch', 0xe63946, (-103, -1.9), 0, 7.5, who='r19', seed=202); s.car('suv', 0xf4f1ea, (-123, -1.9), 0, 7.3, who='r15', seed=204)
 
 
@@ -273,8 +273,8 @@ def cinema(s):
 def fair(s):
     """Funland at night: the two among the lights, then up and away over the whole park."""
     s.camera([(0, (100.4, 27.6, 1.5), (102.0, 36, 2.5), 21), (48, (100.2, 25.0, 1.9), (102.6, 36, 3.2), 21), (98, (98.8, 17.5, 10.5), (107.0, 48, 6.0), 21), (160, (94.5, 3.0, 26.0), (109.5, 57, 4.0), 22)])
-    s.rides(); z = Z + .042; s.walk('brutus', (99.5, 33.8), S, speed=.045, z=z, emo='happy', look=[(8, 40, 34, -8, 'shocked'), (48, 76, 30, 14, 'happy')]); s.walk('bix', (101.75, 33.0), S, speed=.045, clip=J, z=z, phase=9, emo='happy', look=[(20, 60, -36, -20, 'happy')])
-    s.come('feirante', (100.2, 49.6), (98.6, 47.2), 20, 34, 'barker', z=z); s.walk('r07', (102.6, 40.5), N, z=z, phase=4); s.walk('r24', (99.1, 60.0), S, z=z); s.walk('r15', (102.2, 66.0), S, z=z, phase=7); s.walk('r04', (100.7, 52.0), N, z=z, speed=.036); s.walk('r10', (100.6, 74.0), S, z=z, phase=5); s.walk('r05', (111.0, 46.4), 80, z=Z + .032)
+    s.rides(); z = Z + .042; s.walk('brutus', (99.4, 34.0), S, speed=.045, z=z, emo='happy', look=[(8, 40, 34, -8, 'shocked'), (48, 76, 30, 14, 'happy')]); s.walk('bix', (101.6, 32.6), S, speed=.054, clip=J, z=z, phase=9, emo='happy', look=[(20, 60, -36, -20, 'happy')])
+    s.come('feirante', (100.2, 49.6), (98.6, 47.2), 20, 34, 'barker', z=z); s.walk('r07', (102.6, 40.5), N, z=z, phase=4); s.walk('r24', (99.1, 60.0), S, z=z); s.walk('r15', (102.4, 66.0), S, z=z, phase=7); s.walk('r04', (100.7, 52.0), N, z=z, speed=.036); s.walk('r10', (100.6, 74.0), S, z=z, phase=5); s.walk('r05', (111.0, 46.4), 80, z=Z + .032)
 
 
 def main():
