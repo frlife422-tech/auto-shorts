@@ -373,6 +373,13 @@ def glow(name, color, night, day=0.0, body=None, objcol=False):
     m.diffuse_color = (*color, 1); return m
 
 
+def dim_at_night(m, k):
+    """Scale a plain surface's colour from 1 by day to `k` with the NIGHT switch."""
+    if m.get('dim'): return
+    nt = m.node_tree; i = nt.nodes['Principled BSDF'].inputs['Base Color']; f = _math(nt, 'MULTIPLY_ADD', _val(nt, 'NIGHT'), k - 1, 1); cb = nt.nodes.new('ShaderNodeCombineColor'); [nt.links.new(f, cb.inputs[j]) for j in range(3)]
+    nt.links.new(_mix(nt, 1.0, i.links[0].from_socket, cb.outputs[0], 'MULTIPLY'), i); m['dim'] = 1
+
+
 def pane(name='glass', tint=(0.9, 0.96, 1.0), dark=0.12):
     """Window glass that light passes straight through (no caustics): reflection by angle over a faint tint."""
     if name in bpy.data.materials: return bpy.data.materials[name]

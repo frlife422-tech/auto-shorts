@@ -294,11 +294,14 @@ def horizon():
         if abs(x) < 143 and -113 < y < 133: continue
         if math.sin(x * 0.031 + 1) + math.sin(y * 0.037) + rnd.gauss(0, 0.5) < -0.2: continue
         NA.tree(rnd.choice(('round', 'round', 'pine', 'pine', 'pine', 'gold', 'maple')), (x, y, -0.45), rnd.uniform(1.2, 2.1), rnd); n += 1
-    b = Batch('skyline'); m = [plain('far%d' % i, c, 0.7) for i, c in enumerate((0x9fb4c8, 0xb9c2cf, 0x8aa3bd))]; wn = glow('farwin', 0xffd08a, 1.6, 0.0, body=(0.35, 0.45, 0.55))
+    b = Batch('skyline'); m = [plain('far%d' % i, c, 0.7) for i, c in enumerate((0x9fb4c8, 0xb9c2cf, 0x8aa3bd))]; wn = glow('farwin', 0xffb85c, 0.55, 0.0, body=(0.35, 0.45, 0.55)); rw = random.Random(31)
+    for q in m: kit.dim_at_night(q, 0.12)                                     # a dark shape against the sky, so its lit windows do not float
     for i in range(60):
         x = rnd.uniform(-330, 330); y = rnd.choice((-1, 1)) * rnd.uniform(330, 420); w, h = rnd.uniform(12, 24), rnd.uniform(18, 62) * (1.25 - abs(x) / 320); b.box((x, y, h / 2 - 1), (w, w, h), m[i % 3], 0); s = -1 if y > 0 else 1
         for r_ in range(int(h / 4)):
-            for c in range(int(w / 3)): rnd.random() < 0.6 and b.box((x - w / 2 + 1.8 + 3 * c, y + s * (w / 2 + 0.05), 2 + 4 * r_), (1.6, 0.1, 1.9), wn, 0)
+            for c in range(int(w / 3)):
+                rnd.random()
+                for j in range(4): rw.random() < 0.42 and b.box((x - w / 2 + 1.15 + 3 * c + 1.4 * (j % 2), y + s * (w / 2 + 0.05), 1.2 + 4 * r_ + 2 * (j // 2)), (0.7, 0.1, 1.0), wn, 0)
     b.done()
 
 

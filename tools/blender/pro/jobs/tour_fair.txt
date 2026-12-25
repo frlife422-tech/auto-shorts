@@ -1,0 +1,16 @@
+fair00 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 0 9 1 720 40
+fair01 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 10 19 1 720 40
+fair02 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 20 29 1 720 40
+fair03 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 30 39 1 720 40
+fair04 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 40 49 1 720 40
+fair05 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 50 59 1 720 40
+fair06 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 60 69 1 720 40
+fair07 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 70 79 1 720 40
+fair08 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 80 89 1 720 40
+fair09 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 90 99 1 720 40
+fair10 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 100 109 1 720 40
+fair11 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 110 119 1 720 40
+fair12 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 120 129 1 720 40
+fair13 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 130 139 1 720 40
+fair14 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 140 149 1 720 40
+fair15 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render fair /tmp/base.blend $OUT 150 159 1 720 40
