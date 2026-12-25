@@ -70,12 +70,12 @@ def _spin(q, ax, w, t): from mathutils import Quaternion; return Quaternion(ax, 
 
 
 # ------------------------------------------------------------------ warm and wet things
-def steam(at, f0, f1, size=.05, col=(1, 1, 1), dens=.62, rate=8.0, rise=.20, life=1.7, seed=1, tag='steam', name='steam', glow=.30):
-    """Curling steam. at = (x, y, z) or a function frame -> point (a cup in a moving hand: each puff is born where the cup is, then hangs in the air). size = radius of the mouth."""
+def steam(at, f0, f1, size=.05, col=(1, 1, 1), dens=.62, rate=8.0, rise=.20, life=1.7, seed=1, tag='steam', name='steam', glow=.30, drift=(0, 0)):
+    """Curling steam. at = (x, y, z) or a function frame -> point (a cup in a moving hand: each puff is born where the cup is, then hangs in the air). size = radius of the mouth. drift = m/s sideways: keeps the plume off a face that bends over it."""
     r = random.Random(seed); pos = at if callable(at) else (lambda f, p=Vector(at): p); m = soft(name, col, dens, glow, 1.9, 2.3); O = []; L = int(life * FPS); t = f0 - L
     while t < f1:
         b = int(t); p0 = Vector(pos(max(f0, b))); a0 = r.uniform(0, 6.28); d = size * .55 * math.sqrt(r.random()); k = r.uniform(.85, 1.2); ph = r.uniform(0, 6.28); big = r.uniform(.8, 1.15)
-        def go(s, p0=p0, a0=a0, d=d, k=k, ph=ph, big=big): u = s / life; w = size * (.25 + 1.1 * u); return p0 + Vector((math.cos(a0) * d + w * math.sin(ph + 4.2 * u), math.sin(a0) * d + w * .7 * math.cos(ph * 1.7 + 3.6 * u), rise * k * s * (1 + .25 * u))), (size * big * (.45 + 1.15 * u), size * big * (.45 + 1.15 * u), size * big * (.70 + 1.8 * u)), None, min(1, u / .14) * (1 - u) ** 1.3
+        def go(s, p0=p0, a0=a0, d=d, k=k, ph=ph, big=big): u = s / life; w = size * (.25 + 1.1 * u); return p0 + Vector((math.cos(a0) * d + w * math.sin(ph + 4.2 * u) + drift[0] * s * min(1, 3 * u), math.sin(a0) * d + w * .7 * math.cos(ph * 1.7 + 3.6 * u) + drift[1] * s * min(1, 3 * u), rise * k * s * (1 + .25 * u))), (size * big * (.45 + 1.15 * u), size * big * (.45 + 1.15 * u), size * big * (.70 + 1.8 * u)), None, min(1, u / .14) * (1 - u) ** 1.3
         O.append(bake(spawn('ball', m, tag), f0, f1, go, (b, b + L))); t += FPS / rate * r.uniform(.8, 1.2)
     return O
 

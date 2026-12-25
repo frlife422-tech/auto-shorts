@@ -41,7 +41,9 @@ def ik(arm, side, target, pole=None, thumb=None, hand=None, off=None):
     if hand is not None: T = T - Vector(hand).normalized() * hl; b = b0
     else: b = b0 + hl
     d = T - S; ln = min(d.length, a + b - 1e-3); ln = max(ln, abs(a - b) + 0.02); dn = d.normalized(); pole = Vector(pole if pole is not None else (0.5 * sg, 0.45, -0.8)); x = (a * a - b * b + ln * ln) / (2 * ln); h = math.sqrt(max(0.0, a * a - x * x)); p = pole - dn * pole.dot(dn); p = p.normalized() if p.length > 1e-5 else Vector((0, 0, -1)); H = S + dn * ln; p = clear(arm, side, S, dn, x, h, p, H); E = S + dn * x + p * h; U = (E - S).normalized(); F = (H - E).normalized()
-    set3(arm, f'upperarm_{side}', S, basis(U * sg, F - U * F.dot(U) if F.cross(U).length > 0.1 else Vector((0, -1, 0)))); up(); t = Vector(thumb) if thumb is not None else Vector((0, 0, 1)) if abs(F.z) < 0.75 else Vector((0, -1, 0)); set3(arm, f'lowerarm_{side}', E, basis(F * sg, t)); up(); K = Vector(hand).normalized() if hand is not None else F; set3(arm, f'hand_{side}', P[f'hand_{side}'].matrix.translation.copy(), basis(K * sg, t)); up()
+    t = Vector(thumb) if thumb is not None else Vector((0, 0, 1)) if abs(F.z) < 0.75 else Vector((0, -1, 0)); R_ = basis(F * sg, t)
+    # the upper arm carries the roll of the forearm over the elbow: square arms never show the corners of one half beside the other
+    set3(arm, f'upperarm_{side}', S, F.rotation_difference(U).to_matrix() @ R_); up(); set3(arm, f'lowerarm_{side}', E, R_); up(); K = Vector(hand).normalized() if hand is not None else F; set3(arm, f'hand_{side}', P[f'hand_{side}'].matrix.translation.copy(), basis(K * sg, t)); up()
 
 
 def trunk(arm):

@@ -271,9 +271,18 @@ class Fig:
             s.B(f'upperarm_{d}', 'shoulder', (W + 0.012 + s.gap,) * 3, (sg * ax, 0, az), up, bevel=W * 0.3, seg=4); s.B(f'upperarm_{d}', 'upperarm', (A * 0.5, W, W), (sg * (ax + A * 0.25), 0, az), s.skin if sl in ('short', 'none') else up)
             if sl == 'short': s.B(f'upperarm_{d}', 'sleeve', (A * 0.30, W * 1.13, W * 1.13), (sg * (ax + A * 0.17), 0, az), m, bevel=0.02); s.B(f'upperarm_{d}', 'sleevehem', (0.028, W * 1.16, W * 1.16), (sg * (ax + A * 0.32), 0, az), cloth((tr, 'rib') if isinstance(tr, int) else spec, along=True), bevel=0.008)
             if sl == 'roll': s.B(f'upperarm_{d}', 'rolled', (0.07, W * 1.14, W * 1.14), (sg * (ax + A * 0.45), 0, az), m, bevel=0.018)
-            s.B(f'lowerarm_{d}', 'elbow', (W * 0.985,) * 3, (sg * (ax + A * 0.5), 0, az), m if sl == 'long' else s.skin, bevel=W * 0.3, seg=4); s.B(f'lowerarm_{d}', 'forearm', (A * 0.5, W * 0.95, W * 0.95), (sg * (ax + A * 0.75), 0, az), fo)
+            s.B(f'lowerarm_{d}', 'elbow', (W * 0.985,) * 3, (sg * (ax + A * 0.5), 0, az), m if sl == 'long' else s.skin, bevel=W * 0.3, seg=4); s.forearm(d, sg, fo) if sl != 'long' and W > .30 else s.B(f'lowerarm_{d}', 'forearm', (A * 0.5, W * 0.95, W * 0.95), (sg * (ax + A * 0.75), 0, az), fo)
             if sl == 'long': s.B(f'lowerarm_{d}', 'cuff', (0.055, W * 1.03, W * 1.03), (sg * (ax + A - 0.028), 0, az), cloth((tr, 'rib') if isinstance(tr, int) else tr or spec, along=True), bevel=0.012)
             hm = surf(glove, 0.6) if isinstance(glove, int) else s.skin; hands.build(s, d, hm, None if isinstance(glove, int) else surf(s.look.get('nail', shade(s.skinhex, 1.12)), 0.3, coat=0.4))
+
+    def forearm(s, d, sg, m):
+        """Forearm of a broad arm: it narrows from the wristband to the wrist, otherwise the bent hand shows a square end that reads as a box."""
+        import bmesh
+        W, A, ax, az = s.AW * .95, s.AL, s.ax, s.az; o = s.B(f'lowerarm_{d}', 'forearm', (A * .5, W, W), (sg * (ax + A * .75), 0, az), m); me = o.data; b = bmesh.new(); b.from_mesh(me); X = A * .25; cut = A * .11
+        bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=(sg * (X - cut), 0, 0), plane_no=(1, 0, 0))
+        for v in b.verts:
+            if v.co.x * sg > X - .001: v.co.y *= s.HA * .92 / W; v.co.z *= s.HA * .74 / W
+        b.normal_update(); b.to_mesh(me); b.free(); return o
 
     def legs(s):
         G = s.look['legs']; k = G.get('k', 'pants'); W, L, kn, lx = s.LW, s.L, s.knee, s.lx; bare = cloth(G['tights']) if G.get('tights') is not None else s.skin; m = cloth(G['m']) if G.get('m') is not None else bare

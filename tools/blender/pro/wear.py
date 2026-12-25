@@ -301,7 +301,7 @@ class Actor(Fig):
 
     def pad(s, sg, c): b = s.new('kneepad'); b.box((sg * s.lx, -s.LW * 0.5 - 0.004, s.knee), (s.LW * 0.8, 0.05, s.LW * 0.8), surf(c, 0.5), 0.018); b.box((sg * s.lx, 0, s.knee), (s.LW + 0.014, s.LW + 0.008, 0.035), surf(c, 0.7), 0.004); return b
 
-    def x_wristbands(s, c=0xffffff): [s.B(f'lowerarm_{d}', 'wristband', (0.075, s.AW * 1.05, s.AW * 1.05), (sg * (s.ax + s.AL * 0.92), 0, s.az), cloth((c, 'rib'), along=True), bevel=0.018) for d, sg in (('l', 1), ('r', -1))]
+    def x_wristbands(s, c=0xffffff): [s.B(f'lowerarm_{d}', 'wristband', (0.075, s.AW * 1.05, s.AW * 1.05), (sg * (s.ax + s.AL * (0.86 if s.AW > .30 and s.look['top'].get('sleeve', 'long') != 'long' else 0.92)), 0, s.az), cloth((c, 'rib'), along=True), bevel=0.018) for d, sg in (('l', 1), ('r', -1))]
 
     def x_garters(s, c=0xd62828): [s.B(f'upperarm_{d}', 'garter', (0.035, s.AW * 1.07, s.AW * 1.07), (sg * (s.ax + s.AL * 0.36), 0, s.az), cloth(c), bevel=0.008) for d, sg in (('l', 1), ('r', -1))]
 
