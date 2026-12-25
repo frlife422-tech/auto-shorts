@@ -89,7 +89,7 @@ Todo interior terá 1,5 a 2 vezes o espaço atual, paredes que somem para a câm
 | 3 | Elenco fixo (15), 3 Personagens de Tela, moradores e veículos | imagem do elenco + clipe curto deles se movendo |
 | 4 | Objetos, efeitos e QA novo contra atravessar | clipe de teste com os dois usando objetos |
 | 5 | **Passeio pela cidade**, 30 a 40 s, colorido e sem voz | o vídeo |
-| 6 | Interiores: 6A leva 2, 6B leva 3, 6C polos de entretenimento | imagens |
+| 6 | Interiores: 6A leva 2, 6B leva 3, 6C polos de entretenimento, 6D estádio, fliperama e elenco de estrelas (seção 13) | imagens e clipe |
 | 7 | 10 histórias de 5 linhas; você escolhe 3 | as histórias |
 | 8 | Prévia colorida do primeiro episódio, depois o render final | cada uma |
 
@@ -242,3 +242,41 @@ Pedido do usuário (2026-12-23), cinco pontos: proporção pessoas × ambientes;
 **Câmeras (`city/cams.py`)**: geral, baixa no Brutus, na altura do Bix, os dois, por cima do ombro, close, detalhe e chicote. A posição é calculada a partir dos atores e da sala e só vale se a lente não estiver encostada em nada, o rosto não estiver tapado e a cabeça couber inteira. Por cima do ombro só quando os dois se olham. Folha: `python3 -m city.cams <blend> <lugar> day saida.jpg`.
 
 **Veículos**: motorista com as duas mãos no volante e corpo sem atravessar a cabine (testado: van com o Gerente, SUV com o Policial e com o rival, sedã com o Tony, hatch com o Bix e com a Vó, picape com o Brutus). Resta o ombro do Brutus encostando 9 mm no forro da porta da picape.
+
+## 13. Adendo de 2026-12-25: estádio, fliperama, reforço de detalhes e elenco de estrelas
+
+Pedido do usuário. A Etapa 5 não muda; tudo aqui entra na 6C e na 6D. Endereços são proposta, confirmados na montagem.
+
+**Lugares novos**
+
+| Lugar | Endereço proposto | O que tem |
+|---|---|---|
+| Estádio / Arena | bosque oeste, atrás das casas da Maple (x -137 a -86, y 26 a 102) | arquibancada em 4 lados com cadeiras coloridas e torcida que se mexe; gramado listrado com todas as linhas, traves com rede que balança, bandeirinhas de escanteio; 4 torres de refletor; placar com imagem; túnel; vestiário com armários, bancos, quadro tático e chuveiros; bancos de reservas cobertos; sala de imprensa pequena; barraca de lanche |
+| Fliperama | avenida, lado norte, quarteirão leste, em um prédio de fundo que já existe | 12 ou mais gabinetes com jogos nossos animados na tela; garra com pelúcias, que desce e agarra; mesa de air hockey com disco que desliza; pista de dança com piso aceso; cestas de basquete; balcão de prêmios; máquina de fichas; tubos de neon e carpete com estampa que brilha no escuro |
+
+**Reforço de detalhes (6C)**
+
+- **Parque:** roda-gigante com cabines que abrem e cabem os dois; carrossel iluminado em movimento; tiro ao alvo e argolas com prêmios que se ganham e se carregam; martelo de força com pino que sobe e sino; carrinho de algodão-doce com a máquina girando; luzes que correm; fila, bilheteria, lixeiras, cabos no chão.
+- **Cinema:** pipoqueira funcionando, balcão com cardápio, canhotos no chão, poltronas com porta-copo, luz de degrau, projetor atrás do vidro.
+- **Shopping:** escada rolante andando, vitrines diferentes uma da outra, praça de alimentação com bandejas, mapa "você está aqui", fonte e claraboia.
+- **Padaria:** forno aceso, farinha no ar, vitrine refrigerada, etiquetas de preço, bolo sendo confeitado, sacos de papel.
+- **Teatro:** cortina que abre, coxias com cordas e contrapesos, camarim com lâmpadas no espelho, alçapão, cenários de peça.
+
+**Elenco de estrelas: 10 personagens originais, aguardando aprovação**
+
+Todos com nome, silhueta, cores, traje e pose próprios. Não copiam personagem de filme, anime, livro ou jogo, nem o rosto, o nome ou o uniforme de atleta real: é o que mantém o canal livre de bloqueio e faz de cada um uma propriedade da série. A comédia vem do tipo que todo mundo conhece (o artilheiro vaidoso, o herói dramático), não de uma cópia.
+
+| Nome (PT / EN) | Quem é | Silhueta e cores | Pose e gesto próprios | Onde aparece |
+|---|---|---|---|---|
+| Tito Trombone / Tito Trombone | artilheiro que só pensa na comemoração | bigode enorme, uma chuteira dourada; verde-água e laranja, nº 99 | toca a perna como trombone; chute que fura a rede | estádio, avenida |
+| Pipa / Kite | a dribladora mais baixinha da liga | dois coques gigantes, meião até a coxa; lilás e limão, nº ½ | gira com a bola orbitando; empina uma pipa invisível | estádio, praça |
+| Dom Desmaio / Sir Swoon | cai antes de encostarem nele | topete prateado em caracol, leva a própria maca; coral e azul-marinho, nº 00 | queda em cinco atos, com reverência no fim | estádio, teatro |
+| Capitão Micro-ondas / Captain Microwave | herói de cozinha | capacete quadrado, porta de forno no peito que faz "plim"; creme e turquesa | abre a porta e decola num jato de pipoca | cinema, mercado |
+| Chicletona / Gumdrop | gruda em tudo sem querer | cabelo de bolha, botas grossas; rosa e menta | sopra uma bola e sai flutuando | fliperama, prédios |
+| Guaxinim de Pijama / The Pajama Raccoon | vigilante de voz grave que tem medo do escuro | máscara e cauda listradas, roupão, lanterna; cinza e mostarda | surge dramático e tropeça na própria cauda | beco, telhados |
+| Morro Manso / Mount Mellow | gigante de pedra e musgo, maior que o Brutus | ombros de rocha com flores e um passarinho; pedra e violeta | cresce quando recebe elogio; aperto de mão que afunda o outro | academia, parque |
+| Madame Pufe / Madam Poof | feiticeira cujos feitiços saem trocados | chapéu torto altíssimo, capa de mariposa; colher de pau no lugar de varinha; petróleo e pêssego | mexe o ar como sopa, faíscas em espiral | cinema, padaria |
+| Lorde Buffering / Lord Buffering | vilão do espaço com internet ruim | cabeça de TV de tubo, capa coral, guarda-chuva aceso | congela no meio da ameaça, com o rosto carregando | cinema, fliperama |
+| Kika Kabum / Kika Kaboom | lutadora que demora demais para carregar o golpe | trança de três metros usada como chicote; vinho e mostarda | carrega energia comendo macarrão; a luta acaba antes | academia, fliperama |
+
+**Entrega da 6D:** cada estrela na biblioteca do Blender (Asset Browser) com 11 expressões, andar próprio, pose sentada, gesto característico e objeto na mão, com os mesmos testes do elenco fixo; folha de poses e clipe curto. As vozes só depois da aprovação, sem gastar crédito antes.
