@@ -257,7 +257,7 @@ def rain(s):
     """Rain on the avenue at night: umbrellas, headlights, wipers."""
     s.camera([(0, (-12.6, 6.9, 1.5), (0, 4.9, 2.5), 20), (80, (-11.8, 6.6, 1.95), (1, 4.6, 2.5), 20)])
     s.rain((-15, 14, -8, 10)); U = lambda a, b=0xffffff: [('umbrella', dict(c=(a, b)))]
-    s.walk('r19', (-4.8, 7.7), O, extra=U(0xd62828), without=('tablet',), phase=4, look=[(24, 60, 24, 0, 'happy')]); s.walk('r10', (-3.4, 5.0), O, z=0.0, clip=J, speed=.075, emo='panic'); s.walk('r05', (.2, -.6), N, z=0.0, extra=U(0xffc21a), phase=8, speed=.05); s.walk('r16', (1.5, 7.75), E, extra=U(0x2a9d8f), without=('satchel',), phase=3)
+    s.walk('r19', (-4.8, 7.7), O, extra=U(0xd62828), without=('tablet',), phase=4, look=[(24, 60, 24, 0, 'happy')]); s.walk('r10', (-1.9, 5.0), O, z=0.0, clip=J, speed=.075, emo='panic'); s.walk('r05', (.2, -.6), N, z=0.0, extra=U(0xffc21a), phase=8, speed=.05); s.walk('r16', (3.8, 7.45), E, extra=U(0x2a9d8f), without=('satchel',), phase=3)
     s.car('sedan', 0xffc21a, (15.0, 1.9), 180, 7.5, who='r08', taxi=True, seed=201, stop=(60, 8)); s.car('suv', 0x2a9d8f, (22.0, 1.95), 180, 7.5, who='r15', seed=204, stop=(60, 8)); s.car('hatch', 0xe63946, (-14.0, -1.9), 0, 6.5, who='r23', seed=202)
 
 

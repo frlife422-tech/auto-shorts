@@ -1,0 +1,4 @@
+rain0 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render rain /tmp/base.blend $OUT 0 19 1 720 40
+rain1 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render rain /tmp/base.blend $OUT 20 39 1 720 40
+rain2 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render rain /tmp/base.blend $OUT 40 59 1 720 40
+rain3 python3 -m city.tour base /tmp/base.blend && python3 -m city.tour render rain /tmp/base.blend $OUT 60 79 1 720 40
