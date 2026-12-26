@@ -5,6 +5,7 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
 from city import kit, light
 
+DAYOUT = float(os.environ.get('DAYOUT', 5.0))      # sun and sky for a day seen from inside
 F0 = 0.12        # shop floor above the pavement datum
 PLACES = {       # name: (module, corner of the building at the shop floor[, turn of the building in degrees])
     'tony': ('tony', (-12, 10, F0)), 'gym': ('gym', (-41, 10, F0)), 'mart': ('mart', (11, 10, F0)), 'home': ('home', (-53, 10, F0)),
@@ -71,6 +72,12 @@ def camera(n, v):
         if q.users_collection and q.users_collection[0].name == 'people' and not q.get('person'): q.hide_render = 'duo' not in v
         if 'wall' in q: q.visible_camera = q['wall'] not in hide
     return asp
+
+
+def lit(n, mood):
+    """Light of a place for one mood: town, exposure and fill lamps together, the same for stills, shots and clips."""
+    m = place(n); night = mood == 'night'; light.apply(mood, 0.6, 58, getattr(m, 'GLOW', 0.3), getattr(m, 'OUT', {}).get(mood, DAYOUT if mood == 'day' else 1.0))
+    bpy.context.scene.view_settings.exposure += getattr(m, 'EXP', {}).get(mood, -1.45 if night else 0.0); dim(n, getattr(m, 'FILL', {}).get(mood, 0.75 if night else 1.0))
 
 
 def dim(n, k):
@@ -237,7 +244,7 @@ def main():
     sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = spp; c.use_denoising = True; c.max_bounces = 8; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transparent_max_bounces = 16; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 5; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.03
     if os.environ.get('THREADS'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ['THREADS'])
     for v in views:
-        light.apply(mood, 0.6, 58, getattr(m, 'GLOW', 0.3)); sc.view_settings.exposure += getattr(m, 'EXP', {}).get(mood, -1.45 if mood == 'night' else 0.0); dim(n, getattr(m, 'FILL', {}).get(mood, 0.75 if mood == 'night' else 1.0));  # shops are lit all day and city lamps double at night, so night is pulled down here
+        lit(n, mood);  # shops are lit all day and city lamps double at night, so night is pulled down here
         asp = camera(n, v); sc.render.resolution_y = H if asp > 1 else int(H * 16 / 9); sc.render.resolution_x = int(sc.render.resolution_y * asp) // 2 * 2; t = time.time(); sc.render.filepath = os.path.join(out, f'{n}_{v}_{mood}.png'); bpy.ops.render.render(write_still=True); print('shot', n, v, mood, round(time.time() - t), 's', flush=True)
 
 

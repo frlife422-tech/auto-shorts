@@ -99,7 +99,7 @@ class Set:
         for l in s.far: l.exclude = False
         sc = s.sc; m = rooms.place(s.place); sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = spp; c.use_denoising = True; c.max_bounces = 6; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transparent_max_bounces = 24; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 5; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; sc.render.use_persistent_data = True
         if os.environ.get('THREADS'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ['THREADS'])
-        light.apply(s.mood, 0.6, 58, getattr(m, 'GLOW', 0.3)); sc.view_settings.exposure += getattr(m, 'EXP', {}).get(s.mood, -1.45 if s.mood == 'night' else 0.0); rooms.dim(s.place, getattr(m, 'FILL', {}).get(s.mood, 0.75 if s.mood == 'night' else 1.0)); sc.render.resolution_y = H; sc.render.resolution_x = int(H * s.asp) // 2 * 2; sc.render.image_settings.file_format = 'PNG'
+        rooms.lit(s.place, s.mood); sc.render.resolution_y = H; sc.render.resolution_x = int(H * s.asp) // 2 * 2; sc.render.image_settings.file_format = 'PNG'
 
 
 def loc(M, p): return M @ Vector(p)

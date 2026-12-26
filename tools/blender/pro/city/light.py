@@ -39,8 +39,9 @@ def rain(cam, n=2600, seed=1):
     b.done(coll='fx').name = 'rain'
 
 
-def apply(mood, haze=1.0, az=None, glow=1.0):
-    m = dict(MOODS[mood]); m['hz'] *= haze; m['glow'] = glow; sc = bpy.context.scene; switch('NIGHT', min(1.0, m['night'])); switch('WET', 1.0 if mood == 'rain' else 0.0); sky(m)
+def apply(mood, haze=1.0, az=None, glow=1.0, out=1.0):
+    """out: strength of sun and sky. Seen from a lamp-lit room the street needs more than on the street itself, or a sunny day looks like dusk."""
+    m = dict(MOODS[mood]); m['k'] *= out; m['sun'] = (m['sun'][0] * out, *m['sun'][1:]); m['hz'] *= haze; m['glow'] = glow; sc = bpy.context.scene; switch('NIGHT', min(1.0, m['night'])); switch('WET', 1.0 if mood == 'rain' else 0.0); sky(m)
     for o in bpy.data.objects:
         if o.type == 'LIGHT' and 'w' in o:
             on = (not o['night']) or m['night'] > 0; o.hide_render = not on; o.data.energy = o['w'] * (m['night'] if o['night'] else (0.5 + 0.5 * min(1.0, m['night'])))

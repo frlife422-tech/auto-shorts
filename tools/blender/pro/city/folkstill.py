@@ -34,7 +34,7 @@ def main():
             if v == 'duo':                                                         # the pair stands on its own marks for the upright picture
                 for _, a in [q for q in A if q[0] in ('bix', 'brutus')]: [bpy.data.objects.remove(o, do_unlink=True) for o in list(a.children) + [a]]
                 A = [q for q in A if q[0] not in ('bix', 'brutus')]; [setattr(l, 'exclude', True) for l in far]; rooms.cast(n); [setattr(l, 'exclude', False) for l in far]
-            light.apply(mood, 0.6, 58, getattr(m, 'GLOW', 0.3)); sc.view_settings.exposure += getattr(m, 'EXP', {}).get(mood, -1.45 if mood == 'night' else 0.0); rooms.dim(n, getattr(m, 'FILL', {}).get(mood, 0.75 if mood == 'night' else 1.0))
+            rooms.lit(n, mood)
             if v == 'duo': show |= {o.name for o in bpy.data.collections['people'].objects if not o.hide_render}
             asp = rooms.camera(n, v); [setattr(o, 'hide_render', o.name not in show) for o in bpy.data.collections['people'].objects]          # camera() hides everybody but the pair
             sc.render.resolution_y = H if asp > 1 else int(H * 16 / 9); sc.render.resolution_x = int(sc.render.resolution_y * asp) // 2 * 2; t = time.time(); sc.render.filepath = os.path.join(out, f'{n}_{v}_{mood}.png' if not os.environ.get('SEQ') else f'f_{shots:04d}.png'); bpy.ops.render.render(write_still=True); print('shot', n, v, mood, round(time.time() - t), 's', flush=True)

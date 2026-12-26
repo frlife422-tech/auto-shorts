@@ -1,7 +1,7 @@
 """BUBBLES: coin laundry under the boys' flat. Washers on the west wall, stacked dryers on the east wall, folding table between, neon and lost socks at the back."""
 from .props import *
 
-VIEWS = {'front': ((8.55, 1.25, 1.95), (8.75, 11.5, 1.1), 15, 16 / 9), 'back': ((9.15, 11.95, 2.25), (8.75, 2.0, 0.75), 15, 16 / 9), 'wash': ((9.55, 2.35, 1.7), (6.6, 7.2, 0.7), 17, 16 / 9), 'duo': ((9.1, 4.75, 2.2), (9.1, 9.9, 1.1), 15, 9 / 16)}
+VIEWS = {'front': ((8.55, 1.25, 1.95), (8.75, 11.5, 1.1), 15, 16 / 9), 'back': ((9.2, 12.25, 2.5), (8.3, 2.6, 0.6), 14, 16 / 9), 'wash': ((9.55, 2.35, 1.7), (6.6, 7.2, 0.7), 17, 16 / 9), 'duo': ((9.1, 4.75, 2.2), (9.1, 9.9, 1.1), 15, 9 / 16)}
 DUO = [('brutus', 'Idle_Talking_Loop', 20, (8.2, 9.6, 0), 12, 'happy', (0.2, 0)), ('bix', 'Idle_Talking_Loop', 46, (10.1, 9.4, 0), -14, 'shocked', (-0.3, 0.2))]
 FILL, EXP, GLOW = {'night': 0.5}, {'night': -0.6}, 0.6
 X0, X1, Y0, Y1, H = 6.25, 11.68, 0.32, 12.62, 3.7

@@ -1,0 +1,14 @@
+wash00 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 0 11 1 720 40
+wash01 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 12 23 1 720 40
+wash02 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 24 35 1 720 40
+wash03 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 36 47 1 720 40
+wash04 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 48 59 1 720 40
+wash05 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 60 71 1 720 40
+wash06 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 72 83 1 720 40
+wash07 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 84 95 1 720 40
+wash08 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 96 107 1 720 40
+wash09 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 108 119 1 720 40
+wash10 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 120 131 1 720 40
+wash11 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 132 143 1 720 40
+wash12 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 144 155 1 720 40
+wash13 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 156 167 1 720 40

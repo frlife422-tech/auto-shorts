@@ -146,7 +146,7 @@ def main():
     from PIL import Image, ImageDraw, ImageFont
     m = rooms.place(place); c = sc.cycles; sc.render.engine = 'CYCLES'; c.samples = spp; c.use_denoising = True; c.max_bounces = 6; c.transparent_max_bounces = 24; c.sample_clamp_indirect = 5; c.caustics_reflective = c.caustics_refractive = False; sc.render.use_persistent_data = True
     if os.environ.get('THREADS'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ['THREADS'])
-    light.apply(mood, 0.6, 58, getattr(m, 'GLOW', 0.3)); sc.view_settings.exposure += getattr(m, 'EXP', {}).get(mood, 0.0); rooms.dim(place, getattr(m, 'FILL', {}).get(mood, 1.0)); sc.render.resolution_y = H; sc.render.resolution_x = W = int(H * asp) // 2 * 2; sc.render.image_settings.file_format = 'PNG'; I = Image.new('RGB', (W * 4, H * 2)); d = ImageDraw.Draw(I)
+    rooms.lit(place, mood); sc.render.resolution_y = H; sc.render.resolution_x = W = int(H * asp) // 2 * 2; sc.render.image_settings.file_format = 'PNG'; I = Image.new('RGB', (W * 4, H * 2)); d = ImageDraw.Draw(I)
     try: ft = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', max(11, H // 28))
     except OSError: ft = ImageFont.load_default()
     for i, (k, v) in enumerate((k, v) for k, v in R.items() if v):
