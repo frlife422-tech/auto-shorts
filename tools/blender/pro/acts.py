@@ -227,6 +227,27 @@ class Actor:
         return out
 
 
+_LAT = np.array([(x, y, z) for x in np.linspace(0, 1, 9) for y in np.linspace(0, 1, 7) for z in np.linspace(0, 1, 7)]); _HULL = {}
+def hull(o):
+    """A rigid rounded body block in its own space: sample points on and in it, face planes (normal, offset). Cached."""
+    if o.name not in _HULL:
+        e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); m = e.to_mesh(); V = np.array([q.co for q in m.vertices]); N = np.array([p.normal for p in m.polygons]); C = np.array([p.center for p in m.polygons]); e.to_mesh_clear(); k = np.einsum('ij,ij->i', N, C); L = V.min(0) + _LAT * (V.max(0) - V.min(0)); _HULL[o.name] = np.r_[V, L[(L @ N.T <= k + 1e-5).all(1)]], N, k
+    return _HULL[o.name]
+
+
+def own_body(arm, slack=(.030, .010)):
+    """Forearms and hands inside the actor's own trunk, head, thighs or other arm: [(mm, part, into)]. slack: cloth and flesh that touch give a little (arm pieces, hand pieces)."""
+    K = [o for o in arm.children if o.type == 'MESH' and not o.hide_render]; nm = lambda o: o.name.split('.')[0].split('_', 1)[-1]; out = []; side = lambda o: (o.parent_bone or o.name)[-1]
+    big = [o for o in K if nm(o) in ('torso', 'head', 'hips', 'thigh', 'forearm', 'upperarm')]
+    for o in [o for o in K if nm(o) in ('forearm', 'hand')]:
+        V = hull(o)[0]; W = np.c_[V, np.ones(len(V))] @ np.array(o.matrix_world).T
+        for q in big:
+            if nm(q) in ('forearm', 'upperarm') and side(q) == side(o): continue
+            _, N, k = hull(q); P = (W @ np.array(q.matrix_world.inverted()).T)[:, :3]; d = float((k - P @ N.T).min(1).max()) * 1000 * q.matrix_world.median_scale
+            if d > 1000 * slack[nm(o) == 'hand']: out.append((round(d), f'{nm(o)} {side(o)}', f'own {nm(q)}'))
+    return out
+
+
 class Scene:
     def __init__(s, clips, f0, f1, face_dir=None): s.clips, s.f0, s.f1, s.fd = clips, f0, f1, face_dir; s.A = []; s.P = []; s.hold = {}
 
@@ -279,6 +300,7 @@ class Scene:
                     u = folk._T[q.name][2]; h = t.overlap(u) if u else []
                     if h: P = np.array([V[i] for k, _ in h for i in F[k]]); d = float(min((np.minimum(P.max(0), b_) - np.maximum(P.min(0), a_)))) * 1000; d > 8 and note(('prop', o.name, 'through', q.name), f, round(d))
             for i, a in enumerate(s.A):
+                for mm, part, into in own_body(a.arm): note((a.arm.name, part, 'inside', into), f, mm)
                 hold = {(e[2], o.name) for o, E in s.P for e in [([q for q in E if q[0] <= f] or E[:1])[-1]] if len(e) == 4 and e[1] == a.arm} | {(sd, n) for sd, n in a.k.get('touch', ())}
                 O = list(solid) + move + [o for b in s.A[i + 1:] for o in kids(b.arm)]
                 for mm, part, thing, at in folk.crossings(a.arm, O, slack): any(thing == n and 'fingers_' + sd in part for sd, n in hold) or note((a.arm.name, part.split('_', 1)[-1], thing), f, mm)
