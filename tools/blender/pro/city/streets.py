@@ -400,7 +400,7 @@ def maple_elm():
         for j, y in enumerate(Y): F.bin_((x, y, Z), 90 * s, ('green', 'blue')[j % 2]); j % 2 and kit.model('plastic_crate_01', (x, y - 0.75, Z), 12)
     for p in ((-55.4, 44.0), (-64.6, 74.4), (64.6, 73.0), (64.6, 27.6)): kit.model('fire_hydrant', (*p, Z), 90, 0.62)
     community_garden(rnd)
-    rects = [(min(a, b_) - 0.4, max(a, b_) + 0.4, y - 1.9, y + 1.9) for a, b_, Y in DRIVE.values() for y in Y]; houses = [(-52.9, -38, yy + 4.0, yy + 7.4) for yy in (36, 52, 68, 84)] + [(-81.5, -67.1, yy + 1.2, yy + 4.6) for yy in (36, 52, 68, 84)] + [(67.1, 81.5, yy + 4.0, yy + 7.4) for yy in (32, 48, 64, 80)]
+    rects = [(min(a, b_) - 0.4, max(a, b_) + 0.4, y - 1.9, y + 1.9) for a, b_, Y in DRIVE.values() for y in Y]; houses = [(-52.9, -38, yy + (2.6 if yy == 52 else 4.0), yy + (6.4 if yy == 52 else 7.4)) for yy in (36, 52, 68, 84)] + [(-81.5, -67.1, yy + 1.2, yy + 4.6) for yy in (36, 52, 68, 84)] + [(67.1, 81.5, yy + 4.0, yy + 7.4) for yy in (32, 48, 64, 80)]
     porch = [(-49.5, -38, yy - 0.6, yy + 9) for yy in (36, 52, 68, 84)] + [(-81.5, -70.5, yy - 0.6, yy + 9) for yy in (36, 52, 68, 84)] + [(70.5, 81.5, yy - 0.6, yy + 9) for yy in (32, 48, 64, 80)]; bad = rects + houses + porch; cells = []
     for x0, x1, y0, y1 in ((-52.4, -44, 33, 101), (-75, -67.6, 33, 101), (67.6, 75, 31, 101)):
         x = x0
@@ -451,7 +451,7 @@ def side_streets():
     for x, a, Y in ((-30.72, -90, (-17.4, -23.6, -34.4)), (31.0, 90, (-15.6, -25.4, -36.8, -42.6))):
         for y in Y: V.car(ks[k % 5], pal[k % 9], (x, y, 0), a, seed=180 + k, lights=False); k += 1
     for x in list(range(-112, -50, 6)) + [34.5, 40.6, 46.8] + list(range(56, 122, 6)):
-        if rnd.random() < 0.62 and abs(x + 60) > 2.8 and abs(x - 66) > 0: V.car(ks[k % 5], pal[(k * 2 + 1) % 9], (x + rnd.uniform(-0.2, 0.2), -57.0, 0), 0, seed=180 + k, lights=False)
+        if rnd.random() < 0.62 and abs(x + 60) > 2.8 and abs(x - 66) > 0 and not -88 < x < -70: V.car(ks[k % 5], pal[(k * 2 + 1) % 9], (x + rnd.uniform(-0.2, 0.2), -57.0, 0), 0, seed=180 + k, lights=False)
         k += 1
     # Hall Street: overhead line on the wooded sides, benches, bins, posters, planters
     b = line([(x, -49.5) for x in range(-128, -40, 17)], 90, 'hallw', cans=(2,), fly={5: ('fly_band', 'fly_cat')}); b.done(coll='walls'); b = line([(x, -49.5) for x in range(40, 130, 17)], 90, 'halle', cans=(3,), fly={0: ('fly_gym',)}); b.done(coll='walls')

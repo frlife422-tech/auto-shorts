@@ -13,7 +13,7 @@
 """
 import math, random
 from .kit import *
-from . import kit, buildings as B, furniture as F, landmarks as LM, nature as NA, people as P, places as PL, streets as ST, vehicles as V
+from . import kit, buildings as B, civic as CV, furniture as F, landmarks as LM, nature as NA, people as P, places as PL, streets as ST, vehicles as V
 
 Z = 0.155                      # top of the pavements
 PLAZA = (0.0, -28.0)
@@ -26,8 +26,9 @@ def rounded(x0, x1, y0, y1, r=3.0, n=8, ins=0.0):
     return P
 
 
-HOLES = [(-52.7, -47.1, 10.3, 22.7), (-40.69, -31.31, 10.31, 27.73), (-11.69, 1.69, 10.31, 22.76), (11.31, 25.69, 10.31, 29.81), (-30.69, -22.31, 10.31, 22.69), (39.31, 52.69, 10.31, 22.69), (-46.8, -41.31, 10.31, 22.69), (35.31, 46.69, -22.69, -10.31)]      # no pavement under a real interior
-HOLED = ('home', 'gym', 'tony', 'mart', 'barber', 'bank', 'laundry', 'police')          # the place of each hole
+HOLES = [(-52.7, -47.1, 10.3, 22.7), (-40.69, -31.31, 10.31, 27.73), (-11.69, 1.69, 10.31, 22.76), (11.31, 25.69, 10.31, 29.81), (-30.69, -22.31, 10.31, 22.69), (39.31, 52.69, 10.31, 22.69), (-46.8, -41.31, 10.31, 22.69), (35.31, 46.69, -22.69, -10.31),
+         (-97.69, -80.31, 10.31, 22.69), (-66.69, -54.41, -80.69, -67.31), (67.31, 80.09, 10.31, 23.69), (-46.69, -36.31, 51.01, 61.39)]      # no pavement under a real interior
+HOLED = ('home', 'gym', 'tony', 'mart', 'barber', 'bank', 'laundry', 'police', 'hospital', 'school', 'office', 'granny')          # the place of each hole
 
 
 def minus(poly, holes):
@@ -104,7 +105,7 @@ def CUR(n): kit.CURRENT[0] = n; kit.coll(n)
 
 FAR = ['HOT TAKES CAFE|7a3b2a|ffe9b8', 'PLOT TWIST|24544a|f7dfa0', '', 'CLIP JOINT|173a63|ffffff', 'STEMS & CO|5c3d78|ffe0f0', 'VINYL VILLAGE|2b1b3d|ff70d0', 'PAWS & CLAWS|139a8a|ffffff', 'WIND-UP WORLD|c8202a|ffe600', 'KNEAD MORE|b8472f|fff0d8',
        '', '', '', '', '', 'NAP CAFE|3a4a7a|ffe9b8', 'OVERDUE BOOKS|6b2f2f|f7dfa0', 'SPIN CYCLE|1a7fae|ffffff', 'HAIR WE GO|8d2323|ffffff', 'THE GREEN THUMB|1f5a3a|fff4c8', '', 'GOOD BOY SUPPLY|e08a1a|ffffff', 'DICE & DOLLS|6a4c93|ffe600', 'ROLL WITH IT|e9527f|ffffff']
-GONE = {2, 9, 10, 11, 12, 13, 19}      # their plots went to Funland's gate, the mall, the cinema and the theatre
+GONE = {0, 2, 7, 8, 9, 10, 11, 12, 13, 19, 20, 21}      # their plots went to Funland's gate, the mall, the cinema, the theatre, the office, the hospital and the school
 
 
 def shops():
@@ -146,7 +147,8 @@ def shops():
 def houses():
     CUR('buildings'); col = [(0xf2e2b6, 0xb0533a), (0x9cc7d8, 0x5b6470), (0xf0a48e, 0x8a4a3a), (0xc7dba6, 0x9c5a3c), (0xffffff, 0x3f6f8f), (0xe8c0d4, 0x7a4b5e), (0xf6cf70, 0xa5452f), (0xa9b8e0, 0x55607a)]; k = 0
     for yy in (36, 52, 68, 84):
-        LM.house((-47, yy + 8.4, Z), -90, 200 + k, *col[k % 8]); k += 1
+        if yy != 52: LM.house((-47, yy + 8.4, Z), -90, 200 + k, *col[k % 8])          # Grandma lives at 52
+        k += 1
         LM.house((-73, yy, Z), 90, 200 + k, *col[k % 8]); k += 1
     for yy in (32, 48, 64, 80): LM.house((73, yy + 8.4, Z), -90, 200 + k, *col[(k + 3) % 8]); k += 1
 
@@ -223,6 +225,7 @@ def avenue():
             if s < 0 and abs(xx) < 24: continue
             if near(xx, s, 6.5) or xx == -35 or (s > 0 and xx == -105): continue
             if (s < 0 and (-97 < xx < -74 or 82 < xx < 106)) or (s > 0 and 93 < xx < 108): k += 1; continue
+            if s > 0 and xx in (-91, -77): k += 1; continue     # hospital: doors and ambulance drive
             if s > 0 and xx == -7: continue                     # keep Tony's front open
             if s > 0 and xx == 7: xx = 2.2                     # beside the bakery, not over its sign
             if s > 0 and xx in (-21, 49): xx += 0.4 if xx < 0 else 2.6          # beside the doors of the barber shop and the bank
@@ -315,6 +318,7 @@ def traffic(rnd=None):
             x = a + 1.0
             while x < c - 5.2:
                 xc = x + 2.8; free = (s < 0 and abs(xc - 8) < 7) or (s > 0 and abs(xc + 36.5) < 5) or abs(xc) < 2.6 or (s > 0 and (-12.5 < xc < -2 or 92 < xc < 109)) or (s < 0 and (-92 < xc < -79 or 87 < xc < 100)) or rnd.random() < 0.3
+                if s > 0 and (-92.5 < xc < -85.5 or -82.5 < xc < -69 or 70 < xc < 77.5): free = True          # hospital doors, ambulance drive, office doors
                 if not free: kd = 'hatch' if s < 0 and abs(xc + 105) < 1 else ks[k % 6]; V.car(kd, pal[(k * 3) % 11], (xc + rnd.uniform(-0.15, 0.15), s * (4.62 if kd == 'pickup' else 4.78), 0), 180 if s > 0 else 0, seed=k, lights=False)
                 k += 1; x += 5.6
     V.car('van', 0xf4f1ea, (-16.8, 4.75, 0), 180, seed=60, lights=False, label=("TONY'S", 0xb3201f))
@@ -342,6 +346,6 @@ def fit_crowns():
 
 def build(part=None):
     B.MATS.clear(); F.SRC.clear(); V.SRC.clear(); NA.SRC.clear(); B.FOOT.clear(); kit.COL.clear(); import time
-    for f in (P.crowd, ground, shops, interiors, houses, plaza, avenue, PL.build, ST.build, park, horizon, traffic, fit_crowns):     # people first: every part refreshes the scene, cheap only while it is empty
+    for f in (P.crowd, ground, shops, CV.build, interiors, houses, plaza, avenue, PL.build, ST.build, park, horizon, traffic, fit_crowns):     # people first: every part refreshes the scene, cheap only while it is empty
         if part and f.__name__ not in part: continue
         t = time.time(); f(); print(f'{f.__module__[5:]}.{f.__name__:10s} {time.time() - t:5.1f}s', flush=True)

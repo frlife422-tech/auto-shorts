@@ -9,7 +9,8 @@ DAYOUT = float(os.environ.get('DAYOUT', 5.0))      # sun and sky for a day seen 
 F0 = 0.12        # shop floor above the pavement datum
 PLACES = {       # name: (module, corner of the building at the shop floor[, turn of the building in degrees])
     'tony': ('tony', (-12, 10, F0)), 'gym': ('gym', (-41, 10, F0)), 'mart': ('mart', (11, 10, F0)), 'home': ('home', (-53, 10, F0)),
-    'barber': ('barber', (-31, 10, F0)), 'bank': ('bank', (39, 10, F0)), 'laundry': ('laundry', (-53, 10, F0)), 'police': ('police', (47, -10, F0), 180)}
+    'barber': ('barber', (-31, 10, F0)), 'bank': ('bank', (39, 10, F0)), 'laundry': ('laundry', (-53, 10, F0)), 'police': ('police', (47, -10, F0), 180),
+    'hospital': ('hospital', (-98, 10, F0)), 'school': ('school', (-47, -67, F0), 180), 'office': ('office', (67, 10, F0)), 'granny': ('granny', (-47, 61.7, 0.455), -90)}
 HIT = {'laundry': 'home'}                                                          # places inside a building of another name
 
 
@@ -54,7 +55,8 @@ def cast(n):
 
 def shell(n):
     """Only this place's own building, straight from the town plan."""
-    from city import town, buildings as B; X = B.building; hit = HIT.get(n, n)
+    from city import town, civic, buildings as B; X = B.building; hit = HIT.get(n, n)
+    if hit in civic.ALL: civic.ALL[hit](); return
     class Stop(Exception): pass
     def one(name, *a, **k):
         if name == hit: X(name, *a, **k); raise Stop
@@ -98,11 +100,13 @@ def in_town():
                 if (not hit or o.name not in own and o.name != HIT.get(n, n)) and not (n == 'tony' and p.x > O.x + 11.8 and p.y > O.y + 10.3): bad[(n, 'FLOOR', o.name if hit else 'nothing')] += 1
         vol.append((n, Vector((h[0] + 0.1, h[2] + 0.1, O.z + 0.05)), Vector((h[1] - 0.1, h[3] - 0.1, O.z + 3.6))))
     for s in [o for o in bpy.data.objects if o.name.startswith('SNAP_') and '_door_' in o.name and o.get('note') == 'entry outside']:      # a wide actor walks straight up to every shop door
-        p = s.matrix_world.translation; up = p.y > 0; a, c = (p - Vector((1.35, 2.6, -.15 - .25)), p + Vector((1.35, .3, 2.3))) if up else (p - Vector((1.35, .3, -.15 - .25)), p + Vector((1.35, 2.6, 2.3)))
+        Q = s.matrix_world.inverted(); av = abs(s.matrix_world.translation.y) < 30          # box in front of the door: 1.35 m to each side, 2.6 m deep (the marker looks inwards)
         for o in bpy.data.objects:
             if o.type != 'MESH' or o.name in own or not o.users_collection or o.users_collection[0].name not in ('street', 'plaza', 'trees', 'vehicles'): continue
-            q = [o.matrix_world @ Vector(k) for k in o.bound_box]; lo, hi = [min(v[i] for v in q) for i in range(3)], [max(v[i] for v in q) for i in range(3)]
-            if all(lo[i] < c[i] and hi[i] > a[i] for i in range(3)) and (hi[1] > 6.9 or lo[1] < -6.9) and max(hi[0] - lo[0], hi[1] - lo[1]) < 9: bad[(s.name, 'DOOR BLOCKED', o.name)] += 1
+            q = [o.matrix_world @ Vector(k) for k in o.bound_box]; hi, lo = [max(v[i] for v in q) for i in range(3)], [min(v[i] for v in q) for i in range(3)]
+            if max(hi[0] - lo[0], hi[1] - lo[1]) >= 9 or (av and not (hi[1] > 6.9 or lo[1] < -6.9)): continue
+            u = [Q @ v for v in q]; a, c = [min(v[i] for v in u) for i in range(3)], [max(v[i] for v in u) for i in range(3)]
+            if a[0] < 1.35 and c[0] > -1.35 and a[1] < 2.6 and c[1] > -0.3 and a[2] < 2.3 and c[2] > 0.1: bad[(s.name, 'DOOR BLOCKED', o.name)] += 1
     O = Vector(PLACES['home'][1]); vol.append(('flat', O + Vector((0.4, 0.4, 7.35)), O + Vector((11.6, 9.1, 10.3))))
     for o in bpy.context.scene.objects:
         if o.type != 'MESH' or o.name in own or not len(o.data.vertices): continue

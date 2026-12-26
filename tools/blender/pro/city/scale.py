@@ -9,8 +9,9 @@ from city import clearance as C
 from city.inside import set_joint
 MARGIN = 0.08                                       # free air above the hair (a walk bounces 4 cm)
 BOX = {'tony': [(0.0, (0, 14, -1, 13))], 'gym': [(0.0, (0, 10, -1, 18))], 'mart': [(0.0, (0, 15, -1, 20))], 'home': [(0.0, (0, 6, -2.0, 13)), (7.30, (0, 12, 0, 13))],
-       'barber': [(0.0, (0, 9, -1, 13))], 'bank': [(0.0, (0, 14, -2, 13))], 'laundry': [(0.0, (6, 12, -1, 13))], 'police': [(0.0, (0, 12, -1, 13))]}
-STAFF = {'teller': ('brutus', 'r15'), 'behind till': ('brutus', 'r15'), 'cashier': ('brutus',)}      # spots behind a counter these wide bodies have no business in
+       'barber': [(0.0, (0, 9, -1, 13))], 'bank': [(0.0, (0, 14, -2, 13))], 'laundry': [(0.0, (6, 12, -1, 13))], 'police': [(0.0, (0, 12, -1, 13))],
+       'hospital': [(0.0, (0, 18, -1, 13))], 'school': [(0.0, (7, 20, -1, 14))], 'office': [(0.0, (0, 13.4, -1, 14))], 'granny': [(0.0, (0, 11, -1.2, 11))]}
+STAFF = {'teller': ('brutus', 'r15'), 'behind till': ('brutus', 'r15'), 'cashier': ('brutus',), 'teacher desk': ('brutus',)}      # spots behind a counter these wide bodies have no business in
 SHUT = ('drawer', 'till', 'locker', 'ldoor', 'fridge', 'oven', 'mailbox', 'ward', 'rollup')      # only doors people walk through stand open
 
 

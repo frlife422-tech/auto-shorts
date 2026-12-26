@@ -330,7 +330,7 @@ def shopfront(b, d, kind, x0, x1, wall, rnd, G=G, real=False):
     lt = glow('c_let_' + kind, lc, 3.2 if lum > 0.3 else 5.0 if lum > 0.1 else 0.1, 0.25 if lum > 0.1 else 0.0)
     size = min(0.56, (sw - 0.5) / (0.66 * len(txt)))
     b.signs = getattr(b, 'signs', []) + [(txt, (cx, -0.26, sz), size, lt)]
-    if base not in ('gym', 'record', 'police'): lights += [(*p, 'neck') for p in goosenecks(b, d, cx, G + 0.02, sw, max(2, int(sw / 2.6)))]
+    if base not in ('gym', 'record', 'police', 'hospital', 'office'): lights += [(*p, 'neck') for p in goosenecks(b, d, cx, G + 0.02, sw, max(2, int(sw / 2.6)))]
     if aw:
         m1, m2 = plain('c_aw1_' + kind, aw[0], 0.85, bump=0.3, bscale=300), plain('c_aw2_' + kind, aw[1], 0.85, bump=0.3, bscale=300)
         awning(b, cx, 3.24, w - 0.8, 1.35, m1, m2)
@@ -382,7 +382,7 @@ def roof(b, d, w, dep, H, rnd, tank=False, garden=False):
 STYLES = [dict(win='sash', lintel='flat', band=False), dict(win='grid', lintel='key', band=True), dict(win='casement', lintel='hood', band=False), dict(win='sash', lintel='gable', band=True)]
 
 
-def building(name, loc, rz, w, floors, shops, wall='brick', tint=0xb5523b, frame='frame_w', style=0, dep=13.0, seed=0, litp=0.5, sides=(True, True), balcony=False, tank=False, garden=False, back=True, hollow=None):
+def building(name, loc, rz, w, floors, shops, wall='brick', tint=0xb5523b, frame='frame_w', style=0, dep=13.0, seed=0, litp=0.5, sides=(True, True), balcony=False, tank=False, garden=False, back=True, hollow=None, up=None, extra=None):
     """A full building. shops = list of shop kinds side by side ('lobby' = residential entrance).
     hollow = dict(shops=[indexes with a real interior], floors=[upper floors with a real home], door=(x0, x1, height) in the back wall)."""
     d = MATS or MATS.update(M()) or MATS; rnd = random.Random(seed or hash(name) % 1000); b = Batch(name); W = d[wall]; H = G + floors * FH; st = dict(STYLES[style], frame=d[frame])
@@ -391,10 +391,10 @@ def building(name, loc, rz, w, floors, shops, wall='brick', tint=0xb5523b, frame
         L += lobby(b, d, i * s, (i + 1) * s, W, rnd, d['frame_g'], real=i in hs) if k == 'lobby' else shopfront(b, d, k, i * s, (i + 1) * s, W, rnd, real=i in hs)
     b.bz(0, w, -0.12, T, 0, 0.1, d['trimd'], 0.02)
     b.box((w / 2, -0.08, G), (w + 0.1, 0.3, 0.2), d['trim'])
-    facade(b, d, w, floors, W, rnd, st, litp=litp, balcony=balcony, real=hf)
-    cornice(b, w, H + 0.55, d['trim'])
+    up(b, d, w, floors, W, rnd, st, True) if up else facade(b, d, w, floors, W, rnd, st, litp=litp, balcony=balcony, real=hf)
+    cornice(b, w, H + 0.55, d['trim'], brackets=not up) if not up else b.bz(-0.12, w + 0.12, -0.14, T, H + 0.55, H + 0.8, d[frame], 0.02)
     b.bz(0, w, 0, T, H, H + 0.7, W, 0)
-    for s_ in (0, 1):                                 # corner quoins
+    for s_ in (0, 1) if not up else ():               # corner quoins
         for k in range(int((H - G) / 0.8)):
             q = 0.32 if k % 2 else 0.44; z = G + 0.35 + k * 0.8
             if z < H - 0.2: b.box((q / 2 if s_ == 0 else w - q / 2, -0.025, z), (q, 0.08, 0.36), d['trim'], 0.015)
@@ -404,7 +404,7 @@ def building(name, loc, rz, w, floors, shops, wall='brick', tint=0xb5523b, frame
         if on:
             det = k != 1; dr = hw.get('door') if k == 1 else None
             for a, c, z0 in ([(0, w - dr[1], 0), (w - dr[0], w, 0), (w - dr[1], w - dr[0], dr[2])] if dr else [(0, ln, 0)]): b.bz(a, c, 0, T, z0, G, W, 0); z0 or b.bz(a, c, -0.04, T, 0, 0.7, d['trimd'], 0.02)
-            facade(b, d, ln, floors, W, rnd, st, litp=litp, detail=det, step=3.0, real=hf); b.bz(0, ln, 0, T, H, H + 0.7, W, 0)
+            up(b, d, ln, floors, W, rnd, st, det) if up else facade(b, d, ln, floors, W, rnd, st, litp=litp, detail=det, step=3.0, real=hf); b.bz(0, ln, 0, T, H, H + 0.7, W, 0)
             if det: b.box((ln / 2, -0.1, H + 0.55), (ln, 0.35, 0.22), d['trim']); b.box((ln / 2, -0.05, H + 0.3), (ln, 0.2, 0.12), d['trim'])
             b.box((ln - 0.35, -0.09, H / 2), (0.12, 0.12, H), d['galv'], 0.02)
         else: b.bz(0, ln, 0, T, 0, H + 0.7, W, 0)
@@ -416,7 +416,7 @@ def building(name, loc, rz, w, floors, shops, wall='brick', tint=0xb5523b, frame
         z1 = H - 0.1 if f is None else G - 0.02 + f * FH
         if z1 - z > 0.2: b.bz(2.3, w - 2.3, T + 4.6, dep - 2.4, z, z1, d['black'], 0)
         z = G + 0.1 + ((f or 0) + 1) * FH
-    roof(b, d, w, dep, H, rnd, tank, garden)
+    roof(b, d, w, dep, H, rnd, tank, garden); extra and extra(b, d)
     o = b.done(loc, rz, tint); c = [world(loc, rz, p) for p in ((0, 0, 0), (w, dep, 0))]; FOOT.append((min(c[0][0], c[1][0]), max(c[0][0], c[1][0]), min(c[0][1], c[1][1]), max(c[0][1], c[1][1])))
     return finish(b, o, loc, rz, L, shops)
 
