@@ -149,6 +149,20 @@ def sidle(p0, p1, yaw, f0, step=.46, beat=18, lift=.075, lead=None):
     return dict(path=path, feet=feet, end=round(f0 + (n + .5) * beat))
 
 
+def paces(arm, P, f0, n, beat=16, lift=.06, lead='l'):
+    """Short planted steps along any curve, for somebody who pushes or pulls a thing: P(u) -> (x, y, yaw) for u in 0..1; n steps of each shoe, `beat` frames a pair. A shoe stays where it stands until its own step.
+    -> dict(path=, feet=, u=share of the way of the body, end=last frame): what is pushed is placed by u, so the hands stay on it."""
+    trail = 'r' if lead == 'l' else 'l'; r = {sd: arm.data.bones[f'foot_{sd}'].head_local.copy() for sd in 'lr'}; M = lambda u: (lambda q: Matrix.Translation((q[0], q[1], 0)) @ Matrix.Rotation(math.radians(q[2]), 4, 'Z'))(P(min(1.0, max(0.0, u))))
+    def go(f, off):
+        t = (f - f0) / beat - off; k = math.floor(t); w = min(1.0, max(0.0, (t - k) / .46)) if 0 <= k < n else 0.0; return (0.0 if k < 0 else 1.0 if k >= n else (k + ease(w)) / n), lift * math.sin(math.pi * w) if 0 < w < 1 else 0.0
+    G = [math.exp(-(i / 4.0) ** 2 / 2) for i in range(-10, 11)]; T = sum(G); u = lambda f: sum(g * (go(f + i, 0)[0] + go(f + i, .5)[0]) / 2 for g, i in zip(G, range(-10, 11))) / T
+    def feet(f):
+        inv = M(u(f)).inverted(); out = {}
+        for sd, off in ((lead, 0), (trail, .5)): d, h = go(f, off); q = Vector((r[sd].x, r[sd].y, 0)); v = inv @ M(d) @ q - q; out[sd] = Vector((v.x, v.y, h))
+        return out
+    return dict(path=lambda f: P(min(1.0, max(0.0, u(f)))), feet=feet, u=u, end=round(f0 + (n + .5) * beat))
+
+
 class Actor:
     def __init__(s, arm, **k):
         """k: plan (figure_rig.entrance or stroll), left / right (tracks), fingers_l / fingers_r [(frame, shape)], crouch [(frame, metres)], bend [(frame, degrees forward, sideways, twist: + brings the right shoulder forward)], gaze [(frame, world point | function | None)], mood [(frame, emotion)], extra(f, body) -> face dict, sit (from, to, seat(...)), base clip, tic"""

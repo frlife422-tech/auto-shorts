@@ -20,7 +20,7 @@ FOLK = {
     'laundry': [('vizinha', 'stand', (7.95, 4.05, 0), -88, dict(emo='suspicious')), ('r12', 'stand', (10.0, 5.75, 0), -90, dict(emo='tired')), ('r03', 'chair', (7.37, .88, 0), 180, dict(z=.46, emo='tired')), ('brutus', 'bench', (6.97, 10.35, 0), 90, dict(z=.41, depth=.49, emo='happy')), ('bix', 'stand', (9.35, 9.25, 0), -40, dict(emo='scheming'))],
     'police': [('policial', 'stand', (1.75, 4.95, 0), 0, dict(tic='sip_coffee', t=.6)), ('r10', 'bench', (11.31, 1.0, 0), -90, dict(z=.468, depth=.42, emo='smug')), ('r16', 'bench', (11.31, 2.98, 0), -90, dict(z=.468, depth=.42, emo='tired')), ('brutus', 'stand', (6.05, 10.1, 0), -90, dict(emo='sad')), ('bix', 'stand', (3.75, 10.1, 0), 90, dict(emo='shocked'))],
     'bank': [('r19', 'stand', (1.485, 9.6, 0), 0, dict(emo='happy')), ('r05', 'stand', (5.745, 9.6, 0), 0, dict(emo='tired')), ('r15', 'stand', (1.75, 7.35, 0), 180, dict(emo='happy')), ('r02', 'bench', (13.41, 4.65, 0), -90, dict(z=.48, depth=.40, emo='smug', off=('briefcase',), k=dict(left='lap', right='lap'))), ('r11', 'stand', (5.55, 3.1, 0), 125, dict(emo='happy')), ('vo', 'stand', (5.75, 7.4, 0), 178, dict(tic='fix_glasses', t=1.0)), ('seguranca', 'stand', (9.75, 2.0, 0), 35, dict(tic='radio_check', t=.5)),
-             ('brutus', 'stand', (8.35, 7.35, 0), 12, dict(emo='happy')), ('bix', 'stand', (10.0, 7.7, 0), -14, dict(emo='scheming'))],
+             ('brutus', 'stand', (8.35, 7.35, 0), 12, dict(emo='happy')), ('bix', 'stand', (11.0, 8.5, 0), -35, dict(emo='scheming'))],
 }
 
 
