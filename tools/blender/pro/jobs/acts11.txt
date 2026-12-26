@@ -3,11 +3,6 @@ cell1 python3 -m city.rooms build police /tmp/w.blend && python3 shots6.py rende
 cell2 python3 -m city.rooms build police /tmp/w.blend && python3 shots6.py render cell /tmp/w.blend $OUT 72 106 1 720 40
 cell3 python3 -m city.rooms build police /tmp/w.blend && python3 shots6.py render cell /tmp/w.blend $OUT 107 142 1 720 40
 cell4 python3 -m city.rooms build police /tmp/w.blend && python3 shots6.py render cell /tmp/w.blend $OUT 143 178 1 720 40
-vault0 python3 -m city.rooms build bank /tmp/w.blend && python3 shots6.py render vault /tmp/w.blend $OUT 0 31 1 720 40
-vault1 python3 -m city.rooms build bank /tmp/w.blend && python3 shots6.py render vault /tmp/w.blend $OUT 32 63 1 720 40
-vault2 python3 -m city.rooms build bank /tmp/w.blend && python3 shots6.py render vault /tmp/w.blend $OUT 64 96 1 720 40
-vault3 python3 -m city.rooms build bank /tmp/w.blend && python3 shots6.py render vault /tmp/w.blend $OUT 97 128 1 720 40
-vault4 python3 -m city.rooms build bank /tmp/w.blend && python3 shots6.py render vault /tmp/w.blend $OUT 129 160 1 720 40
 wash0 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 0 27 1 720 40
 wash1 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 28 55 1 720 40
 wash2 python3 -m city.shots build /tmp/w.blend && python3 shots6.py render wash /tmp/w.blend $OUT 56 83 1 720 40

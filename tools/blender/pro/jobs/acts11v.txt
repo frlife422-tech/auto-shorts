@@ -1,0 +1,6 @@
+vault0 python3 -m city.rooms build bank /tmp/w.blend && python3 shots6.py render vault /tmp/w.blend $OUT 0 31 1 720 40
+vault1 python3 -m city.rooms build bank /tmp/w.blend && python3 shots6.py render vault /tmp/w.blend $OUT 32 63 1 720 40
+vault2 python3 -m city.rooms build bank /tmp/w.blend && python3 shots6.py render vault /tmp/w.blend $OUT 64 95 1 720 40
+vault3 python3 -m city.rooms build bank /tmp/w.blend && python3 shots6.py render vault /tmp/w.blend $OUT 96 126 1 720 40
+vault4 python3 -m city.rooms build bank /tmp/w.blend && python3 shots6.py render vault /tmp/w.blend $OUT 127 158 1 720 40
+vault5 python3 -m city.rooms build bank /tmp/w.blend && python3 shots6.py render vault /tmp/w.blend $OUT 159 190 1 720 40
