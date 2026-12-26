@@ -97,8 +97,8 @@ def hospital():
 
 def ambulance():
     """The town's ambulance, parked under its canopy with the nose to the avenue."""
-    v = V.car('van', 0xf6f8f8, (HOS[0] + 22.4, HOS[1] + 5.2, Z + 0.012), -90, seed=81, lights=False, label=('AMBULANCE', 0xd8402f)); bpy.context.view_layer.update()
-    P = [q.matrix_world @ Vector(c) for q in [v, *v.children_recursive] if q.type == 'MESH' for c in q.bound_box]; lo, hi = [min(p[i] for p in P) for i in range(3)], [max(p[i] for p in P) for i in range(3)]; cx = (lo[0] + hi[0]) / 2; b = Batch('ambulance_bar'); y = lo[1] + 0.36 * (hi[1] - lo[1]); z = hi[2]
+    v = V.car('van', 0xf6f8f8, (HOS[0] + 22.4, HOS[1] + 4.7, Z + 0.0195), -90, seed=81, lights=False, label=('AMBULANCE', 0xd8402f)); bpy.context.view_layer.update()
+    P = [q.matrix_world @ Vector(c) for q in [v, *v.children_recursive] if q.type == 'MESH' for c in q.bound_box]; lo, hi = [min(p[i] for p in P) for i in range(3)], [max(p[i] for p in P) for i in range(3)]; cx = (lo[0] + hi[0]) / 2; b = Batch('ambulance_bar'); y = lo[1] + 0.36 * (hi[1] - lo[1]); z = hi[2] + 0.004
     b.box((cx, y, z + 0.03), (1.36, 0.3, 0.06), B.MATS['black'], 0.01); [b.box((cx + s * 0.45, y, z + 0.13), (0.42, 0.26, 0.15), glow('civ_sir' + 'rb'[s > 0], 0xff3020 if s < 0 else 0x3a7aff, 7, 1.6), 0.03) for s in (-1, 1)]; b.box((cx, y, z + 0.12), (0.4, 0.24, 0.12), B.MATS['white'], 0.02)
     o = b.done(coll='vehicles'); return v
 
@@ -195,8 +195,8 @@ def schoolyard():
     from .streets import pic as spic
     spic('sch_marquee', Wd(3.6, -3.47, Z + 1.73), 2.8, 1.31, 180); lamp('SPOT', 'marquee', Wd(3.6, -4.4, 0.4), 60, 0xfff0d8, 0.1, 90, aim=Wd(3.6, -3.4, 1.9))
     cells = [Wd(x0 + i + 0.5, -3.9 + j) [:2] for x0 in (0.4, 12.8) for i in range(7) for j in range(4) if not (x0 < 5 and 1 <= i <= 4 and j < 2)]; NA.grass(cells, Z + 0.035, rnd)
-    for x_, y_ in ((1.0, -1.2), (6.6, -1.2), (13.4, -1.2), (19.0, -1.2)): NA.bush(Wd(x_, y_, Z), 0.8, ('white', 'yellow', 'red', 'yellow')[int(x_) % 4], rnd)
-    F.rack(Wd(6.4, -3.6, Z), 0); F.bike(Wd(6.1, -3.6, Z), 90, 0xff4d4d, 6); F.bike(Wd(6.7, -3.6, Z), 90, 0x3fc1c9, -6)
+    for x_, y_ in ((1.0, -1.2), (6.6, -1.2), (13.4, -1.2), (19.0, -1.2)): NA.bush(Wd(x_, y_, Z + 0.036), 0.8, ('white', 'yellow', 'red', 'yellow')[int(x_) % 4], rnd)
+    F.rack(Wd(6.4, -3.6, Z + 0.036), 0); F.bike(Wd(6.1, -3.6, Z + 0.036), 90, 0xff4d4d, 6); F.bike(Wd(6.7, -3.6, Z + 0.036), 90, 0x3fc1c9, -6)
     V.car('bus', 0xf5b400, (-79.0, -56.35, 0), 0, seed=82, lights=False, label=None)
 
 
@@ -259,7 +259,7 @@ def granny():
     for i, (x, y, z) in enumerate(A): f.ball((x, y, z), 0.13, lf, 8, 6); [f.ball((x + rnd.uniform(-.13, .13), y + rnd.uniform(-.16, .16), z + rnd.uniform(-.08, .15)), 0.055, pk, 8, 5) for _ in range(4)]
     for s in (-1, 1): [(f.ball((dc + s * 1.35 + rnd.uniform(-.05, .05), -5.42, 0.3 + 0.2 * i), 0.1, lf, 8, 5), i % 2 and f.ball((dc + s * 1.35 + rnd.uniform(-.1, .1), -5.53, 0.3 + 0.2 * i), 0.05, pk, 8, 5)) for i in range(10)]
     f.box((dc + 1.9, -5.65, 0.55), (0.08, 0.08, 1.1), lace, 0.01); f.box((dc + 1.9, -5.7, 1.2), (0.26, 0.46, 0.22), pk, 0.03); f.box((dc + 1.9, -5.7, 1.33), (0.3, 0.5, 0.05), gr, 0.02); f.done(loc, rz, coll='buildings'); text('GRANDMA', B.world(loc, rz, (dc + 1.9, -5.94, 1.2)), 0.05, wh, rz, 0.003, c='buildings')
-    for i in range(12): NA.bush(B.world(loc, rz, (0.6 + 0.9 * i, -2.75, 0)), 0.55, ('pink', 'red', 'white')[i % 3], rnd) if abs(0.6 + 0.9 * i - dc) > 1.2 else None
+    for i in range(12): NA.bush(B.world(loc, rz, (0.6 + 0.9 * i, -2.75, 0)), 0.55, ('pink', 'red', 'white')[i % 3], rnd) if abs(0.6 + 0.9 * i - dc) > 1.75 else None
     return o
 
 

@@ -76,9 +76,11 @@ def camera(n, v):
     return asp
 
 
-def lit(n, mood):
+def lit(n, mood, street=False):
     """Light of a place for one mood: town, exposure and fill lamps together, the same for stills, shots and clips."""
-    m = place(n); night = mood == 'night'; light.apply(mood, 0.6, 58, getattr(m, 'GLOW', 0.3), getattr(m, 'OUT', {}).get(mood, DAYOUT if mood == 'day' else 1.0))
+    m = place(n); night = mood == 'night'
+    if street: light.apply(mood, 0.6, 58, getattr(m, 'GLOW', 0.3)); return dim(n, 1.0)          # the front seen from the pavement: ordinary street light
+    light.apply(mood, 0.6, 58, getattr(m, 'GLOW', 0.3), getattr(m, 'OUT', {}).get(mood, DAYOUT if mood == 'day' else 1.0))
     bpy.context.scene.view_settings.exposure += getattr(m, 'EXP', {}).get(mood, -1.45 if night else 0.0); dim(n, getattr(m, 'FILL', {}).get(mood, 0.75 if night else 1.0))
 
 

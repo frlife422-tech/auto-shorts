@@ -34,7 +34,7 @@ def main():
             if v == 'duo':                                                         # the pair stands on its own marks for the upright picture
                 for _, a in [q for q in A if q[0] in ('bix', 'brutus')]: [bpy.data.objects.remove(o, do_unlink=True) for o in list(a.children) + [a]]
                 A = [q for q in A if q[0] not in ('bix', 'brutus')]; [setattr(l, 'exclude', True) for l in far]; rooms.cast(n); [setattr(l, 'exclude', False) for l in far]
-            rooms.lit(n, mood)
+            rooms.lit(n, mood, v == 'street')
             if v == 'duo': show |= {o.name for o in bpy.data.collections['people'].objects if not o.hide_render}
             asp = rooms.camera(n, v); [setattr(o, 'hide_render', o.name not in show) for o in bpy.data.collections['people'].objects]          # camera() hides everybody but the pair
             if v == 'duo':                                                         # a resident right beside the lens would only show as a cut-off piece at the edge

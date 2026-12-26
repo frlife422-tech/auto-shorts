@@ -72,10 +72,15 @@ def school():
     G, C = 0x1f4d3a, 0xf4f1e4
     def lesson(a):                                                                # the long green board
         a.grad(0, 0, 1600, 520, 0x25583f, 0x1d4834); rnd = random.Random(5); [a.oval(rnd.uniform(0, 1600), rnd.uniform(0, 520), rnd.uniform(60, 180), rnd.uniform(16, 40), mixc(rgb(0x215039), (255, 255, 255), .035)) for _ in range(26)]
-        a.text('TODAY: FRACTIONS', 60, 64, 62, C, al='l'); a.line([(60, 104), (640, 108)], 0xffe28a, 5); cx, cy, r = 250, 300, 128
+        a.text('TODAY: FRACTIONS', 60, 64, 62, C, al='l'); a.line([(60, 104), (640, 108)], 0xffe28a, 5); cx, cy, r = 250, 252, 112
         a.oval(cx, cy, r, None, None, C, 7); [a.line([(cx - r * math.cos(k * math.pi / 4), cy - r * math.sin(k * math.pi / 4)), (cx + r * math.cos(k * math.pi / 4), cy + r * math.sin(k * math.pi / 4))], C, 5) for k in range(4)]; [a.oval(cx + r * .62 * math.cos(q), cy + r * .62 * math.sin(q), 14, None, 0xff9db0) for q in (.4, 1.2, 2.0, 2.75, 3.5, 4.3, 5.1, 5.9)]
         a.text('1 PIZZA = 8/8', 690, 214, 56, C); a.text('BIX TOOK 7/8', 690, 292, 56, 0xffe28a); a.text('BRUTUS GOT 1/8', 690, 370, 56, 0xff9db0); a.text('IS THIS FAIR?', 1220, 84, 64, C); a.rect(1010, 140, 1430, 400, None, 14, C, 6); a.text('BIX SAYS: YES', 1220, 208, 46, 0xffe28a); a.text('EVERYONE: NO', 1220, 276, 46, C); a.text('MATH: ALSO NO', 1220, 344, 46, 0x9fe0ff); a.text('HOMEWORK: BRING PIZZA', 800, 470, 50, 0xffe28a)
     board('sch_board', 1600, 520, 0, lesson)
+    def test_(a):                                                                 # Bix's test: the F has room to become something else
+        a.rect(0, 0, 1040, 760, 0xfdfcf6); [a.line([(0, 150 + 60 * i), (1040, 150 + 60 * i)], 0xcfe0f2, 3) for i in range(11)]; a.line([(70, 0), (70, 760)], 0xf0a0a0, 4); a.text('MATH TEST', 100, 78, 74, 0x2457a6, al='l'); a.text('NAME: BIX', 100, 186, 54, K, al='l')
+        [a.text(t, 100, 306 + 100 * i, 50, K, 480, al='l') for i, t in enumerate(('2 + 2 = PIZZA', '9 - 1 = NO', '7 x 6 = LATER', '1/2 OF 8 = MINE'))]; R = 0xd4202a; [a.line([(576, 316 + 100 * i), (604, 296 + 100 * i)], R, 9) or a.line([(576, 296 + 100 * i), (604, 316 + 100 * i)], R, 9) for i in range(4)]
+        a.line([(680, 330), (680, 690)], R, 44); a.line([(660, 330), (850, 330)], R, 44); a.line([(660, 500), (830, 500)], R, 44)
+    board('sch_test', 1040, 760, W, test_)
     def abc(a):
         cs = (0xe63946, 0xf4a261, 0x2a9d8f, 0x457b9d, 0xe9a92a, 0x6a4c93)
         for i in range(26):
@@ -149,6 +154,10 @@ def office():
     board('off_month', 600, 760, 0, eom)
     def copy_(a): a.rect(0, 0, 320, 200, 0x101820); a.text('PC LOAD CHEESE', 160, 60, 34, 0xffd23f, 290); a.rect(24, 100, 150, 170, 0x2a9d4a, 10); a.text('OK', 87, 135, 38, W); a.rect(170, 100, 296, 170, 0xc8402a, 10); a.text('WHY', 233, 135, 38, W)
     board('scr_copier', 320, 200, 0, copy_)
+    def flyer(a):                                                                 # what comes out of the copier, eight hundred times
+        a.rect(0, 0, 600, 800, 0xffffff); a.rect(16, 16, 584, 784, None, 0, K, 7); a.text('LOST', 300, 104, 150, 0xd42a2a, 520); a.oval(300, 320, 180, 62, 0xe0a758); a.rect(120, 320, 480, 350, 0x6ab04a, 10); a.rect(110, 346, 490, 376, 0xe2574c, 10); a.rect(116, 372, 484, 396, 0xffd23f, 6); a.rect(120, 392, 480, 446, 0xd2963f, 24); [a.oval(210 + 60 * i, 292 - 8 * (i % 2), 9, 5, 0xfff0cc) for i in range(4)]
+        a.text('ONE SANDWICH', 300, 520, 66, K, 520); a.text('LAST SEEN: NEAR BIX', 300, 596, 42, K, 520); a.rect(50, 640, 550, 750, K, 10); a.text('REWARD: HALF OF IT', 300, 696, 48, W, 460)
+    board('off_flyer', 600, 800, W, flyer)
     def door(a): a.rect(0, 0, 700, 260, D); a.text('SYNERGY & SONS', 350, 90, 74, L, 640); a.text('WE DO THINGS. FOR MONEY.', 350, 184, 36, W, 640)
     board('off_logo', 700, 260, 0, door)
 

@@ -376,7 +376,7 @@ def maple_elm():
     for y in range(18, 104, 14): leaves(L, -65.1, y + 7, 90, rnd, 1.3, 1.3); leaves(L, 54.9, y + 7, 90, rnd, 1.3, 1.3)
     for x, y in ((-53.25, 23.4), (-53.2, 10.6), (53.2, 23.4), (53.25, 11), (-66.7, 24.2), (66.7, 24.4)): leaves(L, x, y, 110, rnd, 0.22, 0.4)
     L.done(coll='ground')
-    b = line([(-53.35, y) for y in (24.6, 39, 56, 72, 88, 101.6)], 0, 'maple', cans=(1, 4), fly={0: ('fly_cat', 'fly_sale'), 2: ('fly_band',), 3: ('fly_cat',)})
+    b = line([(-53.35, y) for y in (24.6, 39, 50.6, 72, 88, 101.6)], 0, 'maple', cans=(1, 4), fly={0: ('fly_cat', 'fly_sale'), 2: ('fly_band',), 3: ('fly_cat',)})
     for y, h in ((40.5, 5.6), (56.5, 5.6), (72.5, 5.6), (88.5, 5.6)): span(b, (-53.2, y - 0.5, 6.7), (-47.05, y - 1.6, 6.0), 0.22, 0.012, d['blackrub'], 8)
     b.done(coll='walls'); b = line([(66.8, y) for y in (25.5, 39, 52, 67, 83, 99.5)], 0, 'elm', cans=(2,), fly={1: ('fly_sale',), 3: ('fly_gym', 'fly_cat')})
     for y in (39, 52, 67, 83): span(b, (66.95, y, 6.7), (72.95, y - 1.4 if y != 52 else 50.6, 6.0), 0.22, 0.012, d['blackrub'], 8)
@@ -451,7 +451,7 @@ def side_streets():
     for x, a, Y in ((-30.72, -90, (-17.4, -23.6, -34.4)), (31.0, 90, (-15.6, -25.4, -36.8, -42.6))):
         for y in Y: V.car(ks[k % 5], pal[k % 9], (x, y, 0), a, seed=180 + k, lights=False); k += 1
     for x in list(range(-112, -50, 6)) + [34.5, 40.6, 46.8] + list(range(56, 122, 6)):
-        if rnd.random() < 0.62 and abs(x + 60) > 2.8 and abs(x - 66) > 0 and not -88 < x < -70: V.car(ks[k % 5], pal[(k * 2 + 1) % 9], (x + rnd.uniform(-0.2, 0.2), -57.0, 0), 0, seed=180 + k, lights=False)
+        if rnd.random() < 0.62 and abs(x + 60) > 2.8 and abs(x - 66) > 0 and not -88 < x < -70 and not -63 < x < -43: V.car(ks[k % 5], pal[(k * 2 + 1) % 9], (x + rnd.uniform(-0.2, 0.2), -57.0, 0), 0, seed=180 + k, lights=False)
         k += 1
     # Hall Street: overhead line on the wooded sides, benches, bins, posters, planters
     b = line([(x, -49.5) for x in range(-128, -40, 17)], 90, 'hallw', cans=(2,), fly={5: ('fly_band', 'fly_cat')}); b.done(coll='walls'); b = line([(x, -49.5) for x in range(40, 130, 17)], 90, 'halle', cans=(3,), fly={0: ('fly_gym',)}); b.done(coll='walls')

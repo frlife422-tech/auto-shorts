@@ -190,6 +190,11 @@ def fries(b):
     for i, (x, w) in enumerate(disc_pts(26, .036)): h = q.uniform(.060, .100); b.box((x * .95, w * .95, .035 + h / 2 - .035), (.0085, .0085, h), y, .0015, R=rotx(q.uniform(-.16, .16)) @ roty(q.uniform(-.16, .16) + x * 3))
 
 
+@ob('biscoito com gotas', 'comida', 'plate', 1.70)
+def cookie(b):
+    m = tx(0xc98a4b, 'bread', 0xa86a30); c = tx(0x3b1f12, 'glaze'); b.push(R=rotx(math.pi / 2)); b.smooth_lathe((0, 0, 0), [(0, -.0055), (.026, -.0055), (.0325, -.002), (.031, .003), (.022, .0062), (0, .0072)], m, 30); [b.ball((x, y, .0062 - .06 * (x * x + y * y) * 40 * .1), .0046, c, 9, 6, .8) for x, y in disc_pts(9, .025, 11)]; b.pop()
+
+
 @ob('donut', 'comida', 'plate', 1.70)
 def donut(b):
     b.push((0, 0, .035), R=rotx(-math.pi / 2)); b.torus((0, 0, 0), .034, .0185, tx(0xd99a4e, 'bread', 0xb97a32), 40, 16); n = 48
@@ -452,6 +457,10 @@ def wrench(b): s = STEEL(); b.box((0, 0, 0), (.022, .0095, .170), s, .003); b.bo
 
 @ob('chave de fenda', 'ferramenta', 'post', 1.80)
 def screwdriver(b): h = tx(0xffb703); b.lathe((0, 0, 0), [(.010, -.058), (.0155, -.050), (.0165, -.020), (.0140, .018), (.0160, .030), (.0110, .040)], h, 24); [b.box((.0160 * cs(a), .0160 * sn(a), -.018), (.0045, .0050, .052), tx(0x222222, 'rubber'), .0015, rz=math.degrees(a)) for a in [TAU * i / 6 for i in range(6)]]; b.bar((0, 0, .038), (0, 0, .130), .0036, CHROME(), 16); b.box((0, 0, .137), (.0085, .0022, .018), CHROME(), .0006)
+
+
+@ob('canetão', 'papel', 'post', 1.75)
+def marker(b): r = tx(0xd4202a, 'glaze'); b.lathe((0, 0, 0), [(.0085, .062), (.0092, .058), (.0092, -.048), (.0066, -.060), (.0048, -.068), (.0048, -.072)], tx(0xf6f6f2, 'glaze'), 24); b.cyl((0, 0, .054), .0094, .020, r, 24); b.cyl((0, 0, -.040), .0094, .012, r, 24); b.cyl((0, 0, -.076), .0030, .010, surf(0xb0101a, .9), 14)
 
 
 @ob('furadeira', 'ferramenta', 'post', 1.05)
