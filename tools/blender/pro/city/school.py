@@ -12,7 +12,7 @@ C5 = ('red', 'yellow', 'blue', 'green', 'teal')
 
 def m_():
     d = mats()
-    if 'syw' not in d: d.update(syw=plain('i_syw', 0xf6e3a0, 0.62, bump=0.1), scr=plain('i_scr', 0xfbf4dd, 0.62, bump=0.1), sbl=plain('i_sbl', 0x2b6fc4, 0.4, coat=0.25, bump=0.06), sbl2=plain('i_sbl2', 0x7fb2e6, 0.45, coat=0.2), sfl=plain('i_sfl', 0xe6d3a4, 0.18, coat=0.5), sfl2=plain('i_sfl2', 0x5e8fc4, 0.18, coat=0.5), cork=plain('i_cork', 0xc08e5c, 0.9, bump=0.7, bscale=220), chalk=plain('i_chalk', 0xf6f4ea, 0.9), glueW=plain('i_glue', 0xf9f6ea, 0.3, coat=0.4), rugg=plain('i_rugg', 0x4f9a5a, 0.95, bump=0.8, bscale=260), ham=plain('i_ham', 0xd99a5a, 0.9, bump=0.5, bscale=200), pgr=plain('i_pgr', 0x6d8a72, 0.6, bump=0.1), globe=plain('i_globe', 0x3f8fd0, 0.2, coat=0.6), land=plain('i_land', 0x74b85a, 0.5), orange=plain('i_orange', 0xf28a2a, 0.5))
+    if 'syw' not in d: d.update(syw=plain('i_syw', 0xf6e3a0, 0.62, bump=0.1), scr=plain('i_scr', 0xfbf4dd, 0.62, bump=0.1), sbl=plain('i_sbl', 0x2b6fc4, 0.4, coat=0.25, bump=0.06), sbl2=plain('i_sbl2', 0x7fb2e6, 0.45, coat=0.2), sfl=plain('i_sfl', 0xe6d3a4, 0.18, coat=0.5), sfl2=plain('i_sfl2', 0x5e8fc4, 0.18, coat=0.5), cork=plain('i_cork', 0xc08e5c, 0.9, bump=0.7, bscale=220), chalk=plain('i_chalk', 0xf6f4ea, 0.9), glueW=plain('i_glue', 0xf9f6ea, 0.3, coat=0.4), rugg=plain('i_rugg', 0x4f9a5a, 0.95, bump=0.8, bscale=260), ham=plain('i_ham', 0xd99a5a, 0.9, bump=0.5, bscale=200), pgr=plain('i_pgr', 0x6d8a72, 0.6, bump=0.1), globe=plain('i_sglobe', 0x3f8fd0, 0.2, coat=0.6), land=plain('i_land', 0x74b85a, 0.5), orange=plain('i_orange', 0xf28a2a, 0.5))
     return d
 
 

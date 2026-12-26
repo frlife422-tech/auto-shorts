@@ -11,7 +11,7 @@ FILL, EXP, GLOW = {'night': 0.5}, {'day': 0.0, 'night': -0.35}, 0.75
 
 def m_():
     d = mats()
-    if 'gpk' not in d: d.update(gpk=plain('i_gpk', 0xefd0cc, 0.75, bump=0.12), gcr=plain('i_gcr', 0xf7ecd6, 0.5, coat=0.15, bump=0.08), ggr=plain('i_ggr', 0x9ab694, 0.5, coat=0.15, bump=0.08), gmint=plain('i_gmint', 0xdde9da, 0.65, bump=0.1), ros=plain('i_ros', 0xc4627a, 0.8), rosl=plain('i_rosl', 0xf6dcd4, 0.8), lace=plain('i_lace', 0xfffaf0, 0.9, bump=0.7, bscale=220), flor=plain('i_flor', 0xdfb0b4, 0.92, bump=0.5, bscale=240), flor2=plain('i_flor2', 0x8fb58a, 0.92, bump=0.5, bscale=240), lav=plain('i_lav', 0xb79fd6, 0.9, bump=0.6, bscale=260), cat=plain('i_cat', 0xdca769, 0.92, bump=0.6, bscale=240), cat2=plain('i_cat2', 0xfbe9cf, 0.92, bump=0.6, bscale=240), gbrick=plain('i_gbrick', 0xb98470, 0.85, bump=0.5), mort=plain('i_mort', 0xd9c6b4, 0.95), soot=plain('i_soot', 0x1c1614, 0.95), cookie=plain('i_cookie', 0xc98c4a, 0.85, bump=0.8, bscale=160), choc=plain('i_choc', 0x4a2a18, 0.6), rwool=plain('i_rwool', 0xd8433f, 0.95, bump=0.9, bscale=300), ywool=plain('i_ywool', 0xf1c046, 0.95, bump=0.9, bscale=300), china=plain('i_china', 0xf4f7fb, 0.12, coat=0.6), chinab=plain('i_chinab', 0x4a78c0, 0.2, coat=0.5))
+    if 'gpk' not in d: d.update(gpk=plain('i_gpk', 0xefd0cc, 0.75, bump=0.12), gcr=plain('i_gcr', 0xf7ecd6, 0.5, coat=0.15, bump=0.08), ggr=plain('i_ggr', 0x9ab694, 0.5, coat=0.15, bump=0.08), gmint=plain('i_gmint', 0xdde9da, 0.65, bump=0.1), ros=plain('i_ros', 0xc4627a, 0.8), rosl=plain('i_rosl', 0xf6dcd4, 0.8), lace=plain('i_lace', 0xfffaf0, 0.9, bump=0.7, bscale=220), flor=plain('i_flor', 0xdfb0b4, 0.92, bump=0.5, bscale=240), flor2=plain('i_flor2', 0x8fb58a, 0.92, bump=0.5, bscale=240), lav=plain('i_lav', 0xb79fd6, 0.9, bump=0.6, bscale=260), cat=plain('i_cat', 0xdca769, 0.92, bump=0.6, bscale=240), cat2=plain('i_cat2', 0xfbe9cf, 0.92, bump=0.6, bscale=240), gbrick=plain('i_gbrick', 0xb98470, 0.85, bump=0.5), mort=plain('i_mort', 0xd9c6b4, 0.95), soot=plain('i_soot', 0x1c1614, 0.95), cookie=plain('i_cookie', 0xc98c4a, 0.85, bump=0.8, bscale=160), choc=plain('i_chocg', 0x4a2a18, 0.6), rwool=plain('i_rwool', 0xd8433f, 0.95, bump=0.9, bscale=300), ywool=plain('i_ywool', 0xf1c046, 0.95, bump=0.9, bscale=300), china=plain('i_china', 0xf4f7fb, 0.12, coat=0.6), chinab=plain('i_chinab', 0x4a78c0, 0.2, coat=0.5))
     return d
 
 
@@ -43,6 +43,18 @@ def cookies(b, x, y, z, r, n, d, seed=1):
 def doily(b, x, y, z, r, d): b.cyl((x, y, z + 0.0015), r, 0.003, d['lace'], 26); [b.cyl((x + r * math.cos(q), y + r * math.sin(q), z + 0.0012), r * 0.14, 0.0024, d['lace'], 10) for q in np.arange(0, 6.28, 0.3927)]
 
 
+def drape(b, axis, c, r, arc, mid, wide, m, fall=0.0):
+    """Crocheted cover that follows a roll (axis 'x' or 'y', centre c = other coordinate and height) with a scalloped hem; `fall` hangs straight down past the end of the arc."""
+    U = np.linspace(-0.5, 0.5, 49) * wide; scal = 0.016 * np.abs(np.sin(np.linspace(0, 8 * math.pi, 49))); G = []
+    for t in np.linspace(0, 1, 15):
+        row = []
+        for u, h in zip(U, scal):
+            a0, a1 = arc[0] - h / r, arc[1] + (0 if fall else h / r); a = a0 + (a1 - a0) * t; o, z = r * math.sin(a), r * math.cos(a); row.append((c[0] + o, mid + u, c[1] + z) if axis == 'y' else (mid + u, c[0] - o, c[1] + z))
+        G.append(row)
+    if fall: G += [[(x, y, z - (fall + h) * k) for (x, y, z), h in zip(G[14], scal)] for k in (0.25, 0.5, 0.75, 1.0)]
+    b.grid(np.array(G)[::-1], m)
+
+
 def vase(b, x, y, z, d, seed=1, m='china'):
     rr = random.Random(seed); b.smooth_lathe((x, y, z), [(0.04, 0), (0.07, 0.06), (0.06, 0.13), (0.03, 0.18), (0.042, 0.21)], d[m], 20)
     for i in range(9): a = 0.7 * i; h = rr.uniform(0.12, 0.24); q = (x + 0.1 * math.cos(a) * rr.uniform(0.4, 1), y + 0.1 * math.sin(a) * rr.uniform(0.4, 1), z + 0.2 + h); b.bar((x, y, z + 0.19), q, 0.004, d['leaf'], 5); b.ball(q, 0.032, d[('ros', 'rosl', 'ywool', 'lav')[i % 4]], 10, 7, 0.75); b.ball((q[0], q[1], q[2] + 0.02), 0.014, d['ywool'], 7, 5)
@@ -51,13 +63,13 @@ def vase(b, x, y, z, d, seed=1, m='china'):
 def gsofa(P, loc, rz, w=2.15, single=False):
     """Rose sofa with rolled arms, wooden feet, a frill, crocheted covers."""
     d = m_(); b = P.B('gsofa'); b.at(loc, rz); m = d['flor']; b.bz(-w / 2, w / 2, -0.86, 0, 0.14, 0.32, m, 0.03); n = 1 if single else 2; iw = (w - 0.36) / n; [b.bz(-w / 2 + 0.18 + iw * i + 0.005, -w / 2 + 0.18 + iw * (i + 1) - 0.005, -0.87, -0.2, 0.3, 0.44, m, 0.05) for i in range(n)]; b.bz(-w / 2 + 0.05, w / 2 - 0.05, -0.24, 0.0, 0.3, 0.95, m, 0.08); b.cyl((0, -0.11, 0.95), 0.12, w - 0.12, m, 20, 'x')
-    for s in (-1, 1): b.bz(*sorted((s * w / 2, s * (w / 2 - 0.17))), -0.85, 0, 0.3, 0.6, m, 0.03); b.cyl((s * (w / 2 - 0.08), -0.43, 0.61), 0.115, 0.86, m, 20, 'y'); b.cyl((s * (w / 2 - 0.08), -0.863, 0.61), 0.075, 0.012, d['rosl'], 16, 'y'); b.box((s * (w / 2 - 0.08), -0.55, 0.73), (0.24, 0.36, 0.008), d['lace'], 0.002); [b.lathe((s * (w / 2 - 0.12), y, 0), [(0.022, 0), (0.04, 0.14)], d['woodd'], 10) for y in (-0.76, -0.1)]
+    for s in (-1, 1): b.bz(*sorted((s * w / 2, s * (w / 2 - 0.17))), -0.85, 0, 0.3, 0.6, m, 0.03); b.cyl((s * (w / 2 - 0.08), -0.43, 0.61), 0.115, 0.86, m, 20, 'y'); b.cyl((s * (w / 2 - 0.08), -0.863, 0.61), 0.075, 0.012, d['rosl'], 16, 'y'); drape(b, 'y', (s * (w / 2 - 0.08), 0.61), 0.119, (-1.25, 1.25), -0.55, 0.36, d['lace']); [b.lathe((s * (w / 2 - 0.12), y, 0), [(0.022, 0), (0.04, 0.14)], d['woodd'], 10) for y in (-0.76, -0.1)]
     k = int(w / 0.055); [b.cyl((-w / 2 + (i + 0.5) * w / k, -0.865, 0.15), 0.028, 0.15, m, 8, 'z', 0.02) for i in range(k)]; rr = random.Random(int(w * 100))
     for i in range(int(w * 34)):                                                     # printed roses on the cushions and the back
         x = rr.uniform(-w / 2 + 0.25, w / 2 - 0.25)
         if i % 2: b.push((x, rr.uniform(-0.78, -0.3), 0.4425), R=rotx(-math.pi / 2)); flower(b, 0, 0, 0, 1.5, d, i // 2); b.pop()
         else: flower(b, x, rr.uniform(0.5, 0.85), -0.243, 1.5, d, i // 2)
-    b.box((0, -0.12, 1.0725), (0.5, 0.26, 0.008), d['lace'], 0.002); b.box((0, -0.246, 0.95), (0.5, 0.006, 0.24), d['lace'], 0.002)
+    drape(b, 'x', (-0.11, 0.95), 0.1245, (-0.9, 1.5708), 0, 0.5, d['lace'], 0.12)
     if not single: cushion(b, -0.68, -0.33, 0.44, 0.4, 0.38, d['ggr'], 8); cushion(b, 0.7, -0.33, 0.44, 0.4, 0.38, d['rosl'], -8)
     P.put(b)['movable'] = 1; [P.snap('sit', tf(loc, rz)(q, -0.5, 0.44), rz, 0.44, note='grandma sofa') for q in ((0,) if single else (0.3,))]
 
