@@ -1,6 +1,6 @@
 # Plano: a cidade primeiro, os vídeos depois
 
-**Status: Etapas 1 (2026-12-22), 2, 2B, 3 (2026-12-23) e 4 (2026-12-25) aprovadas. Etapa 5 (passeio pela cidade, 38,9 s, 10 planos) entregue em 2026-12-25, aguardando aprovação. Próximas: 6A a 6D (seção 13).**
+**Status: Etapas 1 (2026-12-22), 2, 2B, 3 (2026-12-23), 4 (2026-12-25) e 5 (2026-12-26) aprovadas. Etapa 6A (banco, delegacia, lavanderia, barbearia) em andamento desde 2026-12-26.**
 
 ## 1. O que estava errado (medido no P001, P002 e P003)
 
