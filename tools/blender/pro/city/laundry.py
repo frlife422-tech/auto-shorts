@@ -1,7 +1,7 @@
 """BUBBLES: coin laundry under the boys' flat. Washers on the west wall, stacked dryers on the east wall, folding table between, neon and lost socks at the back."""
 from .props import *
 
-VIEWS = {'front': ((8.55, 1.25, 1.95), (8.75, 11.5, 1.1), 15, 16 / 9), 'back': ((8.35, 11.75, 2.1), (8.9, 2.0, 0.8), 15, 16 / 9), 'wash': ((9.55, 2.35, 1.7), (6.6, 7.2, 0.7), 17, 16 / 9), 'duo': ((8.55, 0.95, 2.45), (9.05, 9.0, 1.05), 19, 9 / 16)}
+VIEWS = {'front': ((8.55, 1.25, 1.95), (8.75, 11.5, 1.1), 15, 16 / 9), 'back': ((9.15, 11.95, 2.25), (8.75, 2.0, 0.75), 15, 16 / 9), 'wash': ((9.55, 2.35, 1.7), (6.6, 7.2, 0.7), 17, 16 / 9), 'duo': ((9.1, 4.75, 2.2), (9.1, 9.9, 1.1), 15, 9 / 16)}
 DUO = [('brutus', 'Idle_Talking_Loop', 20, (8.2, 9.6, 0), 12, 'happy', (0.2, 0)), ('bix', 'Idle_Talking_Loop', 46, (10.1, 9.4, 0), -14, 'shocked', (-0.3, 0.2))]
 FILL, EXP, GLOW = {'night': 0.5}, {'night': -0.6}, 0.6
 X0, X1, Y0, Y1, H = 6.25, 11.68, 0.32, 12.62, 3.7
@@ -85,7 +85,7 @@ def tee(b, x, y, z, m, m2, k): b.box((x, y - 0.012, z + 0.012), (0.018, 0.02, 0.
 def build(org):
     P = Place('laundry', org); d = m_(); rnd = random.Random(21); R = P.room('wash', X0, X1, Y0, Y1, H); tl = pbr('i_ttile', 'long_white_tiles', 0.9, tint=0x5fd6d0, grey=True, dirt=0.06, rough=0.5); L = [(0, 1.5, tl, 0), (1.5, 1.6, d['pinkm'], 0.012), (1.6, H, d['aqua'], 0)]; k = dict(base=d['whiteP'], crown=d['whiteP'])
     R.wall('W', L, t=0.08, sockets=(9.2,), **k); R.wall('E', L, t=0.1, sockets=(3.3, 10.4), switches=(2.75,), **k); R.wall('N', L, t=0.06, sockets=(9.3,), **k); b = P.B('ribs'); b.bz(X0, X1, 0.3, 0.33, 3.26, H, d['aqua'], 0); P.put(b)
-    checker(P, 'floor', X0, X1, Y0, Y1, 0.46, plain('i_lt1', 0xf3f6f4, 0.2, coat=0.45, vary=0.06), plain('i_lt2', 0x7fdcd6, 0.2, coat=0.45, vary=0.08), d['greyp']); c = P.B('ceil'); c.bz(X0 - 0.05, X1 + 0.02, 0.3, Y1 + 0.05, H, H + 0.04, d['ceil'], 0)
+    checker(P, 'floor', X0, X1, Y0, Y1, 0.46, plain('i_washt1', 0xf3f6f4, 0.2, coat=0.45, vary=0.06), plain('i_washt2', 0x7fdcd6, 0.2, coat=0.45, vary=0.08), d['greyp']); c = P.B('ceil'); c.bz(X0 - 0.05, X1 + 0.02, 0.3, Y1 + 0.05, H, H + 0.04, d['ceil'], 0)
     for i in range(10): c.bz(X0, X1, 0.6 + 1.23 * i, 0.612 + 1.23 * i, H - 0.006, H, d['greyp'], 0)
     for i in range(1, 5): c.bz(X0 + 1.09 * i, X0 + 1.09 * i + 0.012, Y0, Y1, H - 0.006, H, d['greyp'], 0)
     for y in (2.6, 5.6, 8.6, 11.3): tubes(P, c, 8.0, y, H, 1.5, 'y', 34, 0xf0fbff); y < 11 and tubes(P, c, 9.75, y + 0.0, H, 1.5, 'y', 34, 0xf0fbff)

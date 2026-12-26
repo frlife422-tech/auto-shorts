@@ -1,7 +1,7 @@
 """Brickville P.D.: booking desk, two detective desks, the crime board, a cell with a sliding gate, the chief's glass office with venetian blinds."""
 from .props import *
 
-VIEWS = {'front': ((7.7, 1.25, 2.15), (3.6, 8.2, 0.95), 15, 16 / 9), 'cell': ((7.2, 5.6, 1.8), (1.2, 10.9, 1.05), 17, 16 / 9), 'back': ((0.75, 7.6, 2.25), (9.0, 1.7, 0.85), 16, 16 / 9), 'duo': ((6.3, 1.4, 1.5), (6.3, 5.6, 1.35), 17, 9 / 16)}
+VIEWS = {'front': ((7.7, 1.25, 2.15), (3.6, 8.2, 0.95), 15, 16 / 9), 'cell': ((7.2, 5.6, 1.8), (1.2, 10.9, 1.05), 17, 16 / 9), 'back': ((0.75, 7.6, 2.25), (9.0, 1.7, 0.85), 16, 16 / 9), 'duo': ((6.3, 1.3, 1.5), (6.3, 5.6, 1.35), 15, 9 / 16)}
 DUO = [('brutus', 'Idle_Talking_Loop', 20, (5.55, 5.75, 0), 12, 'happy', (0.2, 0)), ('bix', 'Idle_Talking_Loop', 46, (7.2, 5.1, 0), -14, 'shocked', (-0.3, 0.2))]
 FILL, EXP, GLOW = {'night': 0.35}, {'night': -0.55}, 0.6
 X0, X1, Y0, Y1, H = 0.32, 11.68, 0.32, 12.62, 3.8

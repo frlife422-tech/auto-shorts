@@ -14,7 +14,7 @@ def main():
         for o in [o for o in bpy.data.objects if o.name.split('.')[0] == 'ch_' + k and o.type == 'ARMATURE']: [bpy.data.objects.remove(q, do_unlink=True) for q in list(o.children_recursive) + [o]]
     crowd = bpy.data.collections.new('passers'); sc.collection.children.link(crowd)
     for o in list(bpy.data.collections['people'].objects): crowd.objects.link(o); bpy.data.collections['people'].objects.unlink(o)
-    far = [l for l in bpy.context.view_layer.layer_collection.children if l.name not in ('people', 'in_' + n, 'buildings', 'street')]
+    far = [l for l in bpy.context.view_layer.layer_collection.children if not l.exclude and l.name not in ('people', 'cast', 'in_' + n, 'buildings', 'street')]          # 'cast' stays: people are built and posed in it
     for l in far: l.exclude = True                                                 # the city steps aside while the people are posed
     t0 = time.time(); A = folk.place(n, O, clips); kids = {o.name for _, a in A for o in [a] + list(a.children)}
     S = [o for o in bpy.data.collections['in_' + n].objects if o.type == 'MESH' and not o.hide_render and o.name not in kids and 'footrest' not in o.name and 'cushion' not in o.name]

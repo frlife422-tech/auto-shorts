@@ -1,7 +1,7 @@
 """Sharp Cuts: three swivel chairs in front of bulb mirrors, wash corner, waiting bench, till, towel room behind."""
 from .props import *
 
-VIEWS = {'front': ((6.9, 2.45, 1.85), (1.6, 8.6, 1.25), 16, 16 / 9), 'chairs': ((5.2, 9.9, 1.9), (0.9, 3.0, 1.15), 16, 16 / 9), 'wait': ((1.0, 4.35, 1.8), (8.3, 5.6, 1.25), 16, 16 / 9), 'duo': ((5.05, 2.1, 1.45), (5.05, 8.0, 1.35), 17, 9 / 16)}
+VIEWS = {'front': ((6.9, 2.45, 1.85), (1.6, 8.6, 1.25), 16, 16 / 9), 'chairs': ((3.85, 10.1, 2.0), (1.75, 3.0, 0.95), 16, 16 / 9), 'wait': ((1.0, 4.35, 1.8), (8.3, 5.6, 1.25), 16, 16 / 9), 'duo': ((5.05, 2.1, 1.45), (5.05, 8.0, 1.35), 17, 9 / 16)}
 DUO = [('brutus', 'Idle_Talking_Loop', 20, (4.15, 8.6, 0), 8, 'happy', (0, 0)), ('bix', 'Idle_Talking_Loop', 46, (5.95, 7.6, 0), -10, 'smug', (-0.3, 0.2))]
 FILL, EXP, GLOW = {'night': 0.55}, {'night': -0.75}, 0.5
 X0, X1, Y0, Y1, H = 0.32, 8.68, 0.32, 10.7, 3.8
@@ -74,7 +74,7 @@ def pole(P, x, y, z, rz=0):
 def build(org):
     P = Place('barber', org); d = m_(); rnd = random.Random(11); R = P.room('shop', X0, X1, Y0, Y1, H); tl = pbr('i_mtile', 'long_white_tiles', 0.75, tint=0x9fe6d0, grey=True, dirt=0.05, rough=0.5); up = d['pearl']; L = [(0, 1.22, tl, 0), (1.22, 1.3, d['black'], 0.018), (1.3, 3.1, up, 0), (3.1, 3.16, d['black'], 0.012), (3.16, H, d['mint'], 0)]; k = dict(base=d['black'], crown=d['whiteP'])
     R.wall('W', L, sockets=(3.75, 6.1), **k); R.wall('E', L, sockets=(3.0, 9.7), switches=(2.55,), **k); R.wall('N', L, holes=[(6.95, 8.05, 0, 2.45)], t=0.1, case=d['black'], switches=(6.6,), **k); b = P.B('ribs'); b.bz(X0, X1, 0.3, 0.33, 3.26, H, d['mint'], 0); P.put(b)
-    checker(P, 'floor', X0, X1, Y0, Y1 + 0.1, 0.44, plain('i_bt1', 0xf1f3ee, 0.18, coat=0.5, vary=0.06), plain('i_bt2', 0x1a1c1f, 0.18, coat=0.5, vary=0.1), d['greyp'])
+    checker(P, 'floor', X0, X1, Y0, Y1 + 0.1, 0.44, plain('i_shopt1', 0xf1f3ee, 0.18, coat=0.5, vary=0.06), plain('i_shopt2', 0x1a1c1f, 0.18, coat=0.5, vary=0.1), d['greyp'])
     c = P.B('ceil'); c.bz(0.3, 8.7, 0.3, 12.7, H, H + 0.04, d['ceil'], 0); s = 0.836                # pressed tin panels
     for i in range(10):
         for j in range(12): x, y = X0 + s * (i + 0.5), Y0 + 0.865 * (j + 0.5); c.box((x, y, H - 0.008), (s - 0.05, 0.82, 0.016), d['whiteP'], 0.006); c.box((x, y, H - 0.02), (s - 0.28, 0.58, 0.014), d['whiteP'], 0.006); c.lathe((x, y, H - 0.027), [(0.12, 0), (0.07, -0.014), (0.0001, -0.02)][::-1], d['whiteP'], 16, caps=False)
