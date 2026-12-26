@@ -16,7 +16,7 @@ def m_():
 
 def bchair(P, x, y, wide, open_=0, name='1'):
     """Hydraulic chair: enamel column, chrome arms, tufted leather, head rest, foot rest, pump lever. Its front is -y before the turn; it swivels."""
-    d = m_(); w = 1.22 if wide else 0.62; h = 0.47 if wide else 0.57; L = d['leather'] if wide else d['mintl']; c = d['chrome']; r = 0.42 if wide else 0.34; b = P.B('cbase'); b.at((x, y, 0)); b.lathe((0, 0, 0), [(r, 0), (r, 0.03), (r - 0.05, 0.055), (0.13, 0.075), (0.1, 0.1)], c, 36); b.cyl((0, 0, 0.19), 0.085 if not wide else 0.13, 0.2, d['pearl'], 24); b.lathe((0, 0, 0.27), [(0.1, 0), (0.1, 0.03)], c, 24); P.put(b)
+    d = m_(); w = 1.22 if wide else 0.70; h = 0.47 if wide else 0.57; L = d['leather'] if wide else d['mintl']; c = d['chrome']; r = 0.42 if wide else 0.34; b = P.B('cbase'); b.at((x, y, 0)); b.lathe((0, 0, 0), [(r, 0), (r, 0.03), (r - 0.05, 0.055), (0.13, 0.075), (0.1, 0.1)], c, 36); b.cyl((0, 0, 0.19), 0.085 if not wide else 0.13, 0.2, d['pearl'], 24); b.lathe((0, 0, 0.27), [(0.1, 0), (0.1, 0.03)], c, 24); P.put(b)
     q = P.B('bchair'); q.cyl((0, 0, h - 0.17), 0.055, 0.1, c, 18); q.box((0, 0, h - 0.115), (w - 0.08, 0.5, 0.05), d['black'], 0.015); q.box((0, -0.02, h - 0.045), (w, 0.58, 0.1), L, 0.045); q.push((0, 0.26, h + 0.02), R=rotx(math.radians(-10))); q.box((0, 0.075, 0.33), (w, 0.05, 0.72), d['black'], 0.02); n = 5 if wide else 3
     for i in range(n):
         for j in range(3): q.box((-w / 2 + w * (i + 0.5) / n, 0.022, 0.13 + 0.215 * j), (w / n * 0.985, 0.1, 0.208), L, 0.035)

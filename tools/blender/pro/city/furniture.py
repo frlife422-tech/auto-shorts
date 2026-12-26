@@ -141,7 +141,7 @@ def busstop(loc, rz):
         for s in (-1, 1): b.box((1.9 + s * 0.085, 0.05, 1.25), (0.01, 1.0, 1.7), glow('bus_ad', 0xffd9e8, 2.2, 0.5), 0)
         for s in (-1, 1):   # advert: pizza slice drawn in relief
             x = 1.9 + s * 0.095; b.cyl((x, 0.05, 1.45), 0.36, 0.012, plain('ad_crust', 0xc98a4b, 0.6), 24, 'x'); b.cyl((x + s * 0.006, 0.05, 1.45), 0.31, 0.012, plain('ad_cheese', 0xffc93c, 0.5), 24, 'x'); [b.cyl((x + s * 0.012, 0.05 + 0.18 * math.cos(a), 1.45 + 0.18 * math.sin(a)), 0.055, 0.012, m['red'], 12, 'x') for a in (0.4, 1.7, 2.9, 4.1, 5.3)]; b.box((x, 0.05, 0.75), (0.012, 0.8, 0.16), m['red'], 0)
-        b.bar((2.6, -0.5, 0), (2.6, -0.5, 2.9), 0.04, m['steel'], 10); b.cyl((2.6, -0.5, 2.7), 0.3, 0.05, m['blue'], 24, 'x'); b.box((2.6, -0.54, 1.6), (0.32, 0.03, 0.55), m['white'], 0.01)
+        b.bar((2.42, -0.5, 0), (2.42, -0.5, 2.9), 0.04, m['steel'], 10); b.cyl((2.42, -0.5, 2.7), 0.3, 0.05, m['blue'], 24, 'x'); b.box((2.42, -0.54, 1.6), (0.32, 0.03, 0.55), m['white'], 0.01)
     a = math.radians(rz); lamp('AREA', 'busstop', (loc[0], loc[1], loc[2] + 2.4), 45, 0xe3f0ff, 1.6); return inst(once('busstop', f), loc, rz, 1, 'street')
 
 
@@ -286,6 +286,7 @@ def litter(cells, rnd, z=0.156):
         for _ in range(n):
             px, py, a = x + rnd.gauss(0, 1.1), y + rnd.gauss(0, 0.6), rnd.uniform(0, 6.28); r = rnd.random()
             if 10.0 < py < 30.0 and not 26.1 < px < 29.9: py = 9.9 - 0.3 * r                              # blown against the shop fronts, not through them
+            if 33.0 < px < 48.0 and -23.0 < py < -10.0: py = -9.9 + 0.3 * r
             if r < 0.9:
                 s = rnd.uniform(0.04, 0.085); c, d = math.cos(a) * s, math.sin(a) * s; b.quad([(px - c, py - d, z + 0.004), (px + d * 0.5, py - c * 0.5, z + 0.012), (px + c, py + d, z + 0.006), (px - d * 0.5, py + c * 0.5, z + 0.016)], rnd.choice(lf))
             elif r < 0.97: b.box((px, py, z + 0.006), (0.14, 0.1, 0.008), rnd.choice(pp), 0, rz=math.degrees(a))

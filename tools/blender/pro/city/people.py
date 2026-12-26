@@ -83,7 +83,7 @@ def crowd():
     put_person('brutus', None, 'Idle_Talking_Loop', 20, (-0.62, -18.1, Z), 172, 'happy', clips=clips); put_person('bix', None, 'Idle_Talking_Loop', 46, (1.0, -17.5, Z), 190, 'happy', clips=clips)
     # avenue, north pavement: Tony at his door, the pastry chef at his, the barber, the rival by the gym
     P('tony', I, 10, (-5.35, 7.9, Z), 0, tic='wipe_hands', t=2.4); P('confeiteiro', I, 6, (7.6, 8.3, Z), 4, tic='inspect', t=1.6); P('barbeiro', I, 14, (-27.4, 8.9, Z), 0, tic='snip', t=.7); P('rival', I, 20, (-33.7, 8.7, Z), -20, tic='kiss_biceps', t=2.6)
-    P('r02', F, 14, (-13.4, 8.0, Z), -88, tic='phone'); P('r12', W, 20, (0.9, 7.9, Z), 92, tic='rock_baby', t=.5); P('r06', W, 4, (2.1, 7.2, Z), 90); P('r15', W, 26, (15.4, 8.2, Z), -90); P('r04', W, 12, (21.5, 8.0, Z), 90); P('r01', J, 8, (-20.6, 7.7, Z), 95); P('entregador', I, 3, (-9.4, 7.2, Z), -20, tic='late', t=1.4)
+    P('r02', F, 14, (-13.4, 8.0, Z), -88, tic='phone'); P('r12', W, 20, (0.9, 7.9, Z), 92, tic='rock_baby', t=.5); P('r06', W, 4, (4.3, 7.2, Z), 90); P('r15', W, 26, (15.4, 8.2, Z), -90); P('r04', W, 12, (21.5, 8.0, Z), 90); P('r01', J, 8, (-24.2, 7.7, Z), 95); P('entregador', I, 3, (-9.4, 7.2, Z), -20, tic='late', t=1.4)
     P('gerente', I, 9, (18.6, 8.9, Z), 0, tic='clap', t=.4); P('sindico', I, 5, (-49.6, 8.4, Z), 20, tic='tap_clipboard', t=.6); P('vizinha', I, 8, (-48.0, 8.95, Z), -10, tic='shush_broom', t=.2)
     # crossing at x = -22
     P('r18', W, 10, (-22.3, -1.3, 0.0), 178); P('vo', W, 24, (-21.5, 2.2, 0.0), 2)
