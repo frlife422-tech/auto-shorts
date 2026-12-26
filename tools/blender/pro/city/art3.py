@@ -158,6 +158,8 @@ def office():
         a.rect(0, 0, 600, 800, 0xffffff); a.rect(16, 16, 584, 784, None, 0, K, 7); a.text('LOST', 300, 104, 150, 0xd42a2a, 520); a.oval(300, 320, 180, 62, 0xe0a758); a.rect(120, 320, 480, 350, 0x6ab04a, 10); a.rect(110, 346, 490, 376, 0xe2574c, 10); a.rect(116, 372, 484, 396, 0xffd23f, 6); a.rect(120, 392, 480, 446, 0xd2963f, 24); [a.oval(210 + 60 * i, 292 - 8 * (i % 2), 9, 5, 0xfff0cc) for i in range(4)]
         a.text('ONE SANDWICH', 300, 520, 66, K, 520); a.text('LAST SEEN: NEAR BIX', 300, 596, 42, K, 520); a.rect(50, 640, 550, 750, K, 10); a.text('REWARD: HALF OF IT', 300, 696, 48, W, 460)
     board('off_flyer', 600, 800, W, flyer)
+    def punch(a): a.rect(0, 0, 780, 600, L); a.rect(18, 18, 762, 582, None, 0, D, 8); a.text('PLEASE DO NOT', 390, 120, 92, D, 660); a.text('PUNCH', 390, 270, 190, 0xc8402a, 660); a.text('THE COPIER', 390, 420, 104, D, 660); a.text('IT REMEMBERS.', 390, 524, 54, D, 660)
+    board('off_punch', 780, 600, 0, punch)
     def door(a): a.rect(0, 0, 700, 260, D); a.text('SYNERGY & SONS', 350, 90, 74, L, 640); a.text('WE DO THINGS. FOR MONEY.', 350, 184, 36, W, 640)
     board('off_logo', 700, 260, 0, door)
 

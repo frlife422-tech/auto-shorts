@@ -1,0 +1,10 @@
+copier00 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 0 20 1 720 40
+copier01 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 21 42 1 720 40
+copier02 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 43 63 1 720 40
+copier03 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 64 84 1 720 40
+copier04 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 85 105 1 720 40
+copier05 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 106 127 1 720 40
+copier06 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 128 148 1 720 40
+copier07 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 149 169 1 720 40
+copier08 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 170 191 1 720 40
+copier09 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 192 212 1 720 40

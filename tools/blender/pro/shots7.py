@@ -98,7 +98,7 @@ def copier(s):
         gaze=[(0, lambda f: s.at(6.1, 13.1, 1.2)), (off + 6, lambda f: Vector(sc_)), (tap + 8, lambda f: s.at(6.1, 13.2, 1.1)), (J + 8, lambda f: s.at(6.2, 12.9, 2.1)), (J + 30, lambda f: s.at(8.4, 12.4, 2.1))], mood=[(0, 'neutral'), (on - 8, 'angry'), (off + 2, 'smug'), (tap + 5, 'suspicious'), (J + 1, 'shocked'), (J + 30, 'happy')], touch=[('l', lid.name), ('r', m.name)])
     s.scene.prop(lid, (0, Wl))
     for q in [m, pic] + [c for c in s.static if 'text' in c.name.lower() and (c.matrix_world.translation - s.at(6.1, 12.8, .84)).length < .25]: W0 = q.matrix_world.copy(); s.scene.prop(q, (0, lambda f, W0=W0: jit(f) @ W0)); q['load'] = 1; s.moving = getattr(s, 'moving', []) + [q.name]
-    lid['load'] = 1; s.moving += [lid.name]; cam = [(0, (9.10, 13.24, 1.72), (6.9, 10.7, 1.25)), (arr, (8.98, 13.28, 1.78), (6.62, 12.2, 1.24)), (tn, (8.98, 13.28, 1.76), (6.62, 12.2, 1.24)), (J, (9.02, 13.26, 1.80), (6.72, 12.0, 1.34)), (s.n, (9.06, 13.26, 1.76), (6.72, 12.0, 1.40))]
+    lid['load'] = 1; s.moving += [lid.name]; cam = [(0, (9.10, 13.24, 1.72), (6.78, 11.05, 1.30)), (arr, (8.98, 13.28, 1.78), (6.62, 12.2, 1.24)), (tn, (8.98, 13.28, 1.76), (6.62, 12.2, 1.24)), (J, (9.02, 13.26, 1.80), (6.72, 12.0, 1.34)), (s.n, (9.06, 13.26, 1.76), (6.72, 12.0, 1.40))]
     pages(s, a, path, J, cam); s.scene.bake(); s.off = {a.name: lambda f: f > s.n - 24}; s.camera(cam, 20, lambda f: s.at(6.4, 12.4, 1.4) if f < s.n - 20 else s.at(6.4, 12.4, 1.4).lerp(s.page(f), acts.ease((f - s.n + 20) / 9)), 4.0); s.key((8.4, 11.2, 2.9), (6.4, 12.5, 1.3), 110)
 
 
@@ -118,7 +118,7 @@ def pages(s, a, path, J, cam, n=26):
             x, y, r = path(f0 + i); d = rz_(-r) @ (p - Vector((x, y, s.fz)))
             if abs(d.x) < .95 and -.62 < d.y < .50 and d.z < 2.50 or i > 5 and abs(d.x) < 1.66 and -1.12 < d.y < .60 and .80 < d.z < 2.50: return False
             l = rooms.local(s.place, p)
-            if l.y > 12.72 and l.z < 1.25 and i > 5 or l.y > 13.35 or l.x < 5.35 or l.z > 3.55: return False
+            if abs(l.x - 6.92) < .24 and l.y > 12.70 and l.z > 1.66 or 6.8 < l.x < 7.35 and l.y > 13.15 or l.y > 12.72 and l.z < 1.25 and i > 5 or l.y > 13.35 or l.x < 5.35 or l.z > 3.55: return False
             for g in ((7.55, 13.4, 1.6), (5.8, 10.5, 2.7)):
                 if math.hypot(l.x - g[0], l.y - g[1]) < .42 and l.z < g[2]: return False
         return True
