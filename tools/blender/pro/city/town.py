@@ -132,7 +132,7 @@ def shops():
     X('ph1', (30, -62, 0), 180, 13, 4, ['lobby', 'cafe|JURY DUTY DINER|173a63|ffd76a'], 'brick', 0xb04a35, 'frame_w', 1, seed=20)
     # avenue ends and Hall Street, so every view closes on buildings
     pal = [(0xc65a3f, 'brick', 'frame_w'), (0xf0c987, 'stucco', 'frame_g'), (0x7fa7c9, 'stucco', 'frame_w'), (0xa14d38, 'brick', 'frame_k'), (0xe9e0cc, 'stone', 'frame_k'), (0x9ac4a8, 'stucco', 'frame_w'), (0xd98b6a, 'brick2', 'frame_g')]; rnd = random.Random(77); kinds = ['cafe', 'books', 'laundry', 'barber', 'flowers', 'record', 'pet', 'toys', 'bakery']; k = 0
-    for x0, yy, rz, n in ((67, 10, 0, 5), (-125, 10, 0, 4), (86, -10, 180, 1), (100, -10, 180, 1), (114, -10, 180, 1), (-72, -10, 180, 1), (-86, -10, 180, 1), (-100, -10, 180, 1), (44, -62, 180, 1), (58, -62, 180, 1), (72, -62, 180, 1), (86, -62, 180, 1), (-31, -62, 180, 1), (-45, -62, 180, 1), (-59, -62, 180, 1), (-73, -62, 180, 1)):
+    for x0, yy, rz, n in ((67, 10, 0, 5), (-125, 10, 0, 4), (86, -10, 180, 1), (100, -10, 180, 1), (114, -10, 180, 1), (-72, -10, 180, 1), (-86, -10, 180, 1), (-100, -10, 180, 1), (44, -62, 180, 1), (58, -62, 180, 1), (72, -62, 180, 1), (86, -62, 180, 1), (-31, -62, 180, 1), (-45, -62, 180, 1), (-59, -62, 180, 1), (-73.3, -62, 180, 1)):
         for i in range(n):
             c = pal[k % 7]; fl = rnd.choice((2, 3, 4)); own = kinds[k % 9] + '|' + FAR[k]
             if k not in GONE: X('far%d' % k, (x0 + i * 13.5 if rz == 0 else x0, yy, 0), rz, 13.4, fl, [own, 'lobby'] if k % 2 else [own], c[1], c[0], c[2], k % 4, seed=40 + k, tank=k % 3 == 0)
@@ -229,7 +229,7 @@ def avenue():
             if s > 0 and xx == -7: continue                     # keep Tony's front open
             if s > 0 and xx == 7: xx = 2.2                     # beside the bakery, not over its sign
             if s > 0 and xx in (-21, 49): xx += 0.4 if xx < 0 else 2.6          # beside the doors of the barber shop and the bank
-            F.treepit((xx, s * (6.95 if xx == 35 else 7.1), z), kinds[k % 4], 0.92 if s > 0 and xx == 35 else 0.98, rnd); k += 1          # the toy shop's awning is close
+            F.treepit((xx, s * (6.95 if xx == 35 else 7.1), z), kinds[k % 4], 0.92 if s > 0 and xx == 35 else 0.84 if s < 0 and xx == 77 else 0.98, rnd); k += 1          # the toy shop's awning is close
     for x, s, st, a, n in ((-54.6, 1, 'g', 0, 'MAPLE ST'), (54.6, -1, 'g', 180, 'ELM ST'), (-22.7, -1, 'r', 180, 'PLAZA ST'), (33.3, -1, 'g', 180, 'PLAZA ST'), (-65.4, -1, 'g', 180, None), (65.4, 1, 'r', 0, 'ELM ST'), (-33.3, 1, 'r', 0, 'MAIN AVE'), (22.7, 1, 'g', 0, 'MAIN AVE')): F.traffic((x, s * 6.6, z), a, st, n)
     for x, s in ((-50, 1), (-26, 1), (-19, 1), (-8, 1), (3.2, 1), (14, 1), (34, 1), (48, 1), (-40, -1), (-52, -1), (40, -1), (52, -1), (68, -1)):
         F.meter((x, s * 6.45, z), 0 if s < 0 else 180); F.meter((x + 5.6, s * 6.45, z), 0 if s < 0 else 180) if clear(x + 5.6) else None
@@ -252,7 +252,7 @@ def avenue():
     for x in (-90, -72, -54, -40, -20, 20, 40, 54, 72, 90): F.lamp_avenue((x, -58.75, z), 0) if False else F.lamp_avenue((x, -58.8, z), 180); 
     for x, k_ in ((-9, 'cypress'), (9, 'cypress'), (-12, 'round'), (12, 'round'), (-47, 'maple'), (47, 'pink'), (-63, 'round'), (63, 'gold')): F.treepit((x, -59.4, z), k_, 1.0, rnd)
     for yy in (-16, -30, -44):
-        for s in (-1, 1): F.lamp_plaza((s * 22.6, yy, z), 90); F.treepit((s * 32.9, yy + 5, z), kinds[(yy // 7) % 4], 0.85, rnd)
+        for s in (-1, 1): F.lamp_plaza((s * 22.6, yy, z), 90); F.treepit((s * 32.9, yy + 5, z), 'cypress' if s > 0 and yy == -30 else kinds[(yy // 7) % 4], 0.85, rnd)
     for yy in range(18, 104, 14):
         for xs in (-60, 60):
             F.lamp_avenue((xs - 4.75, yy, z), -90 + 180 * 0 + 0) if False else F.lamp_avenue((xs + 4.75, yy, z), -90); F.treepit((xs - 5.1, yy + 7, z), ('round', 'pink', 'maple', 'gold')[(yy // 14) % 4], 1.05, rnd)

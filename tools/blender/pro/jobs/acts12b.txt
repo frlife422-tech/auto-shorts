@@ -1,0 +1,21 @@
+grade00 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 0 17 1 720 40
+grade01 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 18 34 1 720 40
+grade02 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 35 51 1 720 40
+grade03 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 52 69 1 720 40
+grade04 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 70 87 1 720 40
+grade05 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 88 104 1 720 40
+grade06 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 105 121 1 720 40
+grade07 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 122 139 1 720 40
+grade08 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 140 157 1 720 40
+grade09 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 158 174 1 720 40
+grade10 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 175 191 1 720 40
+grade11 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 192 209 1 720 40
+grade12 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 210 227 1 720 40
+grade13 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render grade /tmp/w.blend $OUT 228 244 1 720 40
+treat00 python3 -m city.rooms build granny /tmp/w.blend && python3 shots7.py render treat /tmp/w.blend $OUT 0 27 1 720 40
+treat01 python3 -m city.rooms build granny /tmp/w.blend && python3 shots7.py render treat /tmp/w.blend $OUT 28 55 1 720 40
+treat02 python3 -m city.rooms build granny /tmp/w.blend && python3 shots7.py render treat /tmp/w.blend $OUT 56 83 1 720 40
+treat03 python3 -m city.rooms build granny /tmp/w.blend && python3 shots7.py render treat /tmp/w.blend $OUT 84 112 1 720 40
+treat04 python3 -m city.rooms build granny /tmp/w.blend && python3 shots7.py render treat /tmp/w.blend $OUT 113 140 1 720 40
+treat05 python3 -m city.rooms build granny /tmp/w.blend && python3 shots7.py render treat /tmp/w.blend $OUT 141 168 1 720 40
+treat06 python3 -m city.rooms build granny /tmp/w.blend && python3 shots7.py render treat /tmp/w.blend $OUT 169 196 1 720 40

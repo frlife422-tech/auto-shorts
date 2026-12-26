@@ -195,7 +195,7 @@ def schoolyard():
     from .streets import pic as spic
     spic('sch_marquee', Wd(3.6, -3.47, Z + 1.73), 2.8, 1.31, 180); lamp('SPOT', 'marquee', Wd(3.6, -4.4, 0.4), 60, 0xfff0d8, 0.1, 90, aim=Wd(3.6, -3.4, 1.9))
     cells = [Wd(x0 + i + 0.5, -3.9 + j) [:2] for x0 in (0.4, 12.8) for i in range(7) for j in range(4) if not (x0 < 5 and 1 <= i <= 4 and j < 2)]; NA.grass(cells, Z + 0.035, rnd)
-    for x_, y_ in ((1.0, -1.2), (6.6, -1.2), (13.4, -1.2), (19.0, -1.2)): NA.bush(Wd(x_, y_, Z + 0.036), 0.8, ('white', 'yellow', 'red', 'yellow')[int(x_) % 4], rnd)
+    for x_, y_ in ((1.2, -1.85), (6.5, -1.85), (13.5, -1.85), (18.8, -1.85)): NA.bush(Wd(x_, y_, Z + 0.06), 0.8, ('white', 'yellow', 'red', 'yellow')[int(x_) % 4], rnd)
     F.rack(Wd(6.4, -3.6, Z + 0.036), 0); F.bike(Wd(6.1, -3.6, Z + 0.036), 90, 0xff4d4d, 6); F.bike(Wd(6.7, -3.6, Z + 0.036), 90, 0x3fc1c9, -6)
     V.car('bus', 0xf5b400, (-79.0, -56.35, 0), 0, seed=82, lights=False, label=None)
 

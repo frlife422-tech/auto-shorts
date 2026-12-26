@@ -1,0 +1,19 @@
+ride00 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render ride /tmp/w.blend $OUT 0 14 1 720 40
+ride01 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render ride /tmp/w.blend $OUT 15 30 1 720 40
+ride02 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render ride /tmp/w.blend $OUT 31 45 1 720 40
+ride03 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render ride /tmp/w.blend $OUT 46 61 1 720 40
+ride04 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render ride /tmp/w.blend $OUT 62 76 1 720 40
+ride05 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render ride /tmp/w.blend $OUT 77 91 1 720 40
+ride06 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render ride /tmp/w.blend $OUT 92 107 1 720 40
+ride07 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render ride /tmp/w.blend $OUT 108 122 1 720 40
+ride08 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render ride /tmp/w.blend $OUT 123 138 1 720 40
+ride09 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render ride /tmp/w.blend $OUT 139 153 1 720 40
+ride10 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render ride /tmp/w.blend $OUT 154 169 1 720 40
+ride11 python3 -m city.shots build /tmp/w.blend && python3 shots7.py render ride /tmp/w.blend $OUT 170 184 1 720 40
+copier00 python3 -m city.rooms build office /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 0 29 1 720 40
+copier01 python3 -m city.rooms build office /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 30 60 1 720 40
+copier02 python3 -m city.rooms build office /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 61 90 1 720 40
+copier03 python3 -m city.rooms build office /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 91 121 1 720 40
+copier04 python3 -m city.rooms build office /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 122 151 1 720 40
+copier05 python3 -m city.rooms build office /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 152 182 1 720 40
+copier06 python3 -m city.rooms build office /tmp/w.blend && python3 shots7.py render copier /tmp/w.blend $OUT 183 212 1 720 40
