@@ -6,7 +6,8 @@ import sys, os
 import bpy, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from city.rooms import PLACES
-STEP = 0.05; LOW = 0.16; R = (.22, .36, .48, .95)
+TURN = [0]; STEP = 0.05;          # TURN: the place stands turned by 180 degrees
+LOW = 0.16; R = (.22, .36, .48, .95)
 
 
 def points(O, box, z0, head):
@@ -16,7 +17,7 @@ def points(O, box, z0, head):
         if o.type != 'MESH' or o.hide_render or not o.data.polygons or o.get('person') or (o.parent and (o.parent.get('person') or o.parent.type == 'ARMATURE')): continue
         c = o.users_collection[0].name if o.users_collection else ''
         if c == 'people' or (o.get('movable') and max(o.dimensions) < .35): continue
-        ev = o.evaluated_get(dg); me = ev.to_mesh(); n = len(me.vertices); V = np.empty(n * 3); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3); M = np.array(o.matrix_world); V = V @ M[:3, :3].T + M[:3, 3] - np.array(O); me.calc_loop_triangles(); T = np.empty(len(me.loop_triangles) * 3, np.int64); me.loop_triangles.foreach_get('vertices', T); P = V[T.reshape(-1, 3)]; ev.to_mesh_clear()
+        ev = o.evaluated_get(dg); me = ev.to_mesh(); n = len(me.vertices); V = np.empty(n * 3); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3); M = np.array(o.matrix_world); V = (V @ M[:3, :3].T + M[:3, 3] - np.array(O)) * ((-1, -1, 1) if TURN[0] else 1); me.calc_loop_triangles(); T = np.empty(len(me.loop_triangles) * 3, np.int64); me.loop_triangles.foreach_get('vertices', T); P = V[T.reshape(-1, 3)]; ev.to_mesh_clear()
         P = P[((P.max(1) >= lo) & (P.min(1) <= hi)).all(1)]
         if not len(P): continue
         k = np.ceil(np.maximum(np.linalg.norm(P[:, 1] - P[:, 0], axis=1), np.linalg.norm(P[:, 2] - P[:, 0], axis=1)) / (STEP * .7)).astype(int).clip(1, 400)
@@ -27,7 +28,7 @@ def points(O, box, z0, head):
 
 
 def field(O, box, z0=0.0, head=2.32):
-    from scipy.ndimage import distance_transform_edt
+    from scipy.ndimage import distance_transform_edt; TURN[0] = next((len(v) > 2 and v[2] == 180 for v in PLACES.values() if tuple(v[1]) == tuple(O)), 0)
     x = np.arange(box[0] - 1, box[1] + 1, STEP); y = np.arange(box[2] - 1, box[3] + 1, STEP); G = np.ones((len(y), len(x)), bool); P = points(O, box, z0, head); i = ((P[:, 0] - x[0]) / STEP).round().astype(int); j = ((P[:, 1] - y[0]) / STEP).round().astype(int); m = (i >= 0) & (i < len(x)) & (j >= 0) & (j < len(y)); G[j[m], i[m]] = False
     D = distance_transform_edt(G) * STEP; c = int(round(1 / STEP)); return x[c:-c], y[c:-c], D[c:-c, c:-c]
 

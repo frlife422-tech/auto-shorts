@@ -425,7 +425,7 @@ def cars():
 
 
 def main():
-    cars(); atlas(); tonys(); market(); gym(); home(); streets(); print(len(os.listdir(OUT)), 'pictures in', OUT)
+    from . import art2; art2.main(); cars(); atlas(); tonys(); market(); gym(); home(); streets(); print(len(os.listdir(OUT)), 'pictures in', OUT)
 
 
 if __name__ == '__main__': main()

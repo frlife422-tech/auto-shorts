@@ -26,7 +26,8 @@ def rounded(x0, x1, y0, y1, r=3.0, n=8, ins=0.0):
     return P
 
 
-HOLES = [(-52.7, -47.1, 10.3, 22.7), (-40.69, -31.31, 10.31, 27.73), (-11.69, 1.69, 10.31, 22.76), (11.31, 25.69, 10.31, 29.81)]      # floors of home (lobby), gym, tony, mart: no pavement under a real interior
+HOLES = [(-52.7, -47.1, 10.3, 22.7), (-40.69, -31.31, 10.31, 27.73), (-11.69, 1.69, 10.31, 22.76), (11.31, 25.69, 10.31, 29.81), (-30.69, -22.31, 10.31, 22.69), (39.31, 52.69, 10.31, 22.69), (-46.8, -41.31, 10.31, 22.69), (35.31, 46.69, -22.69, -10.31)]      # no pavement under a real interior
+HOLED = ('home', 'gym', 'tony', 'mart', 'barber', 'bank', 'laundry', 'police')          # the place of each hole
 
 
 def minus(poly, holes):
@@ -108,20 +109,20 @@ GONE = {2, 9, 10, 11, 12, 13, 19}      # their plots went to Funland's gate, the
 
 def shops():
     CUR('buildings'); X = B.building; y = 10.0
-    X('home', (-53, y, 0), 0, 12, 5, ['lobby', 'laundry'], 'brick', 0xa9482f, 'frame_w', 1, seed=1, balcony=True, tank=True, hollow=dict(shops=[0], floors=[1]))
+    X('home', (-53, y, 0), 0, 12, 5, ['lobby', 'laundry'], 'brick', 0xa9482f, 'frame_w', 1, seed=1, balcony=True, tank=True, hollow=dict(shops=[0, 1], floors=[1]))
     X('gym', (-41, y, 0), 0, 10, 2, ['gym'], 'brick2', 0x5b6470, 'frame_k', 0, seed=2, dep=18.0, sides=(False, True), hollow=dict(shops=[0], door=(7.6, 8.8, 2.75)))
-    X('barber', (-31, y, 0), 0, 9, 3, ['barber'], 'stucco', 0x74c0b4, 'frame_w', 2, seed=3, garden=True)
+    X('barber', (-31, y, 0), 0, 9, 3, ['barber'], 'stucco', 0x74c0b4, 'frame_w', 2, seed=3, garden=True, hollow=dict(shops=[0]))
     X('books', (-22, y, 0), 0, 10, 3, ['books'], 'brick', 0xc8793a, 'frame_g', 3, seed=4)
     X('tony', (-12, y, 0), 0, 14, 4, ['pizza', 'lobby'], 'stucco', 0xf0c069, 'frame_g', 1, seed=5, tank=True, hollow=dict(shops=[0], door=(9.9, 11.1, 2.75)))
     X('bakery', (2, y, 0), 0, 9, 2, ['bakery'], 'siding', 0xf39ab0, 'frame_w', 2, seed=6, garden=True)
     X('mart', (11, y, 0), 0, 15, 2, ['market'], 'brick2', 0xf1ead8, 'frame_w', 0, seed=7, dep=20.0, hollow=dict(shops=[0], door=(10.5, 13.0, 2.9)))
     X('toys', (30, y, 0), 0, 9, 3, ['toys'], 'stucco', 0x5aa9e6, 'frame_w', 3, seed=8)
-    X('bank', (39, y, 0), 0, 14, 3, ['bank'], 'stone', 0xeadfc6, 'frame_k', 2, seed=9)
+    X('bank', (39, y, 0), 0, 14, 3, ['bank'], 'stone', 0xeadfc6, 'frame_k', 2, seed=9, hollow=dict(shops=[0], floors=[0], high=1))
     # south side of the avenue (facing north) and the two sides of the plaza
     X('cafe', (-35, -10, 0), 180, 12, 3, ['cafe'], 'brick', 0x8f4a3a, 'frame_k', 2, seed=10, balcony=True)
     X('pet', (-47, -10, 0), 180, 11, 2, ['pet'], 'stucco', 0xf4a259, 'frame_w', 0, seed=11)
     X('sw3', (-58, -10, 0), 180, 13, 4, ['lobby', 'flowers|PETAL PUSHERS|8a3a5a|ffe6f0'], 'brick2', 0xcdd6c4, 'frame_g', 1, seed=12, tank=True)
-    X('police', (47, -10, 0), 180, 12, 2, ['police'], 'stone', 0xc9d6e4, 'frame_b', 0, seed=13)
+    X('police', (47, -10, 0), 180, 12, 2, ['police'], 'stone', 0xc9d6e4, 'frame_b', 0, seed=13, hollow=dict(shops=[0], door=(8.7, 9.9, 2.75)))
     X('record', (58, -10, 0), 180, 11, 3, ['record'], 'brick2', 0x8a5fb0, 'frame_k', 3, seed=14)
     X('se3', (72, -10, 0), 180, 14, 4, ['cafe|DRIP DROP CAFE|1f5f6b|ffe9b8', 'lobby'], 'brick', 0xb8543a, 'frame_w', 2, seed=15, balcony=True)
     X('pw1', (-35, -47, 0), 90, 12, 4, ['lobby', 'books|SECOND STORY|24544a|f7dfa0'], 'stucco', 0xe9806e, 'frame_w', 3, seed=16, balcony=True); X('pw2', (-35, -35, 0), 90, 12, 3, ['bakery|PIE HARD|b8472f|fff0d8', 'lobby'], 'brick', 0xd8a24a, 'frame_g', 1, seed=17)
@@ -322,7 +323,7 @@ def traffic(rnd=None):
 
 def interiors():
     from . import rooms
-    for n, (_, o) in rooms.PLACES.items(): rooms.place(n).build(o)
+    for n in rooms.PLACES: rooms.raise_(n)
 
 
 def fit_crowns():

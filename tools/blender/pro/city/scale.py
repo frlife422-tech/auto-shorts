@@ -4,12 +4,13 @@ that hangs lower than the hair, first front on (arms down), then turned sideways
 import sys, os, json
 import bpy, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from city.rooms import PLACES
+from city.rooms import PLACES, local
 from city import clearance as C
 from city.inside import set_joint
 MARGIN = 0.08                                       # free air above the hair (a walk bounces 4 cm)
-BOX = {'tony': [(0.0, (0, 14, -1, 13))], 'gym': [(0.0, (0, 10, -1, 18))], 'mart': [(0.0, (0, 15, -1, 20))], 'home': [(0.0, (0, 6, -2.0, 13)), (7.30, (0, 12, 0, 13))]}
-STAFF = {'behind till': ('brutus', 'r15'), 'cashier': ('brutus',)}      # spots behind a counter these wide bodies have no business in
+BOX = {'tony': [(0.0, (0, 14, -1, 13))], 'gym': [(0.0, (0, 10, -1, 18))], 'mart': [(0.0, (0, 15, -1, 20))], 'home': [(0.0, (0, 6, -2.0, 13)), (7.30, (0, 12, 0, 13))],
+       'barber': [(0.0, (0, 9, -1, 13))], 'bank': [(0.0, (0, 14, -2, 13))], 'laundry': [(0.0, (6, 12, -1, 13))], 'police': [(0.0, (0, 12, -1, 13))]}
+STAFF = {'teller': ('brutus', 'r15'), 'behind till': ('brutus', 'r15'), 'cashier': ('brutus',)}      # spots behind a counter these wide bodies have no business in
 SHUT = ('drawer', 'till', 'locker', 'ldoor', 'fridge', 'oven', 'mailbox', 'ward', 'rollup')      # only doors people walk through stand open
 
 
@@ -24,7 +25,7 @@ def walk(n, D):
     from scipy.ndimage import label
     O = PLACES[n][1]; out = {k: [set(), set(), set()] for k in D}; S = [o for o in bpy.data.collections['in_' + n].objects if o.name.startswith('SNAP') and o['snap'] in ('stand', 'door') and 'treadmill' not in o['note']]
     for z0, box in BOX[n]:
-        pts = [(o, o.location.x - O[0], o.location.y - O[1]) for o in S if abs(o.location.z - O[2] - z0) < .3 and box[0] < o.location.x - O[0] < box[1] and box[2] < o.location.y - O[1] < box[3]]
+        pts = [(o, q.x, q.y) for o in S for q in [local(n, o.location)] if abs(q.z - z0) < .3 and box[0] < q.x < box[1] and box[2] < q.y < box[3]]
         for h in sorted({round(v['h'] + MARGIN + .049, 1) for v in D.values()}):
             x, y, F = C.field(O, box, z0, h); at = lambda a, b: (int(round((b - y[0]) / C.STEP)), int(round((a - x[0]) / C.STEP)))
             seed = [p for p in pts if ('entry outside' if z0 == 0 else 'stairs') in p[0]['note']] or pts[:1]
@@ -49,7 +50,8 @@ def furniture(n, D):
 if __name__ == '__main__':
     f, n = sys.argv[1:3]; bpy.ops.wm.open_mainfile(filepath=f); D = sizes(); J = [o for o in bpy.data.collections['in_' + n].objects if 'joint' in o]
     for o in J:
-        if o['joint'] == 'rot' and o['axis'] == 'z' and o.dimensions.z > 1.9 and not any(s in o.name.lower() for s in SHUT): o.hide_render = True; [setattr(c, 'hide_render', True) for c in o.children]
+        if o['joint'] == 'rot' and o['axis'] == 'z' and (o.dimensions.z > 1.9 or 'staff' in o.name) and not any(s in o.name.lower() for s in SHUT): o.hide_render = True; [setattr(c, 'hide_render', True) for c in o.children]
+        if o['joint'] == 'slide' and o.name.endswith('_cell'): o.hide_render = True          # gate slid open
     W = walk(n, D); bad = 0
     miss = {}
     for k, (a, b, c) in W.items(): bad += len(c); [miss.setdefault(q, []).append(k) for q in c]

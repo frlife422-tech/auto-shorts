@@ -15,6 +15,12 @@ FOLK = {
              ('brutus', 'stand', (5.55, 12.95, 0), 20, dict(emo='happy')), ('bix', 'stand', (7.75, 13.1, 0), -15, dict(emo='scheming'))],
     'gym': [('rival', 'stand', (5.3, 10.3, 0), 25, dict(tic='kiss_biceps', t=1.3)), ('r20', 'bench', (2.98, 10.8, 0), 90, dict(z=.49, depth=.36, high=.02, emo='tired')), ('r02', 'stand', (6.9, 1.9, 0), 180, dict(emo='happy')), ('brutus', 'stand', (4.55, 8.4, 0), 14, dict(emo='happy')), ('bix', 'stand', (5.3, 6.6, 0), -30, dict(emo='smug'))],
     'home': [('sindico', 'stand', (3.4, 3.0, 0), 60, dict(tic='tap_clipboard', t=.6)), ('vo', 'stand', (1.75, 5.4, 0), -60, dict(tic='fix_glasses', t=1.0)), ('vizinha', 'stand', (3.7, 8.27, UP3), -80, dict(tic='shush_broom', t=.3)), ('brutus', 'bench', (4.505, 3.72, UP3), -90, dict(z=.42, depth=.555, emo='happy')), ('bix', 'bench', (4.505, 2.12, UP3), -90, dict(z=.42, depth=.535, emo='smug'))],
+    'barber': [('r21', 'bench', (2.05, 2.6, 0), -90, dict(z=.57, depth=.38, emo='shocked')), ('barbeiro', 'stand', (3.2, 2.55, 0), -86, dict(tic='snip', t=.5)), ('r08', 'bench', (8.33, 3.75, 0), -90, dict(z=.495, depth=.44, emo='tired')), ('r04', 'bench', (8.33, 5.75, 0), -90, dict(z=.495, depth=.44, emo='happy')),
+               ('brutus', 'stand', (4.9, 8.0, 0), 10, dict(emo='happy')), ('bix', 'stand', (6.2, 5.6, 0), -20, dict(emo='smug'))],
+    'laundry': [('vizinha', 'stand', (7.95, 4.05, 0), -88, dict(emo='suspicious')), ('r12', 'stand', (10.0, 5.75, 0), -90, dict(emo='tired')), ('r03', 'chair', (7.37, .88, 0), 180, dict(z=.46, emo='tired')), ('brutus', 'bench', (6.97, 10.35, 0), 90, dict(z=.41, depth=.49, emo='happy')), ('bix', 'stand', (9.35, 9.25, 0), -40, dict(emo='scheming'))],
+    'police': [('policial', 'stand', (1.75, 4.95, 0), 0, dict(tic='sip_coffee', t=.6)), ('r10', 'bench', (11.31, 1.0, 0), -90, dict(z=.468, depth=.42, emo='smug')), ('r16', 'bench', (11.31, 2.98, 0), -90, dict(z=.468, depth=.42, emo='tired')), ('brutus', 'stand', (6.05, 10.1, 0), -90, dict(emo='sad')), ('bix', 'stand', (3.75, 10.1, 0), 90, dict(emo='shocked'))],
+    'bank': [('r19', 'stand', (1.485, 9.6, 0), 0, dict(emo='happy')), ('r05', 'stand', (5.745, 9.6, 0), 0, dict(emo='tired')), ('r15', 'stand', (1.75, 7.35, 0), 180, dict(emo='happy')), ('r02', 'chair', (13.05, 4.7, 0), -90, dict(z=.48, emo='smug', off=('briefcase',), k=dict(left='lap', right='lap'))), ('r11', 'stand', (5.55, 3.1, 0), 125, dict(emo='happy')), ('vo', 'stand', (5.75, 7.4, 0), 178, dict(tic='fix_glasses', t=1.0)), ('seguranca', 'stand', (9.75, 2.0, 0), 35, dict(tic='radio_check', t=.5)),
+             ('brutus', 'stand', (8.35, 7.35, 0), 12, dict(emo='happy')), ('bix', 'stand', (10.0, 7.7, 0), -14, dict(emo='scheming'))],
 }
 
 
@@ -54,10 +60,10 @@ def crossings(arm, others, slack=.006, soft=('hips', 'seat')):
 
 
 def place(n, O, clips, only=None):
-    from city import people; kit.CURRENT[0] = 'people'; A = []
+    from city import people, rooms; kit.CURRENT[0] = 'people'; A = []
     for key, how, (x, y, z), rz, k in FOLK[n]:
         if only and key not in only: continue
-        p = (O[0] + x, O[1] + y, O[2] + z); k = dict(k)
+        p = tuple(rooms.world(n, (x, y, z))); rz += rooms.yaw(n); k = dict(k)
         if how == 'stand':                                                         # on the mat, rug or rubber floor that lies there
             ok, q, *_ = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), Vector((p[0], p[1], p[2] + .06)), Vector((0, 0, -1)), distance=.08); p = (p[0], p[1], q.z) if ok else p
             a = people.put_cast(key, 'Idle_Loop', 10 + 7 * len(A), p, rz, tic=k.get('tic'), t=k.get('t', 1.0), emo=k.get('emo'), lk=k.get('look', (0, 0)), clips=clips)
@@ -71,12 +77,12 @@ def place(n, O, clips, only=None):
 
 
 if __name__ == '__main__':
-    from city.rooms import PLACES
+    from city.rooms import PLACES, world
     import chars
     n, src, dst = sys.argv[1:4]; only = sys.argv[4].split(',') if len(sys.argv) > 4 else None; bpy.ops.wm.open_mainfile(filepath=src); c = bpy.data.collections.get('people')
     for o in list(c.objects) if c else []: bpy.data.objects.remove(o, do_unlink=True)
     ORG = np.array(PLACES[n][1]); clips = chars.load_clips(); A = place(n, PLACES[n][1], clips, only); kids = {o.name for _, a in A for o in [a] + list(a.children)}
-    S = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.hide_render and o.name not in kids and 'footrest' not in o.name and 'cushion' not in o.name]; bad = 0; assert all((a.location - Vector(PLACES[n][1]) - Vector(q[2])).length < .8 for (_, a), q in zip(A, [q for q in FOLK[n] if not only or q[0] in only])), 'somebody is not at the seat'
+    S = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.hide_render and o.name not in kids and 'footrest' not in o.name and 'cushion' not in o.name]; bad = 0; assert all((a.location - world(n, q[2])).length < .8 for (_, a), q in zip(A, [q for q in FOLK[n] if not only or q[0] in only])), 'somebody is not at the seat'
     for i, (k, a) in enumerate(A):
         R = crossings(a, S + [o for _, b in A[i + 1:] for o in b.children if o.type == 'MESH' and not o.hide_render]); bad += bool(R); print(f'FOLK {n} {k:11s}', 'ok' if not R else R[:5], flush=True)
     bpy.ops.wm.save_as_mainfile(filepath=dst, compress=True); print('FOLK', n, 'FAILED' if bad else 'PASS', bad)

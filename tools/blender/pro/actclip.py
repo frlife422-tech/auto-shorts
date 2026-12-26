@@ -21,7 +21,7 @@ def shot(place, n, mood='day'):
 class Set:
     """A place opened for acting: its own waxworks removed, coordinates of the place, camera, lights."""
     def __init__(s, place, blend, n, mood, fd):
-        bpy.ops.wm.open_mainfile(filepath=blend); s.sc = sc = bpy.context.scene; s.place, s.n = place, n; kit.COL.update({c.name: c for c in bpy.data.collections}); s.o = Vector(rooms.PLACES[place][1]); s.clips = chars.load_clips(); sc.render.fps = FPS
+        bpy.ops.wm.open_mainfile(filepath=blend); s.sc = sc = bpy.context.scene; s.place, s.n = place, n; kit.COL.update({c.name: c for c in bpy.data.collections}); s.o = Vector(rooms.PLACES[place][1]); s.rz = rooms.yaw(place); s.clips = chars.load_clips(); sc.render.fps = FPS
         s.town = 'vehicles' in bpy.data.collections                              # the whole city around the room: passers-by stay, except those close to this place's door
         def boss(o):
             while o.parent: o = o.parent
@@ -35,10 +35,10 @@ class Set:
         for l in s.far: l.exclude = True                                         # out of the way while the acting is computed; look() brings them back
         s.static = [o for o in bpy.data.objects if o.type == 'MESH' and not o.hide_render and o.name in bpy.context.view_layer.objects and not (s.town and o.name.startswith(('litter', 'drains', 'treepit')))]; s.scene = acts.Scene(s.clips, 0, n, fd); s.floor = s.o.z; s.mood = mood; s.who = []; s.dims = {}; s.insert = []; s.off = {}          # actor -> function(frame): True while the shot is not about them
 
-    def at(s, x, y, z=0.0): return s.o + Vector((x, y, z))
+    def at(s, x, y, z=0.0): return rooms.world(s.place, (x, y, z))
 
     def actor(s, key, mark, yaw, z=0.0):
-        a = cast.build(key); [bpy.data.objects.remove(o) for o in list(a.children) if o.get('held')]; b = rig.prepare(a); p = s.at(*mark, z); a.matrix_world = M = Matrix.Translation(p) @ Matrix.Rotation(math.radians(yaw), 4, 'Z'); rig.up(); s.who.append(a); return a, b, M
+        a = cast.build(key); [bpy.data.objects.remove(o) for o in list(a.children) if o.get('held')]; b = rig.prepare(a); p = s.at(*mark, z); a.matrix_world = M = Matrix.Translation(p) @ Matrix.Rotation(math.radians(yaw + s.rz), 4, 'Z'); rig.up(); s.who.append(a); return a, b, M
 
     def near(s, *skip, r=2.6):
         """Furniture close enough to be touched by the actors, without the big floors and walls they stand on."""

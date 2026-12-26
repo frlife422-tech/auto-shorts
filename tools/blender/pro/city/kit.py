@@ -196,13 +196,14 @@ class Batch:
         pr = [(max(1e-6, r * math.sin(math.pi * i / rings)), -r * squash * math.cos(math.pi * i / rings)) for i in range(rings + 1)]
         self.smooth_lathe(c, pr, m, seg)
 
-    def smooth_lathe(self, c, prof, m, seg=20):
+    def smooth_lathe(self, c, prof, m, seg=20, R=None):
         """Lathe with a continuous (rounded) profile."""
         a = 2 * math.pi * np.arange(seg) / seg; ca, sa = np.cos(a), np.sin(a); P = np.array(prof, float); d = np.gradient(P, axis=0)
         nr, nz = d[:, 1], -d[:, 0]; ln = np.hypot(nr, nz); ln[ln == 0] = 1; nr, nz = nr / ln, nz / ln
         V = np.concatenate([np.stack([r * ca, r * sa, np.full(seg, z)], 1) for r, z in P])
         N = np.concatenate([np.stack([r * ca, r * sa, np.full(seg, z)], 1) for r, z in zip(nr, nz)])
         Q = [[k * seg + i, k * seg + (i + 1) % seg, (k + 1) * seg + (i + 1) % seg, (k + 1) * seg + i] for k in range(len(P) - 1) for i in range(seg)]
+        if R is not None: M = np.array(R, float)[:3, :3]; V, N = V @ M.T, N @ M.T
         self._add(V + np.array(c, float), N, Q, [], m)
 
     def done(self, loc=(0, 0, 0), rz=0.0, tint=None, coll=None, link=True, scale=1.0):

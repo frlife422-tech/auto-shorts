@@ -140,7 +140,7 @@ def main():
     from city import rooms, light, kit
     f, place, mood, out = sys.argv[1:5]; H = int(sys.argv[5]) if len(sys.argv) > 5 else 480; spp = int(sys.argv[6]) if len(sys.argv) > 6 else 24; asp = eval(sys.argv[7]) if len(sys.argv) > 7 else 9 / 16
     bpy.ops.wm.open_mainfile(filepath=f); sc = bpy.context.scene; kit.COL.update({c.name: c for c in bpy.data.collections}); bpy.context.view_layer.update(); A = {o.name.replace('ch_', ''): o for o in bpy.data.objects if o.type == 'ARMATURE' and o.name in ('ch_bix', 'ch_brutus')}; C = Cams(A, asp); R = C.all(); na = [k for k, v in R.items() if not v and k.startswith('over') and not C.facing(*(('bix', 'brutus') if k == 'over_big' else ('brutus', 'bix')))]; bad = [k for k, v in R.items() if not v and k not in na]
-    for k, v in R.items(): print('CAM', place, k, ('not facing each other here' if k in na else 'NONE') if not v else f"score {v['score']:.2f} lens {v['lens']} eye {[round(x, 2) for x in v['eye'] - Vector(rooms.PLACES[place][1])]}")
+    for k, v in R.items(): print('CAM', place, k, ('not facing each other here' if k in na else 'NONE') if not v else f"score {v['score']:.2f} lens {v['lens']} eye {[round(x, 2) for x in rooms.local(place, v['eye'])]}")
     print('CAMS', place, 'PASS' if not bad else 'FAIL ' + ' '.join(bad), flush=True)
     if out == '-': return
     from PIL import Image, ImageDraw, ImageFont

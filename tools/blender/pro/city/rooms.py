@@ -1,16 +1,44 @@
 """Interiors runner. python3 -m city.rooms build <place> <file.blend> [street.blend] | still <file.blend> <place> <mood> <view,view> <outdir> [height] [samples] | check <file.blend>"""
 import sys, os, math, time, importlib, collections
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
 from city import kit, light
 
 F0 = 0.12        # shop floor above the pavement datum
-PLACES = {       # name: (module, building args)
-    'tony': ('tony', (-12, 10, F0)), 'gym': ('gym', (-41, 10, F0)), 'mart': ('mart', (11, 10, F0)), 'home': ('home', (-53, 10, F0))}
+PLACES = {       # name: (module, corner of the building at the shop floor[, turn of the building in degrees])
+    'tony': ('tony', (-12, 10, F0)), 'gym': ('gym', (-41, 10, F0)), 'mart': ('mart', (11, 10, F0)), 'home': ('home', (-53, 10, F0)),
+    'barber': ('barber', (-31, 10, F0)), 'bank': ('bank', (39, 10, F0)), 'laundry': ('laundry', (-53, 10, F0)), 'police': ('police', (47, -10, F0), 180)}
+HIT = {'laundry': 'home'}                                                          # places inside a building of another name
 
 
 def place(n): return importlib.import_module('city.' + PLACES[n][0])
+
+
+def yaw(n): return PLACES[n][2] if len(PLACES[n]) > 2 else 0
+
+
+def frame(n):
+    """Matrix from the coordinates of the place to the town."""
+    return Matrix.Translation(Vector(PLACES[n][1])) @ Matrix.Rotation(math.radians(yaw(n)), 4, 'Z')
+
+
+def world(n, p): return frame(n) @ Vector(p)
+
+
+def local(n, p): return frame(n).inverted() @ Vector(p)
+
+
+def raise_(n):
+    """Builds the place in its own coordinates and turns it with its building."""
+    col = 'in_' + n; place(n).build(PLACES[n][1])
+    if not yaw(n): return
+    M = frame(n) @ Matrix.Translation(-Vector(PLACES[n][1])); bpy.context.view_layer.update()
+    for o in bpy.data.collections[col].objects:
+        if o.parent: continue
+        if 'joint' in o: o['rest'] = float(o['rest'] + yaw(n)); o['base'] = list(M @ Vector(o['base']))
+        o.matrix_world = M @ o.matrix_world
+    bpy.context.view_layer.update()
 
 
 def cast(n):
@@ -20,12 +48,12 @@ def cast(n):
     for q in m.DUO:
         who, clip, fr, loc, rz, emo, lk = q[:7]; k = dict(q[7]) if len(q) > 7 else {}
         if 'seat' in k: k['seat'] = dict(k['seat'], z=k['seat']['z'] + o[2], floor=k['seat']['floor'] + o[2])
-        put_person(who, k.pop('look', None), clip, fr, tuple(a + b for a, b in zip(o, loc)), rz, emo, lk, clips=clips, **k)
+        put_person(who, k.pop('look', None), clip, fr, tuple(world(n, loc)), rz + yaw(n), emo, lk, clips=clips, **k)
 
 
 def shell(n):
     """Only this place's own building, straight from the town plan."""
-    from city import town, buildings as B; X = B.building; hit = {'home': 'home', 'gym': 'gym', 'tony': 'tony', 'mart': 'mart'}[n]
+    from city import town, buildings as B; X = B.building; hit = HIT.get(n, n)
     class Stop(Exception): pass
     def one(name, *a, **k):
         if name == hit: X(name, *a, **k); raise Stop
@@ -37,7 +65,7 @@ def shell(n):
 
 def camera(n, v):
     m, o = place(n), PLACES[n][1]; sc = bpy.context.scene; c = bpy.data.objects.get('citycam') or bpy.data.objects.new('citycam', bpy.data.cameras.new('citycam')); c.name not in sc.collection.objects and sc.collection.objects.link(c)
-    p, t, l, asp = m.VIEWS[v][:4]; p, t = [Vector([a + b for a, b in zip(o, q)]) for q in (p, t)]; c.data.sensor_fit = 'VERTICAL'; c.data.sensor_height = 24; c.data.lens = l; c.data.clip_start = 0.05; c.data.clip_end = 2000; c.location = p; c.rotation_euler = (t - p).to_track_quat('-Z', 'Y').to_euler(); sc.camera = c
+    p, t, l, asp = m.VIEWS[v][:4]; p, t = [world(n, q) for q in (p, t)]; c.data.sensor_fit = 'VERTICAL'; c.data.sensor_height = 24; c.data.lens = l; c.data.clip_start = 0.05; c.data.clip_end = 2000; c.location = p; c.rotation_euler = (t - p).to_track_quat('-Z', 'Y').to_euler(); sc.camera = c
     hide = m.VIEWS[v][4] if len(m.VIEWS[v]) > 4 else ()
     for q in bpy.data.objects:
         if q.users_collection and q.users_collection[0].name == 'people' and not q.get('person'): q.hide_render = 'duo' not in v
@@ -55,26 +83,26 @@ def in_town():
     """In the full city: nothing from outside may cover the floor of an interior or stick into its rooms."""
     from . import town
     dg = bpy.context.evaluated_depsgraph_get(); cast_ = bpy.context.scene.ray_cast; bad = collections.Counter(); own = {o.name for n in PLACES for o in bpy.data.collections['in_' + n].objects}; vol = []
-    for n, h in zip(('home', 'gym', 'tony', 'mart'), town.HOLES):
+    for n, h in zip(town.HOLED, town.HOLES):
         O = Vector(PLACES[n][1])
         for i in range(40):
             for j in range(40):
                 p = Vector((h[0] + 0.05 + (h[1] - h[0] - 0.1) * i / 39, h[2] + 0.05 + (h[3] - h[2] - 0.1) * j / 39, O.z + 0.3)); hit, l, _, _, o, _ = cast_(dg, p, Vector((0, 0, -1)), distance=0.6)
-                if (not hit or o.name not in own and o.name != n) and not (n == 'tony' and p.x > O.x + 11.8 and p.y > O.y + 10.3): bad[(n, 'FLOOR', o.name if hit else 'nothing')] += 1
+                if (not hit or o.name not in own and o.name != HIT.get(n, n)) and not (n == 'tony' and p.x > O.x + 11.8 and p.y > O.y + 10.3): bad[(n, 'FLOOR', o.name if hit else 'nothing')] += 1
         vol.append((n, Vector((h[0] + 0.1, h[2] + 0.1, O.z + 0.05)), Vector((h[1] - 0.1, h[3] - 0.1, O.z + 3.6))))
     for s in [o for o in bpy.data.objects if o.name.startswith('SNAP_') and '_door_' in o.name and o.get('note') == 'entry outside']:      # a wide actor walks straight up to every shop door
-        p = s.matrix_world.translation; a, c = p - Vector((1.35, 2.6, -.15 - .25)), p + Vector((1.35, .3, 2.3))
+        p = s.matrix_world.translation; up = p.y > 0; a, c = (p - Vector((1.35, 2.6, -.15 - .25)), p + Vector((1.35, .3, 2.3))) if up else (p - Vector((1.35, .3, -.15 - .25)), p + Vector((1.35, 2.6, 2.3)))
         for o in bpy.data.objects:
             if o.type != 'MESH' or o.name in own or not o.users_collection or o.users_collection[0].name not in ('street', 'plaza', 'trees', 'vehicles'): continue
             q = [o.matrix_world @ Vector(k) for k in o.bound_box]; lo, hi = [min(v[i] for v in q) for i in range(3)], [max(v[i] for v in q) for i in range(3)]
-            if all(lo[i] < c[i] and hi[i] > a[i] for i in range(3)) and hi[1] > 6.9 and max(hi[0] - lo[0], hi[1] - lo[1]) < 9: bad[(s.name, 'DOOR BLOCKED', o.name)] += 1
+            if all(lo[i] < c[i] and hi[i] > a[i] for i in range(3)) and (hi[1] > 6.9 or lo[1] < -6.9) and max(hi[0] - lo[0], hi[1] - lo[1]) < 9: bad[(s.name, 'DOOR BLOCKED', o.name)] += 1
     O = Vector(PLACES['home'][1]); vol.append(('flat', O + Vector((0.4, 0.4, 7.35)), O + Vector((11.6, 9.1, 10.3))))
     for o in bpy.context.scene.objects:
         if o.type != 'MESH' or o.name in own or not len(o.data.vertices): continue
         import numpy as np
         B_ = np.array([o.matrix_world @ Vector(c) for c in o.bound_box]); lo, hi = B_.min(0), B_.max(0)
         for n, a, c in vol:
-            if o.name != ('home' if n == 'flat' else n) and (lo < np.array(c)).all() and (hi > np.array(a)).all():
+            if o.name != ('home' if n == 'flat' else HIT.get(n, n)) and (lo < np.array(c)).all() and (hi > np.array(a)).all():
                 V = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', V); M = np.array(o.matrix_world); V = V.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; q = ((V > np.array(a)) & (V < np.array(c))).all(1)
                 if q.any(): bad[(n, 'INTRUDER', o.name, tuple(np.round(V[q].mean(0) - np.array(PLACES['home' if n == 'flat' else n][1]), 1).tolist()))] = int(q.sum())
     return bad
@@ -131,7 +159,8 @@ def check(n, verbose=True):
     bpy.context.view_layer.update(); C = [o for o in bpy.data.collections['in_' + n].objects if o.type == 'MESH' and o.data.polygons]; bad = []; T = {}
 
     def tree(o, k=1.0, skip=None):
-        me = o.data; V = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3); c = (V.min(0) + V.max(0)) / 2; e = (V.max(0) - V.min(0)) / 2; q = c + (V - c) * np.maximum(0.2, 1 - (1 - k) / np.maximum(e, 1e-3)) if k < 1 else V; M = np.array(o.matrix_world); W = q @ M[:3, :3].T + M[:3, 3]
+        ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()) if any(q.type == 'ARMATURE' for q in o.modifiers) else o; me = ev.data; V = np.empty(len(me.vertices) * 3)          # posed fingers and cloth, not their rest shape
+        me.vertices.foreach_get('co', V); V = V.reshape(-1, 3); c = (V.min(0) + V.max(0)) / 2; e = (V.max(0) - V.min(0)) / 2; q = c + (V - c) * np.maximum(0.2, 1 - (1 - k) / np.maximum(e, 1e-3)) if k < 1 else V; M = np.array(o.matrix_world); W = q @ M[:3, :3].T + M[:3, 3]
         F = [tuple(p.vertices) for p in me.polygons]
         if skip is not None: F = [f for f in F if not skip(V[list(f)].mean(0))]
         return (BVHTree.FromPolygons([tuple(v) for v in W], F) if F else None), W.min(0), W.max(0)
@@ -145,7 +174,7 @@ def check(n, verbose=True):
             set_joint(o, lim * f); bpy.context.view_layer.update(); t = tree(o, SK, far)
             if not t[0]: continue
             for q in C:
-                if q.name in kids(o) or q is o or not near(t, T[q.name]) or (o['joint'] == 'slide' and '_till' in q.name): continue        # a drawer lives inside its till
+                if q.name in kids(o) or q is o or '_foam' in q.name or not near(t, T[q.name]) or (o['joint'] == 'slide' and '_till' in q.name): continue        # a drawer lives inside its till
                 h = t[0].overlap(T[q.name][0])
                 if len(h) > 0: hits.setdefault(q.name, []).append((f, len(h)))
         set_joint(o, op); bpy.context.view_layer.update(); hits and bad.append(('JOINT', o.name, hits))
@@ -160,7 +189,7 @@ def check(n, verbose=True):
         z = T[o.name][1][2]; c = (T[o.name][1] + T[o.name][2]) / 2; g = min([abs(r[0].z - z) for q in C if q is not o for x, y in ((c[0], c[1]), *[(c[0] + sx * (T[o.name][2][0] - c[0]) * 0.85, c[1] + sy * (T[o.name][2][1] - c[1]) * 0.85) for sx in (-1, 1) for sy in (-1, 1)]) for r in [T[q.name][0].ray_cast(Vector((x, y, z + 0.03)), Vector((0, 0, -1)), 0.4)] if r[0]] or [9])
         if g > 0.015 and 'rackbar' not in o.name and not o.get('held'): bad.append(('FLOAT', o.name, round(g, 3)))
     for s in [o for o in bpy.data.collections['in_' + n].objects if o.name.startswith('SNAP')]:
-        p = s.matrix_world.translation; k = s['snap']; loc = tuple(round(a - b, 2) for a, b in zip(p, PLACES[n][1]))
+        p = s.matrix_world.translation; k = s['snap']; loc = tuple(round(a, 2) for a in local(n, p))
         if k in ('stand', 'door'):
             m = 9; w = ''
             for q in C:
@@ -170,7 +199,7 @@ def check(n, verbose=True):
                     if r[0] and r[3] < m: m, w = r[3], q.name
             if m < 0.36 and 'stepstool' not in s['note']: bad.append(('TIGHT', s.name, s['note'], loc, round(m, 2), w))
         elif k == 'sit':
-            r = [h[0].z for q in C if q.get('joint') is None for dx, dy in ((0, 0), (0.16, 0), (-0.16, 0), (0, 0.16), (0, -0.16)) for h in [T[q.name][0].ray_cast(Vector((p.x + dx, p.y + dy, p.z + 0.12)), Vector((0, 0, -1)), 1.5)] if h[0]]
+            r = [h[0].z for q in C if (q.get('joint') is None or '_chair_' in q.name) for dx, dy in ((0, 0), (0.16, 0), (-0.16, 0), (0, 0.16), (0, -0.16)) for h in [T[q.name][0].ray_cast(Vector((p.x + dx, p.y + dy, p.z + 0.12)), Vector((0, 0, -1)), 1.5)] if h[0]]
             if not r or abs(max(r) - p.z) > 0.05: bad.append(('SEAT', s.name, s['note'], loc, round(max(r) - p.z, 3) if r else 'nothing below'))
     A = {}                                                                      # actors against furniture and each other; seated thighs and backs may press 4 cm into the cushion
     for o in bpy.data.objects:
@@ -184,7 +213,7 @@ def check(n, verbose=True):
                 if b > a: [hits.__setitem__(b, hits.get(b, 0) + len(h)) for p, u in M if near(t, u) and (h := t[0].overlap(u[0]))]
         hits and bad.append(('ACTOR', a, hits)); print('  actor', a, 'lowest point', round(low - PLACES[n][1][2], 3))
     for v, q in place(n).VIEWS.items():                                         # preset cameras: nothing within 25 cm, and most of the frame looks further than 90 cm
-        p, t = [Vector([a + b for a, b in zip(PLACES[n][1], q[i])]) for i in (0, 1)]; R = (t - p).to_track_quat('-Z', 'Y'); hh = 12 / q[2]; D = []; hide = q[4] if len(q) > 4 else ()
+        p, t = [world(n, q[i]) for i in (0, 1)]; R = (t - p).to_track_quat('-Z', 'Y'); hh = 12 / q[2]; D = []; hide = q[4] if len(q) > 4 else ()
         dg = bpy.context.evaluated_depsgraph_get()
         for i in range(-4, 5):
             for j in range(-4, 5):
@@ -203,7 +232,7 @@ def main():
         bpy.ops.wm.open_mainfile(filepath=A[1]); R = coplanar(A[2]); print('planes', A[2], len(R)); [print('  cm2', *r) for r in R[:int(A[3]) if len(A) > 3 else 60]]; print('%.0f s' % (time.time() - t)); return
     if A[0] == 'check': bpy.ops.wm.open_mainfile(filepath=A[1]); check(A[2]); print('%.0f s' % (time.time() - t)); return
     if A[0] == 'build':
-        bpy.ops.wm.read_factory_settings(use_empty=True); cast(A[1]); shell(A[1]); place(A[1]).build(PLACES[A[1]][1]); C = [o for o in bpy.data.objects if o.name in bpy.context.scene.objects and o.type == 'MESH']; print(A[1], 'objects', len(C), 'faces', sum(len(o.data.polygons) for o in C), 'joints', sum('joint' in o for o in C), 'snaps', sum('snap' in o for o in bpy.data.objects), round(time.time() - t), 's'); bpy.ops.wm.save_as_mainfile(filepath=A[2]); return
+        bpy.ops.wm.read_factory_settings(use_empty=True); cast(A[1]); shell(A[1]); raise_(A[1]); C = [o for o in bpy.data.objects if o.name in bpy.context.scene.objects and o.type == 'MESH']; print(A[1], 'objects', len(C), 'faces', sum(len(o.data.polygons) for o in C), 'joints', sum('joint' in o for o in C), 'snaps', sum('snap' in o for o in bpy.data.objects), round(time.time() - t), 's'); bpy.ops.wm.save_as_mainfile(filepath=A[2]); return
     bpy.ops.wm.open_mainfile(filepath=A[1]); sc = bpy.context.scene; kit.COL.update({c.name: c for c in bpy.data.collections}); n, mood, views, out = A[2], A[3], A[4].split(','), A[5]; H = int(A[6]) if len(A) > 6 else 480; spp = int(A[7]) if len(A) > 7 else 24; m = place(n)
     sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = spp; c.use_denoising = True; c.max_bounces = 8; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transparent_max_bounces = 16; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 5; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.03
     if os.environ.get('THREADS'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ['THREADS'])

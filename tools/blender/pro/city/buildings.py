@@ -410,8 +410,8 @@ def building(name, loc, rz, w, floors, shops, wall='brick', tint=0xb5523b, frame
         else: b.bz(0, ln, 0, T, 0, H + 0.7, W, 0)
         b.at()
     if not hs: b.bz(T, w - T, T + 4.4, dep - T, 0, 0.05, d['roof'], 0)
-    for f in range(floors + 1): b.bz(T, w - T, T + 2.05, dep - T - 2.05, G - 0.02 + f * FH - (0.02 if f else 0), G + 0.1 + f * FH, d['trimd'], 0)     # slabs: no light leaks between floors
-    z = G + 0.1 if hs else 0.05
+    for f in range(1 if hw.get('high') else 0, floors + 1): b.bz(T, w - T, T + 2.05, dep - T - 2.05, G - 0.02 + f * FH - (0.02 if f else 0), G + 0.1 + f * FH, d['trimd'], 0)     # slabs: no light leaks between floors
+    z = (G + 0.1 + FH if hw.get('high') else G + 0.1) if hs else 0.05          # high: a hall two storeys tall, lit by the windows above the shop front
     for f in [*sorted(hf), None]:                     # dark core: nothing is seen through the fake rooms; left out where a home is
         z1 = H - 0.1 if f is None else G - 0.02 + f * FH
         if z1 - z > 0.2: b.bz(2.3, w - 2.3, T + 4.6, dep - 2.4, z, z1, d['black'], 0)
