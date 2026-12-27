@@ -240,7 +240,7 @@ def check(n, verbose=True):
         dg = bpy.context.evaluated_depsgraph_get()
         for i in range(-4, 5):
             for j in range(-4, 5):
-                d = R @ Vector((i / 4 * hh * q[3], j / 4 * hh, -1)); r = bpy.context.scene.ray_cast(dg, p, d.normalized(), distance=30); D.append((r[1] - p).length if r[0] and r[4].get('wall') not in hide else 30)
+                d = R @ Vector((i / 4 * hh * q[3], j / 4 * hh, -1)); r = bpy.context.scene.ray_cast(dg, p, d.normalized(), distance=30); D.append((r[1] - p).length if r[0] and r[4].get('wall') not in hide and (v == 'duo' or not (r[4].parent and r[4].parent.get('person'))) else 30)   # the pair on its marks is only in the picture of the pair
         if min(D) < 0.25 or sum(x < 0.9 for x in D) > 16: bad.append(('CAMERA', v, 'nearest', round(min(D), 2), 'share under 0.9 m', round(sum(x < 0.9 for x in D) / 81, 2)))
     if verbose:
         for b in bad: print('  FAULT', *b)
