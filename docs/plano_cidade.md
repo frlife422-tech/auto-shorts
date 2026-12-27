@@ -1,6 +1,6 @@
 # Plano: a cidade primeiro, os vídeos depois
 
-**Status: Etapas 1 (2026-12-22), 2, 2B, 3 (2026-12-23), 4 (2026-12-25), 5 e 6A (2026-12-26) aprovadas. Etapa 6B (hospital, escola, escritório, casa da Vó) entregue em 2026-12-26, aguardando aprovação.**
+**Situação (2026-12-27):** Etapa 6B aprovada. Etapa 6C (cinema, parque, shopping, padaria e teatro) em andamento. Fichas das 10 estrelas da 6D (versão paródia) enviadas para validação.
 
 ## 1. O que estava errado (medido no P001, P002 e P003)
 
@@ -262,21 +262,21 @@ Pedido do usuário. A Etapa 5 não muda; tudo aqui entra na 6C e na 6D. Endereç
 - **Padaria:** forno aceso, farinha no ar, vitrine refrigerada, etiquetas de preço, bolo sendo confeitado, sacos de papel.
 - **Teatro:** cortina que abre, coxias com cordas e contrapesos, camarim com lâmpadas no espelho, alçapão, cenários de peça.
 
-**Elenco de estrelas: 10 personagens originais, aguardando aprovação**
+**Elenco de estrelas: 10 paródias, versão 2 de 2026-12-27, aguardando aprovação do desenho**
 
-Todos com nome, silhueta, cores, traje e pose próprios. Não copiam personagem de filme, anime, livro ou jogo, nem o rosto, o nome ou o uniforme de atleta real: é o que mantém o canal livre de bloqueio e faz de cada um uma propriedade da série. A comédia vem do tipo que todo mundo conhece (o artilheiro vaidoso, o herói dramático), não de uma cópia.
+O usuário recusou a lista de personagens inéditos e pediu paródias reconhecíveis em um segundo, com nome paródia. Fichas: `docs/estrelas/ficha.py`. Regras: referência clara mais uma piada só nossa em cada um; nenhum escudo, patrocínio, logotipo, símbolo de peito ou bordão oficial de estúdio; nenhuma voz imitada de ator ou atleta (voz caricata própria); participação em piada, nunca em capa, logo do canal, anúncio ou produto. O nome paródia reduz o risco de reivindicação, mas não o elimina: isso foi dito ao usuário. Sem notícia, acusação ou fala atribuída aos atletas reais.
 
-| Nome (PT / EN) | Quem é | Silhueta e cores | Pose e gesto próprios | Onde aparece |
+| Nome (PT / EN) | Referência visível | Nossa piada | Gesto | Onde aparece |
 |---|---|---|---|---|
-| Tito Trombone / Tito Trombone | artilheiro que só pensa na comemoração | bigode enorme, uma chuteira dourada; verde-água e laranja, nº 99 | toca a perna como trombone; chute que fura a rede | estádio, avenida |
-| Pipa / Kite | a dribladora mais baixinha da liga | dois coques gigantes, meião até a coxa; lilás e limão, nº ½ | gira com a bola orbitando; empina uma pipa invisível | estádio, praça |
-| Dom Desmaio / Sir Swoon | cai antes de encostarem nele | topete prateado em caracol, leva a própria maca; coral e azul-marinho, nº 00 | queda em cinco atos, com reverência no fim | estádio, teatro |
-| Capitão Micro-ondas / Captain Microwave | herói de cozinha | capacete quadrado, porta de forno no peito que faz "plim"; creme e turquesa | abre a porta e decola num jato de pipoca | cinema, mercado |
-| Chicletona / Gumdrop | gruda em tudo sem querer | cabelo de bolha, botas grossas; rosa e menta | sopra uma bola e sai flutuando | fliperama, prédios |
-| Guaxinim de Pijama / The Pajama Raccoon | vigilante de voz grave que tem medo do escuro | máscara e cauda listradas, roupão, lanterna; cinza e mostarda | surge dramático e tropeça na própria cauda | beco, telhados |
-| Morro Manso / Mount Mellow | gigante de pedra e musgo, maior que o Brutus | ombros de rocha com flores e um passarinho; pedra e violeta | cresce quando recebe elogio; aperto de mão que afunda o outro | academia, parque |
-| Madame Pufe / Madam Poof | feiticeira cujos feitiços saem trocados | chapéu torto altíssimo, capa de mariposa; colher de pau no lugar de varinha; petróleo e pêssego | mexe o ar como sopa, faíscas em espiral | cinema, padaria |
-| Lorde Buffering / Lord Buffering | vilão do espaço com internet ruim | cabeça de TV de tubo, capa coral, guarda-chuva aceso | congela no meio da ameaça, com o rosto carregando | cinema, fliperama |
-| Kika Kabum / Kika Kaboom | lutadora que demora demais para carregar o golpe | trança de três metros usada como chicote; vinho e mostarda | carrega energia comendo macarrão; a luta acaba antes | academia, fliperama |
+| Cris R7 / Chris R7 | topete alto, camisa 7 vermelha de gola verde | braçadeira "EU", uma chuteira de ouro | corre, pula girando, "Siiiiu!"; algo quebra perto | estádio, avenida |
+| Léo 10 / Leo 10 | barba baixa, camisa 10 listrada azul-clara e branca, baixinho | a bola nunca desgruda do pé, nem na fila do mercado | drible curto; quem marca gira e cai sozinho | estádio, mercado |
+| Ney Desmaio / Ney Faint | moicano descolorido, camisa amarela nº 10 | leva a própria maca, curativo no joelho errado | rola pelo quarteirão e abre um olho para ver se deu falta | estádio, teatro |
+| Capitão Ferro / Captain Iron | armadura de bloco vermelha e dourada, luz no peito | a luz é uma porta de micro-ondas com pipoca, relógio "0:30" | faz "plim" e decola num jato de pipoca | cinema, mercado |
+| Garoto Aranha / Spider Kid | traje vermelho e azul com teias, olhos brancos grandes | a teia é chiclete rosa; anda com recibo e meia grudados | balança no chiclete, que estica demais | fliperama, prédios |
+| Morcego / The Bat Guy | capuz preto de orelhas pontudas, capa preta, voz grave | traje é pijama ("Zzz"), pantufas, lanterna: tem medo do escuro | surge dramático e tropeça na capa | beco, telhados |
+| Brutamontes Verde / Big Green Buddy | 2,45 m, pele verde, calça roxa rasgada | cresce com elogio; passarinho no ombro | bate no chão com cuidado e pede desculpa ao piso | academia, parque |
+| Bruxo Harry / Wizard Harry | óculos redondos, cicatriz na testa, capa preta, varinha | cachecol roxo e mostarda; todo feitiço vira pato | floreio longo, faísca em espiral, "quac" | cinema, padaria |
+| Lorde Sombrio / Lord Gloom | capacete e capa pretos, sabre vermelho | painel do peito travado em 99%; sabre liga como barra de carregamento | congela no meio da ameaça | cinema, fliperama |
+| Kakareko / Kakareko | cabelo preto espetado, quimono laranja e azul | carrega energia comendo macarrão | a luta acaba antes de ele terminar | academia, fliperama |
 
 **Entrega da 6D:** cada estrela na biblioteca do Blender (Asset Browser) com 11 expressões, andar próprio, pose sentada, gesto característico e objeto na mão, com os mesmos testes do elenco fixo; folha de poses e clipe curto. As vozes só depois da aprovação, sem gastar crédito antes.
