@@ -56,7 +56,7 @@ def escalators(P):
             if src is None:
                 b = P.B('step'); b.bz(-w / 2, w / 2, -TR / 2 + 0.002, TR / 2 - 0.002, -0.34, 0, d['stepm'], 0); [b.bz(-w / 2 + 0.05 + 0.0535 * k, -w / 2 + 0.08 + 0.0535 * k, -TR / 2 + 0.03, TR / 2 - 0.02, 0, 0.006, d['comb'], 0) for k in range(29)]; b.bz(-w / 2, w / 2, -TR / 2 + 0.001, -TR / 2 + 0.028, -0.002, 0.007, d['stepy'], 0); [b.bz(*sorted((q * w / 2, q * (w / 2 - 0.035))), -TR / 2 + 0.028, TR / 2 - 0.004, 0, 0.007, d['stepy'], 0) for q in (-1, 1)]; o = src = P.put(b); o.rotation_euler = (0, 0, math.pi)
             else: o = P.copy(src, (0, 0, 0), 180)
-            o['escstep'], o['dir'], o['y0'], o['at'] = 1, up, EY0 + TR * (i + 0.5), list(P.w((cx, 0, 0))); o['way'] = [float(q - v) for q, v in zip(P.w((cx, 1, 0)), P.w((cx, 0, 0)))]; o.name = 'mall_escstep'; o.location = (0, 0, 0); step_at(o, 0.0)
+            o['escstep'], o['dir'], o['y0'], o['at'] = 1, up, EY0 + TR * (i + 0.5), list(P.w((cx, 0, -0.003))); o['way'] = [float(q - v) for q, v in zip(P.w((cx, 1, 0)), P.w((cx, 0, 0)))]; o.name = 'mall_escstep'; o.location = (0, 0, 0); step_at(o, 0.0)
     b = P.B('escal'); F = np.array([[0, 0, 1.0], [1.0, 0, 0], [0, 1.0, 0]]); ys = np.linspace(EY0 - 1.5, EY1 + 1.5, 46); H = [(float(y), ramp(float(y))) for y in ys]
     for s in (-1, 1):
         cx = CX + s * 1.12
@@ -183,7 +183,7 @@ def fill_books(P, b, L, D, rnd):
     def case(x0, x1, y, zs, flip=False):
         b.bz(x0, x1, y + (0.02 if not flip else -0.32), y + (0.3 if not flip else -0.02), 0, 0.1, d['woodd'], 0); [b.bz(x, x + 0.03, y, y + 0.3, 0, zs[-1] + 0.36, d['woodd'], 0.004) for x in (x0 - 0.03, x1)]; b.bz(x0, x1, y + 0.28, y + 0.3, 0.1, zs[-1] + 0.36, d['woodd'], 0)
         for z in zs: b.bz(x0, x1, y, y + 0.28, z - 0.025, z, d['woodd'], 0); books(b, x0 + 0.02, y + 0.15, z, int((x1 - x0 - 0.08) / 0.0375), rnd, 0.27, 0.19, False)
-        b.bz(x0 - 0.03, x1 + 0.03, y - 0.01, y + 0.3, zs[-1] + 0.33, zs[-1] + 0.37, d['woodd'], 0.006)
+        b.bz(x0 - 0.034, x1 + 0.034, y - 0.01, y + 0.306, zs[-1] + 0.33, zs[-1] + 0.37, d['woodd'], 0.006)
     w = (L - 0.4) / 3; [case(0.2 + w * i + 0.03, 0.2 + w * (i + 1) - 0.03, D - 0.32, [0.12 + 0.36 * q for q in range(8)]) for i in range(3)]; case(1.2, 3.3, 3.2, [0.12, 0.48, 0.84]); case(3.7, 5.2, 3.2, [0.12, 0.48, 0.84])
     b.lathe((L - 1.6, 1.8, 0), [(0.4, 0), (0.4, 0.04), (0.06, 0.08), (0.06, 0.7), (0.62, 0.72), (0.62, 0.77)], d['oakl'], 34)
     for r in range(7): n = 9 - r; [b.box((L - 1.6 + 0.045 * n * math.cos(q * 2 * math.pi / n + r), 1.8 + 0.045 * n * math.sin(q * 2 * math.pi / n + r), 0.79 + 0.045 * r), (0.2, 0.14, 0.04), col((0x6a4c93, 0xffc21a, 0xe63946)[(q + r) % 3]), 0.003, rz=math.degrees(q * 2 * math.pi / n + r)) for q in range(n)]
@@ -248,7 +248,7 @@ def nave(P, rnd):
     b.bz(CX - 4.3, CX + 4.3, 18.0, 33.9, 4.32, UP - 0.02, w, 0); b.bz(CX - 4.3, CX + 4.3, 18.0, 33.9, UP - 0.02, UP, d['stoneL'], 0); b.bz(CX - 4.22, CX + 4.22, 17.92, 18.0, 4.24, UP + 0.03, g, 0.01)
     def rail(p, q, n):
         a, c = np.array(p, float), np.array(q, float); L = np.linalg.norm(c - a); u = (c - a) / L
-        for i in range(n): s0, s1 = a + u * (L * i / n + 0.03), a + u * (L * (i + 1) / n - 0.03); b.quad([(*s0, UP + 0.06), (*s1, UP + 0.06), (*s1, UP + 1.02), (*s0, UP + 1.02)], d['shopglass']); [b.bar((*t, UP), (*t, UP + 1.05), 0.014, d['chrome'], 8) for t in ((a + u * L * i / n), *(((c),) if i == n - 1 else ()))]
+        for i in range(n): s0, s1 = a + u * (L * i / n + 0.03), a + u * (L * (i + 1) / n - 0.03); b.quad([(*s0, UP + 0.06), (*s1, UP + 0.06), (*s1, UP + 1.02), (*s0, UP + 1.02)], d['shopglass']); [b.bar((*t, UP), (*t, UP + 1.05), 0.013 + 0.0002 * n, d['chrome'], 8) for t in ((a + u * L * i / n), *(((c),) if i == n - 1 else ()))]
         b.pipe([(*a, UP + 1.07), (*c, UP + 1.07)], 0.028, g, 10)
     for q in (-1, 1): X = CX + q * 4.26; rail((X, 5.27), (X, 17.96), 10); rail((CX + q * 6.98, 5.27), (X, 5.27), 2); rail((X, 17.96), (CX + q * 2.42, 17.96), 2); 
     rail((CX - 0.03, 17.96), (CX + 0.03, 17.96), 1); [b.bz(x, x + 0.12, y - 0.6, y + 0.6, 4.312, 4.324, d['panelw'], 0) for x in (CX - 5.9, CX + 5.78) for y in (7.5, 11.0, 14.5, 18.0, 21.5, 25.0, 28.5, 32.0)]; [b.cyl((x, y, 4.316), 0.16, 0.012, d['panelw'], 22) for x in (CX - 2.6, CX, CX + 2.6) for y in (20.0, 23.0, 26.0, 29.0, 32.0)]; [b.cyl((CX + q * 4.5, y, 2.16), 0.2, 4.32, w, 22) for q in (-1, 1) for y in (19.2, 26.4, 33.4)]; [b.torus((CX + q * 4.5, y, z), 0.205, 0.02, g, 24, 6) for q in (-1, 1) for y in (19.2, 26.4, 33.4) for z in (0.12, 4.1)]
