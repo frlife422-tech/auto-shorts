@@ -72,8 +72,8 @@ class Room:
         for a, c in runs['crown']: b.bz(a, c, -0.09, 0, s.h - 0.06, s.h, crown, 0.01); b.bz(a, c, -0.05, 0, s.h - 0.13, s.h - 0.06, crown, 0.01)
         if case:
             for a, c, z0, z1 in H:
-                for u in (a - 0.045, c + 0.045): b.bz(u - 0.045, u + 0.045, -0.035, t, max(0, z0 - 0.09 * (z0 > 0.02)), z1 + 0.09, case, 0.01)
-                b.bz(a, c, -0.035, t, z1, z1 + 0.09, case, 0.01); z0 > 0.02 and b.bz(a - 0.12, c + 0.12, -0.08, t, z0 - 0.05, z0, case, 0.01)
+                for u in (a - 0.043, c + 0.043): b.bz(u - 0.045, u + 0.045, -0.035, t + 0.002, max(0, z0 - 0.09 * (z0 > 0.02)), z1 + 0.09, case, 0.01)
+                b.bz(a + 0.002, c - 0.002, -0.035, t + 0.002, z1 - 0.002, z1 + 0.09, case, 0.01); z0 > 0.02 and b.bz(a - 0.12, c + 0.12, -0.08, t, z0 - 0.05, z0, case, 0.01)
         for c in sockets: b.box((f(c), -0.008, 0.34), (0.09, 0.016, 0.13), d['plastic'], 0.004); [(b.box((f(c) + q, -0.017, 0.34 + r), (0.008, 0.004, 0.02), d['dark'], 0)) for q in (-0.015, 0.015) for r in (-0.03, 0.03)]
         for c in switches: b.box((f(c), -0.008, 1.12), (0.09, 0.016, 0.13), d['plastic'], 0.004); b.box((f(c), -0.02, 1.12), (0.03, 0.02, 0.05), d['whiteP'], 0.004)
         return s.P.put(b, f'{s.key}:{side}')
@@ -142,6 +142,7 @@ def set_joint(o, v):
     if o['joint'] == 'slide': b = o['base']; o.location = (b[0] + math.sin(r) * v, b[1] - math.cos(r) * v, b[2])          # towards local -y
     elif o['joint'] == 'slidex': b = o['base']; o.location = (b[0] + math.cos(r) * v, b[1] + math.sin(r) * v, b[2])         # towards local +x
     elif o['joint'] == 'slidez': b = o['base']; o.location = (b[0], b[1], b[2] + v)
+    elif o['joint'] == 'bunch': o.scale = (1 - v, 1 + 0.5 * v, 1)                      # stage curtain gathers towards its outer edge; v = share that is gone
     elif o['joint'] == 'roll': b = o['base']; H = o['height']; s = max(0.06, 1 - v / H); o.scale = (1, 1, s); o.location = (b[0], b[1], b[2] + H * (1 - s))          # rolls up under its box
     elif o['axis'] == 'z': o.rotation_euler = (0, 0, r + math.radians(v))
     else: o.rotation_euler = (math.radians(v), 0, r)

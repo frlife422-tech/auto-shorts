@@ -107,12 +107,12 @@ def mall(loc=(114, -10, 0), rz=180):
     for x0, x1, kinds in ((0, N0, ('record|KICKS & CO|e63946|ffffff', 'toys|PLUGGED IN|1a5fb4|ffffff')), (N1, w, ('flowers|GLOW UP|6a4c93|ffe600', 'books|SOCKS ONLY|ff7f51|ffffff'))):
         s = (x1 - x0) / 2
         for i, k in enumerate(kinds): B.shopfront(b, d, k, x0 + i * s, x0 + (i + 1) * s, wh, rnd)
-        b.bz(x0, x1, 0, 0.3, G, H, wh, 0); b.bz(x0, x1, 5.0, dep, 0, H, wh, 0); b.bz(x0, x1, 0.3, 5.0, G - 0.05, G + 0.1, wh, 0); [b.bz(a, a + 0.3, 0.3, 5.0, 0, H, wh, 0) for a in (x0, x1 - 0.3)]; b.bz(x0, x1, 0.3, 5.0, H - 0.2, H, wh, 0)
+        b.bz(x0, x1, 0, 0.3, G, H, wh, 0); xo, xi = (x0, x1) if x0 == 0 else (x1, x0); q_ = 1 if x0 == 0 else -1; so = lambda a, c, *t: b.bz(*sorted((a, c)), *t, wh, 0); so(xo, xo + q_ * 6.2, 5.0, dep, 0, H); so(xo + q_ * 6.2, xi, 5.0, 5.3, 0, H); so(xo + q_ * 6.2, xi, 33.4, dep, 0, H); so(xo + q_ * 6.2, xi - q_ * 1.3, 5.3, 33.4, 4.32, H); b.bz(x0, x1, 0.3, 5.0, G - 0.05, G + 0.1, wh, 0); [b.bz(a, a + 0.3, 0.3, 5.0, 0, H, wh, 0) for a in (x0, x1 - 0.3)]; b.bz(x0, x1, 0.3, 5.0, H - 0.2, H, wh, 0)
         [b.box((x0 + (x1 - x0) * j / 6, -0.012, (G + H) / 2 + 0.1), (0.03, 0.03, H - G - 0.4), gy, 0) for j in range(1, 6)]; [b.box(((x0 + x1) / 2, -0.012, z), (x1 - x0, 0.03, 0.03), gy, 0) for z in (6.0, 7.9)]
         b.box(((x0 + x1) / 2, -0.25, H + 0.2), (x1 - x0 + 0.4, 0.9, 0.5), tq, 0.04); b.box(((x0 + x1) / 2, -0.12, G + 0.12), (x1 - x0, 0.3, 0.2), gy, 0.02)
         for j in range(7): x = (x0 + 0.5 if x0 == 0 else x1 - 0.5) + (1 if x0 == 0 else -1) * 0.42 * j; b.box((x, -0.22, 7.0), (0.13, 0.4, 5.4 - 0.45 * j), (tq, og, d['yellow'])[j % 3], 0.02)
     for x, i in ((6.2, 'mall1'), (9.4, 'mall2'), (34.0, 'mall3')): b.box((x, -0.1, 7.05), (1.98, 0.1, 4.75), gy, 0.02); loc_, r_ = W((x, -0.158, 7.05)); ST.pic(i, loc_, 1.84, 4.6, r_, lit=0.9, c='places')
-    [b.bz(a, c, y0, y1, 0, 0.7, d['trimd'], 0.01) for a, c, y0, y1 in ((-0.04, 0.0, 0.3, dep), (w, w + 0.04, 0.3, dep), (0, w, dep, dep + 0.04))]; b.bz(N0, N1, 34, dep, 0, H + 2, wh, 0)
+    [b.bz(a, c, y0, y1, 0, 0.7, d['trimd'], 0.01) for a, c, y0, y1 in ((-0.04, 0.0, 0.3, dep), (w, w + 0.04, 0.3, dep), (0, w, dep, dep + 0.04))]; b.bz(N0, N1, 37.6, dep, 0, H + 2, wh, 0); b.bz(N0, N1, 34, 37.6, 4.3, H + 2, wh, 0)
     for s in (0, 1):                                                          # long sides: panel joints, loading doors, ducts
         x = s * w; [b.box((x, 0.3 + 3.14 * j, H / 2), (0.05, 0.04, H), gy, 0) for j in range(1, 12)]; [b.box((x, dep / 2, z), (0.05, dep, 0.04), gy, 0) for z in (4.0, 7.0)]; [b.box((x, 22 + 5 * j, 1.8), (0.14, 3.4, 3.4), d['steel'], 0.02) for j in range(2)]; b.box((x, 24.5, 3.9), (1.6 if s else 1.6, 9.5, 0.16), gy, 0.02)
     # glass nave
@@ -131,22 +131,12 @@ def mall(loc=(114, -10, 0), rz=180):
     for i, c in enumerate(t): text(c, B.world(loc, rz, (cx - 5.0 + 1.11 * i, -2.55, 4.55)), 1.15, glow('mall_l%d' % (i % 8), C[i % 8], 5, 0.5), rz, 0.09, c='places')
     b.box((cx, -2.42, 4.55), (12.2, 0.14, 1.62), plain('mall_navy', 0x14304f, 0.35, coat=0.4), 0.05); [b.box((cx, -2.5, 4.55 + s * 0.79), (12.3, 0.06, 0.07), d['brass'], 0.01) for s in (-1, 1)]; b.box((cx, 0.22, zc + 2.05), (7.4, 0.14, 1.9), plain('mall_navy', 0x14304f, 0.35, coat=0.4), 0.05); b.box((cx, 0.26, zc + 2.05), (7.6, 0.1, 2.1), d['brass'], 0.04)
     text('M A L L', B.world(loc, rz, (cx, 0.12, zc + 2.05)), 1.5, glow('mall_big', 0xffffff, 6, 1.0), rz, 0.12, c='places')
-    # inside, seen through the glass
-    fl = pbr('mall_floor', 'marble_01', 0.35, dirt=0.05, rough=0.5); b.bz(N0, N1, 0.4, 34, 0.02, Z + 0.004, fl, 0); [b.bz(cx - 7 + 0.0, cx + 7, 3 + 4 * j, 3.4 + 4 * j, 0.1, Z + 0.008, tq, 0) for j in range(8)]
-    for s in (-1, 1): x0, x1 = sorted((cx + s * 7.0, cx + s * 4.3)); b.bz(x0, x1, 8, 34, 4.3, 4.7, wh, 0.02); b.bz(x0, x1, 7.95, 34, 4.68, 4.74, d['woodl'], 0); xe = cx + s * 4.3; b.quad([(xe, 8, 4.75), (xe, 34, 4.75), (xe, 34, 5.7), (xe, 8, 5.7)], gl); b.bar((xe, 8, 5.72), (xe, 34, 5.72), 0.03, d['chrome'], 8); [b.bz(*sorted((cx + s * 6.95, cx + s * 6.7)), 9 + 5 * j, 13 + 5 * j, z, z + 2.7, (d['room_warm2'], d['room_pink'], d['room_cool'], d['room_warm'])[(j + (z > 1)) % 4], 0.02) for j in range(5) for z in (0.3, 5.0)]
-    for s in (-1, 1):                                                          # escalators
-        x = cx + s * 1.0; y0, y1 = 9.0, 17.0; b.prism([(y0 - 1.2, 0.1), (y0, 0.1), (y1, 4.35), (y1 + 1.2, 4.35), (y1 + 1.2, 4.7), (y1 - 0.2, 4.7), (y0 - 0.2, 0.5), (y0 - 1.2, 0.5)], -0.7, 0.7, d['steel'], R=np.array([[0, 0, 1.0], [1, 0, 0], [0, 1, 0]]), off=(x, 0, 0)); [b.box((x, y0 + (y1 - y0) * i / 26, 0.5 + 4.2 * i / 26), (1.0, 0.3, 0.06), d['dark'], 0.005) for i in range(27)]
-        for q in (-1, 1): b.quad([(x + q * 0.6, y0 - 1, 0.5), (x + q * 0.6, y1 + 1, 4.7), (x + q * 0.6, y1 + 1, 5.6), (x + q * 0.6, y0 - 1, 1.4)], gl); b.bar((x + q * 0.6, y0 - 1, 1.42), (x + q * 0.6, y1 + 1, 5.62), 0.045, d['blackrub'], 8)
-    b.bz(cx - 4.4, cx + 4.4, 18, 34, 4.3, 4.7, wh, 0.02)
-    for x, y in ((cx - 4.9, 3.2), (cx + 4.9, 3.2), (cx - 3.2, 6.6), (cx + 3.2, 6.6)): palm(b, x, y, d, 4.2 if y < 4 else 3.4)
-    for i in range(3): y = 5 + 4.5 * i; [b.bar((cx + s * 1.2, y, zc + 2.0), (cx + s * 1.2, y, zc + 0.2), 0.008, d['dark'], 4) for s in (-1, 1)]; b.box((cx, y, zc - 0.9), (3.0, 0.03, 2.2), (og, tq, d['yellow'])[i], 0.005)
-    b.lathe((cx, 5.0, 0), [(1.3, 0.1), (1.3, 0.55), (1.15, 0.6), (1.1, 0.45)], wh, 28, caps=False); b.cyl((cx, 5.0, 0.45), 1.12, 0.03, d['water'], 28); b.lathe((cx, 5.0, 0.4), [(0.3, 0), (0.12, 0.3), (0.5, 0.7), (0.55, 0.74)], d['chrome'], 20)
     # roof
     b.bz(0, N0, 0.2, dep, H, H + 0.1, d['roof'], 0); b.bz(N1, w, 0.2, dep, H, H + 0.1, d['roof'], 0)
     for x in (3.5, 9.5, 31.5, 37.5):
         for y in (12, 24): b.box((x, y, H + 0.95), (3.2, 2.2, 1.6), d['galv'], 0.04); [b.cyl((x + s * 0.8, y, H + 1.78), 0.6, 0.08, d['metal'], 20) for s in (-1, 1)]
     o = b.done(loc, rz, coll='places')
-    lamp('AREA', 'mall_in', B.world(loc, rz, (cx, 7, zc + 2.5)), 900, 0xffe9cc, 8, aim=B.world(loc, rz, (cx, 7, 0)), night_only=False); lamp('AREA', 'mall_in', B.world(loc, rz, (cx, 22, zc + 2.0)), 700, 0xffe9cc, 8, aim=B.world(loc, rz, (cx, 22, 0)), night_only=False); [lamp('AREA', 'mall_door', B.world(loc, rz, (cx + 3.5 * s, -1.2, 3.35)), 90, 0xfff0d8, 1.5, aim=B.world(loc, rz, (cx + 3.5 * s, -1.2, 0))) for s in (-1, 1)]
+    [lamp('AREA', 'mall_door', B.world(loc, rz, (cx + 3.5 * s, -1.2, 3.35)), 90, 0xfff0d8, 1.5, aim=B.world(loc, rz, (cx + 3.5 * s, -1.2, 0))) for s in (-1, 1)]
     for lx in (N0 / 4, N0 * 3 / 4, N1 + N0 / 4, N1 + N0 * 3 / 4): lamp('AREA', 'shop_in', B.world(loc, rz, (lx, 1.6, 2.7)), 130, 0xffe2b8, 2.2, aim=B.world(loc, rz, (lx, 1.6, 0)), night_only=False)
     for txt, p, size, m in getattr(b, 'signs', []): text(txt, B.world(loc, rz, p), size, m, rz, extrude=0.035, bevel=0.006, c='places')
     for s in (-1, 1): F.bench(B.world(loc, rz, (cx + s * 9.3, -1.15, Z)), rz); F.planter(B.world(loc, rz, (cx + s * 7.3, -1.15, Z)), 0, ('yellow', 'purple')[s > 0], 1.0)
@@ -183,17 +173,18 @@ def theatre(loc=(-17, -62, 0), rz=180):
     d = m_(); rnd = random.Random(3); w, dep = 27.0, 30.0; cx = w / 2; b = Batch('theatre'); W = lambda p: (B.world(loc, rz, p), rz); st = pbr('th_stone', 'white_sandstone_bricks', 0.45, tint=0xf2e2c4, grey=True); tr = pbr('th_trim', 'brushed_concrete', 0.6, tint=0xfbf0da, grey=True, nrm=0.5, dirt=0.15); rd = plain('th_red', 0x8a1424, 0.4, coat=0.35); gd = plain('th_gold', 0xd9a441, 0.3, metal=0.85); cu = d['copper']; dk = d['dark']; z0 = 0.95; H1, H2 = z0 + 4.9, z0 + 10.2; win = glow('th_win', 0xffcf8a, 2.2, 0.25, body=(0.75, 0.6, 0.4))
     [b.bz(4.0 - 0.32 * i, w - 4.0 + 0.32 * i, -0.3 - 0.32 * i, 0.4, 0, z0 - 0.16 * i, tr, 0.012) for i in range(6)]
     # shell: front wall in pieces around the five arches, sides, back
-    ax = [cx + (i - 2) * 3.5 for i in range(5)]; edges = [0.0]; [edges.extend((a - 1.05, a + 1.05)) for a in ax]; edges.append(w); b.bz(0, w, -0.1, 0.5, 0, z0, tr, 0.02)
-    for a, c in zip(edges[0::2], edges[1::2]): b.bz(a, c, 0, 0.5, z0, H1, st, 0); b.bz(a, c, 0, 0.5, H1, H2, st, 0)
-    for x in ax:
-        for y0, zt, z1 in ((z0, z0 + 3.7, H1), (H1 + 0.8, H1 + 4.1, H2)):       # spandrels above the round heads
-            r = 1.05; zs = zt - r
+    ax = [cx + (i - 2) * 3.5 for i in range(5)]; hw = [1.05, 1.05, 1.28, 1.05, 1.05]; b.bz(0, w, -0.1, 0.5, 0, z0, tr, 0.02)
+    for Hq, z_0, z_1 in ((hw, z0, H1), ([1.05] * 5, H1, H2)):
+        edges = [0.0]; [edges.extend((a - q, a + q)) for a, q in zip(ax, Hq)]; edges.append(w); [b.bz(a, c, 0, 0.5, z_0, z_1, st, 0) for a, c in zip(edges[0::2], edges[1::2])]
+    for x, R0 in zip(ax, hw):
+        for r, y0, zt, z1 in ((R0, z0, z0 + 3.7, H1), (1.05, H1 + 0.8, H1 + 4.1, H2)):       # spandrels above the round heads
+            zs = zt - r
             for i in range(12): a0, a1 = math.pi * i / 12, math.pi * (i + 1) / 12; p, q = (x + r * math.cos(a0), zs + r * math.sin(a0)), (x + r * math.cos(a1), zs + r * math.sin(a1)); b.quad([(q[0], 0, q[1]), (p[0], 0, p[1]), (p[0], 0, z1), (q[0], 0, z1)], st); b.quad([(p[0], 0, p[1]), (q[0], 0, q[1]), (q[0], 0.5, q[1]), (p[0], 0.5, p[1])], tr)
-        arch(b, x, -0.04, z0, 2.1, 3.7, 0.24, tr, 0.2); arch(b, x, 0.36, H1 + 0.8, 2.06, 3.28, 0.02, tr, 0.05, fill=win); arch(b, x, -0.04, H1 + 0.8, 2.1, 3.3, 0.2, tr, 0.18); b.bz(x - 1.05, x + 1.05, 0, 0.5, H1, H1 + 0.8, st, 0)
-        for s in (-1, 1): b.box((x + s * 0.51, 0.42, z0 + 1.35), (0.96, 0.08, 2.66), rd, 0.015); [b.box((x + s * 0.51, 0.375, z0 + z), (0.66, 0.03, h), gd, 0.008) for z, h in ((0.55, 0.62), (2.25, 0.5))]; [b.box((x + s * 0.51, 0.355, z0 + z), (0.56, 0.03, h), rd, 0.006) for z, h in ((0.55, 0.52), (2.25, 0.4))]; b.box((x + s * 0.51, 0.365, z0 + 1.42), (0.6, 0.03, 0.86), win, 0.006); b.bar((x + s * 0.12, 0.3, z0 + 1.0), (x + s * 0.12, 0.3, z0 + 1.5), 0.018, gd, 8)
-        b.prism([(x + 1.03 * math.cos(a), z0 + 2.65 + 1.03 * math.sin(a)) for a in [math.pi * k / 16 for k in range(17)]], -0.02, 0.02, win, R=RX, off=(0, 0.42, 0)); [b.bar((x, 0.38, z0 + 2.68), (x + 1.0 * math.cos(a), 0.38, z0 + 2.68 + 1.0 * math.sin(a)), 0.025, gd, 6) for a in [math.pi * k / 6 for k in range(1, 6)]]; b.box((x, 0.4, z0 + 2.68), (2.08, 0.1, 0.1), gd, 0.01)
+        arch(b, x, -0.04, z0, 2 * R0, 3.7, 0.24, tr, 0.2); arch(b, x, 0.36, H1 + 0.8, 2.06, 3.28, 0.02, tr, 0.05, fill=win); arch(b, x, -0.04, H1 + 0.8, 2.1, 3.3, 0.2, tr, 0.18); b.bz(x - 1.05, x + 1.05, 0, 0.5, H1, H1 + 0.8, st, 0)
+        for s in (-1, 1) if R0 < 1.2 else (): b.box((x + s * 0.51, 0.42, z0 + 1.35), (0.96, 0.08, 2.66), rd, 0.015); [b.box((x + s * 0.51, 0.375, z0 + z), (0.66, 0.03, h), gd, 0.008) for z, h in ((0.55, 0.62), (2.25, 0.5))]; [b.box((x + s * 0.51, 0.355, z0 + z), (0.56, 0.03, h), rd, 0.006) for z, h in ((0.55, 0.52), (2.25, 0.4))]; b.box((x + s * 0.51, 0.365, z0 + 1.42), (0.6, 0.03, 0.86), win, 0.006); b.bar((x + s * 0.12, 0.3, z0 + 1.0), (x + s * 0.12, 0.3, z0 + 1.5), 0.018, gd, 8)
+        b.prism([(x + (R0 - 0.02) * math.cos(a), z0 + 3.7 - R0 + (R0 - 0.02) * math.sin(a)) for a in [math.pi * k / 16 for k in range(17)]], -0.02, 0.02, win, R=RX, off=(0, 0.42, 0)); [b.bar((x, 0.38, z0 + 3.73 - R0), (x + (R0 - 0.05) * math.cos(a), 0.38, z0 + 3.73 - R0 + (R0 - 0.05) * math.sin(a)), 0.025, gd, 6) for a in [math.pi * k / 6 for k in range(1, 6)]]; b.box((x, 0.4, z0 + 3.73 - R0 + (0.27 if R0 > 1.2 else 0)), (2 * R0 - 0.02, 0.1, 0.1 if R0 < 1.2 else 0.6), gd, 0.01)
         b.bz(x - 1.2, x + 1.2, -0.62, 0, H1 + 0.66, H1 + 0.8, tr, 0.02); [b.box((x + s * 1.0, -0.3, H1 + 0.48), (0.18, 0.5, 0.36), tr, 0.03) for s in (-1, 1)]; [b.lathe((x - 1.08 + 0.18 * i, -0.52, H1 + 0.8), [(0.05, 0), (0.03, 0.08), (0.06, 0.25), (0.03, 0.42), (0.05, 0.5)], tr, 8) for i in range(13)]; b.box((x, -0.52, H1 + 1.34), (2.4, 0.16, 0.1), tr, 0.02)
-    [b.bz(x0, x1, 0.5, 0.62, 0, H2, dk, 0) for x0, x1 in ((0.3, w - 0.3),)]
+    b.bz(0.3, w - 0.3, 0.5, 0.62, H1, H2, dk, 0)
     # paired columns between the arches of the upper floor
     for x in [cx + (i - 2.5) * 3.5 for i in range(6)]:
         for s in (-1, 1): q = x + s * 0.27; b.box((q, -0.26, H1 + 0.34), (0.44, 0.44, 0.68), tr, 0.02); b.lathe((q, -0.26, H1 + 0.68), [(0.2, 0), (0.2, 0.08), (0.155, 0.16), (0.15, 1.6), (0.13, 3.5), (0.16, 3.56), (0.23, 3.85), (0.24, 3.95)], tr, 18); b.box((q, -0.26, H1 + 4.68), (0.48, 0.48, 0.1), tr, 0.02); [b.ball((q + 0.17 * math.cos(a), -0.26 + 0.17 * math.sin(a), H1 + 4.4), 0.055, gd, 7, 5) for a in [math.pi * k / 4 for k in range(8)]]
@@ -220,7 +211,7 @@ def theatre(loc=(-17, -62, 0), rz=180):
     for x, i in ((2.4, 'bill1'), (24.6, 'bill2')): poster(b, W, i, x, z0 + 1.75, 1.35, 2.43, d)
     for x, c in ((2.4, rd), (24.6, rd)): G = [[(x + 0.62 * (q / 4 - 0.5) * 2, -0.36 - 0.05 * math.sin(q * 1.4 + r * 0.5), H1 + 4.2 - 3.2 * r / 10) for q in range(5)] for r in range(11)]; b.grid(G, c); b.grid([[(p[0], p[1] + 0.012, p[2]) for p in row[::-1]] for row in G], c); b.bar((x - 0.75, -0.36, H1 + 4.22), (x + 0.75, -0.36, H1 + 4.22), 0.025, gd, 8); [b.bar((x + s * 0.7, 0, H1 + 4.22), (x + s * 0.7, -0.36, H1 + 4.22), 0.018, gd, 6) for s in (-1, 1)]; mask(b, x, -0.44, H1 + 2.8, 0.62, gd, rd, c is rd and x > 9)
     b.bz(3.7, w - 3.7, -0.3, 0.5, z0 - 0.02, z0 + 0.004, tr, 0); cp = plain('th_carpet', 0xa01424, 0.95, bump=0.6, bscale=120); [b.box((cx, -0.14 - 0.32 * i, z0 - 0.16 * i + 0.012), (2.6, 0.33, 0.02), cp, 0) for i in range(6)]; [b.box((cx, -0.3 - 0.32 * i, z0 - 0.08 - 0.16 * i), (2.6, 0.02, 0.17), cp, 0) for i in range(5)]
-    o = b.done(loc, rz, coll='places'); text('GRAND THEATRE', B.world(loc, rz, (cx, -0.62, H2 + 1.1)), 0.78, gd, rz, 0.05, c='places')
+    o = b.done(loc, rz, coll='places'); text('GRAND THEATRE', B.world(loc, rz, (cx, -0.62, H2 + 1.1)), 0.78, glow('th_letters', 0xffc870, 4.5, 0.35, body=(0.75, 0.42, 0.08)), rz, 0.05, c='places')
     for x in (4.75, 22.25): lamp('POINT', 'th_lantern', B.world(loc, rz, (x, -0.75, z0 + 2.4)), 40, 0xffc27c, 0.15)
     for x in ax: lamp('SPOT', 'th_up', B.world(loc, rz, (x, -1.0, H1 + 0.95)), 150, 0xffc890, 0.15, 95, aim=B.world(loc, rz, (x, 0.2, H2)))
     lamp('AREA', 'th_canopy', B.world(loc, rz, (cx, -1.0, z0 + 4.05)), 160, 0xffd9a0, 3, aim=B.world(loc, rz, (cx, -1.0, 0))); [lamp('SPOT', 'th_dome', B.world(loc, rz, (x, -0.8, H2 + 1.6)), 120, 0x9fd8ff, 0.2, 90, aim=B.world(loc, rz, (x, 1.6, H2 + 5))) for x in (1.9, w - 1.9)]
