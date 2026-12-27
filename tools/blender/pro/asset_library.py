@@ -9,6 +9,7 @@ What goes in, every item marked as an asset with a preview:
   * characters: Bix and Brutus (blocky rig, faces, clothes), one collection each;
   * cast_fixed / cast_screen / cast_residents: the rest of the cast (cast.py), one collection each, tagged with
     the group; the description gives height, tic and walk. Voices: docs/vozes_elenco.md;
+  * star_<key>: the ten parody stars, one file each (starasset.py): body, 12 faces, walk, gesture, seat pose, signature scene;
   * sets: every set in sets.py in its own collection, 80 m apart along X so they can all be opened side by side,
     each with its SNAP points: empties named SNAP_<set>_<spot> at the set's staging spots (center, left, right,
     seats, counters... whatever the set function returns), shown as arrows. Snap an actor's origin to one
@@ -31,6 +32,8 @@ if PART is None:   # driver: one process per part
     for part in ['characters', 'cast_fixed', 'cast_screen', 'cast_residents', 'props', 'objects'] + SETS:
         r = subprocess.run([sys.executable, os.path.abspath(__file__), OUT, part], capture_output=True, text=True)
         print(part, 'OK' if r.returncode == 0 else f'FAILED ({r.returncode})', [l for l in r.stdout.splitlines() if l.startswith(('set ', 'wrote', 'skipped'))])
+    import cast
+    for k in cast.STARS: r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'starasset.py'), k, os.path.join(OUT, f'star_{k}.blend')], capture_output=True, text=True); print('star', k, 'OK' if r.returncode == 0 else f'FAILED ({r.returncode})')
     sys.exit(0)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import chars, blocky, sets, props

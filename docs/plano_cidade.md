@@ -262,7 +262,7 @@ Pedido do usuário. A Etapa 5 não muda; tudo aqui entra na 6C e na 6D. Endereç
 - **Padaria:** forno aceso, farinha no ar, vitrine refrigerada, etiquetas de preço, bolo sendo confeitado, sacos de papel.
 - **Teatro:** cortina que abre, coxias com cordas e contrapesos, camarim com lâmpadas no espelho, alçapão, cenários de peça.
 
-**Elenco de estrelas: 10 paródias, versão 2 de 2026-12-27, aguardando aprovação do desenho**
+**Elenco de estrelas: 10 paródias, versão 2 de 2026-12-27, desenho aprovado em 2026-12-27; modelagem na 6D**
 
 O usuário recusou a lista de personagens inéditos e pediu paródias reconhecíveis em um segundo, com nome paródia. Fichas: `docs/estrelas/ficha.py`. Regras: referência clara mais uma piada só nossa em cada um; nenhum escudo, patrocínio, logotipo, símbolo de peito ou bordão oficial de estúdio; nenhuma voz imitada de ator ou atleta (voz caricata própria); participação em piada, nunca em capa, logo do canal, anúncio ou produto. O nome paródia reduz o risco de reivindicação, mas não o elimina: isso foi dito ao usuário. Sem notícia, acusação ou fala atribuída aos atletas reais.
 

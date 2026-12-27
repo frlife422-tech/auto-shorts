@@ -17,6 +17,7 @@ SHUT = ('drawer', 'till', 'locker', 'ldoor', 'fridge', 'oven', 'mailbox', 'ward'
 
 def sizes():
     D = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'sizes.json')))
+    import cast; D = {k: v for k, v in D.items() if os.environ.get('STARS') or k not in cast.STARS}          # guests are checked apart: STARS=1
     for v in D.values(): v['front'] = (v['tw'] + 2 * v['arm']) / 2 + .02; v['side'] = v['td'] / 2 + .05; k = v['leg'] + v['lw'] / 2; v['reach'] = 1.62 * k - v['lw'] / 2 - .012
     return D
 
