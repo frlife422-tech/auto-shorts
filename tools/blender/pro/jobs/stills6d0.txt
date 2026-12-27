@@ -1,0 +1,6 @@
+theatre_wings_day python3 -m city.shots build /tmp/city.blend && SEQ=1 python3 -m city.folkstill /tmp/city.blend theatre day:wings $OUT 1080 48
+theatre_curtain_day python3 -m city.shots build /tmp/city.blend && SEQ=1 python3 -m city.folkstill /tmp/city.blend theatre day:curtain $OUT 1080 48
+theatre_dress_day python3 -m city.shots build /tmp/city.blend && SEQ=1 python3 -m city.folkstill /tmp/city.blend theatre day:dress $OUT 1080 48
+theatre_house_day python3 -m city.shots build /tmp/city.blend && SEQ=1 python3 -m city.folkstill /tmp/city.blend theatre day:house $OUT 1080 48
+theatre_house_night python3 -m city.shots build /tmp/city.blend && SEQ=1 python3 -m city.folkstill /tmp/city.blend theatre night:house $OUT 1080 48
+bakery_duo_day python3 -m city.shots build /tmp/city.blend && SEQ=1 python3 -m city.folkstill /tmp/city.blend bakery day:duo $OUT 1080 48

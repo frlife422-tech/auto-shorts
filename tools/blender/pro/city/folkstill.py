@@ -38,9 +38,9 @@ def main():
             if v == 'duo': show |= {o.name for o in bpy.data.collections['people'].objects if not o.hide_render}
             asp = rooms.camera(n, v); [setattr(o, 'hide_render', o.name not in show) for o in bpy.data.collections['people'].objects]          # camera() hides everybody but the pair
             if v == 'duo':                                                         # a resident right beside the lens would only show as a cut-off piece at the edge
-                c0 = bpy.data.objects['citycam'].location
+                c0 = bpy.data.objects['citycam'].location; pair = [o.matrix_world.translation for o in bpy.data.collections['people'].objects if o.type == 'ARMATURE' and o.name.split('.')[0] in ('ch_bix', 'ch_brutus') and not o.hide_render]
                 for k, b in A:
-                    if k not in ('bix', 'brutus') and ((b.matrix_world.translation - c0).xy).length < 2.2: [setattr(o, 'hide_render', True) for o in b.children_recursive]
+                    if k not in ('bix', 'brutus') and min([((b.matrix_world.translation - c0).xy).length - 0.7] + [((b.matrix_world.translation - q).xy).length for q in pair]) < 1.5: [setattr(o, 'hide_render', True) for o in b.children_recursive]
             sc.render.resolution_y = H if asp > 1 else int(H * 16 / 9); sc.render.resolution_x = int(sc.render.resolution_y * asp) // 2 * 2; t = time.time(); sc.render.filepath = os.path.join(out, f'{n}_{v}_{mood}.png' if not os.environ.get('SEQ') else f'f_{shots:04d}.png'); bpy.ops.render.render(write_still=True); print('shot', n, v, mood, round(time.time() - t), 's', flush=True)
 
 
