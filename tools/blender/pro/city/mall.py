@@ -33,12 +33,13 @@ def ramp(y):
 
 def step_at(o, phase):
     """phase in treads (0..1 repeats)."""
-    y = o['y0'] + TR * ((phase * o['dir']) % 1.0); o.location = (o['at'][0], o['at'][1] - y, o['at'][2] + ramp(y))
+    o['phase'] = float(phase); y = o['y0'] + TR * ((phase * o['dir']) % 1.0); o.location = (o['at'][0] + o['way'][0] * y, o['at'][1] + o['way'][1] * y, o['at'][2] + ramp(y))
 
 
 def run(f0, f1, fps=24, speed=0.5):
     """Both escalators run from f0 to f1 (speed in m/s along the floor): one key per frame, straight between them."""
     for o in [q for q in bpy.data.objects if 'escstep' in q]:
+        a = o.rotation_euler.z - math.pi; w = (-math.sin(a), math.cos(a), 0.0); y = o['y0'] + TR * ((o['phase'] * o['dir']) % 1.0); o['way'] = w; o['at'] = [o.location.x - w[0] * y, o.location.y - w[1] * y, o.location.z - ramp(y)]          # where the building stands now
         for f in range(f0, f1 + 1): step_at(o, (f - f0) / fps * speed / TR); o.keyframe_insert('location', frame=f)
         for c in o.animation_data.action.fcurves if hasattr(o.animation_data.action, 'fcurves') else o.animation_data.action.layers[0].strips[0].channelbags[0].fcurves:
             for k in c.keyframe_points: k.interpolation = 'CONSTANT'
@@ -55,7 +56,7 @@ def escalators(P):
             if src is None:
                 b = P.B('step'); b.bz(-w / 2, w / 2, -TR / 2 + 0.002, TR / 2 - 0.002, -0.34, 0, d['stepm'], 0); [b.bz(-w / 2 + 0.05 + 0.0535 * k, -w / 2 + 0.08 + 0.0535 * k, -TR / 2 + 0.03, TR / 2 - 0.02, 0, 0.006, d['comb'], 0) for k in range(29)]; b.bz(-w / 2, w / 2, -TR / 2 + 0.001, -TR / 2 + 0.028, -0.002, 0.007, d['stepy'], 0); [b.bz(*sorted((q * w / 2, q * (w / 2 - 0.035))), -TR / 2 + 0.028, TR / 2 - 0.004, 0, 0.007, d['stepy'], 0) for q in (-1, 1)]; o = src = P.put(b); o.rotation_euler = (0, 0, math.pi)
             else: o = P.copy(src, (0, 0, 0), 180)
-            o['escstep'], o['dir'], o['y0'], o['at'] = 1, up, EY0 + TR * (i + 0.5), list(P.w((cx, 0, 0))); o.name = 'mall_escstep'; o.location = (0, 0, 0); step_at(o, 0.0)
+            o['escstep'], o['dir'], o['y0'], o['at'] = 1, up, EY0 + TR * (i + 0.5), list(P.w((cx, 0, 0))); o['way'] = [float(q - v) for q, v in zip(P.w((cx, 1, 0)), P.w((cx, 0, 0)))]; o.name = 'mall_escstep'; o.location = (0, 0, 0); step_at(o, 0.0)
     b = P.B('escal'); F = np.array([[0, 0, 1.0], [1.0, 0, 0], [0, 1.0, 0]]); ys = np.linspace(EY0 - 1.5, EY1 + 1.5, 46); H = [(float(y), ramp(float(y))) for y in ys]
     for s in (-1, 1):
         cx = CX + s * 1.12
