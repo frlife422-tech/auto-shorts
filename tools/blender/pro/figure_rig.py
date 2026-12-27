@@ -8,6 +8,7 @@ import math, os
 import bpy, numpy as np
 from mathutils import Matrix, Quaternion, Vector
 import blocky, chars, faces, hands
+import stars
 from wear import FIST
 
 G = 9.81; FPS = 24.0
@@ -294,9 +295,52 @@ def T_lookaround(b, t): p = t % 3.6; y = hold(p, (0, -26), (1.1, -26), (1.6, 26)
 def T_rock_baby(b, t): s_ = math.sin(t * 3.0); return dict(r=dict(p=b.front(-.34, .32, .11), pole=(-1, .2, -.5), thumb=UP, hand=(.8, -.55, .1)), l=dict(p=b.front(.34, .46, .13), pole=(1, .2, -.5), thumb=UP, hand=(-.8, -.55, .1)), head=(16, 4 * s_, 6 * s_), spine=(0, 5 * s_), emo='happy')
 
 
+# -- the ten stars: the standing version of each signature gesture (the full-body scenes are in starclip.py)
+def T_siu(b, t):                                                                  # Cris: arms thrown up, then swept down and back, chest out, held as if the crowd were there
+    p = t % 4.0; u = hold(p, (0, 0), (.45, 1), (.72, 1), (.98, 0)); d = hold(p, (.72, 0), (1.0, 1), (3.1, 1), (3.7, 0)); up_ = lambda sg: ('spine_02', (sg * (b.TW / 2 + b.AL * .16), -.10, b.top + b.AL * .74)); dn = lambda sg: ('spine_02', (sg * (b.TW / 2 + b.AL * .46), .06, b.L + b.TH * .10))
+    A = lambda sg: dict(mix=(up_(sg), dn(sg), d), pole=(sg, .4, .1), thumb=(0, -1, .2) if d > .5 else (-sg, 0, .2), hand=(sg * .55, .1, -.85) if d > .5 else None, shape='flat') if u + d > .5 else dict(mix=(rest_arm(b, sg), up_(sg), u), pole=(sg, .3, -.2), thumb=(0, -1, .2)); return dict(r=A(-1), l=A(1), head=(-9 * d, 0, 0), spine=(-9 * d + 3 * u, 0), emo='shocked' if u > .5 and d < .3 else 'smug' if p > 2.0 else 'happy', vis=('I' if p < 1.35 else 'U') if 1.0 < p < 2.0 else None, bob=.0)
+
+
+def T_dribble(b, t):                                                              # Léo: eyes half shut, tiny touches, the ball never leaves the boot
+    w = t * 6.2; s1 = math.sin(w); return dict(r=dict(p=b.side(-1, .16 + .05 * s1, .10, -.06), pole=(-1, .5, -.1), thumb=FWD, hand=(-.45, -.35, -.75)), l=dict(p=b.side(1, .16 - .05 * s1, .10, -.06), pole=(1, .5, -.1), thumb=FWD, hand=(.45, -.35, -.75)), head=(14, 10 * math.sin(w * .5), 3 * s1), spine=(5, 6 * s1), emo='tired' if t % 4 < 2.6 else 'smug', fx=dict(ball=(.05 * math.sin(w * .5), -.035 * abs(s1), 0)))
+
+
+def T_faint(b, t):                                                                # Ney: back of the hand on the forehead, the other hand on the wrong place, sways, peeks to see who is looking
+    p = t % 4.2; s_ = math.sin(p * 2.6); k = hold(p, (2.5, 0), (2.8, 1), (3.5, 1), (3.8, 0)); return dict(r=dict(p=b.face(-.16, .88, .035), pole=(-1, .1, .2), thumb=UP, hand=(.92, -.25, .28)), l=dict(p=b.front(.30, .60, .04), pole=(1, .2, -.5), thumb=UP, hand=(-.85, -.5, .1), shape='flat'), head=(-15 + 13 * k, 7 * s_ + 16 * k, -9 * (1 - k)), spine=(-9 + 6 * k, 5 * s_), emo='suspicious' if k > .4 else 'sad', vis='O' if k < .3 and p % 1.4 < .5 else None)
+
+
+def T_popjet(b, t):                                                               # Capitão Ferro: hero pose, palms to the floor, the door goes "plim" at the worst moment
+    p = t % 4.4; a = hold(p, (0, 0), (.5, 1), (3.6, 1), (4.2, 0)); d = hold(p, (1.6, 0), (1.85, 1), (3.3, 1), (3.7, 0)); j = .012 * math.sin(t * 38) * a * (1 - d); A = lambda sg: dict(mix=(rest_arm(b, sg), ('spine_02', (sg * (b.TW / 2 + b.AL * .52), -.04 + j, b.L + b.TH * .20)), a), pole=(sg, .6, .2), thumb=(-sg * .2, -1, 0), hand=(sg * .92, -.1, .22 * a - .2 * (1 - a)), shape='flat'); return dict(r=A(-1), l=A(1), head=(hold(p, (0, -4), (1.6, -8), (1.95, 24), (3.3, 24), (3.7, -4)), 0, 0), spine=(-5 * (1 - d), 0), emo='shocked' if 1.7 < p < 2.6 else 'smug', fx=dict(door=d), bob=.006 * a * abs(math.sin(t * 19)) * (1 - d))
+
+
+def T_gumswing(b, t):                                                             # Garoto Aranha: throws the gum up, pulls, it comes back and sticks to the other hand too
+    p = t % 3.8; a = hold(p, (0, 0), (.35, 1), (1.7, 1), (2.1, 0)); q = hold(p, (.7, 0), (1.0, 1), (1.25, .2), (1.5, 1), (1.7, .4)); k = hold(p, (2.2, 0), (2.5, 1), (3.3, 1), (3.7, 0)); sh = .035 * math.sin(t * 24) * k; return dict(r=dict(mix=(b.front(-.34, .56 + sh, .22), ('spine_02', (-(b.TW / 2 + .03), b.f - .10, b.top + b.AL * (.74 - .30 * q))), a), pole=(-1, .3, -.2), thumb=UP), l=dict(mix=(rest_arm(b, 1), b.front(.30, .60 - sh, .22), k), pole=(1, .2, -.5), thumb=UP), head=(-16 * a + 16 * k, 0, 6 * math.sin(t * 5) * k), spine=(-4 * a + 4 * k, 8 * a), emo='happy' if p < 2.1 else 'panic' if k > .5 else 'shocked', bob=.02 * q * a)
+
+
+def T_capetrip(b, t):                                                             # Morcego: the voice, the chin, the torch... and a look behind for monsters
+    p = t % 4.6; a = hold(p, (0, 0), (.6, 1), (2.0, 1), (2.3, 0)); y = hold(p, (2.3, 0), (2.55, 38), (3.1, 38), (3.35, -34), (4.0, -34), (4.4, 0)); j = .012 * math.sin(t * 36) * (p > 2.4); return dict(r=dict(p=b.front(-.60 + .003 * y, .70 + j, .26), pole=(-1, .3, -.4), thumb=UP), aim=(-4, -y * .9), l=dict(mix=(rest_arm(b, 1), b.face(.18, -.18, .16), a), pole=(1, .25, -.15), thumb=(0, .1, 1), hand=(-.96, -.25, .1)), head=(8 * a, y, 0), spine=(3, .25 * y), emo='angry' if p < 2.2 else 'panic')
+
+
+def T_softsmash(b, t):                                                            # Brutamontes: both fists up to smash... then two fingers, very gently, and a sorry
+    p = t % 4.6; a = hold(p, (0, 0), (.6, 1), (1.2, 1), (1.45, 0)); g = hold(p, (1.3, 0), (1.6, 1), (3.9, 1), (4.4, 0)); s_ = .05 * abs(math.sin(p * 7)) * (1.7 < p < 3.0); A = lambda sg: dict(mix=(b.front(sg * .40, .34 + s_, .20), ('spine_02', (sg * b.TW * .46, -b.TD * .32, b.top + b.AL * .52)), a), pole=(sg, .3, -.3), thumb=UP if a > .4 else (-sg * .3, -.6, .6), hand=None if a > .4 else (-sg * .25, -.85, -.35)); return dict(r=A(-1), l=A(1), head=(hold(p, (0, 0), (.6, -14), (1.2, -14), (1.5, 24), (3.0, 24), (3.4, 6)), 0, 7 * g * math.sin(p * 2)), spine=(-8 * a + 11 * g, 0), emo='rage' if .35 < p < 1.3 else 'sad' if p < 3.0 and g > .3 else 'happy', vis='A' if .6 < p < 1.25 else None, fx=dict(bird=.10 * hold(p, (1.2, 0), (1.38, 1), (1.6, 0))))
+
+
+def T_spell(b, t):                                                                # Harry: spiral with the wand, a flick, and the face of somebody who meant that
+    p = t % 4.0; w = hold(p, (0, 0), (.3, 1), (1.5, 1), (1.7, 0)); r_ = .16 * w * (1 - .5 * min(1, p / 1.6)); f_ = hold(p, (1.55, 0), (1.72, 1), (2.3, 1), (2.9, .35), (4, 0)); c, s_ = math.cos(p * 9), math.sin(p * 9); return dict(r=dict(p=('spine_02', (-b.TW * .48 + r_ * c, b.f - .26 - .14 * f_, b.L + b.TH * (.80 + .10 * f_) + r_ * s_)), pole=(-1, .3, -.5), thumb=(0, -.85 - .3 * f_, .55 - .35 * f_)), l=dict(mix=(b.side(1, .30, .10, -.10), b.front(.34, .34, .06), hold(p, (2.4, 0), (2.8, 1), (3.7, 1), (4, 0))), pole=(1, .3, -.3), thumb=UP), head=(4 - 6 * f_, 8 * c * w, 5 * s_ * w), spine=(2, 7 * c * w), emo='happy' if p < 1.6 else 'shocked' if p < 2.4 else 'smug')
+
+
+def T_loading(b, t):                                                              # Lorde Sombrio: the bar climbs, stops at 99%, and so does he: nothing moves but the little wheel
+    p = t % 5.0; s_ = hold(p, (0, 0), (1.3, .72), (1.7, .72), (2.0, .89), (3.9, .89), (4.0, 1), (5, 1)); a = hold(p, (.2, 0), (1.6, 1), (4.6, 1), (5, 0)); return dict(r=dict(p=('spine_02', (-b.TW * .60, b.f - .26, b.L + b.TH * .62)), pole=(-1, .3, -.4), thumb=(-.28, -.30, 1)), l=dict(mix=(rest_arm(b, 1), ('spine_02', (b.TW * .30, b.f - b.AL * .80, b.L + b.TH * .90)), a), pole=(1, .3, -.2), thumb=UP, hand=(-.05, -1, .12), shape='point'), head=(6 * a, -5 * a, 0), spine=(4 * a, -7 * a), still=True, emo='angry' if p < 2.1 else 'suspicious' if p < 3.9 else 'rage', blink=0.0, fx=dict(saber=s_))
+
+
+def T_charge(b, t):                                                               # Kakareko: three mouthfuls, a roar, and the bowl still in his hand
+    p = t % 4.2; e = hold(p, (0, 0), (.25, 1), (.5, 0), (.75, 1), (1.0, 0), (1.25, 1), (1.55, 0)); k = hold(p, (1.6, 0), (2.0, 1), (3.5, 1), (4.0, 0)); j = .010 * math.sin(t * 41) * k; return dict(l=dict(mix=(b.front(.30, .62, .16), b.front(.80, .52 + j, .20), k), pole=(1, .3, -.5), thumb=(1, -.25, 0), hand=(-.30, -.95, .05)), r=dict(mix=(b.front(-.02, .93, .22), b.face(-.02, .10, .15), e), pole=(-1, .3, -.3), thumb=(.45, .1, .9), hand=(.85, -.15, .5)) if k < .05 else dict(p=b.side(-1, .52 + j, .16, -.22), pole=(-1, .5, -.4), thumb=UP), head=(10 * (1 - k) - 14 * k, 0, 0), spine=(4 - 10 * k, 0), emo='rage' if k > .4 else 'happy', vis='A' if k > .5 else ('M', 'rest')[int(t * 8) % 2], bob=.010 * k * abs(math.sin(t * 30)), fx=dict(eat=min(1.0, p / 1.6) if p < 3.9 else 0))
+
+
 TICS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('T_') and callable(v)}
 HOLD = {   # default arm for a carried object while walking or idling (no tic): prop kind -> pose of that arm
     'coffee': lambda b, sg: dict(p=b.front(sg * .46, .60, .16), pole=(sg, .2, -.6), thumb=UP), 'boba': lambda b, sg: dict(p=b.front(sg * .46, .62, .16), pole=(sg, .2, -.6), thumb=UP), 'phone': lambda b, sg: dict(p=b.front(sg * .30, .80, .22), pole=(sg, .2, -.8), thumb=UP, hand=(-sg * .3, -.8, .5)), 'clipboard': lambda b, sg: dict(p=b.front(sg * .30, .50, .10), pole=(sg, .2, -.6), thumb=(0, -.35, 1), hand=(-sg * .75, -.6, .1)), 'flask': lambda b, sg: dict(p=b.front(sg * .40, .80, .20), pole=(sg, .2, -.6), thumb=UP), 'magnifier': lambda b, sg: dict(p=b.front(sg * .35, .70, .18), pole=(sg, .2, -.6), thumb=UP), 'tweezers': lambda b, sg: dict(p=b.front(sg * .3, .85, .25), pole=(sg, .2, -.6), thumb=UP), 'megaphone': lambda b, sg: dict(p=b.front(sg * .50, .55, .16), pole=(sg, .2, -.6), thumb=UP), 'shaker': lambda b, sg: dict(p=b.front(sg * .55, .52, .14), pole=(sg, .2, -.5), thumb=UP), 'popcorn': lambda b, sg: dict(p=b.front(sg * .34, .55, .17), pole=(sg, .2, -.6), thumb=UP), 'umbrella': lambda b, sg: dict(p=b.front(sg * .46, .74, .14), pole=(sg, .2, -.8), thumb=UP), 'map': lambda b, sg: dict(p=b.front(sg * .38, .74, .30), pole=(sg, .2, -.6), thumb=UP, hand=(-sg * .2, -.9, .35)), 'balloon': lambda b, sg: dict(p=b.front(sg * .75, .80, .10), pole=(sg, .3, -.7), thumb=UP), 'broom': lambda b, sg: dict(p=('spine_02', (sg * (b.TW * .5 + .06), b.f - .14, b.L + b.TH * .62)), pole=(sg, .2, -.6), thumb=UP), 'grocery': lambda b, sg: dict(p=b.front(sg * .22, .36, .16), pole=(sg, .3, -.6), thumb=UP, hand=(-sg * .8, -.6, .0)),
+    'noodles': lambda b, sg: dict(p=b.front(sg * .55, .46, .16), pole=(sg, .3, -.5), thumb=(sg, -.25, 0), hand=(-sg * .30, -.95, .05)), 'torch': lambda b, sg: dict(p=b.front(sg * .60, .52, .20), pole=(sg, .3, -.4), thumb=UP), 'spellwand': lambda b, sg: dict(p=b.front(sg * .60, .50, .16), pole=(sg, .3, -.5), thumb=(0, -.7, .7)), 'saber': lambda b, sg: dict(p=b.side(sg, .06, .10, -.12), pole=(sg, .5, -.3), thumb=(0, -.85, .5)),
     'ball': lambda b, sg: dict(p=b.side(sg, .10, .12, -.10), pole=(sg, .6, -.2), thumb=FWD, hand=(-sg * .25, -.35, -.9)), 'board': lambda b, sg: dict(p=b.side(sg, .02, .05, -.02), pole=(sg, .4, -.4), thumb=FWD, hand=(0, -.12, -1)), 'case': lambda b, sg: dict(p=b.side(sg, -.30, .085, -.02), pole=(sg, .4, 0), thumb=FWD, hand=(0, 0, -1)), 'bag': lambda b, sg: dict(p=b.side(sg, -.24, .15, -.03), pole=(sg, .4, 0), thumb=FWD, hand=(0, 0, -1)), 'can': lambda b, sg: dict(p=b.side(sg, -.16, .12, -.10), pole=(sg, .5, 0), thumb=FWD, hand=(0, -.1, -1)), 'cane': lambda b, sg: dict(p=b.side(sg, .02, .07, -.20), pole=(sg, .5, -.1), thumb=UP, hand=(0, -1, -.15)), 'scissors': lambda b, sg: dict(p=b.front(sg * .40, .80, .22), pole=(sg, .2, -.5), thumb=UP), 'comb': lambda b, sg: dict(p=b.front(sg * .40, .72, .20), pole=(sg, .2, -.5), thumb=UP), 'rag': lambda b, sg: dict(p=b.side(sg, -.05, .06, -.06), pole=(sg, .4, 0), thumb=FWD)}
 SWING = {'case', 'bag', 'can', 'board'}                                           # carried low: the arm keeps a little of the walk's swing
 
@@ -591,6 +635,7 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
         for nm in siz: siz[nm].append(arm.pose.bones[nm].scale.copy())
         root.append((arm.location.copy(), arm.rotation_euler.z, bob))
         if spec and 'slide' in spec: L = L + [o for o in [slide(arm, spec['slide'])] if o]
+        stars.fx(arm, spec, t, f)
         for o in arm.children:
             if o.get('gum'): k = max(.001, (spec or {}).get('gum', 0.0)); o.scale = (k,) * 3; o.keyframe_insert('scale', frame=f)
         for o in L: objs.setdefault(o.name, []).append((f, o.matrix_basis.copy()))
@@ -634,6 +679,7 @@ def pose_still(arm, clips, clip='Idle_Loop', frame_=10, tic=None, t=0.0, emo=Non
     if wide_ and (L.get('gap', 0) >= .02 or L.get('belly')): wide(arm, 5)
     overlay(arm, b, spec, posture(key), t); up(); settle(arm)
     if spec and 'slide' in spec: slide(arm, spec['slide'])
+    stars.fx(arm, spec, t)
     for o in arm.children:
         if o.get('gum'): o.scale = (max(.001, (spec or {}).get('gum', 0.0)),) * 3
     face(arm, emo or (spec or {}).get('emo') or L.get('emo', 'neutral'), look, blink=(spec or {}).get('blink', 0), vis=(spec or {}).get('vis') or 'rest'); up(); return spec

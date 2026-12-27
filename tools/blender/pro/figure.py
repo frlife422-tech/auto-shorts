@@ -36,6 +36,8 @@ def cloth(spec, along=False, soft=False, rough=0.86, sheen=0.3):
     Patterns: v h pin plaid check dots flower argyle camo denim knit quilt multi(c2 = list). along: sleeve (runs along X)."""
     spec = spec if isinstance(spec, tuple) else (spec,); spec = spec + (None,) * (5 - len(spec)); c1, pat, c2, c3, size = spec; size = size or 0.06
     k = ('c', c1, pat, tuple(c2) if isinstance(c2, list) else c2, c3, size, along, soft, rough)
+    if pat == 'metal': return surf(c1, .27, .62, coat=.85)                          # car paint of the armours
+    if pat == 'gloss': return surf(c1, .17, .15, coat=1.0)
     if k in MAT and MAT[k].name in bpy.data.materials: return MAT[k]
     m = bpy.data.materials.new('cloth_%06x_%d' % (c1, len(MAT))); m.use_nodes = True; nt = m.node_tree; N, Ln = nt.nodes, nt.links; p = N['Principled BSDF']; I = p.inputs
     I['Roughness'].default_value = rough; I['Sheen Weight'].default_value = sheen; I['Sheen Roughness'].default_value = 0.5; I['Specular IOR Level'].default_value = 0.3; m.diffuse_color = (*lin(c1), 1); MAT[k] = m
@@ -64,6 +66,8 @@ def cloth(spec, along=False, soft=False, rough=0.86, sheen=0.3):
     elif pat == 'camo': n1, n2 = kit._noise(nt, 0.9 / size, 2, 0.4, P), kit._noise(nt, 0.6 / size, 2, 0.4, kit._mix(nt, 0.5, P, (3.1, 1.7, 5.2, 1), 'ADD')); col = mix(M('GREATER_THAN', n1, 0.55), mix(M('GREATER_THAN', n2, 0.56), c1, c2), c3)
     elif pat == 'denim': col = mix(M('MULTIPLY', M('GREATER_THAN', kit._noise(nt, 420, 2, 0.7, P), 0.52), 0.45), c1, c2 or shade(c1, 1.5)); fine = 0.0008
     elif pat in ('knit', 'quilt'): col = None
+    elif pat == 'web':                                                              # vertical threads and sagging cross threads
+        a = M('ABSOLUTE', M('SUBTRACT', fr(u, size, .5), .5)); sag = M('MULTIPLY', M('SINE', M('MULTIPLY', M('FRACT', M('ADD', M('DIVIDE', u, size), 100.5)), math.pi)), -.30); b = M('FRACT', M('ADD', M('SUBTRACT', M('DIVIDE', v, size), sag), 100.0)); col = mix(M('MAXIMUM', lt(a, .030), lt(b, .060)), c1, c2)
     big = kit._noise(nt, 6.0, 3, 0.5, P); val = M('ADD', M('MULTIPLY', big, 0.34), 0.83); cb = N.new('ShaderNodeCombineColor'); [Ln.new(val, cb.inputs[i]) for i in range(3)]
     Ln.new(kit._mix(nt, 1.0, col if col is not None else C(c1), cb.outputs[0], 'MULTIPLY'), I['Base Color'])
     h = M('ADD', M('MULTIPLY', kit._noise(nt, 650, 2, 0.6, P), 0.0007 + fine), M('MULTIPLY', kit._noise(nt, 9.0, 2, 0.45, P), 0.014))
@@ -92,7 +96,7 @@ class Fig:
             if o is not arm: bpy.data.objects.remove(o, do_unlink=True)
         arm.name = name; arm.rotation_mode = 'XYZ'; arm.data.display_type = 'STICK'; g = blocky.relayout(arm, blocky.SPEC[name]); arm['blocky'] = True; arm['extra'] = True; arm['cast'] = True
         s.L, s.TH, s.AL, s.AW, s.LW, s.HS, s.top, s.lx, s.ax, s.az, s.knee = (g[k] for k in ('L', 'TH', 'AL', 'AW', 'LW', 'HS', 'top', 'lx', 'ax', 'az', 'knee')); s.TW, s.TD, s.gap = tw, td, gap
-        hx, hy, hz = look.get('head', (1, 1, 1)); s.HW, s.HD, s.HH = hd * hx, hd * hy, hd * hz; s.chin = s.top + 0.04; s.crown = s.chin + s.HH; s.front = -td / 2; s.chains = []; s.skin = blocky.skin_mat(name, s.skinhex); s.hair = hairmat(look['hair'][1]); s.vars = {}
+        hx, hy, hz = look.get('head', (1, 1, 1)); s.HW, s.HD, s.HH = hd * hx, hd * hy, hd * hz; s.chin = s.top + 0.04; s.crown = s.chin + s.HH; s.front = -td / 2; s.chains = []; s.skin = cloth(look['skinmat']) if look.get('skinmat') else blocky.skin_mat(name, s.skinhex); s.hair = hairmat(look['hair'][1]); s.vars = {}
         s.HA = hands.size(s.AW); s.fbones = []; s.grips = []; s.arm['ha'] = s.HA; s.body(); s.legs(); s.arms(); s.headblock(); s.haircut(*look['hair'][:1])
         for a in look.get('acc', []): (getattr(s, 'x_' + a) if isinstance(a, str) else lambda: getattr(s, 'x_' + a[0])(**a[1]))()
         s.finish()
@@ -147,11 +151,11 @@ class Fig:
     # -- body
     def body(s):
         T = s.look['top']; m = T['m']; tp = s.look.get('taper'); D = s.TD; f = s.front; ph = s.TH - 0.045
-        under = cloth(T['under']) if T.get('under') is not None else cloth(m); s.B('spine_02', 'torso', (s.TW, D, ph), (0, 0, s.L + 0.045 + ph / 2), under, taper=tp)
+        under = s.skin if T.get('skin') else cloth(T['under']) if T.get('under') is not None and T.get('k') != 'gi' else cloth(m); s.B('spine_02', 'torso', (s.TW, D, ph), (0, 0, s.L + 0.045 + ph / 2), under, taper=tp)
         if s.look.get('belly'):                                                  # round stomach pushed out of the front
             bw, bd, bh, bz = s.look['belly']; s.B('spine_02', 'torso_belly', (s.TW * bw, bd * 2, s.TH * bh), (0, f + 0.01, s.L + s.TH * bz), under, bevel=min(bd * 0.95, 0.12), seg=5); s.front = f + 0.01 - bd
         bot = s.look['legs']; hip = cloth(bot['m']) if bot.get('m') is not None else under; wx = tp[0] if tp else 1
-        s.B('pelvis', 'hips', (s.TW * 0.985 * wx, D * 0.985 * (tp[1] if tp else 1), 0.125), (0, 0, s.L + 0.028), hip, bevel=0.03); s.B('neck_01', 'neck', (s.HS * 0.42, s.HS * 0.42, 0.09), (0, 0, s.top + 0.02), s.skin)
+        s.B('pelvis', 'hips', (s.TW * 0.985 * wx, D * 0.985 * (tp[1] if tp else 1), 0.125), (0, 0, s.L + 0.028), hip, bevel=0.03); s.B('neck_01', 'neck', (s.HS * 0.42, s.HS * 0.42, 0.09), (0, 0, s.top + 0.02), cloth(s.look['neckmat']) if s.look.get('neckmat') else s.skin)
         getattr(s, 't_' + T.get('k', 'tee'))(T, m)
 
     def width(s, z):
@@ -288,9 +292,10 @@ class Fig:
         G = s.look['legs']; k = G.get('k', 'pants'); W, L, kn, lx = s.LW, s.L, s.knee, s.lx; bare = cloth(G['tights']) if G.get('tights') is not None else s.skin; m = cloth(G['m']) if G.get('m') is not None else bare
         for d, sg in (('l', 1), ('r', -1)):
             x = sg * lx; up, lo = (m, m) if k == 'pants' else (bare, bare); s.B(f'thigh_{d}', 'thigh', (W, W, L - kn + 0.03), (x, 0, (L + kn) / 2), up); s.B(f'calf_{d}', 'kneecap', (W * 0.98,) * 3 if kn - SH > W * 0.5 else (W * 0.98, W * 0.98, W * 0.7), (x, 0, kn), lo, bevel=W * 0.26, seg=4); s.B(f'calf_{d}', 'calf', (W * 0.94, W * 0.94, kn - SH + 0.02), (x, 0, (kn + SH) / 2 + 0.01), lo)
-            if k == 'pants': s.B(f'calf_{d}', 'pant_cuff', (W * (1.02 + G.get('flare', 0)), W * (1.02 + G.get('flare', 0)), 0.05), (x, 0, SH + 0.035), cloth(G.get('cuff', G['m'])), bevel=0.014)
+            if k == 'pants' and not G.get('nocuff'): s.B(f'calf_{d}', 'pant_cuff', (W * (1.02 + G.get('flare', 0)), W * (1.02 + G.get('flare', 0)), 0.05), (x, 0, SH + 0.035), cloth(G.get('cuff', G['m'])), bevel=0.014)
             if k == 'shorts':
-                h = (L - kn) * G.get('len', 0.78); s.B(f'thigh_{d}', 'shorts', (W + 0.045, W + 0.045, h), (x, 0, L - h / 2 + 0.01), m); s.B(f'thigh_{d}', 'shortshem', (W + 0.052, W + 0.052, 0.025), (x, 0, L - h + 0.03), cloth(G.get('cuff', G['m'])), bevel=0.008)
+                h = (L - kn) * G.get('len', 0.78); s.B(f'thigh_{d}', 'shorts', (W + 0.045, W + 0.045, h), (x, 0, L - h / 2 + 0.01), m)
+                if not G.get('nocuff'): s.B(f'thigh_{d}', 'shortshem', (W + 0.052, W + 0.052, 0.025), (x, 0, L - h + 0.03), cloth(G.get('cuff', G['m'])), bevel=0.008)
             if G.get('sock') is not None:
                 h = min(G.get('sockh', 0.12), kn - SH - 0.03); sk = G['sock'][0 if sg > 0 else -1] if isinstance(G['sock'], list) else G['sock']; s.B(f'calf_{d}', 'sock', (W * 0.985, W * 0.985, h), (x, 0, SH + h / 2), cloth(sk), bevel=0.012); s.B(f'calf_{d}', 'socktop', (W * 1.0, W * 1.0, 0.025), (x, 0, SH + h), cloth((sk if isinstance(sk, int) else sk[0], 'rib')), bevel=0.008)
             if G.get('side') is not None: b = s.new('stripe'); [b.box((sg * (lx + W / 2 + 0.001) , dy, (L + kn) / 2 - 0.02), (0.008, 0.018, L - kn - 0.06), cloth(G['side']), 0.002) for dy in (-0.016, 0.016)]; s.put(b, f'thigh_{d}'); b = s.new('stripe2'); [b.box((sg * (lx + W * 0.47 + 0.001), dy, (kn + SH) / 2 + 0.01), (0.008, 0.018, kn - SH - 0.07), cloth(G['side']), 0.002) for dy in (-0.016, 0.016)]; s.put(b, f'calf_{d}')
@@ -309,7 +314,7 @@ class Fig:
     def cargo(s, d, sg, m): b = s.new('cargo'); z = (s.L + s.knee) / 2 - 0.02; b.box((sg * (s.lx + s.LW / 2 + 0.008), 0, z), (0.035, s.LW * 0.66, 0.14), m, 0.008); b.box((sg * (s.lx + s.LW / 2 + 0.013), 0, z + 0.06), (0.036, s.LW * 0.7, 0.035), m, 0.006); s.put(b, f'thigh_{d}')
 
     def shoe(s, d, sg):
-        S = s.look['shoes']; k, c = S[0], S[1]; c2 = S[2] if len(S) > 2 else 0xf2efe8; W = s.LW; x = sg * s.lx; f = -W / 2 - 0.09; bk = W / 2 + 0.012; w = W + 0.03; m = surf(c, 0.5, coat=0.15) if not isinstance(c, tuple) else cloth(c); m2 = surf(c2, 0.6); b = s.new('sole_' + d); bz = b.bz
+        S = s.look.get('shoe_l', s.look['shoes']) if sg > 0 else s.look['shoes']; k, c = S[0], S[1]; c2 = S[2] if len(S) > 2 else 0xf2efe8; W = s.LW; x = sg * s.lx; f = -W / 2 - 0.09; bk = W / 2 + 0.012; w = W + 0.03; m = surf(c, 0.5, coat=0.15) if not isinstance(c, tuple) else cloth(c); m2 = surf(c2, 0.6); b = s.new('sole_' + d); bz = b.bz
         if k == 'sneaker':
             bz(x - w / 2 - 0.006, x + w / 2 + 0.006, f - 0.008, bk + 0.006, 0, 0.032, m2, 0.01); bz(x - w / 2, x + w / 2, f, bk, 0.024, 0.088, m, 0.02); bz(x - w * 0.36, x + w * 0.36, f - 0.004, f + 0.055, 0.026, 0.066, m2, 0.014); [b.box((x, f + 0.085 + 0.032 * i, 0.09), (w * 0.44, 0.011, 0.012), m2, 0.003) for i in range(3)]; bz(x - w * 0.2, x + w * 0.2, bk - 0.006, bk + 0.004, 0.05, 0.1, m2, 0.003); [b.box((x + q * (w / 2 + 0.001), -0.01, 0.058), (0.006, 0.075, 0.018), m2, 0.002, R=kit.rotx(0.45)) for q in (-1, 1)]
         elif k == 'boot':
@@ -324,11 +329,12 @@ class Fig:
         elif k == 'flat': bz(x - w / 2 + 0.004, x + w / 2 - 0.004, f, bk - 0.004, 0, 0.016, m2, 0.004); bz(x - w / 2 + 0.008, x + w / 2 - 0.008, f + 0.004, f + 0.1, 0.012, 0.07, m, 0.02); bz(x - w / 2 + 0.008, x + w / 2 - 0.008, f + 0.08, bk - 0.008, 0.012, 0.06, m, 0.012); b.box((x, f + 0.03, 0.072), (0.05, 0.03, 0.014), surf(c2, 0.4), 0.005); fb = s.new('foot'); fb.bz(x - W * 0.42, x + W * 0.42, f + 0.05, bk - 0.02, 0.02, 0.092, s.skin if s.look['legs'].get('tights') is None else cloth(s.look['legs']['tights']), 0.018); s.put(fb, f'foot_{d}')
         elif k == 'claw':
             bz(x - w * 0.62, x + w * 0.62, f - 0.05, bk + 0.01, 0, 0.1, m, 0.035); [b.box((x + (i - 1) * w * 0.4, f - 0.06, 0.03), (0.055, 0.07, 0.055), surf(c2, 0.3), 0.016) for i in range(3)]
+        elif hasattr(s, 'sh_' + k): getattr(s, 'sh_' + k)(b, S, d, x, w, f, bk, m, m2)          # stars.py
         s.put(b, f'foot_{d}')
 
     # -- head
     def headblock(s):
-        img = bpy.data.images.new(s.name + '_face', 8, 8, alpha=True); img.pixels[:] = [0.0] * 256; fm = blocky.face_mat(s.name, s.skin, img); s.arm['face_node'] = fm.name; HW, HD, HH = s.HW, s.HD, s.HH
+        img = bpy.data.images.new(s.name + '_face', 8, 8, alpha=True); img.pixels[:] = [0.0] * 256; fm = blocky.face_mat(s.name, s.skin, img, dict(plate=2.4, gloom=1.9, cowl=.35).get(s.look.get('face', {}).get('helm'), 0)); s.arm['face_node'] = fm.name; HW, HD, HH = s.HW, s.HD, s.HH
         s.B('Head', 'head', (HW, HD, HH), (0, 0, s.chin + HH / 2), s.skin, front_mat=fm, bevel=min(HW, HH) * 0.09, seg=4); e = s.look.get('ears', 1.0)
         if e: inner = surf(shade(s.skinhex, 0.8), 0.6); b = s.new('ears'); [(b.box((sg * (HW / 2 + 0.018), 0.02, s.chin + HH * 0.47), (0.055, 0.1 * e, 0.12 * e), s.skin, 0.018), b.box((sg * (HW / 2 + 0.040), 0.012, s.chin + HH * 0.475), (0.014, 0.05 * e, 0.065 * e), inner, 0.005)) for sg in (-1, 1)]; s.put(b, 'Head')
         n = s.look.get('nose')
@@ -388,6 +394,7 @@ class Fig:
             [h(x, x + .47, -1.24 + .04 * (i % 2), -.9, .80 + .05 * ((i * 2) % 3), 1.12, ch=.018, R=kit.roty((-.1, .08, -.05, .1, .0)[i])) for i, x in enumerate((-1.1, -.68, -.24, .2, .62))]
         elif k == 'flattop': C(b, top=1.05, front=0, side=0.66, sd=0.05, back=0.5); h(-1.05, 1.05, -1.05, 1.05, 1.0, 1.22, ch=0.02); [h(-1.02 + .34 * i, -.72 + .34 * i, -1.06, 1.04, 1.215, 1.24 + .012 * (i % 2), ch=.006) for i in range(6)]
         elif k == 'none': pass
+        elif hasattr(s, 'hc_' + k): getattr(s, 'hc_' + k)(b, h, C)                                # stars.py
         hats = {a if isinstance(a, str) else a[0] for a in s.look.get('acc', [])} & HATS
         if hats and b.v:                                                         # hair is pressed flat under a hat instead of poking through it
             for v in b.v:

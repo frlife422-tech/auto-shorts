@@ -234,6 +234,7 @@ def _under(big, L):
         for s_ in (-1, 1):
             for _ in range(7): x, y, r = 0.5 + s_ * (0.17 + rn.random() * 0.2), 0.585 + rn.random() * 0.085, 0.006 + rn.random() * 0.004; d.ellipse((_p(x - r), _p(y - r), _p(x + r), _p(y + r)), fill=(*(int(c * 0.66) for c in sk), 235))
     for x, y, r, c in L.get('spots', ()): d.ellipse((_p(x - r), _p(y - r), _p(x + r), _p(y + r)), fill=(*c, 255))
+    if L.get('scar'): x, y = _p(.63), _p(.055); u = _p(.034); d.line([(x, y), (x - u * .7, y + u * 1.5), (x + u * .5, y + u * 1.5), (x - u * .4, y + u * 3.2)], fill=(196, 96, 78, 255), width=int(_p(.013)), joint='curve')
     if L.get('shadow'):                                       # eye shadow above the eyes
         for s_ in (-1, 1): x = 0.5 + s_ * ex; d.pieslice((_p(x - er * 1.22), _p(ey - er * 1.42), _p(x + er * 1.22), _p(ey + er * 1.1)), 185, 355, fill=(*L['shadow'], 255))
 
@@ -257,12 +258,62 @@ def _overlays(big, emo, L=None):
         d.line([(x, y - r * 2.4), (x - r, y - r * 0.1)], fill=(*INK[:3], 160), width=int(_p(0.004)))
 
 
+# ------------------------------------------------------------------ masks and helmets (stars): the lenses themselves act, there are no brows
+LENS = {   # outline in eye radii, x outwards, y down: (top edge from the nose out, bottom edge from outside back), fill, rim
+    'web': ([(-.92, .20), (-.70, -.34), (-.10, -.72), (.60, -.94), (1.22, -1.00)], [(1.16, -.25), (.86, .42), (.24, .80), (-.46, .70)], (247, 249, 255), (29, 26, 34)),
+    'plate': ([(-1.0, -.30), (0, -.40), (1.0, -.52)], [(1.06, .20), (.2, .36), (-.86, .34)], (214, 250, 255), (92, 58, 14)),
+    'cowl': ([(-1.02, .20), (-.2, -.22), (1.05, -.62)], [(1.0, -.05), (.62, .42), (-.30, .50)], (252, 252, 255), (12, 12, 18)),
+    'gloom': ([(-1.0, -.30), (0, -.56), (1.0, -.66)], [(1.06, .30), (.66, .64), (-.72, .60)], (128, 14, 18), (6, 6, 9))}
+COWL = (32, 33, 43)
+
+
+def _lens(big, L, cx, cy, emo, blink, look, side, pupil):
+    """One lens: tilts, squints, widens and bends its lower edge like the eye it stands for."""
+    top, bot, fill, rim = LENS[L['helm']]; ang, lift, corner, esc, psc, xlid = EMO[emo]; X = EXTRA.get(emo, {}); xlid = X.get('lid', {}).get(side, xlid)
+    if side in X.get('brow', {}): ang = X['brow'][side][0]
+    r = _p(L['eye_r']) * (1 + (esc - 1) * (.42 if L['helm'] == 'web' else .8)); a = -math.radians(ang) * .42; lid = max(0.0, xlid); low = X.get('low', 0.0) * (.85 if L['helm'] == 'web' else 1.35); tall = 1.0 if xlid >= 0 else 1.16; tall *= 1 - .90 * blink
+    ox, oy = look[0] * r * .10 * side, look[1] * r * .10; ca, sa = math.cos(a), math.sin(a)
+    def P(x, y): y *= tall; x, y = x * ca - y * sa, x * sa + y * ca; return (cx + side * (x * r + ox), cy + y * r + oy)
+    def sm(Q):                                                # Catmull-Rom through the outline
+        out = []; Q = [Q[0]] + Q + [Q[-1]]
+        for i in range(1, len(Q) - 2):
+            for k in range(8): t = k / 8; out.append(tuple(.5 * (2 * Q[i][j] + (Q[i + 1][j] - Q[i - 1][j]) * t + (2 * Q[i - 1][j] - 5 * Q[i][j] + 4 * Q[i + 1][j] - Q[i + 2][j]) * t * t + (3 * Q[i][j] - Q[i - 1][j] - 3 * Q[i + 1][j] + Q[i + 2][j]) * t ** 3) for j in (0, 1)))
+        return out + [Q[-1]]
+    up, dn = sm(top), sm([top[-1]] + bot + [top[0]]); ys = [y for _, y in up + dn]; y0, y1 = min(ys), max(ys); h = y1 - y0; cut = y0 + h * min(.62, lid * 1.15); sl = -.55 * math.tan(math.radians(ang)) * (lid > 0)
+    up = [(x, max(y, cut + sl * x * .5)) for x, y in up]; dn = [(x, min(max(y, cut + sl * x * .5), y1 - h * low - (h * .16 * (1 - x * x * .6) if low else 0))) for x, y in dn]; poly = [P(x, y) for x, y in up + dn]
+    d = ImageDraw.Draw(big); w = int(r * (.26 if L['helm'] == 'web' else .15)); d.line(poly + [poly[0], poly[1]], fill=(*rim, 255), width=w, joint='curve'); [d.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill=(*rim, 255)) for x, y in poly]; d.polygon(poly, fill=(*fill, 255))
+    if blink > .8: return
+    m = Image.new('L', big.size, 0); ImageDraw.Draw(m).polygon(poly, fill=255); lay = Image.new('RGBA', big.size, (0, 0, 0, 0)); q = ImageDraw.Draw(lay); c = lambda x, y, s_, col: q.ellipse((x - s_, y - s_, x + s_, y + s_), fill=col)
+    if L['helm'] == 'web': q.polygon([P(-1, .52), P(1.4, .10), P(1.4, 1.2), P(-1, 1.2)], fill=(206, 218, 240, 255))
+    elif L['helm'] == 'cowl': c(cx + look[0] * r * .45, cy + r * (.05 + look[1] * .15), r * .17 * psc * pupil * 1.2, (16, 16, 24, 255))
+    elif L['helm'] == 'gloom': x, y = cx + look[0] * r * .45, cy + r * (.02 + look[1] * .2); [c(x, y, r * k * (.7 + .3 * psc) * pupil, (*v, 255)) for k, v in ((.62, (190, 24, 26)), (.40, (255, 60, 50)), (.20, (255, 190, 170)))]; q.line([P(-.6, -.30), P(.1, -.42)], fill=(139, 144, 165, 255), width=int(r * .09))
+    big.paste(lay, (0, 0), Image.composite(m, Image.new('L', big.size, 0), lay.split()[3]))
+
+
+def _helm(big, L, emo, vis, blink, look, side_pupil=1.0):
+    k = L['helm']; d = ImageDraw.Draw(big); pt = lambda *Q: [(_p(x), _p(y)) for x, y in Q]
+    if k == 'cowl': _under(big, L); d = ImageDraw.Draw(big); d.polygon(pt((0, 0), (1, 0), (1, 1), (.90, 1), (.86, .62), (.62, .60), (.5, .66), (.38, .60), (.14, .62), (.10, 1), (0, 1)), fill=(*COWL, 255))
+    if k == 'plate': ln = (110, 68, 14, 255); w = int(_p(.010)); [d.line(pt((.5 + s_ * .43, .56), (.5 + s_ * .30, .70), (.5 + s_ * .26, .99)), fill=ln, width=w, joint='curve') for s_ in (-1, 1)]; d.line(pt((.27, .66), (.42, .69), (.58, .69), (.73, .66)), fill=ln, width=w, joint='curve')
+    if k == 'gloom': d.polygon(pt((.02, .16), (.5, .24), (.98, .16), (.98, .62), (.02, .62)), fill=(46, 49, 60, 255))
+    for side in (-1, 1): _lens(big, L, _p(.5 + side * (.5 - L['eye_x'])), _p(L['eye_y']), emo, blink, look, side, side_pupil)
+    if k == 'cowl': _mouth(big, L, emo, vis, None)
+    elif k in ('web', 'plate'):                                # cloth that stretches over the mouth, or a lit slot
+        d = ImageDraw.Draw(big); over = EXTRA.get(emo, {}).get('mouth') if vis in ('rest', 'M') else None; w0, h0, *_, rnd = MOUTH.get(over) or VIS['rest' if over else vis]; W = _p(L['mouth_w']) * w0; H = _p(L['mouth_w']) * h0 * (.8 if k == 'web' else .45); y = _p(L['mouth_y']); lf = _p(L['mouth_w']) * EMO[emo][2] * (.5 if k == 'web' else .22)
+        env = [(-1 + i / 15, (1 - (-1 + i / 15) ** 2) ** (.5 if rnd else .8)) for i in range(31)]; T = [(_p(.5) + W * t, y - lf * t * t + lf * .35 - H * .35 * e) for t, e in env]; B = [(_p(.5) + W * t, y - lf * t * t + lf * .35 + H * .65 * e) for t, e in env]
+        if H > _p(.012): d.polygon(T + B[::-1], fill=(110, 12, 22, 255) if k == 'web' else (190, 246, 255, 255)); d.line(T + B[::-1] + T[:1], fill=(29, 26, 34, 255) if k == 'web' else (92, 58, 14, 255), width=int(_p(.012)), joint='curve')
+        else: d.line(T, fill=(60, 8, 16, 255) if k == 'web' else (92, 58, 14, 255), width=int(_p(.016)), joint='curve')
+
+
 def draw(who, emo='neutral', vis='rest', blink=0.0, look=(0.0, 0.0), talk=0.0, pupil=1.0, jit=(0.0, 0.0)):
     """pupil: extra pupil scale (dilate > 1 > contract); jit: whole-face offset (fraction of S) for tremors."""
     L = LOOK[who]
     if 'look' in EXTRA.get(emo, {}):   # forced gaze keeps the side of the partner
         fx, fy = EXTRA[emo]['look']; look = (fx * (1 if look[0] >= 0 else -1), fy)
     big = Image.new('RGBA', (S * SS, S * SS), (0, 0, 0, 0))
+    if L.get('helm'):                                         # masks and helmets
+        _helm(big, L, emo, vis, blink, look, pupil); _overlays(big, emo, L)
+        if jit != (0.0, 0.0): big = big.transform(big.size, Image.AFFINE, (1, 0, -_p(jit[0]), 0, 1, -_p(jit[1])), resample=Image.BILINEAR)
+        return big.resize((S, S), Image.LANCZOS)
     if L['blush']:
         bl = Image.new('RGBA', big.size, (0, 0, 0, 0)); db = ImageDraw.Draw(bl)
         for sx in (0.19, 0.81):
@@ -270,7 +321,7 @@ def draw(who, emo='neutral', vis='rest', blink=0.0, look=(0.0, 0.0), talk=0.0, p
             db.ellipse((x - r * 1.2, y - r * 0.75, x + r * 1.2, y + r * 0.75), fill=(236, 110, 110, int(255 * 0.4 * L['blush'])))
         big = Image.alpha_composite(big, bl.filter(ImageFilter.GaussianBlur(_p(0.02))))
     if EXTRA.get(emo, {}).get('flush'):   # red rage flush on the skin, under eyes and brows
-        fl = Image.new('RGBA', big.size, (0, 0, 0, 0)); ImageDraw.Draw(fl).ellipse((_p(0.05), _p(0.0), _p(0.95), _p(0.6)), fill=(220, 40, 30, 110))
+        fl = Image.new('RGBA', big.size, (0, 0, 0, 0)); ImageDraw.Draw(fl).ellipse((_p(0.05), _p(0.0), _p(0.95), _p(0.6)), fill=(*L.get('flush', (220, 40, 30)), 110))
         big.alpha_composite(fl.filter(ImageFilter.GaussianBlur(_p(0.06))))
     _under(big, L); d = ImageDraw.Draw(big)
     for side in L.get('eyes', (-1, 1)):                       # (-1, 1), or (-1, 1, 0) for a three-eyed creature

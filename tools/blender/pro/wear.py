@@ -5,11 +5,12 @@ import bpy, numpy as np
 import blocky, faces, hands
 from city import kit
 from figure import Fig, surf, cloth, shade, SH
+from stars import StarWear
 
 FIST = {'r': Matrix(((0, 1, 0), (0, 0, -1), (-1, 0, 0))), 'l': Matrix(((0, -1, 0), (0, 0, -1), (1, 0, 0)))}   # prop axes (x, front, up) -> fist: up = thumb, front = fingers
 
 
-class Actor(Fig):
+class Actor(StarWear, Fig):
     # ---------------------------------------------------------------- hats
     def x_cap(s, c=0xe63946, back=False, tilt=0.0, logo=None, brim=None):
         b = s.new('cap'); m = cloth(c) if isinstance(c, tuple) else cloth((c,)); mb = cloth(brim) if brim is not None else m; h = s.hb; h(b, -1.12, 1.12, -1.1, 1.14, 0.9, 1.1, m, 0.03); h(b, -1.02, 1.02, -1.0, 1.04, 1.06, 1.24, m, 0.05); b.ball((0, 0, s.crown + s.HH * 0.245), 0.016, mb, 8, 6)

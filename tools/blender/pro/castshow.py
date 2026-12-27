@@ -24,7 +24,7 @@ def cam(loc, tgt, lens):
 
 if __name__ == '__main__':
     A = sys.argv[1:]; out, keys = A[0], A[1].split(','); cols = int(A[2]) if len(A) > 2 else 6; H = int(A[3]) if len(A) > 3 else 700; spp = int(A[4]) if len(A) > 4 else 16; mode = A[5] if len(A) > 5 else 'tic'; t = float(A[6]) if len(A) > 6 else 1.1
-    bpy.ops.wm.read_factory_settings(use_empty=True); clips = chars.load_clips(); dx = 1.75; rows = math.ceil(len(keys) / cols); studio(cols * dx); t0 = time.time()
+    bpy.ops.wm.read_factory_settings(use_empty=True); clips = chars.load_clips(); dx = float(os.environ.get('DX', 1.75)); rows = math.ceil(len(keys) / cols); studio(cols * dx); t0 = time.time()
     for i, k in enumerate(keys):
         if k.startswith('dog'):
             import dog

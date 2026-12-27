@@ -95,7 +95,8 @@ R(22, 'lenhador do cachorro', (.66, .68, .88, .52, .44, .68, .22, .27), 0xf0c3a0
 R(23, 'pai do churrasco', (.58, .62, .82, .54, .44, .58, .19, .24), 0xf2c4a4, ('comb', 0x6b4a34), dict(k='polo', m=(0x9bd1e5, 'h', 0xffffff, None, .11), trim=0x1f4e8c, sleeve='short'), dict(k='shorts', m=0xb9a27a, cargo=1, sock=(0xffffff, 'h', 0x1f4e8c, None, .09), sockh=.2, len=.84, belt=0x5a3a22), ('sneaker', 0xf5f5f5, 0xc3c8d0), belly=(.84, .15, .66, .36), nose=(.21, .08, .14, .47), acc=[('grocery', dict(side='l')), ('shades', dict(on='head', lens=0x1f4e8c)), ('watch', dict(sg=-1, c=0x15171c))], face=dict(eye_r=.095, stubble=.2, blush=.3), emo='happy', clip='Walk_Loop')
 R(24, 'jogadora de basquete', (.92, .62, .66, .40, .41, .72, .16, .22), 0x7d4d32, ('cornrows', 0x15100d), dict(k='tank', m=0xffb703, sleeve='none', logo='24', ls=.24, lc=0x5b2a86), dict(k='shorts', m=0x5b2a86, side=None, cuff=0xffb703, sock=0xffffff, sockh=.24, len=.96), ('sneaker', 0x5b2a86, 0xffb703), acc=[('headband', dict(c=0xffffff, c2=0x5b2a86)), ('wristbands', dict(c=0xffb703)), ('kneepads', dict(c=0x5b2a86)), ('ball', dict(side='r'))], face=dict(lash=2, lips=(140, 62, 60), eye_r=.09, lid_col=(98, 60, 40)), emo='smug', clip='Walk_Loop')
 
-FIXED = [k for k, v in CAST.items() if v['group'] == 'fixed'] + ['dog']; SCREEN = [k for k, v in CAST.items() if v['group'] == 'screen']; RESIDENTS = [k for k, v in CAST.items() if v['group'] == 'resident']
+import starcast; starcast.looks(C)
+FIXED = [k for k, v in CAST.items() if v['group'] == 'fixed'] + ['dog']; SCREEN = [k for k, v in CAST.items() if v['group'] == 'screen']; RESIDENTS = [k for k, v in CAST.items() if v['group'] == 'resident']; STARS = [k for k, v in CAST.items() if v['group'] == 'star']
 
 
 def height(k): d = CAST[k]['dims']; return d[0] + d[1] + 0.04 + d[4] * CAST[k].get('head', (1, 1, 1))[2]
@@ -119,4 +120,4 @@ def clones():
 
 if __name__ == '__main__':
     for k in CAST: print(k, CAST[k]['who'], round(height(k), 2), 'm')
-    print('fixed', len(FIXED), 'screen', len(SCREEN), 'residents', len(RESIDENTS), 'clone pairs', clones())
+    print('fixed', len(FIXED), 'screen', len(SCREEN), 'residents', len(RESIDENTS), 'stars', len(STARS), 'clone pairs', clones())

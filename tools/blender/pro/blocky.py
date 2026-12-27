@@ -64,20 +64,25 @@ def skin_mat(who, hexcol):
     return m
 
 
-def face_mat(who, base, img):
+def face_mat(who, base, img, glow=0.0):
     """Skin material whose base colour is the face decal composited over the skin (alpha = decal)."""
     m = base.copy(); m.name = who + '_face'; nt = m.node_tree; p = nt.nodes['Principled BSDF']
     t = nt.nodes.new('ShaderNodeTexImage'); t.image = img; t.extension = 'CLIP'; t.interpolation = 'Cubic'; t.name = 'FACE'
     uv = nt.nodes.new('ShaderNodeUVMap'); nt.links.new(uv.outputs['UV'], t.inputs['Vector'])
     mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'
+    src = p.inputs['Base Color'].links[0].from_socket if p.inputs['Base Color'].is_linked else None      # patterned mask (web): the decal lies over the pattern
     mix.inputs[6].default_value = p.inputs['Base Color'].default_value
+    if src: nt.links.new(src, mix.inputs[6])
     nt.links.new(t.outputs['Alpha'], mix.inputs['Factor']); nt.links.new(t.outputs['Color'], mix.inputs[7])
     nt.links.new(mix.outputs[2], p.inputs['Base Color'])
     # painted features are not skin: no subsurface under eyes/mouth
     inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0
     nt.links.new(t.outputs['Alpha'], inv.inputs[1])
     mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = 0.18
-    nt.links.new(inv.outputs[0], mul.inputs[0]); nt.links.new(mul.outputs[0], p.inputs['Subsurface Weight'])
+    nt.links.new(inv.outputs[0], mul.inputs[0])
+    if p.inputs['Subsurface Weight'].default_value > 0: nt.links.new(mul.outputs[0], p.inputs['Subsurface Weight'])
+    if p.inputs['Metallic'].default_value > 0: mul.inputs[1].default_value = p.inputs['Metallic'].default_value; nt.links.new(mul.outputs[0], p.inputs['Metallic'])
+    if glow: e = nt.nodes.new('ShaderNodeMath'); e.operation = 'MULTIPLY'; e.inputs[1].default_value = glow; nt.links.new(t.outputs['Alpha'], e.inputs[0]); nt.links.new(e.outputs[0], p.inputs['Emission Strength']); nt.links.new(t.outputs['Color'], p.inputs['Emission Color'])
     return m
 
 
