@@ -1,0 +1,10 @@
+sheet_cris mkdir -p $OUT && python3 starclip.py render cris /tmp/g 92 92 1 1080 48 && python3 starsheet.py cris $OUT/cris.png 48 1 /tmp/g/f_0092.png
+sheet_leo mkdir -p $OUT && python3 starclip.py render leo /tmp/g 81 81 1 1080 48 && python3 starsheet.py leo $OUT/leo.png 48 1 /tmp/g/f_0081.png
+sheet_ney mkdir -p $OUT && python3 starclip.py render ney /tmp/g 112 112 1 1080 48 && python3 starsheet.py ney $OUT/ney.png 48 1 /tmp/g/f_0112.png
+sheet_ferro mkdir -p $OUT && python3 starclip.py render ferro /tmp/g 63 63 1 1080 48 && python3 starsheet.py ferro $OUT/ferro.png 48 1 /tmp/g/f_0063.png
+sheet_aranha mkdir -p $OUT && python3 starclip.py render aranha /tmp/g 60 60 1 1080 48 && python3 starsheet.py aranha $OUT/aranha.png 48 1 /tmp/g/f_0060.png
+sheet_morcego mkdir -p $OUT && python3 starclip.py render morcego /tmp/g 120 120 1 1080 48 && python3 starsheet.py morcego $OUT/morcego.png 48 1 /tmp/g/f_0120.png
+sheet_verde mkdir -p $OUT && python3 starclip.py render verde /tmp/g 60 60 1 1080 48 && python3 starsheet.py verde $OUT/verde.png 48 1 /tmp/g/f_0060.png
+sheet_bruxo mkdir -p $OUT && python3 starclip.py render bruxo /tmp/g 86 86 1 1080 48 && python3 starsheet.py bruxo $OUT/bruxo.png 48 1 /tmp/g/f_0086.png
+sheet_sombrio mkdir -p $OUT && python3 starclip.py render sombrio /tmp/g 81 81 1 1080 48 && python3 starsheet.py sombrio $OUT/sombrio.png 48 1 /tmp/g/f_0081.png
+sheet_kaka mkdir -p $OUT && python3 starclip.py render kaka /tmp/g 72 72 1 1080 48 && python3 starsheet.py kaka $OUT/kaka.png 48 1 /tmp/g/f_0072.png
