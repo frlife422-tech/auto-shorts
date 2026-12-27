@@ -5,7 +5,7 @@ from . import kit, buildings as B, furniture as F, nature as NA, inside as IN, s
 
 Z = 0.155
 # world rectangles kept free of trees (x0, x1, y0, y1)
-SITES = {'cinema': (-99, -72, -40, -10), 'mall': (73, 114, -48, -10), 'theatre': (-44, -17, -92, -62), 'funland': (88, 137, 23, 102)}
+SITES = {'cinema': (-99, -72, -40, -10), 'mall': (73, 114, -48, -10), 'theatre': (-44, -17, -92, -62), 'funland': (88, 137, 23, 102), 'stadium': (-138, -89, 25, 104)}
 RX = rotx(math.pi / 2)
 
 
@@ -441,5 +441,14 @@ def balloons(x, y):
     return b.done((x, y, Z + 0.04), 0, coll='street')
 
 
+def arena_front():
+    """Pavement in front of Brickville Arena on North Road: benches, lamps, planters, queue posts at the ticket windows, bikes."""
+    y = 102.75
+    for x in (-131.5, -121.6, -112.6): F.bench((x, y, Z), 180); F.bin_((x + 1.4, y, Z), 180, 'blue')
+    for x in (-134.0, -124.6, -115.2, -109.6, -101.6, -92.0): F.lamp_plaza((x, y + 0.2, Z), 0)
+    for x in (-129.0, -118.4, -114.0): F.planter((x, y, Z), 180, 'pink')
+    ropes(-103.0, -96.6, y - 0.55, 4).done((0, 0, Z), 0, coll='places'); F.rack((-90.8, y, Z), 90); F.bike((-90.8, y + 0.4, Z), 0, 0xffb703, 7); F.newsbox((-104.2, y, Z), 180, 'red')
+
+
 def build():
-    kit.coll('places'); cinema(); mall(); theatre(); bakery(); funland()
+    kit.coll('places'); cinema(); mall(); theatre(); bakery(); funland(); arena_front()
