@@ -17,7 +17,7 @@ def main():
     far = [l for l in bpy.context.view_layer.layer_collection.children if not l.exclude and l.name not in ('people', 'cast', 'in_' + n, 'buildings', 'street')]          # 'cast' stays: people are built and posed in it
     for l in far: l.exclude = True                                                 # the city steps aside while the people are posed
     t0 = time.time(); A = folk.place(n, O, clips); kids = {o.name for _, a in A for o in [a] + list(a.children)}
-    S = [o for o in bpy.data.collections['in_' + n].objects if o.type == 'MESH' and not o.hide_render and o.name not in kids and 'footrest' not in o.name and 'cushion' not in o.name]
+    S = [o for o in bpy.data.collections['in_' + n].objects if o.type == 'MESH' and not o.hide_render and o.name not in kids and 'footrest' not in o.name and 'cushion' not in o.name and '_beam' not in o.name]
     for i, (k, a) in enumerate(A):
         R = folk.crossings(a, S + [o for _, b in A[i + 1:] for o in b.children if o.type == 'MESH' and not o.hide_render]); R and print('CROSS', n, k, R[:4], flush=True)
     print('posed', round(time.time() - t0), 's', [l.name for l in bpy.context.view_layer.layer_collection.children if not l.exclude], flush=True)

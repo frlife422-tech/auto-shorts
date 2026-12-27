@@ -106,8 +106,8 @@ def in_town():
         O = Vector(PLACES[n][1])
         for i in range(40):
             for j in range(40):
-                p = Vector((h[0] + 0.05 + (h[1] - h[0] - 0.1) * i / 39, h[2] + 0.05 + (h[3] - h[2] - 0.1) * j / 39, O.z + 0.3)); hit, l, _, _, o, _ = cast_(dg, p, Vector((0, 0, -1)), distance=0.6)
-                if (not hit or o.name not in own and o.name != HIT.get(n, n)) and not (n == 'tony' and p.x > O.x + 11.8 and p.y > O.y + 10.3): bad[(n, 'FLOOR', o.name if hit else 'nothing')] += 1
+                p = Vector((h[0] + 0.05 + (h[1] - h[0] - 0.1) * i / 39, h[2] + 0.05 + (h[3] - h[2] - 0.1) * j / 39, O.z + 0.3)); hit, l, _, _, o, _ = cast_(dg, p, Vector((0, 0, -1)), distance=1.6)          # the ground under walls, tiers and shop backs lies 16 cm lower: only what comes up to the floor covers it
+                if (not hit or o.name not in own and o.name != HIT.get(n, n) and l.z > O.z - 0.05) and not (n == 'tony' and p.x > O.x + 11.8 and p.y > O.y + 10.3): bad[(n, 'FLOOR', o.name if hit else 'nothing')] += 1
         vol.append((n, Vector((h[0] + 0.1, h[2] + 0.1, O.z + 0.05)), Vector((h[1] - 0.1, h[3] - 0.1, O.z + 3.6))))
     for s in [o for o in bpy.data.objects if o.name.startswith('SNAP_') and '_door_' in o.name and o.get('note') == 'entry outside']:      # a wide actor walks straight up to every shop door
         Q = s.matrix_world.inverted(); av = abs(s.matrix_world.translation.y) < 30          # box in front of the door: 1.35 m to each side, 2.6 m deep (the marker looks inwards)

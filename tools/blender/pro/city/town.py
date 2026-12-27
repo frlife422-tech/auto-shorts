@@ -218,7 +218,7 @@ def avenue():
             if s < 0 and abs(abs(x) - 28) < 8: continue
             if near(x, s, 2.0): continue
             if s > 0 and x == 98: x = 93.6           # off the axis of Funland's gate
-            F.lamp_avenue((x + (2.75 if s < 0 and x == -84 else 1.6 if s > 0 and x == -42 else 2.0 if s < 0 and x == 42 else 0), s * 6.75, z), 0 if s > 0 else 180)          # -84: beside the cinema's marquee, not over its title; -42 and 42: off the doors of the laundry and the police
+            F.lamp_avenue((x + (5.2 if s < 0 and x == -84 else 1.6 if s > 0 and x == -42 else 2.0 if s < 0 and x == 42 else 0), s * 6.75, z), 0 if s > 0 else 180)          # -84: beside the cinema's marquee, not over its title; -42 and 42: off the doors of the laundry and the police
         for s in (1, -1):
             xx = x + 7
             if (s > 0 and abs(abs(xx) - 60) < 7) or (s < 0 and abs(abs(xx) - 28) < 7) or (s > 0 and 24 < xx < 32): continue
@@ -239,7 +239,7 @@ def avenue():
     for x, s in ((-2.6, 1), (12.4, 1), (-30.5, 1), (33.0, 1), (4.5, -1), (-12.0, -1), (44.5, -1), (-43, -1)): F.bin_((x, s * 7.0, z), 0, 'green' if x > 0 else 'blue')
     F.cafe((-9.6, 8.9, z), 10, (0xd8262c, 0xfff4e3), False); F.cafe((-1.9, 8.95, z), -15, (0xd8262c, 0xfff4e3), False); F.cafe((-37.5, -8.7, z), 0, (0x35524a, 0xf3e7c9), False); F.cafe((-41.0, -8.8, z), 30, (0x35524a, 0xf3e7c9), False); F.cafe((4.0, 8.9, z), 0, (0xf7a6c1, 0xfff6ee), False)
     kit.model('standing_chalkboard_01', (-4.1, 8.4, z), 12, 1.0); chalk(-4.1, 8.4, 12); kit.model('standing_chalkboard_01', (-35.6, -8.3, z), 170, 1.0)
-    for i, (x, s, c) in enumerate(((-11.6, 1, 'red'), (1.6, 1, 'pink'), (10.6, 1, 'yellow'), (-21.6, 1, 'purple'), (39.6, 1, 'white'), (52.4, 1, 'white'), (-31.4, 1, 'red'), (36, -1, 'yellow'), (46.4, -1, 'white'), (-46.4, -1, 'pink'))): F.planter((x, s * 9.55, z), 0, c, 0.85)
+    for i, (x, s, c) in enumerate(((-11.6, 1, 'red'), (1.6, 1, 'pink'), (10.75, 1, 'yellow'), (-21.6, 1, 'purple'), (39.6, 1, 'white'), (52.4, 1, 'white'), (-31.4, 1, 'red'), (36, -1, 'yellow'), (46.4, -1, 'white'), (-46.4, -1, 'pink'))): F.planter((x, s * 9.55, z), 0, c, 0.85)
     for i in range(2): F.planter(((16.0, 20.8)[i], 7.0, z), 0, ('yellow', 'pink')[i], 0.8)
     kit.model('hand_truck', (24.8, 9.6, z), 200); kit.model('wooden_crate_01', (25.4, 9.3, z), 10, 0.8); kit.model('wooden_crate_02', (25.5, 9.35, z + 0.42), 25, 0.7)
     for x in (-24.6, 24.6): F.bollard((x * 0.96, -6.6, z)); 

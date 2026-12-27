@@ -106,7 +106,7 @@ def cinema(loc=(-72, -10, 0), rz=180):
     K = [(cx + 0.96 * math.cos(math.radians(22.5 + 45 * k)), 1.35 + 0.96 * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)]; [(b.quad([(*K[k], 1.12), (*K[(k + 1) % 8], 1.12), (*K[(k + 1) % 8], 2.6), (*K[k], 2.6)], d['shopglass']), b.bar((*K[k], 1.1), (*K[k], 2.6), 0.03, br, 8)) for k in range(8)]; text('TICKETS', B.world(loc, rz, (cx, 0.28, 2.77)), 0.24, lm, rz, 0.01, c='places')
     b.bz(7, 20, -0.1, 3.0, 0.1, Z + 0.004, pbr('cin_floor', 'interior_tiles', 0.7, tint=0xe8d8c0, grey=True, dirt=0.15), 0); o = b.done(loc, rz, coll='places')
     [lamp('AREA', 'marquee', B.world(loc, rz, (cx + 4 * s, -1.0, 3.9)), 160, 0xffd9a0, 2.4, aim=B.world(loc, rz, (cx + 4 * s, -1.0, 0))) for s in (-1, 1)]; [lamp('SPOT', 'cin_up', B.world(loc, rz, (x, -1.2, 5.7)), 260, 0xff9ac0, 0.2, 100, aim=B.world(loc, rz, (x, 0, 12))) for x in (9.2, 17.8)]
-    for s, x0 in ((-1, 8.2), (1, 14.9)): r = ropes(x0, x0 + 3.9, -1.7, 3); r.done((*B.world(loc, rz, (0, 0, 0))[:2], Z), rz, coll='street')
+    for s, x0 in ((-1, 10.5), (1, 14.1)): r = ropes(x0, x0 + 2.4, -1.7, 2); r.done((*B.world(loc, rz, (0, 0, 0))[:2], Z), rz, coll='street')
     s = Batch('stars'); gm = plain('star_g', 0xe0a83a, 0.3, metal=0.8); pm = plain('star_p', 0x8a3a4a, 0.4)
     for i in range(5): x = cx - 4.8 + 2.4 * i; s.bz(x - 0.5, x + 0.5, -3.6, -2.6, 0.12, Z + 0.006, d['dark'], 0); s.prism([(0.44 * a, 0.44 * c) for a, c in st], Z, Z + 0.01, pm, off=(x, -3.1, 0)); s.box((x, -3.1, Z + 0.01), (0.3, 0.05, 0.006), gm, 0)
     s.done(loc, rz, coll='ground'); return o
@@ -223,6 +223,7 @@ def theatre(loc=(-17, -62, 0), rz=180):
     for x, i in ((2.4, 'bill1'), (24.6, 'bill2')): poster(b, W, i, x, z0 + 1.75, 1.35, 2.43, d)
     for x, c in ((2.4, rd), (24.6, rd)): G = [[(x + 0.62 * (q / 4 - 0.5) * 2, -0.36 - 0.05 * math.sin(q * 1.4 + r * 0.5), H1 + 4.2 - 3.2 * r / 10) for q in range(5)] for r in range(11)]; b.grid(G, c); b.grid([[(p[0], p[1] + 0.012, p[2]) for p in row[::-1]] for row in G], c); b.bar((x - 0.75, -0.36, H1 + 4.22), (x + 0.75, -0.36, H1 + 4.22), 0.025, gd, 8); [b.bar((x + s * 0.7, 0, H1 + 4.22), (x + s * 0.7, -0.36, H1 + 4.22), 0.018, gd, 6) for s in (-1, 1)]; mask(b, x, -0.44, H1 + 2.8, 0.62, gd, rd, c is rd and x > 9)
     b.bz(3.7, w - 3.7, -0.3, 0.5, z0 - 0.02, z0 + 0.004, tr, 0); cp = plain('th_carpet', 0xa01424, 0.95, bump=0.6, bscale=120); [b.box((cx, -0.14 - 0.32 * i, z0 - 0.16 * i + 0.012), (2.6, 0.33, 0.02), cp, 0) for i in range(6)]; [b.box((cx, -0.3 - 0.32 * i, z0 - 0.08 - 0.16 * i), (2.6, 0.02, 0.17), cp, 0) for i in range(5)]
+    b.box((cx, -0.60, H2 + 1.1), (7.3, 0.034, 0.94), plain('th_band', 0x3a1020, 0.6), 0.006)          # a dark band: gold letters vanish on pale stone
     o = b.done(loc, rz, coll='places'); text('GRAND THEATRE', B.world(loc, rz, (cx, -0.62, H2 + 1.1)), 0.78, glow('th_letters', 0xffc870, 4.5, 0.35, body=(0.75, 0.42, 0.08)), rz, 0.05, c='places')
     for x in (4.75, 22.25): lamp('POINT', 'th_lantern', B.world(loc, rz, (x, -0.75, z0 + 2.4)), 40, 0xffc27c, 0.15)
     for x in ax: lamp('SPOT', 'th_up', B.world(loc, rz, (x, -1.0, H1 + 0.95)), 150, 0xffc890, 0.15, 95, aim=B.world(loc, rz, (x, 0.2, H2)))

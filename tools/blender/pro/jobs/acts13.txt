@@ -1,0 +1,46 @@
+scare00 python3 -m city.rooms build cinema /tmp/w.blend && python3 shots8.py render scare /tmp/w.blend $OUT 0 63 1 720 40
+scare01 python3 -m city.rooms build cinema /tmp/w.blend && python3 shots8.py render scare /tmp/w.blend $OUT 64 126 1 720 40
+scare02 python3 -m city.rooms build cinema /tmp/w.blend && python3 shots8.py render scare /tmp/w.blend $OUT 127 190 1 720 40
+bow00 python3 -m city.rooms build theatre /tmp/w.blend && python3 shots8.py render bow /tmp/w.blend $OUT 0 75 1 720 40
+bow01 python3 -m city.rooms build theatre /tmp/w.blend && python3 shots8.py render bow /tmp/w.blend $OUT 76 150 1 720 40
+bow02 python3 -m city.rooms build theatre /tmp/w.blend && python3 shots8.py render bow /tmp/w.blend $OUT 151 226 1 720 40
+icing00 python3 -m city.rooms build bakery /tmp/w.blend && python3 shots8.py render icing /tmp/w.blend $OUT 0 73 1 720 40
+icing01 python3 -m city.rooms build bakery /tmp/w.blend && python3 shots8.py render icing /tmp/w.blend $OUT 74 146 1 720 40
+icing02 python3 -m city.rooms build bakery /tmp/w.blend && python3 shots8.py render icing /tmp/w.blend $OUT 147 220 1 720 40
+climb00 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render climb /tmp/w.blend $OUT 0 18 1 720 40
+climb01 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render climb /tmp/w.blend $OUT 19 38 1 720 40
+climb02 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render climb /tmp/w.blend $OUT 39 57 1 720 40
+climb03 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render climb /tmp/w.blend $OUT 58 77 1 720 40
+climb04 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render climb /tmp/w.blend $OUT 78 96 1 720 40
+climb05 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render climb /tmp/w.blend $OUT 97 115 1 720 40
+climb06 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render climb /tmp/w.blend $OUT 116 135 1 720 40
+climb07 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render climb /tmp/w.blend $OUT 136 154 1 720 40
+climb08 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render climb /tmp/w.blend $OUT 155 174 1 720 40
+climb09 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render climb /tmp/w.blend $OUT 175 193 1 720 40
+climb10 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render climb /tmp/w.blend $OUT 194 213 1 720 40
+climb11 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render climb /tmp/w.blend $OUT 214 232 1 720 40
+striker00 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 0 15 1 720 40
+striker01 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 16 31 1 720 40
+striker02 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 32 48 1 720 40
+striker03 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 49 64 1 720 40
+striker04 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 65 80 1 720 40
+striker05 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 81 96 1 720 40
+striker06 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 97 113 1 720 40
+striker07 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 114 129 1 720 40
+striker08 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 130 145 1 720 40
+striker09 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 146 161 1 720 40
+striker10 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 162 177 1 720 40
+striker11 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 178 194 1 720 40
+striker12 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 195 210 1 720 40
+striker13 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render striker /tmp/w.blend $OUT 211 226 1 720 40
+wheel00 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render wheel /tmp/w.blend $OUT 0 14 1 720 40
+wheel01 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render wheel /tmp/w.blend $OUT 15 30 1 720 40
+wheel02 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render wheel /tmp/w.blend $OUT 31 45 1 720 40
+wheel03 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render wheel /tmp/w.blend $OUT 46 60 1 720 40
+wheel04 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render wheel /tmp/w.blend $OUT 61 76 1 720 40
+wheel05 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render wheel /tmp/w.blend $OUT 77 91 1 720 40
+wheel06 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render wheel /tmp/w.blend $OUT 92 107 1 720 40
+wheel07 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render wheel /tmp/w.blend $OUT 108 122 1 720 40
+wheel08 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render wheel /tmp/w.blend $OUT 123 137 1 720 40
+wheel09 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render wheel /tmp/w.blend $OUT 138 153 1 720 40
+wheel10 python3 -m city.shots build /tmp/w.blend && python3 shots8.py render wheel /tmp/w.blend $OUT 154 168 1 720 40
