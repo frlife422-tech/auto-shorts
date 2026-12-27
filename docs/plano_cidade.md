@@ -1,6 +1,6 @@
 # Plano: a cidade primeiro, os vídeos depois
 
-**Situação (2026-12-27):** Etapa 6B aprovada. Etapa 6C (cinema, parque, shopping, padaria e teatro) em andamento. Fichas das 10 estrelas da 6D (versão paródia) enviadas para validação.
+**Situação (2026-12-27):** Etapa 6B aprovada. Etapa 6C (cinema, parque, shopping, padaria e teatro) pronta e em renderização para aprovação. As 10 estrelas da 6D (versão paródia) estão aprovadas; modelagem logo depois da 6C.
 
 ## 1. O que estava errado (medido no P001, P002 e P003)
 
