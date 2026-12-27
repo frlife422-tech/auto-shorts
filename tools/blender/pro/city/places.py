@@ -1,5 +1,5 @@
 """The five new places seen from outside: cinema, mall, theatre, bakery and Funland. Their interiors come in stage 6C."""
-import math, random
+import bpy, math, random
 from .kit import *
 from . import kit, buildings as B, furniture as F, nature as NA, inside as IN, streets as ST
 
@@ -13,7 +13,19 @@ def m_(): d = IN.mats(); return d
 
 
 def bulbs(b, pts, m, r=0.045):
-    for p in pts: b.ball(p, r, m, 7, 5)
+    ms = [m] if m.name != 'mq_bulb' else [m, *(glow(f'mq_bulb{k}', 0xffd28a, 13, 2.2, body=(1, 0.95, 0.85)) for k in (1, 2))]      # three circuits, so the lights can run
+    for i, p in enumerate(pts): b.ball(p, r, ms[i % len(ms)], 7, 5)
+
+
+def chase(f0, f1, hold=4, low=0.25):
+    """Running lights: the three marquee circuits take turns, `hold` frames each."""
+    for k, n in enumerate(('mq_bulb', 'mq_bulb1', 'mq_bulb2')):
+        m = bpy.data.materials.get(n)
+        if not m: continue
+        nt = m.node_tree; e = nt.nodes['Principled BSDF'].inputs['Emission Strength']; q = nt.nodes.get('CHASE')
+        if q is None: q = nt.nodes.new('ShaderNodeMath'); q.name = 'CHASE'; q.operation = 'MULTIPLY'; src = e.links[0].from_socket; nt.links.new(src, q.inputs[0]); nt.links.new(q.outputs[0], e)
+        v = q.inputs[1]
+        for f in range(f0, f1 + 1): v.default_value = 1.35 if (f // hold) % 3 == k else low; v.keyframe_insert('default_value', frame=f)
 
 
 def along(p, q, step): p, q = np.array(p, float), np.array(q, float); n = max(1, int(np.linalg.norm(q - p) / step)); return [tuple(p + (q - p) * (i + 0.5) / n) for i in range(n)]
@@ -239,25 +251,39 @@ def turn(o, a):
     ax = 'xyz'.index(o['ride']); o.rotation_euler[ax] = math.radians(a)
     for k in o.children:
         if k.get('hang'): k.rotation_euler[ax] = -math.radians(a)
+        if 'bob' in k: k.location.z = k['z0'] + 0.2 * math.sin(math.radians(a * 3.2) + k['bob'])
 
 
-def ferris(x, y, rz, R=11.0, hc=13.6, n=12):
-    d = m_(); wt = plain('ride_w', 0xf6f2ea, 0.4, coat=0.3); rd = plain('ride_r', 0xe0322f, 0.35, coat=0.4); yl = plain('ride_y', 0xffc21a, 0.35, coat=0.4); bl = glow('mq_bulb', 0xffd28a, 13, 2.2, body=(1, 0.95, 0.85)); c5 = [glow('rb%d' % i, c, 10, 1.6) for i, c in enumerate((0xff4fa0, 0x4fd0ff, 0xffe04a, 0x7dff6a))]; b = Batch('wheel'); P = lambda r, a, yy: (r * math.sin(a), yy, r * math.cos(a)); A = [2 * math.pi * k / 48 for k in range(49)]
-    for yy in (-1.15, 1.15):
-        for r, t, m in ((R, 0.09, rd), (R * 0.86, 0.05, wt), (R * 0.34, 0.05, yl)): b.pipe([P(r, a, yy) for a in A], t, m, 7)
-        for k in range(n): a = 2 * math.pi * k / n; b.bar(P(0.5, a, yy), P(R, a, yy), 0.055, wt, 7); h = a + math.pi / n; b.bar(P(R * 0.86, a, yy), P(R, h, yy), 0.03, wt, 5); b.bar(P(R * 0.86, a + 2 * math.pi / n, yy), P(R, h, yy), 0.03, wt, 5); b.bar(P(R * 0.34, a, yy), P(R * 0.86, h, yy), 0.028, yl, 5); b.bar(P(R * 0.34, a + 2 * math.pi / n, yy), P(R * 0.86, h, yy), 0.028, yl, 5); s = 1 if yy > 0 else -1; [b.ball(P(R * q / 14, a, yy + s * 0.08), 0.055, c5[(k + q) % 4], 6, 4) for q in range(2, 14)]
-        for k in range(96): a = 2 * math.pi * k / 96; b.ball(P(R, a, yy + (0.12 if yy > 0 else -0.12)), 0.065, bl, 6, 4)
-        b.cyl((0, yy, 0), 0.75, 0.16, rd, 24, 'y'); b.cyl((0, yy * 1.1, 0), 0.42, 0.14, yl, 20, 'y')
-    for k in range(n): a = 2 * math.pi * k / n; b.bar(P(R * 0.955, a, -1.2), P(R * 0.955, a, 1.2), 0.045, d['steel'], 8); [b.bar(P(r, a, -1.15), P(r, a, 1.15), 0.03, wt, 5) for r in (R * 0.34, R * 0.86)]
-    b.cyl((0, 0, 0), 0.22, 3.3, d['steel'], 16, 'y'); wh = b.done((x, y, Z + hc), rz, coll='places'); wh['ride'] = 'y'; C = (0xe63946, 0xffb703, 0x3a86c8, 0x2ec4b6, 0xff7f51, 0x8a5fb0)
+def ferris(x, y, rz, R=11.0, hc=13.95, n=12):
+    """Big wheel, twelve gondolas of 3.3 x 3 m: a bench at each end, a gate on the boarding side, clear of every spoke all the way round."""
+    d = m_(); wt = plain('ride_w', 0xf6f2ea, 0.4, coat=0.3); mg = plain('ride_m', 0xe6297a, 0.35, coat=0.4); cy = plain('ride_c', 0x12a5c8, 0.35, coat=0.4); yl = plain('ride_y', 0xffc21a, 0.35, coat=0.4); bl = glow('mq_bulb', 0xffd28a, 13, 2.2, body=(1, 0.95, 0.85)); nc, nm = glow('neon_cy', 0x35e0ff, 8, 1.0), glow('neon_mg', 0xff3fa8, 8, 1.0); c5 = [glow('rb%d' % i, c, 10, 1.6) for i, c in enumerate((0xff4fa0, 0x4fd0ff, 0xffe04a, 0x7dff6a))]; b = Batch('wheel'); P = lambda r, a, yy: (r * math.sin(a), yy, r * math.cos(a)); A = [2 * math.pi * k / 48 for k in range(49)]; W = 1.77
+    for yy in (-W, W):
+        s = 1 if yy > 0 else -1
+        for r, t, m in ((R, 0.1, mg), (R * 0.84, 0.05, wt), (R * 0.34, 0.06, yl)): b.pipe([P(r, a, yy) for a in A], t, m, 8)
+        b.pipe([P(R * 0.84, a, yy + s * 0.07) for a in A], 0.028, nc, 6); b.pipe([P(R * 0.34, a, yy + s * 0.08) for a in A], 0.028, nm, 6)
+        for k in range(n): a = 2 * math.pi * k / n; b.bar(P(0.5, a, yy), P(R, a, yy), 0.06, wt, 8); h = a + math.pi / n; b.bar(P(R * 0.84, a, yy), P(R, h, yy), 0.032, wt, 6); b.bar(P(R * 0.84, a + 2 * math.pi / n, yy), P(R, h, yy), 0.032, wt, 6); b.bar(P(R * 0.34, a, yy), P(R * 0.84, h, yy), 0.03, cy, 6); b.bar(P(R * 0.34, a + 2 * math.pi / n, yy), P(R * 0.84, h, yy), 0.03, cy, 6); [b.ball(P(R * q / 14, a, yy + s * 0.09), 0.055, c5[(k + q) % 4], 6, 4) for q in range(2, 14)]
+        bulbs(b, [P(R, 2 * math.pi * k / 96, yy + s * 0.13) for k in range(96)], bl, 0.068); b.cyl((0, yy, 0), 0.8, 0.18, mg, 28, 'y'); b.cyl((0, yy * 1.08, 0), 0.46, 0.16, yl, 22, 'y')
+    for k in range(n): a = 2 * math.pi * k / n; b.bar(P(R * 0.955, a, -W), P(R * 0.955, a, W), 0.05, d['steel'], 10); b.bar(P(R * 0.34, a, -W), P(R * 0.34, a, W), 0.035, wt, 6); b.bar(P(R * 0.34, a, -W), P(R * 0.34, a + 2 * math.pi / n, W), 0.02, wt, 5)
+    b.cyl((0, 0, 0), 0.24, 4.85, d['steel'], 18, 'y'); wh = b.done((x, y, Z + hc), rz, coll='places'); wh['ride'] = 'y'; wh.name = 'ferris'; C = (0xe6297a, 0xffc21a, 0x12a5c8, 0x7a4fc0, 0xff7a2f, 0x3fb54a); F0 = -3.0
+    db = Batch('cabin_gate'); db.bz(0.02, 1.58, -0.03, 0.03, 0.07, 0.93, wt, 0.02); [db.bz(0.12 + 0.73 * q, 0.75 + 0.73 * q, -0.036, 0.036, 0.17, 0.8, yl, 0.012) for q in (0, 1)]; db.bar((0.02, 0, 0.96), (1.58, 0, 0.96), 0.032, d['chrome'], 10); db.box((1.5, -0.05, 0.86), (0.13, 0.05, 0.05), d['steel'], 0.01); ds = db.done(link=False)
     for i in range(6):                                                         # six colours, each used twice
-        m = plain('cab%d' % i, C[i], 0.35, coat=0.5); b = Batch('cabin%d' % i); b.lathe((0, 0, -2.25), [(0.45, 0), (0.78, 0.12), (0.86, 0.85), (0.8, 0.88)], m, 20, caps=False); b.cyl((0, 0, -2.2), 0.5, 0.06, d['dark'], 18); b.lathe((0, 0, -1.62), [(0.875, 0), (0.88, 0.1)], wt, 20, caps=False); [b.bar((0.76 * math.cos(q), 0.76 * math.sin(q), -1.4), (0.7 * math.cos(q), 0.7 * math.sin(q), -0.42), 0.025, wt, 6) for q in [math.pi / 4 + math.pi / 2 * k for k in range(4)]]; sector(b, (0, 0, -0.45), [(0.98, 0), (0.05, 0.4)], [m, wt], 12, 2); b.cyl((0, 0, -0.45), 0.9, 0.03, wt, 20); b.lathe((0, 0, -0.55), [(0.95, 0), (0.98, 0.1)], m, 20, caps=False); b.bar((0, 0, -0.06), (0, 0, 0.02), 0.09, d['steel'], 10); b.lathe((0, 0, -1.95), [(0.74, 0), (0.74, 0.16), (0.48, 0.16)], d['wood'], 18, caps=False); src = b.done(link=False)
-        for k in (i, i + 6): a = 2 * math.pi * k / n; o = inst(src, P(R * 0.955, a, 0), 0, 1, 'places'); o.parent = wh; o['hang'] = 1; o.name = 'cabin_%02d' % k
-    b = Batch('wheel_base')
-    for s in (-1, 1): [b.bar((q * 4.6, s * 2.3, 0), (0, s * 1.72, hc), 0.2, wt, 10, r2=0.14) for q in (-1, 1)]; [b.bar((-4.6 * (1 - t) , s * (2.3 - 0.58 * t), hc * t), (4.6 * (1 - t), s * (2.3 - 0.58 * t), hc * t), 0.08, rd, 8) for t in (0.22, 0.45, 0.66)]; [b.bar((-q * 4.6 * (1 - t0), s * (2.3 - 0.58 * t0), hc * t0), (q * 4.6 * (1 - t1), s * (2.3 - 0.58 * t1), hc * t1), 0.045, wt, 6) for q in (-1, 1) for t0, t1 in ((0, 0.22), (0.22, 0.45), (0.45, 0.66))]; b.cyl((0, s * 1.66, hc), 0.55, 0.3, yl, 22, 'y')
-    b.bz(-5.4, 5.4, -3.0, 3.0, 0, 0.35, plain('ride_deck', 0x2b6fc4, 0.5, coat=0.2, bump=0.2), 0.03); [b.box((q * 5.38, 0, 0.36), (0.14, 6.0, 0.06), yl, 0.01) for q in (-1, 1)]
-    for sx in (-1, 1): [b.bar((sx * (1.6 + 0.6 * i), -2.9, 0.35), (sx * (1.6 + 0.6 * i), -2.9, 1.35), 0.02, d['steel'], 6) for i in range(7)]; b.bar((sx * 1.6, -2.9, 1.35), (sx * 5.2, -2.9, 1.35), 0.028, rd, 7)
-    [b.bz(-1.3, 1.3, -3.0 - 0.3 * (i + 1), -3.0 - 0.3 * i + 0.02, 0, 0.35 - 0.12 * (i + 1), d['steel'], 0.01) for i in range(2)]; b.box((3.4, -3.6, 0.95), (1.1, 0.9, 1.9), rd, 0.03); b.box((3.4, -4.07, 1.35), (0.8, 0.04, 0.7), d['room_warm2'], 0.01); sector(b, (3.4, -3.6, 1.9), [(0.95, 0), (0.04, 0.5)], [rd, wt], 12); b.done((x, y, Z + 0.02), rz, coll='places'); turn(wh, 7); return wh
+        m = plain('cab%d' % i, C[i], 0.35, coat=0.5); b = Batch('cabin%d' % i); X, Y = 1.65, 1.50; z = F0
+        b.box((0, 0, z - 0.05), (2 * X, 2 * Y, 0.1), d['steel'], 0.03); b.bz(-X + 0.06, X - 0.06, -Y + 0.06, Y - 0.06, z, z + 0.012, plain('cab_mat', 0x2a2d34, 0.9, bump=0.8, bscale=70), 0); b.box((0, 0, z - 0.17), (2 * X - 0.7, 2 * Y - 0.6, 0.16), m, 0.07)
+        b.bz(-X, X, Y - 0.06, Y, z, z + 0.95, m, 0.02); [b.bz(s * X - (0.06 if s > 0 else 0), s * X + (0 if s > 0 else 0.06), -Y, Y, z, z + 0.95, m, 0.02) for s in (-1, 1)]; [b.bz(*sorted((s * X, s * 0.8)), -Y, -Y + 0.06, z, z + 0.95, m, 0.02) for s in (-1, 1)]; [b.box(c, w, wt, 0.0) for c, w in (((0, Y + 0.004, z + 0.62), (2 * X - 0.1, 0.012, 0.16)), ((X + 0.004, 0, z + 0.62), (0.012, 2 * Y - 0.1, 0.16)), ((-X - 0.004, 0, z + 0.62), (0.012, 2 * Y - 0.1, 0.16)))]
+        [b.bar(p, q, 0.036, d['chrome'], 10) for p, q in (((-X + 0.03, Y - 0.03, z + 0.97), (X - 0.03, Y - 0.03, z + 0.97)), ((-X + 0.03, -Y + 0.03, z + 0.97), (-X + 0.03, Y - 0.03, z + 0.97)), ((X - 0.03, -Y + 0.03, z + 0.97), (X - 0.03, Y - 0.03, z + 0.97)), ((-X + 0.03, -Y + 0.03, z + 0.97), (-0.82, -Y + 0.03, z + 0.97)), ((0.82, -Y + 0.03, z + 0.97), (X - 0.03, -Y + 0.03, z + 0.97)))]; [b.bar((sx * (X - 0.05), sy * (Y - 0.05), z + 0.9), (sx * (X - 0.05), sy * (Y - 0.05), -0.52), 0.038, wt, 10) for sx in (-1, 1) for sy in (-1, 1)]
+        for s in (-1, 1): b.bz(*sorted((s * (X - 0.07), s * (X - 0.62))), -Y + 0.07, Y - 0.07, z + 0.33, z + 0.41, plain('cab_seat', 0x23262e, 0.5, coat=0.2), 0.03); b.bz(*sorted((s * (X - 0.07), s * (X - 0.54))), -Y + 0.07, Y - 0.07, z + 0.01, z + 0.33, wt, 0.01); b.bz(*sorted((s * (X - 0.066), s * (X - 0.14))), -Y + 0.1, Y - 0.1, z + 0.45, z + 0.92, plain('cab_seat', 0x23262e, 0.5, coat=0.2), 0.03)
+        T = [(-X - 0.14, -Y - 0.1), (X + 0.14, -Y - 0.1), (X + 0.14, Y + 0.1), (-X - 0.14, Y + 0.1)]; b.box((0, 0, -0.53), (2 * X + 0.24, 2 * Y + 0.16, 0.1), m, 0.03); b.cyl((0, 0, -0.585), 0.16, 0.02, glow('cab_lamp', 0xffe0a8, 7, 0.6), 18)
+        for k in range(4):
+            p, q = np.array(T[k]), np.array(T[(k + 1) % 4]); N = 8 if k % 2 == 0 else 6
+            for j in range(N): u, v = p + (q - p) * j / N, p + (q - p) * (j + 1) / N; mm = (m, wt)[j % 2]; b.quad([(*u, -0.5), (*v, -0.5), (*(v * 0.34), -0.2), (*(u * 0.34), -0.2)], mm); b.quad([(*u, -0.68), (*v, -0.68), (*v, -0.5), (*u, -0.5)], mm); b.quad([(*(v * 0.998), -0.68), (*(u * 0.998), -0.68), (*(u * 0.998), -0.5), (*(v * 0.998), -0.5)], mm)
+        b.quad([(*(np.array(p) * 0.34), -0.2) for p in T], m); [b.pipe([(0, s * 0.42, -0.21), (0, s * 0.42, -0.02)], 0.05, d['steel'], 10) for s in (-1, 1)]; [b.bar((q * 0.4, s * 0.42, -0.2), (0, s * 0.42, 0.0), 0.028, d['steel'], 8) for s in (-1, 1) for q in (-1, 1)]; [b.cyl((0, s * 0.42, 0), 0.1, 0.08, yl, 16, 'y') for s in (-1, 1)]; [b.ball(((-1.5 + 0.5 * k), s * (Y + 0.12), -0.7), 0.04, bl, 7, 5) for k in range(7) for s in (-1, 1)]; src = b.done(link=False)
+        for k in (i, i + 6): a = 2 * math.pi * k / n; o = inst(src, P(R * 0.955, a, 0), 0, 1, 'places'); o.parent = wh; o['hang'] = 1; o.name = 'cabin_%02d' % k; g = inst(ds, (-0.8, -Y + 0.03, F0), 0, 1, 'places'); g.parent = o; g.name = 'cabgate_%02d' % k; g['lim'] = -100
+    b = Batch('wheel_base'); mg2 = mg
+    for s in (-1, 1): L = lambda t: 3.02 - 0.60 * t; [b.bar((q * 4.6, s * 3.02, 0), (0, s * 2.42, hc), 0.22, wt, 12, r2=0.15) for q in (-1, 1)]; [b.bar((-4.6 * (1 - t), s * L(t), hc * t), (4.6 * (1 - t), s * L(t), hc * t), 0.09, mg2, 8) for t in (0.3, 0.5, 0.7)]; [b.bar((-q * 4.6 * (1 - t0), s * L(t0), hc * t0), (q * 4.6 * (1 - t1), s * L(t1), hc * t1), 0.05, wt, 6) for q in (-1, 1) for t0, t1 in ((0.3, 0.5), (0.5, 0.7))]; b.cyl((0, s * 2.27, hc), 0.6, 0.38, yl, 26, 'y'); [b.pipe([(q * 4.6 * (1 - t), s * (L(t) + 0.23), hc * t) for t in np.linspace(0.04, 0.95, 14)], 0.026, (nc, nm)[q > 0], 6) for q in (-1, 1)]
+    b.bz(-5.4, 5.4, -3.6, 3.5, 0, 0.36, plain('ride_deck', 0x2b6fc4, 0.5, coat=0.2, bump=0.2), 0.03); [b.box((q * 5.38, -0.1, 0.37), (0.14, 7.0, 0.06), yl, 0.01) for q in (-1, 1)]; b.bz(-1.1, 1.1, -3.6, -1.6, 0.36, 0.39, plain('cab_mat', 0x2a2d34, 0.9, bump=0.8, bscale=70), 0.004)
+    for sx in (-1, 1): [b.bar((sx * (1.6 + 0.6 * i), -3.5, 0.35), (sx * (1.6 + 0.6 * i), -3.5, 1.35), 0.022, d['steel'], 6) for i in range(7)]; [b.bar((sx * 1.6, -3.5, h), (sx * 5.2, -3.5, h), 0.03, mm, 8) for h, mm in ((1.35, mg), (0.85, d['steel']))]
+    [b.bz(-1.4, 1.4, -3.6 - 0.32 * (i + 1), -3.6 - 0.32 * i + 0.02, 0, 0.36 - 0.12 * (i + 1), d['steel'], 0.01) for i in range(2)]; X0 = 2.55; b.bz(X0 - 0.7, X0 + 0.7, -2.3, -2.0, 0.36, 1.35, mg, 0.02); b.bz(X0 - 0.74, X0 + 0.74, -2.42, -1.98, 1.35, 1.4, d['steel'], 0.01); b.bar((X0 - 0.3, -2.2, 1.4), (X0 - 0.38, -2.2, 1.72), 0.018, d['chrome'], 8); b.ball((X0 - 0.38, -2.2, 1.74), 0.045, d['red'], 12, 8); [b.cyl((X0 + 0.02 + 0.17 * k, -2.24, 1.41), 0.05, 0.03, (d['green'], yl, d['red'])[k], 16) for k in range(3)]
+    b.done((x, y, Z + 0.02), rz, coll='places'); turn(wh, 0); return wh
 
 
 def carousel(x, y, rz=0, R=5.2):
@@ -265,15 +291,22 @@ def carousel(x, y, rz=0, R=5.2):
     b = Batch('carousel'); b.cyl((0, 0, 0.43), R, 0.12, d['woodl'], 48); b.lathe((0, 0, 0.36), [(R + 0.03, 0), (R + 0.03, 0.16)], gd, 48, caps=False); b.lathe((0, 0, 0.45), [(1.25, 0), (1.25, 3.7)], cm, 12); [(b.box((1.22 * math.cos(a), 1.22 * math.sin(a), 2.2), (0.06, 0.5, 2.4), d['mirror'], 0.01, rz=math.degrees(a)), b.box((1.25 * math.cos(a + math.pi / 12), 1.25 * math.sin(a + math.pi / 12), 2.2), (0.1, 0.1, 3.4), gd, 0.02, rz=math.degrees(a) + 15)) for a in [math.pi / 12 + math.pi * k / 6 for k in range(12)]]
     sector(b, (0, 0, 4.25), [(R + 0.35, 0), (R * 0.5, 1.15), (0.35, 1.75)], [rd, cm], 24); b.lathe((0, 0, 4.15), [(0.3, 0), (R + 0.3, 0.05)], cm, 48, caps=False); sector(b, (0, 0, 3.62), [(R + 0.37, 0), (R + 0.37, 0.66)], [tq, cm], 24)
     for k in range(24): a = 2 * math.pi * (k + 0.5) / 24; q = (R + 0.4); b.box((q * math.cos(a), q * math.sin(a), 3.95), (0.05, 0.75, 0.42), gd if k % 2 else d['mirror'], 0.1, rz=math.degrees(a)); b.lathe((q * math.cos(a), q * math.sin(a), 3.62), [(0.36, -0.025), (0.36, 0.025)], (tq, cm)[k % 2], 16, R=rotz(a) @ roty(math.pi / 2))
-    for k in range(72): a = 2 * math.pi * k / 72; [b.ball(((R + 0.42) * math.cos(a), (R + 0.42) * math.sin(a), z), 0.05, bl, 6, 4) for z in (3.55 + 0.0, 4.32)]
+    for k in range(72): a = 2 * math.pi * k / 72; 0
+    [bulbs(b, [((R + 0.42) * math.cos(2 * math.pi * k / 72), (R + 0.42) * math.sin(2 * math.pi * k / 72), z) for k in range(72)], bl, 0.05) for z in (3.55, 4.32)]
     b.lathe((0, 0, 5.95), [(0.35, 0), (0.1, 0.3), (0.3, 0.55), (0.05, 0.8), (0.02, 1.6)], gd, 16); b.quad([(0, 0, 7.1), (0.8, 0.1, 7.2), (0.8, 0.1, 7.5), (0, 0, 7.55)], rd); b.quad([(0, 0.003, 7.55), (0.8, 0.103, 7.5), (0.8, 0.103, 7.2), (0, 0.003, 7.1)], rd)
     HC = (0xffffff, 0x8a5a3a, 0xf4c04a, 0x9fd0ff, 0xf7a6c1, 0x2b2b30, 0xc7e08a); SC = (0xe63946, 0x3a86c8, 0x6a4c93, 0x1f8a4a, 0xff7f51)
+    HO = []; b_ = b
     for ring, n, ph in ((R - 0.85, 12, 0), (R - 2.25, 8, 0.2)):
         for k in range(n):
-            a = 2 * math.pi * k / n + ph; h = 1.35 + 0.28 * math.sin(k * 2.1 + ring); hm = plain('horse%d' % ((k + n) % 7), HC[(k + n) % 7], 0.45, coat=0.3); sm = plain('saddle%d' % (k % 5), SC[k % 5], 0.4, coat=0.3); mn = plain('mane%d' % (k % 3), (0x3b2417, 0xf6ecd8, 0xffb703)[k % 3], 0.7); c = (ring * math.cos(a), ring * math.sin(a)); b.bar((*c, 0.45), (*c, 4.15), 0.028, gd, 8); b.push((*c, h), math.degrees(a) + 90)
+            a = 2 * math.pi * k / n + ph; h = 1.52; hb = Batch('horse'); hm = plain('horse%d' % ((k + n) % 7), HC[(k + n) % 7], 0.45, coat=0.3); sm = plain('saddle%d' % (k % 5), SC[k % 5], 0.4, coat=0.3); mn = plain('mane%d' % (k % 3), (0x3b2417, 0xf6ecd8, 0xffb703)[k % 3], 0.7); c = (ring * math.cos(a), ring * math.sin(a)); b.bar((*c, 0.45), (*c, 4.15), 0.028, gd, 8); HO.append((hb, (*c, h), math.degrees(a) + 90, k * 2.1 + ring)); bb, b = b, hb
             b.box((0, 0, 0), (0.95, 0.34, 0.42), hm, 0.08); b.box((0.52, 0, 0.36), (0.26, 0.24, 0.66), hm, 0.07, R=roty(0.5)); b.box((0.8, 0, 0.66), (0.44, 0.22, 0.24), hm, 0.06, R=roty(0.35)); [b.box((0.68, s * 0.07, 0.84), (0.06, 0.05, 0.13), hm, 0.015) for s in (-1, 1)]; b.box((0.45, 0, 0.5), (0.1, 0.09, 0.66), mn, 0.03, R=roty(0.5)); b.box((-0.56, 0, -0.02), (0.14, 0.12, 0.5), mn, 0.04, R=roty(0.5)); [b.box((px, s * 0.11, -0.42), (0.13, 0.12, 0.56), hm, 0.03, R=roty(t)) for px, t, s in ((0.42, -0.7, -1), (0.32, -0.3, 1), (-0.38, 0.6, -1), (-0.32, 0.25, 1))]
-            b.box((-0.02, 0, 0.23), (0.46, 0.37, 0.07), sm, 0.03); b.box((-0.22, 0, 0.3), (0.07, 0.32, 0.14), sm, 0.03); b.box((-0.02, 0, 0.0), (0.12, 0.36, 0.45), sm, 0.01); [b.ball((0.84, s * 0.112, 0.7), 0.026, d['dark'], 7, 5) for s in (-1, 1)]; b.box((0.36, 0, 0.05), (0.1, 0.36, 0.3), gd, 0.02); b.pop()
-    o = b.done((x, y, Z + 0.02), rz, coll='places'); o['ride'] = 'z'; lamp('POINT', 'carousel', (x + 2.2, y - 2.2, 3.7), 160, 0xffd9a0, 0.5); lamp('POINT', 'carousel', (x - 2.4, y + 2.0, 3.7), 160, 0xffd9a0, 0.5); return o
+            b.box((-0.02, 0, 0.23), (0.46, 0.37, 0.07), sm, 0.03); b.box((-0.22, 0, 0.3), (0.07, 0.32, 0.14), sm, 0.03); b.box((-0.02, 0, 0.0), (0.12, 0.36, 0.45), sm, 0.01); [b.ball((0.84, s * 0.112, 0.7), 0.026, d['dark'], 7, 5) for s in (-1, 1)]; b.box((0.36, 0, 0.05), (0.1, 0.36, 0.3), gd, 0.02); [b.pipe([(0.98, s * 0.1, 0.6), (0.62, s * 0.17, 0.4), (0.22, s * 0.1, 0.34)], 0.012, d['dark'], 5) for s in (-1, 1)]; b = bb
+    o = b.done((x, y, Z + 0.02), rz, coll='places'); o['ride'] = 'z'; o.name = 'carousel'
+    for i, (hb, p, r_, ph) in enumerate(HO): h_ = hb.done((0, 0, 0), 0, coll='places'); h_.parent = o; h_.location = p; h_.rotation_euler = (0, 0, math.radians(r_)); h_['bob'], h_['z0'] = ph, p[2]; h_.name = 'horse_%02d' % i
+    turn(o, 0); lamp('POINT', 'carousel', (x + 2.2, y - 2.2, 3.7), 160, 0xffd9a0, 0.5); lamp('POINT', 'carousel', (x - 2.4, y + 2.0, 3.7), 160, 0xffd9a0, 0.5); return o
+
+
+NEO = {'rings': 1, 'corn': 1, 'darts': 1}
 
 
 def booth(img, x, y, rz, c1, c2, kind):
@@ -283,23 +316,21 @@ def booth(img, x, y, rz, c1, c2, kind):
     ap = (0, D / 2, 4.0); E = [(-w / 2 - 0.35, -0.45, 2.75), (w / 2 + 0.35, -0.45, 2.75), (w / 2 + 0.35, D + 0.3, 2.75), (-w / 2 - 0.35, D + 0.3, 2.75)]
     for k in range(4):
         p, q = np.array(E[k]), np.array(E[(k + 1) % 4])
-        for i in range(8): u, v = p + (q - p) * i / 8, p + (q - p) * (i + 1) / 8; b.tri([u, v, ap], (m1, m2)[i % 2]); b.tri([v - [0, 0, 0.012], u - [0, 0, 0.012], np.array(ap) - [0, 0, 0.012]], m2); b.quad([u - [0, 0, 0.3], v - [0, 0, 0.3], v, u], (m1, m2)[i % 2]); b.quad([v - [0, 0, 0.3], u - [0, 0, 0.3], u * 1.0, v * 1.0], (m1, m2)[i % 2])
-    b.bar(ap, (0, D / 2, 4.7), 0.03, d['steel'], 7); b.tri([(0, D / 2, 4.7), (0.6, D / 2 + 0.05, 4.55), (0, D / 2, 4.4)], pm); b.tri([(0, D / 2 + 0.003, 4.4), (0.6, D / 2 + 0.053, 4.55), (0, D / 2 + 0.003, 4.7)], pm); b.box((0, -0.56, 3.15), (3.9, 0.12, 1.24), d['dark'], 0.02); bulbs(b, along((-1.95, -0.62, 3.8), (1.95, -0.62, 3.8), 0.2) + along((-1.95, -0.62, 2.5), (1.95, -0.62, 2.5), 0.2) + along((-1.98, -0.62, 2.55), (-1.98, -0.62, 3.75), 0.2) + along((1.98, -0.62, 2.55), (1.98, -0.62, 3.75), 0.2), bl, 0.045)
+        for i in range(8): u, v = p + (q - p) * i / 8, p + (q - p) * (i + 1) / 8; b.tri([u, v, ap], (m1, m2)[i % 2]); b.tri([v - [0, 0, 0.012], u - [0, 0, 0.012], np.array(ap) - [0, 0, 0.012]], m2); b.quad([u - [0, 0, 0.3], v - [0, 0, 0.3], v, u], (m1, m2)[i % 2]); mid_ = np.array([0, D / 2, 0]); k_ = lambda t: t + (mid_ * [1, 1, 0] - t * [1, 1, 0]) * 0.008; b.quad([k_(v) - [0, 0, 0.3], k_(u) - [0, 0, 0.3], k_(u), k_(v)], (m1, m2)[i % 2])
+    b.pipe([(p[0] * 1.012, p[1] - 0.02 if p[1] < 0 else p[1] + 0.02, 2.43) for p in (*E, E[0])], 0.026, glow('neon_cy', 0x35e0ff, 8, 1.0) if NEO.get(kind) else glow('neon_mg', 0xff3fa8, 8, 1.0), 7); b.bar(ap, (0, D / 2, 4.7), 0.03, d['steel'], 7); b.tri([(0, D / 2, 4.7), (0.6, D / 2 + 0.05, 4.55), (0, D / 2, 4.4)], pm); b.tri([(0, D / 2 + 0.003, 4.4), (0.6, D / 2 + 0.053, 4.55), (0, D / 2 + 0.003, 4.7)], pm); b.box((0, -0.56, 3.15), (3.9, 0.12, 1.24), d['dark'], 0.02); bulbs(b, along((-1.95, -0.62, 3.8), (1.95, -0.62, 3.8), 0.2) + along((-1.95, -0.62, 2.5), (1.95, -0.62, 2.5), 0.2) + along((-1.98, -0.62, 2.55), (-1.98, -0.62, 3.75), 0.2) + along((1.98, -0.62, 2.55), (1.98, -0.62, 3.75), 0.2), bl, 0.045)
     rnd = random.Random(kind); C = (0xe63946, 0xffb703, 0x3a86c8, 0x8ac926, 0xf7a6c1, 0x9b5de5, 0x8a5a3a)
     def plush(px, py, pz, i, s=1.0): m = plain('plush%d' % (i % 7), C[i % 7], 0.95, bump=0.8, bscale=90); b.ball((px, py, pz), 0.13 * s, m, 10, 7); b.ball((px, py - 0.02, pz + 0.18 * s), 0.1 * s, m, 10, 7); [b.ball((px + q * 0.08 * s, py, pz + 0.27 * s), 0.036 * s, m, 7, 5) for q in (-1, 1)]; [b.ball((px + q * 0.035 * s, py - 0.115 * s, pz + 0.2 * s), 0.014 * s, d['dark'], 6, 4) for q in (-1, 1)]; [b.ball((px + q * 0.1 * s, py - 0.06 * s, pz - 0.09 * s), 0.05 * s, m, 7, 5) for q in (-1, 1)]
     for r in range(2): b.bz(-w / 2 + 0.1, w / 2 - 0.1, D - 0.4, D - 0.06, 1.55 + 0.6 * r, 1.58 + 0.6 * r, wt, 0); [plush(-1.85 + 0.46 * i, D - 0.24, 1.72 + 0.6 * r, i + 3 * r) for i in range(9)]
     if kind == 'rings':
-        b.bz(-1.7, 1.7, 1.0, 2.2, 0.55, 0.62, d['wood'], 0.01); [IN.bottle(b, -1.5 + 0.3 * i, 1.12 + 0.24 * j, 0.62, (d['wine'], d['frame_g'], d['cola'])[(i + j) % 3], 0.3) for i in range(11) for j in range(5)]; [b.lathe((-1.9 + 0.1 * (i % 3), 0.08 + 0.1 * (i % 2), 1.035 + 0.02 * (i // 2)), [(0.06, -0.009), (0.075, 0), (0.06, 0.009)], (d['red'], d['yellow'], d['blue'])[i % 3], 18, caps=False) for i in range(9)]
+        b.bz(-1.7, 1.7, 1.08, 2.22, 0.55, 0.62, d['wood'], 0.01); [IN.bottle(b, -1.5 + 0.3 * i, 1.17 + 0.23 * j, 0.62, (d['wine'], d['frame_g'], d['cola'])[(i + j) % 3], 0.3) for i in range(11) for j in range(5)]
     elif kind == 'shoot':
         for r in range(2):
             y_ = 1.5 + 0.55 * r; zz = 0.75 + 0.35 * r; b.bz(-1.9, 1.9, y_ - 0.02, y_ + 0.02, zz - 0.1, zz + 0.1, d['blue'], 0); [b.cyl((-1.8 + 0.4 * i + 0.2 * r, y_ - 0.03, zz + 0.1), 0.2, 0.02, d['blue'], 14, 'y') for i in range(9)]
-            for i in range(6): px = -1.55 + 0.62 * i + 0.2 * r; b.ball((px, y_ + 0.08, zz + 0.32), 0.13, d['yellow'], 12, 7, 0.75); b.ball((px + 0.1, y_ + 0.08, zz + 0.46), 0.08, d['yellow'], 10, 6); b.box((px + 0.19, y_ + 0.08, zz + 0.45), (0.08, 0.06, 0.03), plain('coneo', 0xff6a1a, 0.5), 0.01); b.ball((px + 0.13, y_ + 0.01, zz + 0.49), 0.014, d['dark'], 6, 4)
-        for i in range(3): px = -1.3 + 1.3 * i; b.bar((px, -0.05, 1.12), (px, 0.62, 1.2), 0.022, d['iron'], 8); b.box((px, -0.1, 1.08), (0.05, 0.36, 0.1), d['wood'], 0.02)
     elif kind == 'corn':
         b.box((0.9, 0.9, 1.05), (1.1, 0.8, 0.5), d['red'], 0.03); glazed(b, 0.38, 1.42, 1.3, 2.15, 0.52, d['glassc'], d['brass'], 1, 1, 0.04); b.box((0.9, 0.9, 2.22), (1.1, 0.8, 0.14), d['red'], 0.03); pc = plain('popcorn', 0xfff0b8, 0.9, bump=0.8, bscale=60); [b.ball((0.45 + 0.9 * rnd.random(), 0.6 + 0.6 * rnd.random(), 1.32 + 0.26 * rnd.random() ** 2), 0.045, pc, 6, 4) for _ in range(150)]
         for i in range(7): px = -1.9 + 0.3 * i; b.lathe((px, 0.08, 1.02), [(0.07, 0), (0.1, 0.24)], (d['red'], wt)[i % 2], 12); [b.ball((px + 0.055 * math.cos(k), 0.08 + 0.055 * math.sin(k), 1.28 + 0.02 * (k % 3)), 0.04, pc, 6, 4) for k in range(7)]
     elif kind == 'candy':
-        cc = [plain('ccandy%d' % i, c, 0.95, bump=1.0, bscale=40) for i, c in enumerate((0xffb3d9, 0xb3e0ff, 0xfff0a8))]; b.lathe((0.9, 1.0, 1.02), [(0.5, -0.1), (0.52, 0.2), (0.5, 0.22), (0.44, 0.04), (0.1, 0.04), (0.08, 0.16)], d['chrome'], 26, caps=False)
+        cc = [plain('ccandy%d' % i, c, 0.95, bump=1.0, bscale=40) for i, c in enumerate((0xffb3d9, 0xb3e0ff, 0xfff0a8))]; b.lathe((0.9, 1.0, 1.02), [(0.5, -0.1), (0.52, 0.2), (0.5, 0.22), (0.44, 0.04), (0.1, 0.02), (0.0005, 0.02)], d['chrome'], 32, caps=False); b.box((0.9, 1.0, 0.5), (1.0, 0.86, 0.86), pm, 0.04)
         for i in range(7): px = -1.95 + 0.36 * i; b.bar((px, 0.08, 1.02), (px, 0.08, 1.35), 0.012, wt, 6); [b.ball((px + 0.06 * math.cos(2.1 * k), 0.08 + 0.05 * math.sin(2.1 * k), 1.38 + 0.05 * k), 0.12 - 0.012 * k, cc[i % 3], 10, 7) for k in range(5)]
     elif kind == 'darts':
         b.bz(-1.9, 1.9, 2.3, 2.36, 0.7, 1.5, d['wood'], 0.01); [b.smooth_lathe((-1.7 + 0.31 * i, 2.22, 0.9 + 0.3 * j), [(0.001, -0.12), (0.06, -0.08), (0.105, 0.02), (0.08, 0.1), (0.001, 0.13)], plain('ball%d' % ((i + 2 * j) % 6), (0xe63946, 0xffb703, 0x3a86c8, 0x8ac926, 0xff7fc0, 0x9b5de5)[(i + 2 * j) % 6], 0.2, coat=0.8), 12) for i in range(12) for j in range(2) if (i * 7 + j * 3) % 11]; [b.bar((-1.5 + 0.12 * i, 0.0, 1.03), (-1.46 + 0.12 * i, 0.2, 1.03), 0.008, (d['red'], d['blue'])[i % 2], 5, r2=0.002) for i in range(8)]
@@ -312,13 +343,13 @@ def tester(x, y, rz):
     """High striker with a puck that climbs: o['joint'] = 'puck', travel 4.6 m."""
     d = m_(); pp = plain('st_p', 0x6a3fa0, 0.4, coat=0.3); yl = d['yellow']; b = Batch('tester'); b.box((0, 0.15, 0.1), (1.7, 1.3, 0.2), pp, 0.03); b.box((0, 0.3, 3.1), (0.72, 0.22, 5.9), pp, 0.03); [b.box((s * 0.4, 0.28, 3.1), (0.09, 0.28, 5.9), yl, 0.02) for s in (-1, 1)]; [b.box((s * 0.06, 0.17, 3.1), (0.025, 0.04, 5.3), d['steel'], 0) for s in (-1, 1)]; C = (0x3a86c8, 0x2ec4b6, 0x8ac926, 0xffd23f, 0xff7f51, 0xe63946)
     [b.box((s * 0.22, 0.18, 0.95 + 0.76 * i), (0.22, 0.03, 0.68), plain('stc%d' % i, C[i], 0.5), 0.01) for i in range(6) for s in (-1, 1)]; b.smooth_lathe((0, 0.05, 6.15), [(0.3, 0), (0.28, 0.08), (0.2, 0.25), (0.06, 0.34), (0.001, 0.36)], d['brass'], 20); b.lathe((0, -0.35, 0.2), [(0.3, 0), (0.3, 0.1), (0.26, 0.14)], d['red'], 24); st = [(0.62 * (1 if k % 2 == 0 else 0.45) * math.cos(math.pi / 2 + math.pi * k / 5), 0.62 * (1 if k % 2 == 0 else 0.45) * math.sin(math.pi / 2 + math.pi * k / 5)) for k in range(10)]; b.prism(st, 0, 0.1, glow('star', 0xffd23f, 6, 0.9), R=RX, off=(0, 0.35, 7.0)); bulbs(b, [(s * 0.4, 0.12, 0.6 + 0.3 * i) for s in (-1, 1) for i in range(19)], glow('mq_bulb', 0xffd28a, 13, 2.2, body=(1, 0.95, 0.85)), 0.045)
-    b.push((0.95, 0.1, 0.0), R=roty(-0.18)); b.bar((0, 0, 0.3), (0, 0, 1.35), 0.028, d['wood'], 8); b.cyl((0, 0, 0.2), 0.13, 0.34, d['blackrub'], 16, 'x'); b.pop(); b.done((x, y, Z + 0.02), rz, coll='places'); b = Batch('puck'); b.box((0, 0, 0), (0.24, 0.08, 0.14), d['red'], 0.02); o = b.done((*ST.off(x, y, rz, 0, 0.1), Z + 0.62), rz, coll='places'); o['joint'] = 'puck'; o['lim'] = 5.3
+    b.done((x, y, Z + 0.02), rz, coll='places'); b = Batch('puck'); b.box((0, 0, 0), (0.24, 0.08, 0.14), d['red'], 0.02); o = b.done((*ST.off(x, y, rz, 0, 0.1), Z + 0.62), rz, coll='places'); o['joint'] = 'puck'; o['lim'] = 5.3
     for t, z, s in (('SPONGE', 5.05, 0.13), ('BRUTUS', 4.29, 0.13), ('OK', 3.53, 0.17), ('MEH', 2.77, 0.16), ('OH NO', 2.01, 0.14), ('BIX', 1.25, 0.17)): text(t, (*ST.off(x, y, rz, 0, 0.158), Z + z), s, d['whiteP'], rz, 0.004, c='places')
 
 
 def swings(x, y):
     """Wave swinger: chairs hang on chains around a crown."""
-    d = m_(); rd = plain('ride_r', 0xe0322f, 0.35, coat=0.4); cm = plain('car_c', 0xfff2dc, 0.4, coat=0.3); tq = plain('car_t', 0x1fa39a, 0.35, coat=0.4); gd = plain('th_gold', 0xd9a441, 0.3, metal=0.85); bl = glow('mq_bulb', 0xffd28a, 13, 2.2, body=(1, 0.95, 0.85)); b = Batch('swing_base'); b.lathe((0, 0, 0), [(6.2, 0), (6.2, 0.12), (1.5, 0.12), (1.3, 0.7), (0.75, 0.9), (0.6, 7.4)], cm, 40); [b.lathe((0, 0, 1.2 + 1.5 * i), [(0.76 - 0.03 * i, 0), (0.76 - 0.03 * i, 0.5)], (rd, tq)[i % 2], 28, caps=False) for i in range(4)]; b.done((x, y, Z + 0.02), 0, coll='places')
+    d = m_(); rd = plain('ride_m', 0xe6297a, 0.35, coat=0.4); cm = plain('car_c', 0xfff2dc, 0.4, coat=0.3); tq = plain('car_t', 0x1fa39a, 0.35, coat=0.4); gd = plain('th_gold', 0xd9a441, 0.3, metal=0.85); bl = glow('mq_bulb', 0xffd28a, 13, 2.2, body=(1, 0.95, 0.85)); b = Batch('swing_base'); b.lathe((0, 0, 0), [(6.2, 0), (6.2, 0.12), (1.5, 0.12), (1.3, 0.7), (0.75, 0.9), (0.6, 7.4)], cm, 40); [b.lathe((0, 0, 1.2 + 1.5 * i), [(0.76 - 0.03 * i, 0), (0.76 - 0.03 * i, 0.5)], (rd, tq)[i % 2], 28, caps=False) for i in range(4)]; b.done((x, y, Z + 0.02), 0, coll='places')
     b = Batch('swing_crown'); sector(b, (0, 0, 7.3), [(4.4, 0), (4.4, 0.9), (0.4, 1.9)], [rd, cm, tq, cm], 24); b.lathe((0, 0, 7.28), [(0.3, 0.02), (4.4, 0)], cm, 40, caps=False); b.lathe((0, 0, 9.2), [(0.4, 0), (0.15, 0.4), (0.3, 0.7), (0.02, 1.4)], gd, 16)
     for k in range(48): a = 2 * math.pi * k / 48; [b.ball((4.44 * math.cos(a), 4.44 * math.sin(a), z), 0.06, bl, 6, 4) for z in (7.35, 8.15)]
     for k in range(16):
@@ -340,7 +371,7 @@ def funland():
     for cx_, cy_, r in ((112.6, 38.4, 6.3), (113.5, 86.5, 6.8)): [b.lathe((cx_, cy_, z + 0.012), [(r + 0.5 * i, 0.0), (r + 0.5 * i, 0.004), (r + 0.5 * i + 0.3, 0.004), (r + 0.5 * i + 0.3, 0)], pr[i], 64, caps=False) for i in range(3)]
     b.done(coll='ground')
     # gate between the two buildings
-    rd = plain('ride_r', 0xe0322f, 0.35, coat=0.4); wt = plain('ride_w', 0xf6f2ea, 0.4, coat=0.3); bu = plain('ride_deck', 0x2b6fc4, 0.5, coat=0.2, bump=0.2); yl = plain('ride_y', 0xffc21a, 0.35, coat=0.4); bl = glow('mq_bulb', 0xffd28a, 13, 2.2, body=(1, 0.95, 0.85)); b = Batch('fair_gate'); gx, gy = 100.7, 12.2
+    rd = plain('ride_m', 0xe6297a, 0.35, coat=0.4); wt = plain('ride_w', 0xf6f2ea, 0.4, coat=0.3); bu = plain('ride_c', 0x12a5c8, 0.35, coat=0.4); yl = plain('ride_y', 0xffc21a, 0.35, coat=0.4); bl = glow('mq_bulb', 0xffd28a, 13, 2.2, body=(1, 0.95, 0.85)); b = Batch('fair_gate'); gx, gy = 100.7, 12.2
     for s in (-1, 1):
         x = s * 4.6; b.box((x, 0, 2.6), (1.9, 1.9, 5.2), wt, 0.04); [b.box((x, 0, 0.5 + 0.86 * i), (1.94, 1.94, 0.42), (rd, bu)[s > 0], 0.03) for i in range(6)]; b.box((x, 0, 5.35), (2.3, 2.3, 0.3), yl, 0.04); sector(b, (x, 0, 5.5), [(1.45, 0), (0.5, 1.5), (0.04, 2.5)], [rd, wt] if s < 0 else [bu, wt], 16); b.bar((x, 0, 7.9), (x, 0, 9.0), 0.03, d['steel'], 7); [b.tri([(x, q, 9.0), (x, q, 8.45), (x + 0.9, 0.1 + q, 8.7)][::r], yl) for q, r in ((0, -1), (0.004, 1))]
         b.box((x, -0.98, 1.6), (1.1, 0.06, 0.95), d['room_warm2'], 0.01); b.box((x, -1.12, 1.08), (1.4, 0.36, 0.07), d['woodl'], 0.01); bulbs(b, along((x - 1.1, -1.16, 5.35), (x + 1.1, -1.16, 5.35), 0.22), bl, 0.055)
@@ -352,10 +383,10 @@ def funland():
     for i, c in enumerate('FUNLAND'): a = math.radians(90 + (3 - i) * 17.5); text(c, (gx + 3.35 * math.cos(a), gy - 0.2, Z + 6.0 + 1.52 * math.sin(a) - 0.12), 1.15, glow('fun%d' % (i % 2), C[i % 2], 5, 1.0), (0), 0.07, c='places')
     for s in (-1, 1): ST.pic('fair_prices', (gx + s * 4.6, gy - 1.012, Z + 3.1), 1.2, 0.9, 0, lit=0.8, c='places')
     # stalls face the midway
-    for img, y, c1, k in (('fair_rings', 34.0, 0xd22c2c, 'rings'), ('fair_shoot', 41.0, 0x1f5fae, 'shoot'), ('fair_corn', 48.0, 0xe08a1a, 'corn')): booth(img, 95.0, y, 90, c1, 0xfff4e3, k)
-    for img, y, c1, k in (('fair_candy', 49.0, 0xe9629f, 'candy'), ('fair_darts', 73.5, 0x1f8a6a, 'darts'), ('fair_guess', 92.0, 0xc7601e, 'guess')): booth(img, 106.6, y, -90, c1, 0xfff4e3, k)
+    for img, y, c1, k in (('fair_rings', 34.0, 0xe6297a, 'rings'), ('fair_shoot', 41.0, 0x12a5c8, 'shoot'), ('fair_corn', 48.0, 0xffb81c, 'corn')): booth(img, 95.0, y, 90, c1, 0xfff4e3, k)
+    for img, y, c1, k in (('fair_candy', 49.0, 0xe9629f, 'candy'), ('fair_darts', 73.5, 0x12a5c8, 'darts'), ('fair_guess', 92.0, 0x7a4fc0, 'guess')): booth(img, 106.6, y, -90, c1, 0xfff4e3, k)
     queue(112.6, 31.4, 4, 2); queue(108.6, 57.6, 3, 2, 52); facehole(100.9, 95.6); bales([(105.9, 54.3, 10), (107.25, 54.0, 84), (92.2, 62.2, 80), (107.0, 81.0, 20), (90.6, 85.6, 0), (90.7, 85.6, 4, 0.5), (90.4, 87.0, 12)]); popper(91.4, 90.6)
-    tester(95.3, 54.2, 90); ST.pic('fair_strong', (93.6, 58.4, Z + 1.7), 3.0, 0.9, 90, lit=0.8, c='places'); q = Batch('strongboard'); q.box((93.54, 58.4, Z + 1.7), (0.08, 3.15, 1.05), d['dark'], 0.02); [q.box((93.5, 58.4 + s * 1.2, Z + 0.9), (0.1, 0.1, 1.8), d['wood'], 0.01) for s in (-1, 1)]; q.done(coll='places')
+    tester(94.6, 55.0, 90); ST.pic('fair_strong', (93.6, 58.9, Z + 1.7), 3.0, 0.9, 90, lit=0.8, c='places'); q = Batch('strongboard'); q.box((93.54, 58.9, Z + 1.7), (0.08, 3.15, 1.05), d['dark'], 0.02); [q.box((93.5, 58.9 + s * 1.2, Z + 0.9), (0.1, 0.1, 1.8), d['wood'], 0.01) for s in (-1, 1)]; q.done(coll='places')
     carousel(112.6, 38.4); ferris(117.5, 62.5, -38); swings(113.5, 86.5); bigtop(127.0, 86.0, 4.6)
     b = Batch('festoon_fair'); C5 = (0xe63946, 0xffb703, 0x3a86c8, 0x8ac926, 0xff7f51)
     for y in range(30, 97, 11):

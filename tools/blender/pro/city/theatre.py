@@ -24,10 +24,10 @@ def m_():
 
 def seat(P, name='seat'):
     """Opera seat, front -y: gilded shell with a scroll, buttoned red plush, curved arms."""
-    d = m_(); b = P.B(name); v, g = d['cvel'], d['tgold']; w = 0.66
-    for s in (-1, 1): b.pipe([(s * 0.31, -0.2, 0), (s * 0.31, -0.18, 0.4), (s * 0.31, -0.2, 0.6), (s * 0.31, -0.05, 0.64), (s * 0.31, 0.24, 0.66)], 0.02, g, 8); b.bar((s * 0.3, 0.26, 0), (s * 0.3, 0.26, 0.5), 0.02, g, 8); b.box((s * 0.31, 0.02, 0.665), (0.06, 0.34, 0.04), v, 0.018)
-    b.box((0, 0.02, 0.39), (0.58, 0.48, 0.12), v, 0.05); b.box((0, 0.02, 0.32), (0.56, 0.44, 0.03), g, 0.01)
-    b.push((0, 0.25, 0.44), R=rotx(math.radians(-9))); a = [math.pi * i / 10 for i in range(11)]; top = [(-0.29, 0.0), (0.29, 0.0), (0.29, 0.42)] + [(0.29 * math.cos(t), 0.42 + 0.12 * math.sin(t)) for t in a[1:-1]] + [(-0.29, 0.42)]; F = np.array([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]]); b.prism([(p[0] * 1.09, p[1] * 1.05 - 0.01) for p in top], -0.05, -0.015, g, R=F, off=(0, 0, 0)); b.prism(top, -0.02, 0.05, v, R=F, off=(0, 0, 0)); [b.ball((x, -0.052, z), 0.012, d['cveld'], 6, 4) for x, z in ((-0.14, 0.18), (0, 0.18), (0.14, 0.18), (-0.07, 0.3), (0.07, 0.3), (-0.14, 0.42), (0.14, 0.42), (0, 0.42))]; b.ball((0, 0.0, 0.58), 0.035, g, 10, 7); b.pop(); return P.put(b)
+    d = m_(); b = P.B(name); v, g = d['cvel'], d['tgold']; w = 0.82
+    for s in (-1, 1): b.pipe([(s * 0.39, -0.2, 0), (s * 0.39, -0.18, 0.4), (s * 0.39, -0.2, 0.6), (s * 0.39, -0.05, 0.64), (s * 0.39, 0.24, 0.66)], 0.02, g, 8); b.bar((s * 0.38, 0.26, 0), (s * 0.38, 0.26, 0.5), 0.02, g, 8); b.box((s * 0.39, 0.02, 0.665), (0.06, 0.34, 0.04), v, 0.018)
+    b.box((0, 0.02, 0.39), (0.74, 0.48, 0.12), v, 0.05); b.box((0, 0.02, 0.32), (0.72, 0.44, 0.03), g, 0.01)
+    b.push((0, 0.25, 0.44), R=rotx(math.radians(-9))); a = [math.pi * i / 10 for i in range(11)]; top = [(-0.37, 0.0), (0.37, 0.0), (0.37, 0.42)] + [(0.37 * math.cos(t), 0.42 + 0.12 * math.sin(t)) for t in a[1:-1]] + [(-0.37, 0.42)]; F = np.array([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]]); b.prism([(p[0] * 1.09, p[1] * 1.05 - 0.01) for p in top], -0.05, -0.015, g, R=F, off=(0, 0, 0)); b.prism(top, -0.02, 0.05, v, R=F, off=(0, 0, 0)); [b.ball((x, -0.052, z), 0.012, d['cveld'], 6, 4) for x, z in ((-0.18, 0.18), (0, 0.18), (0.18, 0.18), (-0.09, 0.3), (0.09, 0.3), (-0.18, 0.42), (0.18, 0.42), (0, 0.42))]; b.ball((0, 0.0, 0.58), 0.035, g, 10, 7); b.pop(); return P.put(b)
 
 
 def balus(b, x0, x1, y, z, m, h=0.8, n=None):
@@ -91,14 +91,14 @@ def stalls(P, rnd):
     b = P.B('floor')
     for k in range(ROWS): y0, y1 = (B0 - 0.13 if k == 0 else YB + PITCH * k), (YB + PITCH * (k + 1) if k < ROWS - 1 else SF); z = -DROP * k; b.bz(A0, A1, y0, y1, -0.82 if k == ROWS - 1 else z - 0.2, z, d['tplum'], 0); k and b.bz(A0, A1, YB + PITCH * k - 0.03, YB + PITCH * k, z + 0.02, z + DROP + 0.002, g, 0)
     for k in range(1, ROWS): [b.box((x, YB + PITCH * k + 0.002, -DROP * k + 0.05), (0.34, 0.012, 0.022), d['step'], 0.002) for x in (12.7, 14.3, 3.0, 24.0)]
-    P.put(b); src = None; n = 0; X = [4.86 + 0.72 * i for i in range(11)] + [14.94 + 0.72 * i for i in range(11)]
+    P.put(b); src = None; n = 0; X = [4.94 + 0.88 * i for i in range(9)] + [15.02 + 0.88 * i for i in range(9)]
     for k in range(ROWS):
         y = YB + PITCH * k + 0.46; z = -DROP * k
         for i, x in enumerate(X):
             if k == 0 and y < 9.6 and False: continue
             if src is None: src = seat(P); src.location = P.w((x, y, z)); src.rotation_euler = (0, 0, math.pi)
             else: P.copy(src, (x, y, z), 180)
-            if i in (3, 9, 12, 18): P.snap('sit', (x, y, z + 0.45), 180, 0.45, 'bix', note=f'row {k + 1} seat {i + 1}')
+            if i in (2, 7, 10, 15): P.snap('sit', (x, y, z + 0.45), 180, 0.45, 'bix', note=f'row {k + 1} seat {i + 1}')
     # director's corner in the pit: canvas chair, table, megaphone, script
     # boxes on both sides, two tiers
     bx = P.B('box'); w = 2.35; pr = [(-w / 2, 0.02), (-w / 2, -0.75)] + [(-w / 2 * math.cos(t), -0.75 - 0.42 * math.sin(t)) for t in [math.pi * i / 12 for i in range(1, 12)]] + [(w / 2, -0.75), (w / 2, 0.02)]; bx.prism(pr, -0.24, 0, d['tcream']); bx.prism([(x * 1.03, y * 1.04) for x, y in pr], -0.05, 0.02, g); bx.prism([(x * 0.8, y * 0.72) for x, y in pr], -0.42, -0.24, d['tcream2']); bx.prism([(x * 0.45, y * 0.45) for x, y in pr], -0.56, -0.42, g)
@@ -201,7 +201,7 @@ def backstage(P, rnd):
     d = m_(); g = d['tgold']; H = 3.05; D = P.room('dress', 14.5, 26.5, SB + 0.28, 29.6, H, SZ); N = P.room('store', 0.5, 14.36, SB + 0.28, 29.6, H, SZ); wl = [(0, 1.0, d['tred'], 0), (1.0, 1.06, d['tcream'], 0.016), (1.06, H, plain('i_tpink', 0xe9b9b0, 0.8, bump=0.15), 0)]; sl = [(0, H, d['tbrick'], 0)]
     D.wall('S', wl, holes=[(21.3, 22.7, 0, 2.4)], t=0.13, base=d['cblk']); [D.wall(s, wl, t=0.07, base=d['cblk']) for s in 'NEW']; N.wall('S', sl, holes=[(4.4, 7.2, 0, 2.9)], t=0.13); [N.wall(s, sl, t=0.07) for s in 'NEW']
     b = P.B('bfloor'); b.bz(14.4, 26.5, SB + 0.14, 29.6, SZ - 0.06, SZ, d['tcarpet'], 0); b.bz(0.5, 14.4, SB + 0.14, 29.6, SZ - 0.06, SZ, d['tplank'], 0); P.put(b); c = P.B('ceil'); c.bz(14.4, 26.55, SB + 0.15, 29.65, SZ + H, SZ + H + 0.04, d['tcream'], 0); c.bz(0.45, 14.4, SB + 0.15, 29.65, SZ + H, SZ + H + 0.04, d['tblack'], 0); P.put(c, 'dress:C')
-    b = P.B('ddoor'); W = 1.376; b.bz(0, W, -0.022, 0.022, 0.012, 2.388, d['tred'], 0.006); [b.box((W / 2, q * 0.026, z), (W - 0.3, 0.014, h), g, 0.006) for q in (-1, 1) for z, h in ((0.55, 0.7),)]; [b.ball((W - 0.08, q * 0.06, 1.05), 0.032, g, 12, 8) for q in (-1, 1)]; j = P.joint(b, (21.312, SB + 0.262, SZ), 0, 'rot', 84, 0, name='dressing'); stick(P.pic('th_star', (22.0, SB + 0.234, SZ + 1.62), 0.62, 0.62, 0), j); P.snap('door', (22.0, SB - 0.95, SZ), 180, note='star door')
+    b = P.B('ddoor'); W = 1.376; b.bz(0, W, -0.022, 0.022, 0.012, 2.388, d['tred'], 0.006); [b.box((W / 2, q * 0.026, z), (W - 0.3, 0.014, h), g, 0.006) for q in (-1, 1) for z, h in ((0.55, 0.7),)]; [b.ball((W - 0.08, q * 0.06, 1.05), 0.032, g, 12, 8) for q in (-1, 1)]; j = P.joint(b, (21.312, SB + 0.262, SZ), 0, 'rot', 78, 0, name='dressing'); stick(P.pic('th_star', (22.0, SB + 0.234, SZ + 1.62), 0.62, 0.62, 0), j); P.snap('door', (22.0, SB - 0.95, SZ), 180, note='star door')
     # three lit mirrors over one counter
     b = P.B('vanity'); y = 29.6; z0 = SZ; b.bz(19.6, 26.3, y - 0.56, y, z0 + 0.72, z0 + 0.77, d['tcream'], 0.014); [b.bz(x, x + 0.4, y - 0.52, y - 0.02, z0, z0 + 0.72, d['tcream'], 0.01) for x in (19.62, 21.72, 23.82, 25.88)]; [b.box((x + 0.2, y - 0.53, z0 + q), (0.34, 0.016, 0.2), d['tcream2'], 0.006) for x in (19.62, 21.72, 23.82, 25.88) for q in (0.12, 0.36, 0.6)]; [b.ball((x + 0.2, y - 0.55, z0 + q), 0.014, g, 8, 5) for x in (19.62, 21.72, 23.82, 25.88) for q in (0.12, 0.36, 0.6)]
     for i, x in enumerate((20.9, 23.0, 25.1)):

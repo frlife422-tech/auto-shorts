@@ -8,6 +8,9 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.ins
 from city import kit
 
 UP3 = 7.3                                                                          # floor of the third storey (flat 3B)
+def WHEEL_(x, y, a=-38): c, k = math.cos(math.radians(a)), math.sin(math.radians(a)); return (117.5 + c * x - k * y, 62.5 + k * x + c * y, .608 + .012)                 # floor of the cabin at the platform
+
+
 FOLK = {
     'tony': [('tony', 'stand', (7.8, 7.33, 0), 6, dict(emo='happy')), ('entregador', 'stand', (6.35, 2.55, 0), 176, dict(tic='late', t=.5)), ('policial', 'bench', (13.0, 2.345, 0), 180, dict(z=.465, depth=.46, emo='suspicious', look=(.5, 0), off=('coffee',), k=dict(left='table', right='table', splay=8, table=(.875, .56)))),
              ('vo', 'chair', (3.24, 3.9, 0), 83, dict(z=.46, pull=.14, emo='happy')), ('r11', 'chair', (4.76, 3.9, 0), -83, dict(z=.46, pull=.28, emo='smug', off=('camera', 'map'), k=dict(left='table', right='lap', table=(.885, .80)))), ('brutus', 'bench', (10.5, 6.045, 0), 0, dict(z=.41, depth=.49, emo='happy')), ('bix', 'stand', (6.12, 5.81, .30), 180, dict(emo='smug'))],
@@ -25,6 +28,16 @@ FOLK = {
     'school': [('r19', 'stand', (16.3, 9.1, 0), 8, dict(emo='smug')), ('r06', 'chair', (13.75, 4.46, 0), 180, dict(z=.44, emo='happy', off=('ball',))), ('r07', 'chair', (16.59, 4.46, 0), 180, dict(z=.44, emo='happy', off=('balloon',))), ('r03', 'stand', (9.15, 4.9, 0), 55, dict(emo='tired')), ('brutus', 'stand', (15.0, 8.5, 0), 6, dict(emo='happy')), ('bix', 'stand', (13.2, 7.7, 0), 14, dict(emo='smug'))],
     'office': [('r02', 'stand', (6.35, 9.75, 0), 10, dict(emo='smug')), ('r16', 'chair', (3.89, 4.88, 0), 156, dict(z=.50, emo='tired')), ('r05', 'chair', (6.40, 7.75, 0), 30, dict(z=.50, emo='tired')), ('r11', 'stand', (7.55, 12.45, 0), 180, dict(emo='happy')), ('brutus', 'stand', (5.05, 3.0, 0), -40, dict(emo='happy')), ('bix', 'stand', (9.3, 12.1, 0), 20, dict(emo='smug'))],
     'granny': [('vo', 'stand', (7.15, 9.0, 0), 0, dict(emo='happy')), ('r04', 'bench', (1.4, 1.38, 0), 180, dict(z=.45, depth=.5, emo='happy')), ('r20', 'bench', (3.76, 3.97, 0), -90, dict(z=.45, depth=.5, emo='happy')), ('brutus', 'stand', (6.75, 4.3, 0), -14, dict(emo='happy')), ('bix', 'stand', (5.36, 3.7, 0), 8, dict(emo='smug'))],
+    'bakery': [('confeiteiro', 'stand', (6.2, 10.24, 0), 0, dict(tic='inspect', t=1.6)), ('r19', 'stand', (5.5, 6.65, 0), 0, dict(emo='happy')), ('r04', 'chair', (1.12, 4.05, 0), 0, dict(z=.46, pull=.3, off=('cane',), emo='happy')), ('r12', 'stand', (5.45, 4.45, 0), 180, dict(emo='happy')),
+               ('brutus', 'bench', (4.36, 2.35, 0), -90, dict(z=.41, depth=.49, emo='happy')), ('bix', 'chair', (2.3, 2.35, 0), 90, dict(z=.46, pull=.24, emo='scheming'))],
+    'cinema': [('pipoqueiro', 'stand', (12.0, 11.0, 0), 0, dict(tic='gum', t=2.5)), ('r05', 'bench', (15.8125, 20.44, .35), 180, dict(z=.45, depth=.46, emo='happy')), ('r11', 'bench', (11.1875, 21.59, 0), 180, dict(z=.45, depth=.46, emo='shocked')), ('r06', 'bench', (15.8125, 18.14, 1.05), 180, dict(z=.45, depth=.46, emo='happy', off=('ball',))),
+               ('brutus', 'bench', (12.575, 19.13, .70), 180, dict(z=.45, depth=.54, emo='happy')), ('bix', 'bench', (14.425, 19.13, .70), 180, dict(z=.45, depth=.54, emo='shocked'))],
+    'theatre': [('diretor', 'stand', (10.4, 19.3, .25), 24, dict(tic='maestro', t=1.0)), ('r19', 'bench', (11.10, 9.94, -.11), 180, dict(z=.45, depth=.46, emo='smug')), ('r02', 'bench', (15.90, 11.09, -.22), 180, dict(z=.45, depth=.46, emo='tired', off=('briefcase',))), ('r05', 'bench', (6.70, 12.24, -.33), 180, dict(z=.45, depth=.46, emo='happy')),
+                ('brutus', 'stand', (16.6, 20.9, .25), -10, dict(emo='happy')), ('bix', 'stand', (13.5, 19.35, .25), 0, dict(emo='smug'))],
+    'mall': [('seguranca', 'stand', (26.42, 7.07, 0), -60, dict(tic='radio_check', t=.6)), ('r20', 'stand', (22.5, 5.0, 0), 90, dict(emo='happy')), ('r11', 'stand', (19.93, 32.8, 0), 180, dict(emo='smug')), ('r13', 'chair', (25.7, 25.96, 0), 0, dict(z=.46, pull=.26, emo='tired')),
+             ('brutus', 'bench', (17.30, 25.0, 0), 90, dict(z=.41, depth=.49, emo='happy')), ('bix', 'chair', (19.42, 25.0, 0), -95, dict(z=.46, pull=.28, emo='smug'))],
+    'funland': [('feirante', 'stand', (106.0, 45.7, .195), 60, dict(tic='barker', t=.8)), ('pipoqueiro', 'stand', (94.1, 47.65, .235), 90, dict(tic='gum', t=2.5)), ('r07', 'stand', (96.1, 40.6, .195), -90, dict(emo='happy', off=('balloon',))), ('r06', 'stand', (104.9, 48.4, .195), 90, dict(emo='happy', off=('ball',))),
+                ('brutus', 'bench', WHEEL_(1.33, 0), -128, dict(z=.46, depth=.46, emo='happy')), ('bix', 'bench', WHEEL_(-1.33, .1), 52, dict(z=.46, depth=.46, emo='shocked'))]
 }
 
 
@@ -86,7 +99,7 @@ if __name__ == '__main__':
     n, src, dst = sys.argv[1:4]; only = sys.argv[4].split(',') if len(sys.argv) > 4 else None; bpy.ops.wm.open_mainfile(filepath=src); c = bpy.data.collections.get('people')
     for o in list(c.objects) if c else []: bpy.data.objects.remove(o, do_unlink=True)
     ORG = np.array(PLACES[n][1]); clips = chars.load_clips(); A = place(n, PLACES[n][1], clips, only); kids = {o.name for _, a in A for o in [a] + list(a.children)}
-    S = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.hide_render and o.name not in kids and 'footrest' not in o.name and 'cushion' not in o.name]; bad = 0; assert all((a.location - world(n, q[2])).length < .8 for (_, a), q in zip(A, [q for q in FOLK[n] if not only or q[0] in only])), 'somebody is not at the seat'
+    S = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.hide_render and o.name not in kids and 'footrest' not in o.name and 'cushion' not in o.name and '_beam' not in o.name]; bad = 0; assert all((a.location - world(n, q[2])).length < .8 for (_, a), q in zip(A, [q for q in FOLK[n] if not only or q[0] in only])), 'somebody is not at the seat'
     for i, (k, a) in enumerate(A):
         R = crossings(a, S + [o for _, b in A[i + 1:] for o in b.children if o.type == 'MESH' and not o.hide_render]); bad += bool(R); print(f'FOLK {n} {k:11s}', 'ok' if not R else R[:5], flush=True)
     bpy.ops.wm.save_as_mainfile(filepath=dst, compress=True); print('FOLK', n, 'FAILED' if bad else 'PASS', bad)

@@ -10,7 +10,7 @@ F0 = 0.12        # shop floor above the pavement datum
 PLACES = {       # name: (module, corner of the building at the shop floor[, turn of the building in degrees])
     'tony': ('tony', (-12, 10, F0)), 'gym': ('gym', (-41, 10, F0)), 'mart': ('mart', (11, 10, F0)), 'home': ('home', (-53, 10, F0)),
     'barber': ('barber', (-31, 10, F0)), 'bank': ('bank', (39, 10, F0)), 'laundry': ('laundry', (-53, 10, F0)), 'police': ('police', (47, -10, F0), 180),
-    'hospital': ('hospital', (-98, 10, F0)), 'school': ('school', (-47, -67, F0), 180), 'office': ('office', (67, 10, F0)), 'granny': ('granny', (-47, 61.7, 0.455), -90), 'bakery': ('bakery', (2, 10, F0)), 'cinema': ('cinema', (-72, -10, 0.16), 180), 'theatre': ('theatre', (-17, -62, 0.955), 180), 'mall': ('mall', (114, -10, 0.16), 180)}
+    'hospital': ('hospital', (-98, 10, F0)), 'school': ('school', (-47, -67, F0), 180), 'office': ('office', (67, 10, F0)), 'granny': ('granny', (-47, 61.7, 0.455), -90), 'bakery': ('bakery', (2, 10, F0)), 'cinema': ('cinema', (-72, -10, 0.16), 180), 'theatre': ('theatre', (-17, -62, 0.955), 180), 'mall': ('mall', (114, -10, 0.16), 180), 'funland': ('fair', (0, 0, 0))}
 HIT = {'laundry': 'home'}                                                          # places inside a building of another name
 
 
@@ -177,7 +177,8 @@ def check(n, verbose=True):
     import numpy as np
     from mathutils.bvhtree import BVHTree
     from city.inside import set_joint
-    bpy.context.view_layer.update(); C = [o for o in bpy.data.collections['in_' + n].objects if o.type == 'MESH' and o.data.polygons and 'show' not in o]; bad = []; T = {}
+    bpy.context.view_layer.update(); C = [o for o in bpy.data.collections['in_' + n].objects if o.type == 'MESH' and o.data.polygons and 'show' not in o]; J = [o for o in C if 'joint' in o]; bad = []; T = {}
+    if n == 'funland': C += [o for c in ('places', 'ground') for o in bpy.data.collections[c].objects if o.type == 'MESH' and o.data.polygons and not o.name.startswith(('cabgate', 'horse', 'puck'))]          # open-air place: its stalls and rides belong to the town
 
     def tree(o, k=1.0, skip=None):
         ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()) if any(q.type == 'ARMATURE' for q in o.modifiers) else o; me = ev.data; V = np.empty(len(me.vertices) * 3)          # posed fingers and cloth, not their rest shape
@@ -186,7 +187,7 @@ def check(n, verbose=True):
         if skip is not None: F = [f for f in F if not skip(V[list(f)].mean(0))]
         return (BVHTree.FromPolygons([tuple(v) for v in W], F) if F else None), W.min(0), W.max(0)
     for o in C: T[o.name] = tree(o)
-    near = lambda a, b: all(a[1][i] < b[2][i] and b[1][i] < a[2][i] for i in range(3)); J = [o for o in C if 'joint' in o]; kids = lambda o: {o.name} | {c.name for c in o.children}
+    near = lambda a, b: all(a[1][i] < b[2][i] and b[1][i] < a[2][i] for i in range(3)); kids = lambda o: {o.name} | {c.name for c in o.children}
     SK = 0.988                                                                  # moving parts are taken 12 mm smaller on every side
     for o in J:
         ax, op, lim = o['axis'], o['open'], o['lim']; far = (lambda c: math.hypot(c[0], c[1]) < 0.09) if o['joint'] == 'rot' and ax == 'z' else (lambda c: math.hypot(c[1], c[2]) < 0.09) if o['joint'] == 'rot' else None; hits = {}
@@ -199,7 +200,7 @@ def check(n, verbose=True):
                 h = t[0].overlap(T[q.name][0])
                 if len(h) > 0: hits.setdefault(q.name, []).append((f, len(h)))
         set_joint(o, op); bpy.context.view_layer.update(); hits and bad.append(('JOINT', o.name, hits))
-    mv = [o for o in C if o.get('movable')]
+    mv = [o for o in C if o.get('movable') and o.name in bpy.data.collections['in_' + n].objects]
     for o in mv:
         t = tree(o, 0.99)
         for q in C:

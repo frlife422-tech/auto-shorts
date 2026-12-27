@@ -157,17 +157,17 @@ def hall(P, rnd):
     # seats: one mesh each, shared by the whole hall
     src = {'arm': armrest(P)}; src['arm'].location = P.w((13.5 - 5.55, YF - 0.66, 0)); src['arm'].rotation_euler = (0, 0, math.pi); names = P.B('plates')
     for k in range(ROWS):
-        y = YF - PITCH * k - 0.66; z = top(k); xl = k in (2, 5); W = [0.74] * 5 + [1.62] * 2 + [0.74] * 5 if xl else [0.74] * 15; x = 13.5 - sum(W) / 2
+        xl = k in (2, 5); y = YF - PITCH * k - 0.66 - 0.08 * xl; z = top(k); W = [0.925] * 4 + [1.85] * 2 + [0.925] * 4 if xl else [0.925] * 12; x = 13.5 - sum(W) / 2
         for q in np.cumsum([0, *W]): (k or q) and P.copy(src['arm'], (x + float(q), y, z), 180)
         for i, w in enumerate(W):
             c = x + w / 2; x += w
             if w not in src: src[w] = seat(P, w, 'seat' if w < 1 else 'loveseat'); o = src[w]; o.location = P.w((c, y, z)); o.rotation_euler = (0, 0, math.pi)
             else: o = P.copy(src[w], (c, y, z), 180)
-            if w > 1 or (i in (4, 7, 10) and not xl): P.snap('sit', (c, y, z + 0.45), 180, 0.45, 'brutus' if w > 1 else 'both', note=f'row {k + 1} seat {i + 1}')
+            if w > 1 or (i in (3, 6, 8) and not xl): P.snap('sit', (c, y, z + 0.45), 180, 0.45, 'brutus' if w > 1 else 'both', note=f'row {k + 1} seat {i + 1}')
         names.box((7.76, y + 0.12, z + 0.012), (0.2, 0.2, 0.006), d['cgold'], 0.002); P.text('ABCDEFGH'[k], (7.76, y + 0.12, z + 0.016), 0.13, d['cblk'], 180, rx=0, extrude=0.001)
     rn = random.Random(17)
     for (k, i, kind) in ((1, 3, 'b'), (3, 9, 'c'), (4, 12, 'b'), (6, 5, 'c'), (0, 8, 'c')):                       # leftovers in the arm rests and under the seats
-        y = YF - PITCH * k - 0.66; X = 13.5 - 5.55 + 0.74 * i; cup(names, X, y + 0.24, top(k) + 0.572, 1.0, 'stripeR'); popcorn(names, X + 0.3, y + 0.5, top(k) + 0.005, 16, 0.4, 0.14, rn)
+        y = YF - PITCH * k - 0.66; X = 13.5 - 5.55 + 0.925 * i; cup(names, X, y + 0.24, top(k) + 0.572, 1.0, 'stripeR'); popcorn(names, X + 0.3, y + 0.5, top(k) + 0.005, 16, 0.4, 0.14, rn)
         if kind == 'b': names.push((X + 0.5, y + 0.42, top(k) + 0.08), R=rotz(0.6) @ rotx(1.45)); bucket(names, 0, 0, -0.08, 1.0, False); names.pop()
     P.put(names)
     # stage, frame, curtain, screen

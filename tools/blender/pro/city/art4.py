@@ -173,7 +173,27 @@ def mall():
     board('mal_glow', 500, 700, 0, glow)
 
 
-ALL = dict(bakery=bakery, cinema=cinema, theatre=theatre, mall=mall)
+def funland():
+    MG, CY, YL, NV = 0xe6297a, 0x12a5c8, 0xffc21a, 0x2a1a4a
+    def ch(a): a.rect(0, 0, 900, 260, MG); a.halft(0, 0, 900, 260, 0xf04a92, 24, 6); a.text('CHURROS', 450, 104, 150, YL, 600, out=NV, ow=8); a.text('LONGER THAN BIX\'S ATTENTION', 450, 212, 46, W, 640); [(a.poly([(x - 16, 40), (x + 16, 40), (x + 26, 230), (x - 6, 230)], 0xc9853a), [a.line([(x - 14 + i * 1.2, 56 + 24 * i), (x + 20 + i * .6, 48 + 24 * i)], 0xf0c078, 4) for i in range(8)]) for x in (70, 122, 778, 830)]
+    board('fair_churros', 900, 260, 0, ch)
+    def tk(a): a.rect(0, 0, 900, 240, NV); a.rect(12, 12, 888, 228, None, 16, YL, 6); a.text('TICKETS', 450, 92, 130, YL, 780); a.text('REFUNDS: ALSO TICKETS', 450, 188, 46, 0x7fe6ff, 780)
+    board('fair_tickets', 900, 240, 0, tk)
+    def hs(a):
+        a.rect(0, 0, 400, 900, CY); a.rect(0, 0, 400, 150, NV); a.text('YOU MUST BE', 200, 48, 50, W, 370); a.text('THIS TALL', 200, 106, 62, YL, 370); a.rect(0, 190, 400, 210, W); a.poly([(400, 160), (330, 200), (400, 240)], YL)
+        bust(a, 190, 700, 92, 0xff7a2f) if False else None
+        for y, t in ((330, 'BRUTUS: FINE'), (610, 'BIX: NICE HAIR'), (760, 'BIX, NO HAIR')): a.line([(40, y), (360, y)], W, 5); a.text(t, 200, y - 26, 38, W, 320)
+        a.text('NO TIPTOES. WE KNOW.', 200, 850, 34, NV, 370)
+    board('fair_height', 400, 900, 0, hs)
+    def mp(a):
+        a.rect(0, 0, 700, 900, 0xfff1d0); a.rect(0, 0, 700, 130, MG); a.text('FUNLAND MAP', 350, 66, 76, W, 640); a.line([(350, 860), (350, 200)], 0xe0b08a, 70)
+        for x, y, r, c, t in ((520, 700, 78, MG, 'CAROUSEL'), (540, 470, 104, CY, 'THE BIG WHEEL'), (520, 250, 72, YL, 'SWINGS')): a.oval(x, y, r, None, c); a.text(t, x, y, 34, W if c != YL else NV, r * 1.8)
+        for y, t, c in ((760, 'RINGS (RIGGED)', 0xe6297a), (650, 'DUCKS (ANGRY)', 0x12a5c8), (540, 'POPCORN', 0xffb81c), (430, 'HIT IT!', 0x7a4fc0), (320, 'CHURROS', 0xff7a2f)): a.rect(40, y - 40, 270, y + 40, c, 12); a.text(t, 155, y, 34, W, 214)
+        a.poly([(330, 830), (370, 830), (350, 868)], 0xd42a2a); a.text('YOU (LOST)', 350, 880, 30, 0xd42a2a, 300)
+    board('fair_map', 700, 900, 0, mp)
+
+
+ALL = dict(bakery=bakery, cinema=cinema, theatre=theatre, mall=mall, funland=funland)
 
 
 def main(): [ALL[n]() for n in (sys.argv[1:] or ALL)]
