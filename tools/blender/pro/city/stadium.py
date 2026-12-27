@@ -288,17 +288,17 @@ TEAMN = [('BRUTUS', 99, 'plate'), ('BIX', '1/2', 'price'), ('GRANDMA', 82, 'yarn
 def rooms(P, rnd):
     d = m_(); F = P.room('locker', *LR, H); T = P.room('tunnel', T0, T1, 28.85, 38.3, H); S = P.room('shower', *SH, H); R = P.room('press', *PR, H); k = dict(base=d['cblk'], crown=d['scream'])
     L1 = [(0, 1.1, d['snavy'], 0), (1.1, 1.16, d['sgold'], 0.012), (1.16, H, d['cream'], 0)]; dl, dp_, ds = 34.6, 32.4, 32.2
-    F.wall('N', L1, t=0.1, sockets=(5.2,), **k); F.wall('S', L1, t=0.1, sockets=(3.0,), **k); F.wall('E', L1, holes=[(dl - 0.7, dl + 0.7, 0, 2.5)], t=0.1, case=d['sred'], switches=(dl - 1.1,), **k); F.wall('W', L1, holes=[(ds - 0.7, ds + 0.7, 0, 2.45)], t=0.1, case=d['sred'], **k)
-    L2 = [(0, 0.9, d['sred'], 0), (0.9, 0.98, d['scream'], 0.012), (0.98, H, d['snavy'], 0)]; T.wall('W', L2, holes=[(dl - 0.7, dl + 0.7, 0, 2.5)], t=0.1, case=d['sred'], base=d['cblk']); T.wall('E', L2, holes=[(dp_ - 0.7, dp_ + 0.7, 0, 2.5)], t=0.1, case=d['sred'], base=d['cblk'])
-    L3 = [(0, H, d['bluet'], 0)]; [S.wall(q, L3, t=0.1, base=d['cblk']) for q in 'NSW']; S.wall('E', L3, holes=[(ds - 0.7, ds + 0.7, 0, 2.45)], t=0.1, base=d['cblk'])
-    L4 = [(0, H, d['cream'], 0)]; [R.wall(q, L4, t=0.1, sockets=(33.0,) if q == 'E' else (), **k) for q in 'NSE']; R.wall('W', L4, holes=[(dp_ - 0.7, dp_ + 0.7, 0, 2.5)], t=0.1, case=d['sred'], **k)
+    F.wall('N', L1, t=0.1, sockets=(5.2,), **k); F.wall('S', L1, t=0.1, sockets=(3.0,), **k); F.wall('E', L1, holes=[(dl - 0.7, dl + 0.7, 0, 2.72)], t=0.1, case=d['sred'], switches=(dl - 1.1,), **k); F.wall('W', L1, holes=[(ds - 0.7, ds + 0.7, 0, 2.72)], t=0.1, case=d['sred'], **k)
+    L2 = [(0, 0.9, d['sred'], 0), (0.9, 0.98, d['scream'], 0.012), (0.98, H, d['snavy'], 0)]; T.wall('W', L2, holes=[(dl - 0.7, dl + 0.7, 0, 2.72)], t=0.1, case=d['sred'], base=d['cblk']); T.wall('E', L2, holes=[(dp_ - 0.7, dp_ + 0.7, 0, 2.72)], t=0.1, case=d['sred'], base=d['cblk'])
+    L3 = [(0, H, d['bluet'], 0)]; [S.wall(q, L3, t=0.1, base=d['cblk']) for q in 'NSW']; S.wall('E', L3, holes=[(ds - 0.7, ds + 0.7, 0, 2.72)], t=0.1, base=d['cblk'])
+    L4 = [(0, H, d['cream'], 0)]; [R.wall(q, L4, t=0.1, sockets=(33.0,) if q == 'E' else (), **k) for q in 'NSE']; R.wall('W', L4, holes=[(dp_ - 0.7, dp_ + 0.7, 0, 2.72)], t=0.1, case=d['sred'], **k)
     b = P.B('floors'); b.bz(LR[0] - 0.12, LR[1] + 0.12, LR[2], LR[3], -0.03, 0.0, d['floorl'], 0); b.bz(T0 - 0.1, T1 + 0.1, 28.6, 38.5, -0.02, 0.004, d['turf1'], 0); b.bz(SH[0], SH[1] + 0.1, SH[2], SH[3], -0.03, 0.002, d['bluet'], 0); b.bz(PR[0] - 0.1, PR[1], PR[2], PR[3], -0.03, 0.002, d['carpet'], 0); P.put(b)
     c = P.B('ceil'); [c.bz(q[0] - 0.02, q[1] + 0.02, q[2] - 0.02, q[3] + 0.02, H, H + 0.02, d['ceil'], 0) for q in (LR, SH, PR, (T0, T1, 28.7, 38.4))]
     for x in (-4.4, -0.3, 3.8): tubes(P, c, x, 34.0, H, 2.4, 'x', 330)
     for y in (31.0, 34.0, 37.0): tubes(P, c, 7.8, y, H, 1.4, 'x', 120)
     tubes(P, c, -9.6, 34.4, H, 1.8, 'x', 300); [tubes(P, c, 13.0, y, H, 1.6, 'x', 230) for y in (32.0, 35.4)]; ceiling_bits(c, [(-2.2, 32), (2.0, 36), (12, 34)], H); P.put(c, 'rooms:C')
-    door(P, F, 'E', dl, 1.4, 2.5, 'steel', d['snavy'], 0, 1, 'locker'); door(P, R, 'W', dp_, 1.4, 2.5, 'steel', d['snavy'], 0, -1, 'press')
-    for t, x, y, rz, s in (('LOCKER ROOM', T0 + 0.02, dl, 90, 0.17), ('PRESS', T1 - 0.02, dp_, -90, 0.2)): P.text(t, (x, y, 2.68), s, d['sgold'], rz, extrude=0.008)
+    door(P, F, 'E', dl, 1.4, 2.72, 'steel', d['snavy'], 0, 1, 'changing'); door(P, R, 'W', dp_, 1.4, 2.72, 'steel', d['snavy'], 0, -1, 'press')
+    for t, x, y, rz, s in (('LOCKER ROOM', T0 + 0.02, dl, 90, 0.17), ('PRESS', T1 - 0.02, dp_, -90, 0.2)): P.text(t, (x, y, 2.93), s, d['sgold'], rz, extrude=0.008)
     P.text('SMILE. THEN RUN.', (T0 + 0.02, 31.2, 1.75), 0.34, d['scream'], 90, extrude=0.008); [P.pic(f'std_p{i + 1}', (T1 - 0.02, y, 1.7), 0.92, 1.3, -90, frame=d['sgold']) for i, y in enumerate((34.8, 36.2, 37.6))]
     # ---- locker room: eight stalls, a big table, tactics board, kit trunk, ball bag
     W = [1.72, 0.92, 1.1, 1.3, 1.2]; x = LR[0] + 0.55
@@ -324,7 +324,7 @@ def rooms(P, rnd):
         if i < 3: b = P.B('stall'); b.bz(SH[0], SH[0] + 1.5, y + 0.83, y + 0.87, 0.15, 2.0, d['snavy'], 0.006); b.bar((SH[0] + 1.48, y + 0.85, 0), (SH[0] + 1.48, y + 0.85, 2.1), 0.02, d['chrome'], 8); P.put(b)
     for i, y in enumerate((30.75, 33.0, 34.55, 36.4)): drape(P, y, y + (0.38, 0.36, 0.40, 0.36)[i], SH[0] + 1.62, 2.72, 0.18, d[('scream', 'sgold')[i % 2]], 'y', name='showercurtain')
     sb = P.B('sinks'); [(sink(sb, -8.6 + 1.0 * (i - 0.5), SH[3] - 0.3, 0.8, 0.5, 0.88, 1), sb.box((-8.6 + 1.0 * (i - 0.5), SH[3] - 0.012, 1.72), (0.78, 0.02, 0.9), d['chrome'], 0.006), sb.box((-8.6 + 1.0 * (i - 0.5), SH[3] - 0.026, 1.72), (0.72, 0.01, 0.84), d['mirror'], 0)) for i in range(2)]; [sb.bz(*q, 1.18, 1.3, d['sgold'], 0) for q in ((SH[0], SH[0] + 0.006, SH[2], SH[3]), (SH[0], -9.8, SH[3] - 0.006, SH[3]))]; P.put(sb)
-    b = P.B('showerrail'); b.bar((SH[0] + 1.62, 30.62, 2.18), (SH[0] + 1.62, 38.08, 2.18), 0.014, d['chrome'], 8); P.put(b)
+    b = P.B('showerrail'); b.bar((SH[0] + 1.62, 30.62, 2.76), (SH[0] + 1.62, 38.08, 2.76), 0.014, d['chrome'], 8); P.put(b)
     b = P.B('towels'); [b.box((SH[1] - 0.05, 34.6 + 0.62 * i, 1.35), (0.05, 0.46, 0.8), d[('sred', 'scream', 'snavy', 'sgold')[i]], 0.016) for i in range(4)]; b.bar((SH[1] - 0.05, 34.2, 1.77), (SH[1] - 0.05, 36.9, 1.77), 0.014, d['chrome'], 8); b.box((-9.0, 33.4, 0.02), (0.09, 0.06, 0.03), d['pinkx'], 0.012); P.put(b); wet_sign(P, (-8.4, 34.3, 0), 60)
     # ---- press room: stage with three seats, a bush of microphones, chairs, camera
     b = P.B('stage'); b.box((13.0, 37.2, 0.1), (6.2, 1.75, 0.2), d['snavy'], 0.012); b.box((13.0, 36.62, 0.62), (3.6, 0.07, 0.82), d['sred'], 0.01); b.box((13.0, 36.86, 1.04), (3.8, 0.62, 0.05), d['woodl'], 0.012); [b.box((13 + s * 1.8, 36.9, 0.6), (0.06, 0.5, 0.82), d['sred'], 0.01) for s in (-1, 1)]

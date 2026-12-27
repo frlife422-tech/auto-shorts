@@ -11,7 +11,7 @@ from .kit import put as link, glow, plain, pbr
 
 X0, X1, Y0, Y1, H = 0.32, 13.08, 0.32, 12.62, 3.85
 VIEWS = {'street': ((3.6, -10.2, 1.9), (6.7, 0, 3.4), 19, 16 / 9), 'front': ((6.75, 2.0, 2.3), (5.6, 10.0, 1.35), 14, 16 / 9), 'cabs': ((3.1, 8.6, 1.75), (1.6, 3.0, 1.1), 15, 16 / 9), 'hockey': ((12.3, 8.6, 2.2), (8.0, 4.6, 0.85), 15, 16 / 9), 'dance': ((7.6, 7.7, 1.9), (11.2, 11.6, 0.9), 15, 16 / 9),
-         'prizes': ((5.0, 7.9, 1.8), (6.2, 11.8, 1.15), 15, 16 / 9), 'claw': ((3.55, 3.45, 1.65), (1.75, 1.5, 1.2), 20, 16 / 9), 'hoops': ((3.55, 8.4, 1.8), (1.3, 11.8, 1.45), 15, 16 / 9), 'games': ((9.3, 1.9, 2.0), (12.9, 5.2, 1.0), 15, 16 / 9), 'duo': ((7.25, 4.1, 1.5), (7.2, 9.0, 1.45), 17, 9 / 16)}
+         'prizes': ((5.0, 7.9, 1.8), (6.2, 11.8, 1.15), 15, 16 / 9), 'claw': ((4.15, 3.45, 1.65), (2.4, 1.5, 1.2), 20, 16 / 9), 'hoops': ((3.55, 8.4, 1.8), (1.3, 11.8, 1.45), 15, 16 / 9), 'games': ((9.3, 1.9, 2.0), (12.9, 5.2, 1.0), 15, 16 / 9), 'duo': ((7.25, 4.1, 1.5), (7.2, 9.0, 1.45), 17, 9 / 16)}
 DUO = [('brutus', 'Idle_Talking_Loop', 20, (6.55, 8.55, 0), 10, 'happy', (0, 0)), ('bix', 'Idle_Talking_Loop', 46, (8.0, 7.85, 0), -10, 'scheming', (-0.2, 0.2))]
 FILL, EXP, GLOW, OUT = {'day': 1.0, 'night': 0.9}, {'day': 0.55, 'night': 0.35}, 0.7, {'day': 3.0}
 SEQ = 3                                                                           # frames of film per frame of a game
@@ -161,19 +161,20 @@ def claws(P, loc, rz, rnd):
     b.bz(-e, e, -e, e, 0.0, 0.08, d['ablk'], 0); b.box((0, 0, 0.44), (w, w, 0.72), pk, 0.025); b.box((0, 0, 1.93), (w, w, 0.34), pk, 0.025); [b.box((sx * (e - 0.0), sy * (e - 0.0), 1.29), (0.05, 0.05, 0.96), d['chrome'], 0.008) for sx in (-1, 1) for sy in (-1, 1)]; b.bz(-e, e, -e, e, 0.80, 0.83, d['felt'], 0)
     [b.quad([(*p, 0.83), (*q, 0.83), (*q, 1.77), (*p, 1.77)], d['acryl']) for p, q in (((-e, -e), (e, -e)), ((e, -e), (e, e)), ((-e, e), (-e, -e)), ((e, e), (-e, e)))]
     b.bz(-e, -0.10, -0.09, -0.08, 0.83, 1.02, d['acryl'], 0); b.bz(-0.11, -0.10, -e, -0.08, 0.83, 1.02, d['acryl'], 0); b.bz(-e + 0.02, -0.12, -e + 0.02, -0.1, 0.831, 0.834, d['abez'], 0)          # chute
-    b.box((-0.28, -w / 2 - 0.004, 0.40), (0.38, 0.02, 0.34), d['ablk'], 0.012); b.box((-0.28, -w / 2 - 0.016, 0.40), (0.31, 0.012, 0.27), d['acryl'], 0); b.box((0.05, -w / 2 - 0.10, 0.86), (0.84, 0.22, 0.05), d['ablk'], 0.012, R=rotx(0.12)); [b.box((q, -w / 2 - 0.05, 0.79), (0.05, 0.12, 0.12), pk, 0.01) for q in (-0.28, 0.38)]
-    b.bar((-0.12, -w / 2 - 0.11, 0.88), (-0.12, -w / 2 - 0.11, 1.0), 0.009, d['chrome'], 8); b.ball((-0.12, -w / 2 - 0.11, 1.02), 0.032, d['red'], 14, 9); b.cyl((0.18, -w / 2 - 0.11, 0.895), 0.045, 0.03, d['bump2'], 20); b.box((0.36, -w / 2 - 0.012, 0.56), (0.16, 0.02, 0.24), d['steel'], 0.008); b.box((0.36, -w / 2 - 0.024, 0.60), (0.012, 0.006, 0.05), d['abez'], 0)
+    b.box((-0.28, -w / 2 - 0.004, 0.40), (0.38, 0.02, 0.34), d['ablk'], 0.012); b.box((-0.28, -w / 2 - 0.016, 0.40), (0.31, 0.012, 0.27), d['acryl'], 0); b.box((0.03, -w / 2 - 0.10, 0.74), (0.58, 0.22, 0.05), d['ablk'], 0.012, R=rotx(0.12)); [b.box((q, -w / 2 - 0.05, 0.67), (0.05, 0.12, 0.12), pk, 0.01) for q in (-0.08, 0.14)]
+    b.bar((-0.12, -w / 2 - 0.11, 0.76), (-0.12, -w / 2 - 0.11, 0.88), 0.009, d['chrome'], 8); b.ball((-0.12, -w / 2 - 0.11, 0.90), 0.032, d['red'], 14, 9); b.cyl((0.18, -w / 2 - 0.11, 0.775), 0.045, 0.03, d['bump2'], 20); b.box((0.36, -w / 2 - 0.012, 0.50), (0.16, 0.02, 0.24), d['steel'], 0.008); b.box((0.36, -w / 2 - 0.024, 0.54), (0.012, 0.006, 0.05), d['abez'], 0)
     [b.bar((s * (e - 0.05), -e, 1.735), (s * (e - 0.05), e, 1.735), 0.012, d['chrome'], 8) for s in (-1, 1)]; pts = along((-e, -w / 2 - 0.004, 1.79), (e, -w / 2 - 0.004, 1.79), 0.085) + along((-e, -w / 2 - 0.004, 2.07), (e, -w / 2 - 0.004, 2.07), 0.085); bulbs(b, pts, glow('mq_bulb', 0xffd28a, 13, 2.2, body=(1, 0.95, 0.85)), 0.018)
     fur = [plain(f'arc_fur{i}', c, 0.95, bump=0.8, bscale=70) for i, c in enumerate((0xff70b0, 0x5ac8ff, 0xb6e84a, 0xffc72e, 0xb98cff, 0xff8a4a))]; k = 0
     for i in range(200):
         x, y = rnd.uniform(-0.36, 0.38), rnd.uniform(-0.36, 0.38)
         if (x < 0.02 and y < 0.04) or math.hypot(x - 0.12, y - 0.06) < 0.19 or any(math.hypot(x - q[0], y - q[1]) < 0.135 for q in P.__dict__.setdefault('_cl', [])): continue
-        P._cl.append((x, y)); ML.teddy(b, x, y, 0.80 - rnd.uniform(0, 0.04), rnd.uniform(0, 360), rnd.uniform(0.40, 0.50), fur[k % 6]); k += 1
-    P.put(b); P.pic('arc_claw', L(0, -w / 2 - 0.004, 1.93), 0.8, 0.2285, rz, glow_=1.5); P.light('AREA', L(0, 0, 1.75), 16, 0xfff0ff, 0.6, aim=L(0, 0, 0.8)); O = {}
+        P._cl.append((x, y)); q = P.B('plush'); ML.teddy(q, 0, 0, 0, rnd.uniform(0, 360), rnd.uniform(0.40, 0.50), fur[k % 6]); part(P, q, f'plush{k}', R, (x, y, 0.80 - rnd.uniform(0, 0.04))); k += 1
+    for o in (P.put(b), P.pic('arc_claw', L(0, -w / 2 - 0.004, 1.93), 0.8, 0.2285, rz, glow_=1.5), P.light('AREA', L(0, 0, 1.75), 16, 0xfff0ff, 0.6, aim=L(0, 0, 0.8))): o['rides'] = 'clawroot'          # what goes along when somebody lifts the machine
+    O = {}
     q = P.B('gantry'); q.bar((-e + 0.05, 0, 1.735), (e - 0.05, 0, 1.735), 0.014, d['chrome'], 8); [q.box((s * (e - 0.05), 0, 1.735), (0.05, 0.09, 0.05), d['ablk'], 0.006) for s in (-1, 1)]; O['gantry'] = part(P, q, 'gantry', R); q = P.B('trolley'); q.box((0, 0, 1.725), (0.12, 0.11, 0.06), d['steel'], 0.01); O['trolley'] = part(P, q, 'trolley', R)
     q = P.B('cable'); q.cyl((0, 0, -0.5), 0.006, 1.0, d['ablk'], 7); O['cable'] = part(P, q, 'cable', R); q = P.B('hub'); q.cyl((0, 0, -0.02), 0.05, 0.07, d['chrome'], 18); q.cyl((0, 0, -0.07), 0.035, 0.05, d['red'], 16); O['hub'] = part(P, q, 'hub', R)
     for i in range(4): q = P.B('finger'); q.pipe([(0.03, 0, -0.05), (0.13, 0, -0.10), (0.155, 0, -0.20), (0.11, 0, -0.29), (0.07, 0, -0.31)], 0.009, d['chrome'], 7); q.ball((0.13, 0, -0.10), 0.015, d['chrome'], 8, 6); O[f'finger{i}'] = part(P, q, f'finger{i}', O['hub'])
-    q = P.B('bear'); ML.teddy(q, 0, 0, 0, 0, 0.52, fur[3]); O['bear'] = part(P, q, 'bear', R); claw_to(O, 0.0); P.snap('stand', L(0.05, -1.25, 0), rz + 180, note='claw machine'); P.snap('hand', L(-0.12, -w / 2 - 0.11, 1.02), rz + 180, 1.02, note='claw stick')
+    q = P.B('bear'); ML.teddy(q, 0, 0, 0, 0, 0.52, fur[3]); O['bear'] = part(P, q, 'bear', R); claw_to(O, 0.0); P.snap('stand', L(0.05, -1.25, 0), rz + 180, note='claw machine'); P.snap('hand', L(-0.12, -w / 2 - 0.11, 0.90), rz + 180, 0.90, note='claw stick')
 
 
 def hockey(P, loc, rz):
@@ -307,8 +308,8 @@ def build(org):
     P.put(c, 'arcade:C'); leaf = entry(P, 6.7, d['ablk'], 'chrome', lim=104); [stick(P.text(t_, (6.7 + x, 1.09, 1.68), 0.1, d['tick'], 180, extrude=0.002), leaf[x > 0]) for t_, x in (('ONE MORE', 0.55), ('GAME?', -0.55))]
     for i in range(6): cabinet(P, (4, 0, 2, 11, 6, 1)[i], (X0 + 0.46, 3.05 + 0.93 * i, 0), 90)
     for i in range(3): cabinet(P, (7, 3, 9)[i], (4.70, 4.35 + 0.93 * i, 0), -90); cabinet(P, (5, 8, 10)[i], (5.56, 4.35 + 0.93 * i, 0), 90, broken=False)
-    claws(P, (2.05, 1.35, 0), 180, rnd); hockey(P, (8.95, 6.1, 0), 0); hoops(P, (0.95, 10.1, 0), 0); hoops(P, (2.02, 10.1, 0), 1); [pinball(P, (12.32, 6.0 + 0.98 * i, 0), -90, i) for i in range(2)]; moles(P, (12.55, 4.35, 0), -90); tokens(P, (12.74, 2.75, 0), -90); dancefloor(P, 9.75, 9.35); counter(P, 3.3, 7.1, 10.35, rnd); neons(P); blade(P)
+    claws(P, (2.75, 1.35, 0), 180, rnd); hockey(P, (8.95, 6.1, 0), 0); hoops(P, (0.95, 10.1, 0), 0); hoops(P, (2.02, 10.1, 0), 1); [pinball(P, (12.32, 6.0 + 0.98 * i, 0), -90, i) for i in range(2)]; moles(P, (12.55, 4.35, 0), -90); tokens(P, (12.74, 2.75, 0), -90); dancefloor(P, 9.75, 9.35); counter(P, 3.3, 7.1, 10.35, rnd); neons(P); blade(P)
     P.pic('arc_high', (X1 - 0.02, 5.2, 2.85), 1.5, 0.96, -90, 'arcade:E', glow_=1.1, frame=d['chrome']); P.pic('arc_rules', (X1 - 0.02, 1.75, 2.0), 0.7, 1.0, -90, 'arcade:E', frame=d['ablk']); P.text('GAME ON', (1.48, Y1 - 0.02, 3.36), 0.40, d['npink'], 0, extrude=0.006); drinks_fridge(P, (11.75, 0.75, 0), 180, rnd=rnd, head='GLORP COLA', hc='red')
-    b = P.B('bits'); bin_(b, 3.55, 1.05, m=d['ablk']); bin_(b, 8.05, 9.9, m=d['ablk'], seed=4)
+    b = P.B('bits'); bin_(b, 0.72, 1.55, m=d['ablk']); bin_(b, 8.05, 9.9, m=d['ablk'], seed=4)
     for x, y, a in ((7.3, 8.9, 20), (3.6, 9.4, 80), (6.6, 3.2, 130), (11.0, 8.4, 50)): [b.box((x + 0.06 * i * math.cos(math.radians(a)) + 0.012 * math.sin(i), y + 0.06 * i * math.sin(math.radians(a)) + 0.012 * math.cos(i * 1.7), 0.003), (0.058, 0.035, 0.0015), d['tick'], 0, rz=a + 8 * math.sin(i)) for i in range(5)]
     P.put(b); return P
