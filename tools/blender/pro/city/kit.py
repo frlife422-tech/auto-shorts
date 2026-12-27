@@ -381,14 +381,14 @@ def dim_at_night(m, k):
     nt.links.new(_mix(nt, 1.0, i.links[0].from_socket, cb.outputs[0], 'MULTIPLY'), i); m['dim'] = 1
 
 
-def pane(name='glass', tint=(0.9, 0.96, 1.0), dark=0.12):
-    """Window glass that light passes straight through (no caustics): reflection by angle over a faint tint."""
+def pane(name='glass', tint=(0.9, 0.96, 1.0), dark=0.12, cap=1.0):
+    """Window glass that light passes straight through (no caustics): reflection by angle over a faint tint, never more than cap (railings seen edge-on would turn into mirrors)."""
     if name in bpy.data.materials: return bpy.data.materials[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
     tr = N.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = tuple(t * (1 - dark) for t in tint) + (1,)
     gl = N.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = 0.03; gl.inputs[0].default_value = (0.95, 0.98, 1, 1)
     lw = N.new('ShaderNodeFresnel'); lw.inputs['IOR'].default_value = 1.45
-    mx = N.new('ShaderNodeMixShader'); L.new(_math(nt, 'MULTIPLY_ADD', lw.outputs[0], 0.9, 0.02, clamp=True), mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(gl.outputs[0], mx.inputs[2])
+    mx = N.new('ShaderNodeMixShader'); L.new(_math(nt, 'MINIMUM', _math(nt, 'MULTIPLY_ADD', lw.outputs[0], 0.9, 0.02, clamp=True), cap), mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(gl.outputs[0], mx.inputs[2])
     L.new(mx.outputs[0], N['Material Output'].inputs[0]); m.diffuse_color = (0.4, 0.6, 0.7, 1); return m
 
 
