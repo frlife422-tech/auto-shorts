@@ -10,7 +10,7 @@ F0 = 0.12        # shop floor above the pavement datum
 PLACES = {       # name: (module, corner of the building at the shop floor[, turn of the building in degrees])
     'tony': ('tony', (-12, 10, F0)), 'gym': ('gym', (-41, 10, F0)), 'mart': ('mart', (11, 10, F0)), 'home': ('home', (-53, 10, F0)),
     'barber': ('barber', (-31, 10, F0)), 'bank': ('bank', (39, 10, F0)), 'laundry': ('laundry', (-53, 10, F0)), 'police': ('police', (47, -10, F0), 180),
-    'hospital': ('hospital', (-98, 10, F0)), 'school': ('school', (-47, -67, F0), 180), 'office': ('office', (67, 10, F0)), 'granny': ('granny', (-47, 61.7, 0.455), -90), 'bakery': ('bakery', (2, 10, F0)), 'cinema': ('cinema', (-72, -10, 0.16), 180), 'theatre': ('theatre', (-17, -62, 0.955), 180), 'mall': ('mall', (114, -10, 0.16), 180), 'funland': ('fair', (0, 0, 0)), 'stadium': ('stadium', (-113.5, 62.4, 0.215))}
+    'hospital': ('hospital', (-98, 10, F0)), 'school': ('school', (-47, -67, F0), 180), 'office': ('office', (67, 10, F0)), 'granny': ('granny', (-47, 61.7, 0.455), -90), 'bakery': ('bakery', (2, 10, F0)), 'arcade': ('arcade', (80.5, 10, F0)), 'cinema': ('cinema', (-72, -10, 0.16), 180), 'theatre': ('theatre', (-17, -62, 0.955), 180), 'mall': ('mall', (114, -10, 0.16), 180), 'funland': ('fair', (0, 0, 0)), 'stadium': ('stadium', (-113.5, 62.4, 0.215))}
 HIT = {'laundry': 'home'}                                                          # places inside a building of another name
 
 

@@ -286,6 +286,7 @@ SHOPS = {   # kind: (sign text, sign colour, letter colour, frame, awning colour
     'laundry': ('BUBBLES LAUNDRY', 0x2aa9d2, 0xffffff, 'frame_w', (0x34b3dc, 0xffffff)), 'toys': ('TOY CORNER', 0xf6b21b, 0xd7263d, 'frame_r', (0xf6b21b, 0xe63946)),
     'cafe': ('CORNER CAFE', 0x3b2a20, 0xffe2b0, 'frame_k', (0x35524a, 0xf3e7c9)), 'flowers': ('BLOOM', 0x5c3d78, 0xffe0f0, 'frame_g', (0x8a5fb0, 0xffffff)),
     'record': ('SPIN RECORDS', 0x2b1b3d, 0xff70d0, 'frame_k', None), 'pet': ('WAGS PET SHOP', 0x139a8a, 0xffffff, 'frame_w', (0x18b3a0, 0xfff6e0)),
+    'arcade': ('TOKEN EFFORT', 0x24124a, 0xff5ad0, 'frame_k', None),
     'police': ('POLICE', 0x1c3f7a, 0xffffff, 'frame_b', None), 'bank': ('BRICKVILLE BANK', 0xe8dcc0, 0x3a2b1a, 'frame_k', None),
 }
 

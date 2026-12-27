@@ -27,8 +27,8 @@ def rounded(x0, x1, y0, y1, r=3.0, n=8, ins=0.0):
 
 
 HOLES = [(-52.7, -47.1, 10.3, 22.7), (-40.69, -31.31, 10.31, 27.73), (-11.69, 1.69, 10.31, 22.76), (11.31, 25.69, 10.31, 29.81), (-30.69, -22.31, 10.31, 22.69), (39.31, 52.69, 10.31, 22.69), (-46.8, -41.31, 10.31, 22.69), (35.31, 46.69, -22.69, -10.31),
-         (-97.69, -80.31, 10.31, 22.69), (-66.69, -54.41, -80.69, -67.31), (67.31, 80.09, 10.31, 23.69), (-46.69, -36.31, 51.01, 61.39), (2.31, 10.69, 10.31, 22.69), (-95.3, -75.7, -39.4, -13.3), (-43.6, -17.4, -91.6, -62.7), (79.2, 107.8, -47.5, -15.4)]      # no pavement under a real interior
-HOLED = ('home', 'gym', 'tony', 'mart', 'barber', 'bank', 'laundry', 'police', 'hospital', 'school', 'office', 'granny', 'bakery', 'cinema', 'theatre', 'mall')          # the place of each hole
+         (-97.69, -80.31, 10.31, 22.69), (-66.69, -54.41, -80.69, -67.31), (67.31, 80.09, 10.31, 23.69), (-46.69, -36.31, 51.01, 61.39), (2.31, 10.69, 10.31, 22.69), (-95.3, -75.7, -39.4, -13.3), (-43.6, -17.4, -91.6, -62.7), (79.2, 107.8, -47.5, -15.4), (80.81, 93.59, 10.31, 22.69)]      # no pavement under a real interior
+HOLED = ('home', 'gym', 'tony', 'mart', 'barber', 'bank', 'laundry', 'police', 'hospital', 'school', 'office', 'granny', 'bakery', 'cinema', 'theatre', 'mall', 'arcade')          # the place of each hole
 
 
 def minus(poly, holes):
@@ -105,7 +105,7 @@ def CUR(n): kit.CURRENT[0] = n; kit.coll(n)
 
 FAR = ['HOT TAKES CAFE|7a3b2a|ffe9b8', 'PLOT TWIST|24544a|f7dfa0', '', 'CLIP JOINT|173a63|ffffff', 'STEMS & CO|5c3d78|ffe0f0', 'VINYL VILLAGE|2b1b3d|ff70d0', 'PAWS & CLAWS|139a8a|ffffff', 'WIND-UP WORLD|c8202a|ffe600', 'KNEAD MORE|b8472f|fff0d8',
        '', '', '', '', '', 'NAP CAFE|3a4a7a|ffe9b8', 'OVERDUE BOOKS|6b2f2f|f7dfa0', 'SPIN CYCLE|1a7fae|ffffff', 'HAIR WE GO|8d2323|ffffff', 'THE GREEN THUMB|1f5a3a|fff4c8', '', 'GOOD BOY SUPPLY|e08a1a|ffffff', 'DICE & DOLLS|6a4c93|ffe600', 'ROLL WITH IT|e9527f|ffffff']
-GONE = {0, 2, 7, 8, 9, 10, 11, 12, 13, 19, 20, 21}      # their plots went to Funland's gate, the mall, the cinema, the theatre, the office, the hospital and the school
+GONE = {0, 1, 2, 7, 8, 9, 10, 11, 12, 13, 19, 20, 21}      # their plots went to Funland's gate, the mall, the cinema, the theatre, the office, the hospital and the school
 
 
 def shops():
@@ -135,6 +135,7 @@ def shops():
     for x0, yy, rz, n in ((67, 10, 0, 5), (-125, 10, 0, 4), (86, -10, 180, 1), (100, -10, 180, 1), (114, -10, 180, 1), (-72, -10, 180, 1), (-86, -10, 180, 1), (-100, -10, 180, 1), (44, -62, 180, 1), (58, -62, 180, 1), (72, -62, 180, 1), (86, -62, 180, 1), (-31, -62, 180, 1), (-45, -62, 180, 1), (-59, -62, 180, 1), (-73.3, -62, 180, 1)):
         for i in range(n):
             c = pal[k % 7]; fl = rnd.choice((2, 3, 4)); own = kinds[k % 9] + '|' + FAR[k]
+            if k == 1: X('arcade', (x0 + 13.5, yy, 0), 0, 13.4, 2, ['arcade'], 'brick', 0x5a3f8a, 'frame_k', 0, seed=41, hollow=dict(shops=[0]))
             if k not in GONE: X('far%d' % k, (x0 + i * 13.5 if rz == 0 else x0, yy, 0), rz, 13.4, fl, [own, 'lobby'] if k % 2 else [own], c[1], c[0], c[2], k % 4, seed=40 + k, tank=k % 3 == 0)
             k += 1
     # alley behind the mart: fire escape side, bins, crates

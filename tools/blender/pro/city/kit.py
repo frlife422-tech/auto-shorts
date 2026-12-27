@@ -176,10 +176,10 @@ class Batch:
     def pipe(self, pts, r, m, seg=8):
         for a, b in zip(pts[:-1], pts[1:]): self.bar(a, b, r, m, seg)
 
-    def prism(self, poly, z0, z1, m, R=None, off=(0, 0, 0)):
-        """Vertical extrusion of a counter-clockwise polygon [(x, y), ...] (convex or star-shaped around its mean)."""
+    def prism(self, poly, z0, z1, m, R=None, off=(0, 0, 0), core=None):
+        """Vertical extrusion of a counter-clockwise polygon [(x, y), ...] (convex or star-shaped around its mean, or around `core`)."""
         p = np.array(poly, float); p = p if np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]) >= 0 else p[::-1]          # always wound outwards
-        k = len(p); c = p.mean(0); V = []; N = []; Q = []; T = []; b = 0
+        k = len(p); c = p.mean(0) if core is None else core; V = []; N = []; Q = []; T = []; b = 0
         for z, up in ((z0, -1), (z1, 1)):
             V.append(np.concatenate([np.column_stack([p, np.full(k, z)]), [[c[0], c[1], z]]])); N.append(np.tile([0, 0, float(up)], (k + 1, 1)))
             for i in range(k):
