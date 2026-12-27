@@ -170,12 +170,12 @@ def cart(s):
     s.camera([(0, lambda f: (cx(f) - 1.9, 3.90, 1.50), lambda f: (cx(f) - .30, 5.2, .84)), (s.n, lambda f: (cx(f) - 1.7, 3.90, 1.54), lambda f: (cx(f) - .26, 5.2, .88))], 26, lambda f: s.at(cx(f) - .2, 5.2, 1.0), 4.0); s.key((5.5, 2.6, 3.2), (7.5, 5.3, 1), 140)
 
 
-def bitten(o, tip, k, n, ln):
+def bitten(o, tip, k, n, ln, inner=None):
     """Copy of a slice with the point bitten off: three tooth arcs. tip, k (towards the point), n (out of the topping), ln = length, all in the slice's space."""
     side = n.cross(k).normalized(); c = o.copy(); c.data = o.data.copy(); o.users_collection[0].objects.link(c); c.name = o.name + '_bitten'; r = ln * .17
-    b = kit.Batch('teeth'); m = next(iter(inside.mats().values()))
+    b = kit.Batch('teeth'); m = inner or next(iter(inside.mats().values()))
     for q, d in ((-.20, .10), (0, .17), (.20, .10)): p = tip - k * ln * d + side * ln * q; b.ball(tuple(p), r, m)
-    t = b.done(coll='fx'); md = c.modifiers.new('bite', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.object = t; md.use_hole_tolerant = True; bpy.context.view_layer.update()
+    t = b.done(coll='fx'); md = c.modifiers.new('bite', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.solver = 'EXACT'; md.object = t; md.use_hole_tolerant = True; md.material_mode = 'TRANSFER' if inner else 'INDEX'; bpy.context.view_layer.update()
     keep = o.matrix_world.copy(); c.matrix_world = t.matrix_world = Matrix(); rig.up(); e = c.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = bpy.data.meshes.new_from_object(e); c.modifiers.clear()
     import bmesh                                                                 # shreds beyond the tooth marks went down with the bite
     bm = bmesh.new(); bm.from_mesh(me); todo = set(bm.verts); gone = []
@@ -291,6 +291,21 @@ def squeeze(s):
     s.scene.bake(); s.camera([(0, (4.35, 4.6, 8.75), (2.2, 7.0, 8.65)), (e - 10, (4.6, 3.7, 8.55), (2.3, 5.9, 8.6)), (s.n, (4.75, 3.4, 8.5), (2.3, 5.2, 8.6))], 22, lambda f: a.matrix_world.translation + Vector((0, 0, 1.9)), 4); s.key((4.2, 3.4, 9.7), (2.4, 5.6, 8.4), 70)
 
 
+def extra(s, step):
+    """Pairs the actor gate cannot see. s.planes = [(point, normal, room, names)]: nothing of those objects behind a sheet; s.apart = [(names, names, room)]: two groups of props keep a distance."""
+    def pts(o): e = o.evaluated_get(dg); v = np.empty(len(e.data.vertices) * 3); e.data.vertices.foreach_get('co', v); M = np.array(e.matrix_world); return v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+    from mathutils.kdtree import KDTree
+    low, near = {}, {}
+    for f in range(0, s.n + 1, step):
+        s.sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
+        for i, (p, n, room, objs) in enumerate(getattr(s, 'planes', ())):
+            for o in objs: d = float(((pts(o) - np.array(p)) @ np.array(n)).min()); low[i, o.name] = min(low.get((i, o.name), (9, 0)), (d, f))
+        for i, (A, B, room) in enumerate(getattr(s, 'apart', ())):
+            q = np.concatenate([pts(o) for o in B]); k = KDTree(len(q)); [k.insert(v, j) for j, v in enumerate(q)]; k.balance(); near[i] = min(near.get(i, (9, 0)), (min(k.find(v)[2] for o in A for v in pts(o)), f))
+    for (i, n), (d, f) in low.items(): r = s.planes[i][2]; d < .05 and print('SHEET', n, f'{d * 1000:.1f} mm at', f, 'ok' if d >= r else 'FAULT')
+    for i, (d, f) in near.items(): print('APART', s.apart[i][1][0].name, f'{d * 1000:.0f} mm at', f, 'ok' if d >= s.apart[i][2] else 'FAULT')
+
+
 def main():
     A = sys.argv[1:]; t0 = time.time()
     if A[0] == 'jobs':
@@ -300,7 +315,7 @@ def main():
         print('\n'.join(L)); return
     name, blend = A[1], A[2]; fd = os.path.join(os.environ.get('TMPDIR', '/tmp'), f'faces_{name}_{os.getpid()}'); s = make(name, blend, fd if A[0] != 'gate' else None); print('built', round(time.time() - t0), 's', flush=True)
     if A[0] == 'gate':
-        mv = getattr(s, 'moving', []); s.scene.gate(int(A[3]) if len(A) > 3 else 2, s.near(*mv)); s.sight(); print('gate', round(time.time() - t0), 's'); return
+        mv = getattr(s, 'moving', []); s.scene.gate(int(A[3]) if len(A) > 3 else 2, s.near(*mv)); s.sight(); extra(s, int(A[3]) if len(A) > 3 else 2); print('gate', round(time.time() - t0), 's'); return
     if A[0] == 'strip':
         from PIL import Image
         n = int(A[4]) if len(A) > 4 else 9; s.look(int(A[5]) if len(A) > 5 else 240, int(A[6]) if len(A) > 6 else 6); I = []

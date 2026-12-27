@@ -27,8 +27,8 @@ def rounded(x0, x1, y0, y1, r=3.0, n=8, ins=0.0):
 
 
 HOLES = [(-52.7, -47.1, 10.3, 22.7), (-40.69, -31.31, 10.31, 27.73), (-11.69, 1.69, 10.31, 22.76), (11.31, 25.69, 10.31, 29.81), (-30.69, -22.31, 10.31, 22.69), (39.31, 52.69, 10.31, 22.69), (-46.8, -41.31, 10.31, 22.69), (35.31, 46.69, -22.69, -10.31),
-         (-97.69, -80.31, 10.31, 22.69), (-66.69, -54.41, -80.69, -67.31), (67.31, 80.09, 10.31, 23.69), (-46.69, -36.31, 51.01, 61.39)]      # no pavement under a real interior
-HOLED = ('home', 'gym', 'tony', 'mart', 'barber', 'bank', 'laundry', 'police', 'hospital', 'school', 'office', 'granny')          # the place of each hole
+         (-97.69, -80.31, 10.31, 22.69), (-66.69, -54.41, -80.69, -67.31), (67.31, 80.09, 10.31, 23.69), (-46.69, -36.31, 51.01, 61.39), (2.31, 10.69, 10.31, 22.69), (-95.3, -75.7, -39.4, -13.3)]      # no pavement under a real interior
+HOLED = ('home', 'gym', 'tony', 'mart', 'barber', 'bank', 'laundry', 'police', 'hospital', 'school', 'office', 'granny', 'bakery', 'cinema')          # the place of each hole
 
 
 def minus(poly, holes):
@@ -115,7 +115,7 @@ def shops():
     X('barber', (-31, y, 0), 0, 9, 3, ['barber'], 'stucco', 0x74c0b4, 'frame_w', 2, seed=3, garden=True, hollow=dict(shops=[0]))
     X('books', (-22, y, 0), 0, 10, 3, ['books'], 'brick', 0xc8793a, 'frame_g', 3, seed=4)
     X('tony', (-12, y, 0), 0, 14, 4, ['pizza', 'lobby'], 'stucco', 0xf0c069, 'frame_g', 1, seed=5, tank=True, hollow=dict(shops=[0], door=(9.9, 11.1, 2.75)))
-    X('bakery', (2, y, 0), 0, 9, 2, ['bakery'], 'siding', 0xf39ab0, 'frame_w', 2, seed=6, garden=True)
+    X('bakery', (2, y, 0), 0, 9, 2, ['bakery'], 'siding', 0xf39ab0, 'frame_w', 2, seed=6, garden=True, hollow=dict(shops=[0]))
     X('mart', (11, y, 0), 0, 15, 2, ['market'], 'brick2', 0xf1ead8, 'frame_w', 0, seed=7, dep=20.0, hollow=dict(shops=[0], door=(10.5, 13.0, 2.9)))
     X('toys', (30, y, 0), 0, 9, 3, ['toys'], 'stucco', 0x5aa9e6, 'frame_w', 3, seed=8)
     X('bank', (39, y, 0), 0, 14, 3, ['bank'], 'stone', 0xeadfc6, 'frame_k', 2, seed=9, hollow=dict(shops=[0], floors=[0], high=1))

@@ -6,7 +6,7 @@ X0, X1, Y0, Y1, H = 7.42, 19.68, 0.32, 13.68, 3.63
 CX, PY = 12.46, 9.72                                                              # wall between hall and classroom; wall between classroom and principal
 VIEWS = {'street': ((5, -24, 2.8), (11.5, 0, 5.4), 22, 16 / 9), 'front': ((13.0, 9.3, 2.35), (17.3, 1.6, 0.65), 15, 16 / 9), 'board': ((18.9, 1.1, 2.2), (14.2, 9.4, 1.0), 16, 16 / 9), 'hall': ((9.9, 12.9, 2.0), (9.9, 2.6, 1.15), 16, 16 / 9), 'back': ((19.2, 10.15, 2.2), (13.6, 13.1, 0.75), 15, 16 / 9), 'duo': ((15.12, 3.75, 1.7), (15.3, 8.6, 1.2), 15, 9 / 16)}
 DUO = [('brutus', 'Idle_Talking_Loop', 20, (14.7, 8.05, 0), 14, 'happy', (0.2, 0)), ('bix', 'Idle_Talking_Loop', 46, (16.45, 7.75, 0), -14, 'smug', (-0.3, 0.2))]
-FILL, EXP, GLOW = {'night': 0.4}, {'day': -0.1, 'night': -0.55}, 0.6
+FILL, EXP, GLOW, OUT = {'day': 1.35, 'night': 0.5}, {'day': 0.2, 'night': -0.45}, 0.6, {'day': 4.1}
 C5 = ('red', 'yellow', 'blue', 'green', 'teal')
 
 

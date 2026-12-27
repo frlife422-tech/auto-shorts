@@ -10,7 +10,7 @@ F0 = 0.12        # shop floor above the pavement datum
 PLACES = {       # name: (module, corner of the building at the shop floor[, turn of the building in degrees])
     'tony': ('tony', (-12, 10, F0)), 'gym': ('gym', (-41, 10, F0)), 'mart': ('mart', (11, 10, F0)), 'home': ('home', (-53, 10, F0)),
     'barber': ('barber', (-31, 10, F0)), 'bank': ('bank', (39, 10, F0)), 'laundry': ('laundry', (-53, 10, F0)), 'police': ('police', (47, -10, F0), 180),
-    'hospital': ('hospital', (-98, 10, F0)), 'school': ('school', (-47, -67, F0), 180), 'office': ('office', (67, 10, F0)), 'granny': ('granny', (-47, 61.7, 0.455), -90)}
+    'hospital': ('hospital', (-98, 10, F0)), 'school': ('school', (-47, -67, F0), 180), 'office': ('office', (67, 10, F0)), 'granny': ('granny', (-47, 61.7, 0.455), -90), 'bakery': ('bakery', (2, 10, F0)), 'cinema': ('cinema', (-72, -10, 0.16), 180)}
 HIT = {'laundry': 'home'}                                                          # places inside a building of another name
 
 
@@ -57,6 +57,7 @@ def shell(n):
     """Only this place's own building, straight from the town plan."""
     from city import town, civic, buildings as B; X = B.building; hit = HIT.get(n, n)
     if hit in civic.ALL: civic.ALL[hit](); return
+    if hit in ('cinema', 'theatre', 'mall', 'funland'): from city import places; getattr(places, hit)(); return
     class Stop(Exception): pass
     def one(name, *a, **k):
         if name == hit: X(name, *a, **k); raise Stop
@@ -81,13 +82,20 @@ def lit(n, mood, street=False):
     m = place(n); night = mood == 'night'
     if street: light.apply(mood, 0.6, 58, getattr(m, 'GLOW', 0.3)); return dim(n, 1.0)          # the front seen from the pavement: ordinary street light
     light.apply(mood, 0.6, 58, getattr(m, 'GLOW', 0.3), getattr(m, 'OUT', {}).get(mood, DAYOUT if mood == 'day' else 1.0))
-    bpy.context.scene.view_settings.exposure += getattr(m, 'EXP', {}).get(mood, -1.45 if night else 0.0); dim(n, getattr(m, 'FILL', {}).get(mood, 0.75 if night else 1.0))
+    bpy.context.scene.view_settings.exposure += getattr(m, 'EXP', {}).get(mood, -1.45 if night else 0.0); dim(n, getattr(m, 'FILL', {}).get(mood, 0.75 if night else 1.0)); house(n, night)
 
 
 def dim(n, k):
     """Soft fill lights of a place at share k: at night the visible lamps, the TV and the windows do the work."""
     for o in bpy.data.collections['in_' + n].objects:
         if o.type == 'LIGHT' and o.data.type == 'AREA': o.data['full'] = o.data.get('full', o.data.energy); o.data.energy = o.data['full'] * k
+
+
+def house(n, night):
+    """Cinema and theatre: by 'night' the show runs - house lamps go down and whatever belongs to the show (beams) appears."""
+    for o in bpy.data.collections['in_' + n].objects:
+        if 'house' in o and o.type == 'LIGHT': o.data['full0'] = o.data.get('full0', o.data.get('full', o.data.energy)); o.data.energy = o.data['full0'] * (o['house'] if night else 1.0)
+        if 'show' in o: o.hide_render = not night if o.type != 'LIGHT' else o.hide_render; o.type == 'LIGHT' and setattr(o.data, 'energy', o.data.get('full', o.data.energy) * (1.0 if night else o['show']))
 
 
 def in_town():
@@ -169,7 +177,7 @@ def check(n, verbose=True):
     import numpy as np
     from mathutils.bvhtree import BVHTree
     from city.inside import set_joint
-    bpy.context.view_layer.update(); C = [o for o in bpy.data.collections['in_' + n].objects if o.type == 'MESH' and o.data.polygons]; bad = []; T = {}
+    bpy.context.view_layer.update(); C = [o for o in bpy.data.collections['in_' + n].objects if o.type == 'MESH' and o.data.polygons and 'show' not in o]; bad = []; T = {}
 
     def tree(o, k=1.0, skip=None):
         ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()) if any(q.type == 'ARMATURE' for q in o.modifiers) else o; me = ev.data; V = np.empty(len(me.vertices) * 3)          # posed fingers and cloth, not their rest shape

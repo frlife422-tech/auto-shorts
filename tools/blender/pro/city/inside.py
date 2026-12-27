@@ -140,6 +140,8 @@ def set_joint(o, v):
     """v in degrees (rot) or metres (slide)."""
     o['open'] = float(v); r = math.radians(o['rest'])
     if o['joint'] == 'slide': b = o['base']; o.location = (b[0] + math.sin(r) * v, b[1] - math.cos(r) * v, b[2])          # towards local -y
+    elif o['joint'] == 'slidex': b = o['base']; o.location = (b[0] + math.cos(r) * v, b[1] + math.sin(r) * v, b[2])         # towards local +x
+    elif o['joint'] == 'slidez': b = o['base']; o.location = (b[0], b[1], b[2] + v)
     elif o['joint'] == 'roll': b = o['base']; H = o['height']; s = max(0.06, 1 - v / H); o.scale = (1, 1, s); o.location = (b[0], b[1], b[2] + H * (1 - s))          # rolls up under its box
     elif o['axis'] == 'z': o.rotation_euler = (0, 0, r + math.radians(v))
     else: o.rotation_euler = (math.radians(v), 0, r)
