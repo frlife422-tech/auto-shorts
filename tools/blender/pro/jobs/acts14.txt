@@ -1,0 +1,16 @@
+grab00 python3 -m city.rooms build arcade /tmp/w.blend && python3 shots9.py render grab /tmp/w.blend $OUT 0 34 1 720 40
+grab01 python3 -m city.rooms build arcade /tmp/w.blend && python3 shots9.py render grab /tmp/w.blend $OUT 35 68 1 720 40
+grab02 python3 -m city.rooms build arcade /tmp/w.blend && python3 shots9.py render grab /tmp/w.blend $OUT 69 103 1 720 40
+grab03 python3 -m city.rooms build arcade /tmp/w.blend && python3 shots9.py render grab /tmp/w.blend $OUT 104 137 1 720 40
+grab04 python3 -m city.rooms build arcade /tmp/w.blend && python3 shots9.py render grab /tmp/w.blend $OUT 138 172 1 720 40
+grab05 python3 -m city.rooms build arcade /tmp/w.blend && python3 shots9.py render grab /tmp/w.blend $OUT 173 207 1 720 40
+grab06 python3 -m city.rooms build arcade /tmp/w.blend && python3 shots9.py render grab /tmp/w.blend $OUT 208 241 1 720 40
+grab07 python3 -m city.rooms build arcade /tmp/w.blend && python3 shots9.py render grab /tmp/w.blend $OUT 242 276 1 720 40
+grab08 python3 -m city.rooms build arcade /tmp/w.blend && python3 shots9.py render grab /tmp/w.blend $OUT 277 310 1 720 40
+grab09 python3 -m city.rooms build arcade /tmp/w.blend && python3 shots9.py render grab /tmp/w.blend $OUT 311 345 1 720 40
+penalty00 python3 -m city.rooms build stadium /tmp/w.blend && python3 shots9.py render penalty /tmp/w.blend $OUT 0 36 1 720 40
+penalty01 python3 -m city.rooms build stadium /tmp/w.blend && python3 shots9.py render penalty /tmp/w.blend $OUT 37 73 1 720 40
+penalty02 python3 -m city.rooms build stadium /tmp/w.blend && python3 shots9.py render penalty /tmp/w.blend $OUT 74 109 1 720 40
+penalty03 python3 -m city.rooms build stadium /tmp/w.blend && python3 shots9.py render penalty /tmp/w.blend $OUT 110 146 1 720 40
+penalty04 python3 -m city.rooms build stadium /tmp/w.blend && python3 shots9.py render penalty /tmp/w.blend $OUT 147 183 1 720 40
+penalty05 python3 -m city.rooms build stadium /tmp/w.blend && python3 shots9.py render penalty /tmp/w.blend $OUT 184 220 1 720 40
