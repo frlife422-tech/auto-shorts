@@ -446,7 +446,7 @@ def arena_front():
     y = 102.75
     for x in (-131.5, -121.6, -112.6): F.bench((x, y, Z), 180); F.bin_((x + 1.4, y, Z), 180, 'blue')
     for x in (-134.0, -124.6, -115.2, -109.6, -101.6, -92.0): F.lamp_plaza((x, y + 0.2, Z), 0)
-    for x in (-129.0, -118.4, -114.75): F.planter((x, y, Z), 180, 'pink')
+    for x in (-129.0, -118.4, -116.72): F.planter((x, y, Z), 180, 'pink')
     ropes(-103.0, -96.6, y - 0.55, 4).done((0, 0, Z), 0, coll='places'); F.rack((-90.8, y, Z), 90); F.bike((-90.8, y + 0.4, Z), 0, 0xffb703, 7); F.newsbox((-104.2, y, Z), 180, 'red')
 
 

@@ -247,6 +247,11 @@ def check(n, verbose=True):
     print('check', n, 'joints', len(J), 'movable', len(mv), 'faults', len(bad)); return bad
 
 
+def quality(sc, spp):
+    sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = spp; c.use_denoising = True; c.max_bounces = 8; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transparent_max_bounces = 16; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 5; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.03
+    if os.environ.get('THREADS'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ['THREADS'])
+
+
 def main():
     A = sys.argv[1:]; t = time.time()
     if A[0] == 'town':
@@ -257,8 +262,7 @@ def main():
     if A[0] == 'build':
         bpy.ops.wm.read_factory_settings(use_empty=True); cast(A[1]); shell(A[1]); raise_(A[1]); C = [o for o in bpy.data.objects if o.name in bpy.context.scene.objects and o.type == 'MESH']; print(A[1], 'objects', len(C), 'faces', sum(len(o.data.polygons) for o in C), 'joints', sum('joint' in o for o in C), 'snaps', sum('snap' in o for o in bpy.data.objects), round(time.time() - t), 's'); bpy.ops.wm.save_as_mainfile(filepath=A[2]); return
     bpy.ops.wm.open_mainfile(filepath=A[1]); sc = bpy.context.scene; kit.COL.update({c.name: c for c in bpy.data.collections}); n, mood, views, out = A[2], A[3], A[4].split(','), A[5]; H = int(A[6]) if len(A) > 6 else 480; spp = int(A[7]) if len(A) > 7 else 24; m = place(n)
-    sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = spp; c.use_denoising = True; c.max_bounces = 8; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transparent_max_bounces = 16; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 5; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.03
-    if os.environ.get('THREADS'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ['THREADS'])
+    quality(sc, spp)
     for v in views:
         lit(n, mood);  # shops are lit all day and city lamps double at night, so night is pulled down here
         asp = camera(n, v); sc.render.resolution_y = H if asp > 1 else int(H * 16 / 9); sc.render.resolution_x = int(sc.render.resolution_y * asp) // 2 * 2; t = time.time(); sc.render.filepath = os.path.join(out, f'{n}_{v}_{mood}.png'); bpy.ops.render.render(write_still=True); print('shot', n, v, mood, round(time.time() - t), 's', flush=True)
