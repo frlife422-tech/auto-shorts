@@ -37,13 +37,14 @@ def mesh(kind, m):
     elif kind == 'drop': b.lathe((0, 0, 0), [(.0, -1), (.62, -.72), (.86, -.2), (.70, .35), (.30, 1.0), (.0, 1.55)], m, 12)
     elif kind == 'chunk': b.prism([(math.cos(a) * rng.uniform(.6, 1.1), math.sin(a) * rng.uniform(.6, 1.1)) for a in np.linspace(0, 2 * math.pi, 7)[:-1]], -.45, .45, m)
     elif kind == 'chip': b.prism([(-1, -.16), (-.2, -.24), (1.1, -.04), (.3, .20), (-.8, .16)], -.07, .07, m)
+    elif kind == 'pop': [b.ball((.55 * math.cos(q), .55 * math.sin(q), .25 * math.sin(2 * q)), .62, m, 10, 7) for q in (0, 1.6, 3.1, 4.7)]; b.ball((0, 0, .45), .60, m, 10, 7)
     elif kind == 'ring': b.torus((0, 0, 0), 1.0, .022, m, 40, 6)
     elif kind == 'paper': b.box((0, 0, 0), (1.5, 1, .02), m, 0)
     elif kind == 'glint': b.prism([(math.cos(i * math.pi / 4) * (1 if i % 2 == 0 else .13), math.sin(i * math.pi / 4) * (1 if i % 2 == 0 else .13)) for i in range(8)], -.02, .02, m)
     elif kind == 'star': b.prism([(math.cos(math.pi / 2 + i * math.pi / 5) * (1 if i % 2 == 0 else .46), math.sin(math.pi / 2 + i * math.pi / 5) * (1 if i % 2 == 0 else .46)) for i in range(10)], -.14, .14, m)
     elif kind == 'streak': b.lathe((0, 0, 0), [(0, -1), (.05, 0), (0, 1)], m, 6)
     o = b.done(coll='fx'); me = o.data; me.name = n; me.use_fake_user = True
-    if kind in ('ball', 'drop', 'ring'): me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
+    if kind in ('ball', 'drop', 'ring', 'pop'): me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
     bpy.data.objects.remove(o); return me
 
 

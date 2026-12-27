@@ -36,7 +36,7 @@ def cloth(spec, along=False, soft=False, rough=0.86, sheen=0.3):
     Patterns: v h pin plaid check dots flower argyle camo denim knit quilt multi(c2 = list). along: sleeve (runs along X)."""
     spec = spec if isinstance(spec, tuple) else (spec,); spec = spec + (None,) * (5 - len(spec)); c1, pat, c2, c3, size = spec; size = size or 0.06
     k = ('c', c1, pat, tuple(c2) if isinstance(c2, list) else c2, c3, size, along, soft, rough)
-    if pat == 'metal': return surf(c1, .27, .62, coat=.85)                          # car paint of the armours
+    if pat == 'metal': return surf(c1, .42, .50, coat=.35)                          # car paint of the armours
     if pat == 'gloss': return surf(c1, .17, .15, coat=1.0)
     if k in MAT and MAT[k].name in bpy.data.materials: return MAT[k]
     m = bpy.data.materials.new('cloth_%06x_%d' % (c1, len(MAT))); m.use_nodes = True; nt = m.node_tree; N, Ln = nt.nodes, nt.links; p = N['Principled BSDF']; I = p.inputs

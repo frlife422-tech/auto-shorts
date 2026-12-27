@@ -246,7 +246,7 @@ class StarWear:
     def x_saber(s, side='r'):
         """Red saber that switches on like a progress bar: nine cells, one after the other."""
         b = s.new('saber'); m = surf(0x9aa0b4, .22, .9); k = surf(0x15161c, .5); b.lathe((0, 0, 0), [(.018, -.120), (.023, -.112), (.023, -.080), (.020, -.076), (.020, .070), (.026, .078), (.026, .108), (.021, .114)], m, 20); [b.lathe((0, 0, 0), [(.0222, z), (.0222, z + .012)], k, 20, caps=False) for z in (-.060, -.038, -.016, .006, .028)]; b.box((0, -.024, .056), (.014, .012, .022), surf(0xff3b3b, .3, emit=1.6), .003); o = s.held(side, b, 'fist', 0.0, 'saber', scale=1.0); names = []
-        for i in range(9): c = s.new(f'cell{i}'); c.cyl((0, 0, .046), .0165, .080, surf(0xff2a2a, .3, emit=7.0), 14); c.cyl((0, 0, .046), .0075, .084, surf(0xffd9d9, .3, emit=9.0), 10); q = c.done(coll='cast'); q.parent = o; q.matrix_parent_inverse = Matrix(); q.location = (0, 0, .118 + .092 * i); q['fx'] = 'cell'; q['i'] = i; q['prop'] = 1
+        for i in range(9): c = s.new(f'cell{i}'); c.cyl((0, 0, .046), .0165, .080, surf(0xff0a0a, .3, emit=3.2), 14); c.cyl((0, 0, .046), .0075, .084, surf(0xff6a5a, .3, emit=6.0), 10); q = c.done(coll='cast'); q.parent = o; q.matrix_parent_inverse = Matrix(); q.location = (0, 0, .118 + .092 * i); q['fx'] = 'cell'; q['i'] = i; q['prop'] = 1
         return o
 
     def x_noodles(s, side='l'):

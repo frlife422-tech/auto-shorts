@@ -322,7 +322,7 @@ def T_capetrip(b, t):                                                           
 
 
 def T_softsmash(b, t):                                                            # Brutamontes: both fists up to smash... then two fingers, very gently, and a sorry
-    p = t % 4.6; a = hold(p, (0, 0), (.6, 1), (1.2, 1), (1.45, 0)); g = hold(p, (1.3, 0), (1.6, 1), (3.9, 1), (4.4, 0)); s_ = .05 * abs(math.sin(p * 7)) * (1.7 < p < 3.0); A = lambda sg: dict(mix=(b.front(sg * .40, .34 + s_, .20), ('spine_02', (sg * b.TW * .46, -b.TD * .32, b.top + b.AL * .52)), a), pole=(sg, .3, -.3), thumb=UP if a > .4 else (-sg * .3, -.6, .6), hand=None if a > .4 else (-sg * .25, -.85, -.35)); return dict(r=A(-1), l=A(1), head=(hold(p, (0, 0), (.6, -14), (1.2, -14), (1.5, 24), (3.0, 24), (3.4, 6)), 0, 7 * g * math.sin(p * 2)), spine=(-8 * a + 11 * g, 0), emo='rage' if .35 < p < 1.3 else 'sad' if p < 3.0 and g > .3 else 'happy', vis='A' if .6 < p < 1.25 else None, fx=dict(bird=.10 * hold(p, (1.2, 0), (1.38, 1), (1.6, 0))))
+    p = t % 4.6; a = hold(p, (0, 0), (.6, 1), (1.2, 1), (1.55, 0)); g = hold(p, (1.35, 0), (1.6, 1), (3.9, 1), (4.4, 0)); s_ = .05 * abs(math.sin(p * 7)) * (1.7 < p < 3.0); A = lambda sg: dict(mix=(b.front(sg * (.40 + 2.6 * a * (1 - a)), .34 + s_, .20 + .07 * b.AL + b.AL * 2.6 * a * (1 - a)), ('spine_02', (sg * b.TW * .46, -b.TD * .32, b.top + b.AL * .52)), a), pole=(sg, .3, -.3), thumb=UP if a > .4 else (-sg * .3, -.6, .6), hand=None if a > .4 else (-sg * .25, -.85, -.35)); return dict(r=A(-1), l=A(1), head=(hold(p, (0, 0), (.6, -14), (1.2, -14), (1.5, 24), (3.0, 24), (3.4, 6)), 0, 7 * g * math.sin(p * 2)), spine=(-8 * a + 11 * g, 0), emo='rage' if .35 < p < 1.3 else 'sad' if p < 3.0 and g > .3 else 'happy', vis='A' if .6 < p < 1.25 else None, fx=dict(bird=.10 * hold(p, (1.2, 0), (1.38, 1), (1.6, 0))))
 
 
 def T_spell(b, t):                                                                # Harry: spiral with the wand, a flick, and the face of somebody who meant that
@@ -648,6 +648,7 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
         if (spec or {}).get('talk'): s['vis'] = ('A', 'E', 'O', 'M', 'I', 'U', 'A', 'L')[int(t * 7.3 + r.random() * .4) % 8]; s['talk'] = .5
         elif (spec or {}).get('vis'): s['vis'] = spec['vis']
         if hk: s.update(hk)
+        if (spec or {}).get('look'): s['look'] = spec['look']
         st[f] = s
     ad = arm.animation_data_create(); ad.action = bpy.data.actions.new(arm.name + '_perf')
     for nm, Q in rec.items():
