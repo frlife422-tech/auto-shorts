@@ -1,0 +1,2 @@
+rolam03 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render rolam /tmp/hospital.blend $OUT 105 122 1 960 20
+rolam04 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render rolam /tmp/hospital.blend $OUT 123 139 1 960 20
