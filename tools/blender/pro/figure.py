@@ -291,7 +291,7 @@ class Fig:
     def legs(s):
         G = s.look['legs']; k = G.get('k', 'pants'); W, L, kn, lx = s.LW, s.L, s.knee, s.lx; bare = cloth(G['tights']) if G.get('tights') is not None else s.skin; m = cloth(G['m']) if G.get('m') is not None else bare
         for d, sg in (('l', 1), ('r', -1)):
-            x = sg * lx; up, lo = (m, m) if k == 'pants' else (bare, bare); s.B(f'thigh_{d}', 'thigh', (W, W, L - kn + 0.03), (x, 0, (L + kn) / 2), up); s.B(f'calf_{d}', 'kneecap', (W * 0.98,) * 3 if kn - SH > W * 0.5 else (W * 0.98, W * 0.98, W * 0.7), (x, 0, kn), lo, bevel=W * 0.26, seg=4); s.B(f'calf_{d}', 'calf', (W * 0.94, W * 0.94, kn - SH + 0.02), (x, 0, (kn + SH) / 2 + 0.01), lo)
+            x = sg * lx; up, lo = (m, m) if k == 'pants' else (bare, bare); long = k == 'shorts' and G.get('len', 0) > .98; up = m if long else up; s.B(f'thigh_{d}', 'thigh', (W, W, L - kn + 0.03), (x, 0, (L + kn) / 2), up); s.B(f'calf_{d}', 'kneecap', (W * 0.98,) * 3 if kn - SH > W * 0.5 else (W * 0.98, W * 0.98, W * (.32 if long else .7)), (x, 0, kn + (W * .09 if long else 0)), m if long else lo, bevel=W * 0.26, seg=4); s.B(f'calf_{d}', 'calf', (W * 0.94, W * 0.94, kn - SH + 0.02), (x, 0, (kn + SH) / 2 + 0.01), lo)
             if k == 'pants' and not G.get('nocuff'): s.B(f'calf_{d}', 'pant_cuff', (W * (1.02 + G.get('flare', 0)), W * (1.02 + G.get('flare', 0)), 0.05), (x, 0, SH + 0.035), cloth(G.get('cuff', G['m'])), bevel=0.014)
             if k == 'shorts':
                 h = (L - kn) * G.get('len', 0.78); s.B(f'thigh_{d}', 'shorts', (W + 0.045, W + 0.045, h), (x, 0, L - h / 2 + 0.01), m)
@@ -302,7 +302,7 @@ class Fig:
             if G.get('cargo'): s.put(s.new('cargo'), f'thigh_{d}') if False else s.cargo(d, sg, cloth(G['m']))
             if G.get('patch') is not None and sg == G.get('ps', 1): b = s.new('patch'); b.box((x, -W * 0.49, kn + 0.02), (W * 0.6, 0.012, W * 0.6), cloth(G['patch']), 0.003); s.put(b, f'calf_{d}')
             if k == 'pants' and not G.get('plain'): b = s.new('jeanpocket'); b.box((x, W / 2 + 0.001, L - 0.1), (W * 0.5, 0.012, 0.09), m, 0.004); s.put(b, f'thigh_{d}')
-            sk = G.get('sock'); s.B(f'foot_{d}', 'ankle', (W * .9, W * .9, min(W * .8, 2 * SH - .02)), (x, 0, SH), cloth((sk[0 if sg > 0 else -1] if isinstance(sk, list) else sk)) if sk is not None else lo, bevel=min(W, SH) * .24, seg=4); s.shoe(d, sg)      # closes the ankle when the foot points
+            sk = G.get('sock'); s.B(f'foot_{d}', 'ankle', (W * .9, W * .9, min(W * .8, 2 * SH - .02)), (x, 0, SH), cloth((sk[0 if sg > 0 else -1] if isinstance(sk, list) else sk)) if sk is not None else s.shaftmat(sg) or lo, bevel=min(W, SH) * .24, seg=4); s.shoe(d, sg)      # closes the ankle when the foot points; inside a boot it has the boot's colour
         if G.get('belt') is not None:
             z = s.L + 0.075; w = s.width(z); f = min(s.fy(z), -s.TD / 2 * (s.look.get('taper') or (1, 1))[1]); by = s.TD / 2 * (s.look.get('taper') or (1, 1))[1]; b = s.new('beltline'); mb = surf(G['belt'], 0.45, coat=0.2); s.around(b, z, 0.011, 0.045, mb); b.box((0, f - 0.014, z), (0.07, 0.014, 0.055), surf(G.get('buckle', 0xd9b24c), 0.25, 1.0), 0.004); b.box((0, f - 0.020, z), (0.04, 0.008, 0.028), mb, 0.002); s.put(b, 'pelvis')
 
@@ -312,6 +312,12 @@ class Fig:
         if f < -d / 2 - 0.005: bw = s.TW * s.look['belly'][0]; b.box((0, (f - d / 2) / 2, z), (bw + 2 * t, -d / 2 - f + 2 * t, h), m, 0.006)
 
     def cargo(s, d, sg, m): b = s.new('cargo'); z = (s.L + s.knee) / 2 - 0.02; b.box((sg * (s.lx + s.LW / 2 + 0.008), 0, z), (0.035, s.LW * 0.66, 0.14), m, 0.008); b.box((sg * (s.lx + s.LW / 2 + 0.013), 0, z + 0.06), (0.036, s.LW * 0.7, 0.035), m, 0.006); s.put(b, f'thigh_{d}')
+
+    def shaftmat(s, sg):
+        S = s.look.get('shoe_l', s.look['shoes']) if sg > 0 else s.look['shoes']; c = S[1]
+        if S[0] == 'web': return cloth((0xd8232f, 'web', 0x5c0a12, None, .075), rough=.6)
+        if S[0] == 'plate': return cloth((c, 'metal'))
+        return (surf(c, 0.5, coat=0.15) if not isinstance(c, tuple) else cloth(c)) if S[0] == 'boot' else None
 
     def shoe(s, d, sg):
         S = s.look.get('shoe_l', s.look['shoes']) if sg > 0 else s.look['shoes']; k, c = S[0], S[1]; c2 = S[2] if len(S) > 2 else 0xf2efe8; W = s.LW; x = sg * s.lx; f = -W / 2 - 0.09; bk = W / 2 + 0.012; w = W + 0.03; m = surf(c, 0.5, coat=0.15) if not isinstance(c, tuple) else cloth(c); m2 = surf(c2, 0.6); b = s.new('sole_' + d); bz = b.bz

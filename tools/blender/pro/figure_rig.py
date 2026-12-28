@@ -693,13 +693,13 @@ def face(arm, emo, look=(0, 0), **k):
 def on_lap(arm, side, table=None):
     """Seated: the palm lies on the thigh (or on the cloth over it), measured against the mesh, so it neither hovers nor sinks in. table = (height of a table top, y of the palm) in the actor's space: the palm lies there instead. Returns the gap in metres."""
     from mathutils.bvhtree import BVHTree
-    dg = bpy.context.evaluated_depsgraph_get(); Mi = arm.matrix_world.inverted(); sg = 1 if side == 'l' else -1; V, T = [], []; HB = ('hand', 'lowerarm', 'upperarm', 'clavicle', 'x_f', 'x_t', 'Head', 'neck'); P = arm.pose.bones
+    dg = bpy.context.evaluated_depsgraph_get(); Mi = arm.matrix_world.inverted(); sg = 1 if side == 'l' else -1; V, T = [], []; hi = -9; HB = ('hand', 'lowerarm', 'upperarm', 'clavicle', 'x_f', 'x_t', 'Head', 'neck'); P = arm.pose.bones
 
     def geo(o): e = o.evaluated_get(dg); m = e.to_mesh(); M = Mi @ o.matrix_world; v = [M @ x.co for x in m.vertices]; t = [tuple(p.vertices) for p in m.polygons]; e.to_mesh_clear(); return v, t
     for o in arm.children:                                                         # only what can lie under the palm: this leg and the front pieces over it
-        if o.type == 'MESH' and not o.hide_render and (o.get('flap') or (o.parent_type == 'BONE' and o.parent_bone in (f'thigh_{side}', f'calf_{side}'))): v, t = geo(o); n = len(V); V += v; T += [tuple(i + n for i in q) for q in t]
-    tree = BVHTree.FromPolygons(V, T); kn = P[f'calf_{side}'].matrix.translation; b = prepare(arm); LW = arm['dims'][2]; ha = arm['ha']; down = Vector((0, 0, -1))
-    top = (lambda x, y: table[0]) if table is not None else lambda x, y: next((h[0].z for h in [tree.ray_cast(Vector((x, y, kn.z + LW * .5 + .12)), down)] if h[0]), kn.z + LW * .5)
+        if o.type == 'MESH' and not o.hide_render and (o.get('flap') or (o.parent_type == 'BONE' and o.parent_bone in (f'thigh_{side}', f'calf_{side}'))): v, t = geo(o); n = len(V); V += v; T += [tuple(i + n for i in q) for q in t]; hi = max([hi] + ([] if o.get('flap') else [q.z for q in v]))
+    tree = BVHTree.FromPolygons(V, T); kn = P[f'calf_{side}'].matrix.translation; b = prepare(arm); LW = arm['dims'][2]; ha = arm['ha']; down = Vector((0, 0, -1)); hi = max(hi + .02, kn.z + LW * .5 + .12)          # the rays start above everything on this leg, ragged knees included
+    top = (lambda x, y: table[0]) if table is not None else lambda x, y: next((h[0].z for h in [tree.ray_cast(Vector((x, y, hi)), down)] if h[0]), kn.z + LW * .5)
     mine = [o for o in arm.children if (o.get('fingers') and o.name.split('.')[0].endswith('_' + side)) or (o.type == 'MESH' and o.parent_type == 'BONE' and o.parent_bone == f'hand_{side}' and not o.get('held'))]
     own = {o.name for o in mine if o.get('fingers')}; thumb = (-sg * .6, .8, 0); best = None
     y0 = table[1] if table is not None else min(kn.y + LW * .05, b.f - ha * .42) + (.0 if side == 'l' else -.02)
@@ -713,7 +713,7 @@ def on_lap(arm, side, table=None):
             ik(arm, side, (x, y, z), (sg, .5, -.15) if table is None else (sg, -.1, 1.2), thumb, hand); hands.pose(arm, side, hands.SHAPES['flat']); up(); Q = [(v, o.name in own) for o in mine for v in geo(o)[0]]
             if table is not None: gap = soft_ = min(v.z for v, _ in Q) - table[0]
             else:
-                D = [(v.z - h[0].z, w) for v, w in Q for h in [tree.ray_cast(Vector((v.x, v.y, kn.z + LW * .5 + .12)), down)] if h[0] and h[1].z > .5]; gap = min((d for d, _ in D), default=0.0); soft_ = min((d for d, w in D if w), default=9.0)
+                D = [(v.z - h[0].z, w) for v, w in Q for h in [tree.ray_cast(Vector((v.x, v.y, hi)), down)] if h[0] and h[1].z > .5]; gap = min((d for d, _ in D), default=0.0); soft_ = min((d for d, w in D if w), default=9.0)
             if abs(gap - .001) < .0015: break
             z -= gap - .001
         return gap, soft_
