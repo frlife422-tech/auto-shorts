@@ -1,0 +1,6 @@
+saic0 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sai /tmp/cinema.blend $OUT 0 9 1 960 20
+saic1 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sai /tmp/cinema.blend $OUT 10 19 1 960 20
+saic2 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sai /tmp/cinema.blend $OUT 20 29 1 960 20
+saic3 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sai /tmp/cinema.blend $OUT 30 39 1 960 20
+saic4 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sai /tmp/cinema.blend $OUT 40 48 1 960 20
+saic5 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sai /tmp/cinema.blend $OUT 49 57 1 960 20

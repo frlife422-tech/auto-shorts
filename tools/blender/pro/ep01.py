@@ -37,10 +37,16 @@ def film(s, m, reel, node=None):
     for f in range(0, s.n + 1): u.frame_offset = int(round(max(0, min(259, reel(f))))) - f; u.keyframe_insert('frame_offset', frame=f)
 
 
+def crest(nt, amp, glow):
+    """The picture is brighter on top of a wave and darker in the trough, so the rings read without sound."""
+    N, K = nt.nodes, nt.links; c = N.new('ShaderNodeTexCoord'); x = N.new('ShaderNodeSeparateXYZ'); m = N.new('ShaderNodeMath'); m.operation = 'MULTIPLY_ADD'; m.inputs[1].default_value = 4.2 * glow / amp; m.inputs[2].default_value = glow; q = N.new('ShaderNodeMath'); q.operation = 'MAXIMUM'; q.inputs[1].default_value = .25 * glow
+    K.new(c.outputs['Object'], x.inputs[0]); K.new(x.outputs['Z'], m.inputs[0]); K.new(m.outputs[0], q.inputs[0]); K.new(q.outputs[0], N['Principled BSDF'].inputs['Emission Strength'])
+
+
 def wave(s, f0, f1, f, hit=(.4, -1.7), **k):
     """The picture ripples like water from f on (between f0 and f1 a rippling copy stands in for the screen). hit: from the middle of the screen, in metres."""
     scr = bpy.data.objects['SCREEN_cinema']; hide(scr, (0, f0 == 0), *([(f0, True)] if f0 else []), (f1, False)); im = bpy.data.images.load(os.path.abspath(os.path.join(REEL, 'f_0000.jpg')), check_existing=False); k = dict(dict(amp=.075, speed=1.5, glow=1.9), **k)      # the copy stands clear of the wall by the height of its waves: no dark rings
-    R = fx.ripple(im, s.at(13.5, SY - .012 - 1.1 * k['amp'], STAGE + cinema.SH / 2), cinema.SW, cinema.SH, f, f1 - 2, hit=(-hit[0] if s.rz else hit[0], hit[1]), normal=s.at(0, -1) - s.at(0, 0), **k); hide(R[0], (0, f0 > 0), *([(f0, False)] if f0 else []), (f1, True)); film(s, R[0].data.materials[0], s.reel)
+    R = fx.ripple(im, s.at(13.5, SY - .012 - 1.1 * k['amp'], STAGE + cinema.SH / 2), cinema.SW, cinema.SH, f, f1 - 2, hit=hit, normal=s.at(0, -1) - s.at(0, 0), **k); hide(R[0], (0, f0 > 0), *([(f0, False)] if f0 else []), (f1, True)); q = R[0].data.materials[0].node_tree.nodes['Principled BSDF'].inputs; q['Roughness'].default_value = .12; q['Coat Weight'].default_value = .8; crest(R[0].data.materials[0].node_tree, k['amp'], k['glow']); film(s, R[0].data.materials[0], s.reel)      # water, not a mirror of the lamps and the hall
 
 
 def lamp(s, at, to, watts, size=1.0, col=(1, .90, .78), mirror=True): s.key(at, to, watts, size, col).visible_glossy = mirror      # mirror=False: no white flash on the polished helmet
@@ -212,7 +218,7 @@ def sai(s):
     a, b = brutus(s, lambda b_, f: dict(emo='happy', look=(0, .4 * W(f, J1, J1 + 6))) if f < J1 else dict(emo='neutral', look=(0, .6)), t0=8); crunch(s, a, [f for f in range(c1, n) if (f + 8) % CR == 0], 1.2)
     def sx(b_, f): k = W(f, J1 - 4, J1 + 2); return dict(**blend(lap(b_), {sd: dict(p=('Head', (sg * b_.hx * .9, b_.fy - .06, b_.chin + .03)), pole=(sg, .3, -.4), thumb=(-sg, .2, .4), hand=(-sg * .5, .1, 1), shape='open') for sd, sg in sd_}, k), head=(-6 * k, 34, 0), emo='shocked', vis='O' if f > J1 - 6 else None)
     x, bx = bix(s, sx); wave(s, 0, c1, 3)
-    fx.dust(s.at(LX, LY - .1, .01), J1, .9, col=0x8a7f92); lamp(s, (11.6, 24.6, 3.4), (13.8, 27.5, 2.0), 130, 1.2); lamp(s, (10.2, 24.9, 3.2), (12.9, 23.4, 1.4), 110, 1.0, (.80, .88, 1))
+    fx.dust(s.at(LX, LY - .1, .01), J1, .9, col=0x8a7f92); lamp(s, (11.6, 24.6, 3.4), (13.8, 27.5, 2.0), 130, 1.2, mirror=False); lamp(s, (10.2, 24.9, 3.2), (12.9, 23.4, 1.4), 110, 1.0, (.80, .88, 1), mirror=False)
     cuts(s, [(0, (11.75, 23.7, 1.75), (13.55, 29.0, 2.30), (11.95, 24.1, 1.75), (13.60, 28.6, 2.25), (13.9, 28.4, 2), 17), (c1, (8.35, 23.35, 1.70), (13.0, 24.9, 1.60), (8.75, 23.40, 1.66), (12.85, 23.10, 1.36), (12.9, 23.6, 1.4), 18)], 18, 6.0); shake(s, (J1, .035, 12)); s.off.update({x.name: lambda f: True, 'brutus': lambda f: f < c1, L.name: lambda f: f < 26}); s.touch[L.name] = ('fx_ripple', 'SCREEN')
 
 
