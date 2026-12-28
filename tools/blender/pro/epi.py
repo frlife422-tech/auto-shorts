@@ -54,6 +54,7 @@ def body(s, key, seq, route, spec, lock=(), walk=None, flight=None, mark=(0, 0),
     def R(f):
         r = dict(route(f)); p = s.at(r['x'], r['y']); r.update(x=p.x, y=p.y, yaw=r.get('yaw', 0) + s.rz, air=r.get('air', 0) + r.get('z', 0) + s.fz)
         if r.get('hands'): h = r['hands']; r['hands'] = lambda q, z: h(q, z + s.fz / a.scale.z)
+        r['ground'] = s.fz
         return r
     starclip.free(a, s.clips, s.n, seq, R, spec, lock, s.fd_, walk, flight); s.loose.append((a, [(int(x), int(y)) for x, y in lock])); return a, b
 

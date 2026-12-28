@@ -88,6 +88,11 @@ def free(arm, clips, n, seq, route, spec, lock=(), fd=None, walk=None, flight=No
                     else: d = arm.matrix_world.to_3x3().inverted() @ (st[sd] - q); rig.lift(arm, sd, (d.x, d.y, 0))
         if r.get('prone'):                                                         # face down: level across the shoulders, insteps flat
             e = r['prone']; x = rig.frame(arm, 'spine_02').col[0]; T(roll=math.degrees(math.asin(max(-1, min(1, x.z)))) * e); [rig.turn(arm, f'foot_{sd}', pitch=58 * e) for sd in 'lr']
+        if r.get('seat') and r['seat'][0] > r['seat'][1]:                          # seat = (frame of the sitting down, first, last, acts.seat(...)): run the frame backwards to stand up again
+            import acts
+            zs = low(False); w = min(1.0, (r['seat'][0] - r['seat'][1]) / 6); arm.location.z += (r.get('air', 0.0) - zs) * (1 - w) + (r['ground'] - arm.location.z) * w; rig.up(); acts.sit_down(arm, *r['seat'], arms=False); rig.up(); raw[f] = 0.0
+            for sd, q in (r['hands'](b, r['ground']) if r.get('hands') else {}).items(): q and rig.arm_to(arm, sd, q)
+            rig.up(); return None
         own = bool(r.get('hands')); rig.up(); z_ = low(not own); raw[f] = z_ - arm.location.z; arm.location.z += r.get('air', 0.0) - z_; rig.up()
         if own:                                                                    # hands(b, floor height in the actor's space) -> arms, aimed after the body has come to rest
             for sd, q in r['hands'](b, -arm.location.z / arm.scale.z).items(): q and rig.arm_to(arm, sd, q)

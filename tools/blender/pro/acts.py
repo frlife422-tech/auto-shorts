@@ -163,6 +163,22 @@ def paces(arm, P, f0, n, beat=16, lift=.06, lead='l'):
     return dict(path=lambda f: P(min(1.0, max(0.0, u(f)))), feet=feet, u=u, end=round(f0 + (n + .5) * beat))
 
 
+ARMS = ('clavicle', 'upperarm', 'lowerarm', 'hand', 'neck', 'Head')
+
+
+def sit_down(arm, f, g0, g1, B, arms=True):
+    """Pose of frame f of someone who sits down between g0 and g1 on the seat solved in B = seat(...); the root stands on B['mark']. arms=False: arms and head stay as they are (starclip.free)."""
+    P = arm.pose.bones
+    w = max(0.0, min(1.0, (f - g0) / (g1 - g0))); e = ease(w); inv = arm.matrix_world.inverted(); T = inv @ B['pelvis']; m = P['pelvis'].matrix.copy(); ank = {sd: P[f'foot_{sd}'].matrix.translation.copy() for sd in 'lr'}; foot = {sd: P[f'foot_{sd}'].matrix.to_quaternion() for sd in 'lr'}
+    for p in P:
+        if p.name in B['q'] and p.name != 'pelvis' and (arms or not p.name.startswith(ARMS)): p.rotation_quaternion = p.rotation_quaternion.slerp(B['q'][p.name], e); p.location = p.location.lerp(B['l'][p.name], e)
+        if p.name in B['z']: p.scale = Vector((1, 1, 1)).lerp(B['z'][p.name], e)          # the shin that stretches behind the knee: without it the knees drop and the hands hover over the lap
+    up(); n = Matrix.Translation(m.translation.lerp(T.translation, ease(min(1, w * 1.12))) + Vector((0, 0, (m.translation.z - T.translation.z) * .16 * math.sin(math.pi * w)))) @ m.to_quaternion().slerp(T.to_quaternion(), e).to_matrix().to_4x4(); n.translation.z -= .018 * math.exp(-max(0, f - g1) / 3.0) * math.sin(max(0, f - g1) * 1.1) if f > g1 else 0; P['pelvis'].matrix = n; up()
+    for sd in 'lr':
+        want = inv @ B['ankles'][sd]; h = ease((f - g1 - (2 if sd == 'l' else 9)) / 7); p = ank[sd].lerp(want, h) + Vector((0, 0, .03 * math.sin(math.pi * h))); rig.lift(arm, sd, p - P[f'foot_{sd}'].matrix.translation); F_ = P[f'foot_{sd}']; t = F_.matrix.translation.copy(); F_.matrix = Matrix.Translation(t) @ foot[sd].slerp(F_.matrix.to_quaternion(), h).to_matrix().to_4x4(); up()
+    rig.turn(arm, 'spine_02', 24 * math.sin(math.pi * w) ** 1.5, 0)
+
+
 class Actor:
     def __init__(s, arm, **k):
         """k: plan (figure_rig.entrance or stroll), left / right (tracks), fingers_l / fingers_r [(frame, shape)], crouch [(frame, metres)], bend [(frame, degrees forward, sideways, twist: + brings the right shoulder forward)], gaze [(frame, world point | function | None)], mood [(frame, emotion)], extra(f, body) -> face dict, sit (from, to, seat(...)), base clip, tic"""
@@ -182,14 +198,7 @@ class Actor:
             m = P['pelvis'].matrix.copy(); bk = h * k.get('back', .42); m.translation += Vector((0, bk, -h)); P['pelvis'].matrix = m; up(); [rig.lift(arm, sd, (0, -bk, h)) for sd in 'lr']
         if k.get('feet'): up(); [rig.lift(arm, sd, v) for sd, v in k['feet'](f).items()]          # shoes placed one by one (sidle)
         if k.get('sit') and f > k['sit'][0]:                                        # really sitting down: weight back and down over planted shoes, the trunk leans forward and comes up again
-            g0, g1, B = k['sit']; w = max(0.0, min(1.0, (f - g0) / (g1 - g0))); e = ease(w); inv = arm.matrix_world.inverted(); T = inv @ B['pelvis']; m = P['pelvis'].matrix.copy(); ank = {sd: P[f'foot_{sd}'].matrix.translation.copy() for sd in 'lr'}; foot = {sd: P[f'foot_{sd}'].matrix.to_quaternion() for sd in 'lr'}
-            for p in P:
-                if p.name in B['q'] and p.name != 'pelvis': p.rotation_quaternion = p.rotation_quaternion.slerp(B['q'][p.name], e); p.location = p.location.lerp(B['l'][p.name], e)
-                if p.name in B['z']: p.scale = Vector((1, 1, 1)).lerp(B['z'][p.name], e)          # the shin that stretches behind the knee: without it the knees drop and the hands hover over the lap
-            up(); n = Matrix.Translation(m.translation.lerp(T.translation, ease(min(1, w * 1.12))) + Vector((0, 0, (m.translation.z - T.translation.z) * .16 * math.sin(math.pi * w)))) @ m.to_quaternion().slerp(T.to_quaternion(), e).to_matrix().to_4x4(); n.translation.z -= .018 * math.exp(-max(0, f - g1) / 3.0) * math.sin(max(0, f - g1) * 1.1) if f > g1 else 0; P['pelvis'].matrix = n; up()
-            for sd in 'lr':
-                want = inv @ B['ankles'][sd]; h = ease((f - g1 - (2 if sd == 'l' else 9)) / 7); p = ank[sd].lerp(want, h) + Vector((0, 0, .03 * math.sin(math.pi * h))); rig.lift(arm, sd, p - P[f'foot_{sd}'].matrix.translation); F_ = P[f'foot_{sd}']; t = F_.matrix.translation.copy(); F_.matrix = Matrix.Translation(t) @ foot[sd].slerp(F_.matrix.to_quaternion(), h).to_matrix().to_4x4(); up()
-            rig.turn(arm, 'spine_02', 24 * math.sin(math.pi * w) ** 1.5, 0)
+            sit_down(arm, f, *k['sit'])
         if abs(bend) + abs(side_) + abs(twist) > .05: rig.turn(arm, 'spine_02', bend, twist, side_); abs(twist) > .05 and rig.turn(arm, 'Head', 0, -twist * .8)
         G = k.get('gaze')
         if G:
