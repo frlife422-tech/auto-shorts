@@ -1,6 +1,6 @@
 # Plano: a cidade primeiro, os vídeos depois
 
-**Situação (2026-12-28):** Etapa 6B aprovada. Etapa 6C (cinema, parque, shopping, padaria e teatro) entregue em 2026-12-28, aguardando aprovação. Etapa 6D (estádio, fliperama e as 10 estrelas aprovadas) modelada; últimas correções em renderização.
+**Situação (2026-12-28):** Etapa 6B aprovada. Etapa 6C (cinema, parque, shopping, padaria e teatro) entregue em 2026-12-28, aguardando aprovação. Etapa 6D (estádio, fliperama e as 10 estrelas aprovadas) entregue em 2026-12-28, aguardando aprovação. Nenhum crédito de voz gasto.
 
 ## 1. O que estava errado (medido no P001, P002 e P003)
 

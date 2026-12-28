@@ -1,6 +1,7 @@
 """Pose sheet of a star, 1920x1080: front, walk, back, seated, the gesture as acted in starclip and the 12 faces.
 python3 starsheet.py <star> <out.png> [spp] [scale] [frame of the acted gesture.png] [where the crop is centred, 0-1]"""
 import sys, os, math
+import numpy as np
 import bpy
 from mathutils import Vector
 from PIL import Image, ImageDraw, ImageFont
@@ -16,7 +17,15 @@ if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True); clips = chars.load_clips(); cs.studio(6); castclip.cove(0, 4.0); q = [n for m in bpy.data.materials if m.name.startswith('floor') and m.use_nodes for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']; sc = bpy.context.scene; [(n.id_data.links.remove(n.inputs['Base Color'].links[0]) if n.inputs['Base Color'].links else None, setattr(n.inputs['Base Color'], 'default_value', (*[v ** 2.2 for v in tint], 1))) for n in q]; bpy.data.worlds[0].node_tree.nodes['Background'].inputs[0].default_value = (*[.45 + .5 * v for v in tint], 1); a = cast.build(k); E = ('neutral',) + faces.CORE; edge = dict(fill=(255, 255, 255), stroke_width=px(2), stroke_fill=(20, 24, 36))
     PT.update(panic='pânico', shock_x='choque total')
 
-    def shoot(w, hh, loc, tgt, lens): cs.cam(loc, tgt, lens); cs.setup(px(hh), w / hh, spp); sc.render.filepath = out_; bpy.ops.render.render(write_still=True); return Image.open(out_).convert('RGB').resize((px(w), px(hh)))
+    def span(loc, tgt):                                                            # edges of the whole figure (arms, cape, props, stool) seen from loc, as slopes: left, right, bottom, top
+        dg = bpy.context.evaluated_depsgraph_get(); f = (Vector(tgt) - Vector(loc)).normalized(); r_ = f.cross(Vector((0, 0, 1))).normalized(); u = r_.cross(f); R = []
+        for o in [x for x in bpy.data.objects if x.type == 'MESH' and not x.hide_render and (x in a.children_recursive or x.name.startswith('stool'))]:
+            e = o.evaluated_get(dg); me = e.to_mesh(); v = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', v); e.to_mesh_clear()
+            if not len(v): continue
+            M = np.array(e.matrix_world); q_ = v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3] - np.array(loc); z = q_ @ np.array(f); X, Y = q_ @ np.array(r_) / z, q_ @ np.array(u) / z; R.append((X.min(), X.max(), Y.min(), Y.max()))
+        R = np.array(R); return R[:, 0].min(), R[:, 1].max(), R[:, 2].min(), R[:, 3].max()
+
+    def shoot(w, hh, loc, tgt, lens, shift=(0, 0)): c_ = cs.cam(loc, tgt, lens).data; c_.shift_x, c_.shift_y = shift; cs.setup(px(hh), w / hh, spp); sc.render.filepath = out_; bpy.ops.render.render(write_still=True); return Image.open(out_).convert('RGB').resize((px(w), px(hh)))
     for i, m in enumerate(('frente', 'andando', 'costas', 'sentado')):                            # seated last: it takes the bag off
         a.location = (0, 0, 0); a.rotation_euler = (0, 0, math.radians({'frente': -14, 'andando': -38, 'costas': 165, 'gesto': -10}.get(m, 0)))
         if m == 'sentado':
@@ -24,9 +33,11 @@ if __name__ == '__main__':
         else: rig.pose_still(a, clips, 'Walk_Loop' if m == 'andando' else 'Idle_Loop', 12 if m == 'andando' else 8, L.get('tic') if m == 'gesto' else None, float(os.environ.get('T', 1.1)))
         rig.up()
         if i == 0:                                                                 # everybody fills the same share of the panel; the faces come from this pose
-            dg = bpy.context.evaluated_depsgraph_get(); H = max(1.75, max((o.matrix_world @ Vector(c)).z for o in a.children if o.type == 'MESH' and not o.hide_render for c in o.evaluated_get(dg).bound_box)); dist = H * 3.0; wide = max(abs((o.matrix_world @ Vector(c)).x) for o in a.children if o.type == 'MESH' and not o.hide_render for c in o.evaluated_get(dg).bound_box); F_ = min(84, 36 / 2 / (wide * 1.62) * dist * ph / pw * .98)
+            dg = bpy.context.evaluated_depsgraph_get(); H = max(1.75, max((o.matrix_world @ Vector(c)).z for o in a.children if o.type == 'MESH' and not o.hide_render for c in o.evaluated_get(dg).bound_box)); dist = H * 3.0
             hb = next(o for o in a.children if o.type == 'MESH' and o.name.split('.')[0].endswith('_head')); B = [hb.matrix_world @ Vector(c) for c in hb.bound_box]; c = sum(B, Vector()) / 8; r = max(max(p[j] for p in B) - min(p[j] for p in B) for j in (0, 2)); y0 = top + ph + 4
-        yaw = 30 if m == 'sentado' else 0; loc = (math.sin(math.radians(yaw)) * dist, -math.cos(math.radians(yaw)) * dist, H * .62); im = shoot(pw, ph, loc, (0, 0, H * .49), F_); sheet.paste(im, (px(4 + i * (pw + 3)), px(top))); d.text((px(16 + i * (pw + 3)), px(top + ph - 34)), m.upper(), font=ft(20), **edge)
+        yaw = 30 if m == 'sentado' else 0; loc = (math.sin(math.radians(yaw)) * dist, -math.cos(math.radians(yaw)) * dist, H * .62); tgt = (0, 0, H * .49); l_, r2, b_, t_ = span(loc, tgt); hw = (r2 - l_) / 2 * 1.07; hv = (t_ - b_) / 2 * 1.16
+        if i == 0: pw = int(min(float(os.environ.get('PW', 336)), max(268, ph * hw * 78 / 18)))                       # broad figures get broader panels, the gesture gives the room
+        F_ = min(78, 18 * pw / ph / hw, 18 / hv); im = shoot(pw, ph, loc, tgt, F_, ((l_ + r2) / 2 * F_ / 36, ((b_ + t_) / 2 - .02 * 18 / F_) * F_ / 36)); print(m, pw, round(F_, 1), flush=True); sheet.paste(im, (px(4 + i * (pw + 3)), px(top))); d.text((px(16 + i * (pw + 3)), px(top + ph - 34)), m.upper(), font=ft(20), **edge)
         if i: continue
         for j, e in enumerate(E):
             rig.face(a, e); im = shoot(fw, fh, (0, c.y - r * 5.2, c.z + r * .12), (c.x, c.y, c.z + r * .06), 78); x, y = 4 + (j % 6) * (fw + 2), y0 + (j // 6) * (fh + 3); sheet.paste(im, (px(x), px(y))); d.text((px(x + 8), px(y + fh - 26)), PT.get(e, e), font=ft(16), **edge)
