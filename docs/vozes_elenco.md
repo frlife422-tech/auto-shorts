@@ -44,6 +44,33 @@ São estas as vozes oficiais. As listas abaixo ficam só como histórico. Contin
 - **Glorp:** quando "vira manteiga", a voz afina. Primeira opção: a mesma voz com tom mais alto. Segunda, em inglês: trocar para o Nib (`orASQhpwBqekbsFnmI9m`). O Nib não tem amostra em português; lá o equivalente é o Toby (`Z7RrOqZFTyLpIlzCgfsp`).
 - **Pipoqueiro (PT, Cory Nathan):** seco, entediado e sarcástico, igual ao inglês. Escolhido na 2ª audição (2026-12-23), porque as 3 primeiras opções ficaram animadas demais. Voz neozelandesa falando português: conferir o sotaque na primeira fala gerada. Reserva brasileira: Deivyd (`t38wph634Q68LK6XkJpL`).
 
+## Estrelas da 1ª leva (audição gratuita, 2026-12-28) — aguardando escolha
+
+Só amostras públicas da biblioteca; nenhum crédito gasto. Regra: voz caricata própria, nunca imitação de ator ou jogador. Vozes já usadas no elenco ficaram de fora.
+
+| Estrela | Idioma | Opção | Voz | Perfil | Tom (Hz) | Custo | Aviso (dias) | voice_id |
+|---|---|---|---|---|---|---|---|---|
+| Lorde Sombrio | Português | A | Jota Guimarães | brasileiro nativo, grave e encorpado | 103 | 1× | 730 | `RFgLCblpOzr6uL1vxGRk` |
+| Lorde Sombrio | Português | B | Mordran Doomforge | senhor da guerra alemão falando PT | 84 | 1× | 730 | `h9Fo3jDhxmIiiLrhx14A` |
+| Lorde Sombrio | Português | C | Lance Blackwood | vilão inglês esnobe falando PT | 110 | 1× | 730 | `agL69Vji082CshT65Tcy` |
+| Lorde Sombrio | Inglês | A | Joe | vilão grave, ameaça teatral | 95 | 1× | 730 | `RsWhJadjwfxA0DsrtYJe` |
+| Lorde Sombrio | Inglês | B | Lance Blackwood | inglês esnobe, irônico | 122 | 1× | 730 | `agL69Vji082CshT65Tcy` |
+| Lorde Sombrio | Inglês | C | Alien Master | tirano espacial dramático | 118 | 1× | 180 | `TsHrPyMlNFuIYnbODF01` |
+| Cris R7 | Português | A | João | brasileiro nativo, energia lá em cima | 178 | 1× | 730 | `uSLIsyEZR0zap18vVyEt` |
+| Cris R7 | Português | B | Zel | brasileiro nativo, herói de anime | 145 | 1× | 730 | `O4zHchxaTYyyLhoM3tNt` |
+| Cris R7 | Português | C | Brock | americano convencido falando PT | 105 | 1× | 730 | `UXrpoYalpW5MpGiFHq3z` |
+| Cris R7 | Inglês | A | Brock | arrogante, guru de academia | 91 | 1× | 730 | `UXrpoYalpW5MpGiFHq3z` |
+| Cris R7 | Inglês | B | Mosquito Freemen | desenho animado, pose de rei | 188 | 1× | 730 | `lr9R9XywXNmRjqlQKkgF` |
+| Cris R7 | Inglês | C | Tiguere | dominicano cheio de ginga | 96 | 1× | 730 | `qZD4lsr8kIiotITUSBmL` |
+| Ney Desmaio | Português | A | Gyro | brasileiro nativo, jovem e agudo | 234 | 1× | 730 | `BOYge8jiiI3FDxFbbxQr` |
+| Ney Desmaio | Português | B | Lucas | brasileiro nativo, expressivo | 229 | 1× | 730 | `787DiCMupy2mKbXrPdwT` |
+| Ney Desmaio | Português | C | Devrath | chorão de comédia (indiano em PT) | 106 | 1× | 730 | `jUHVOQ9cWEkbLtZVTomC` |
+| Ney Desmaio | Inglês | A | Northern Terry | rouco e excêntrico, norte da Inglaterra | 193 | 1× | 730 | `wo6udizrrtpIxWGp2qJk` |
+| Ney Desmaio | Inglês | B | Krish | apavorado, voz que treme | 200 | 1× | 730 | `d4HKSPfcNWZBCEvLxipW` |
+| Ney Desmaio | Inglês | C | Little Dude II | baixinho de desenho, sotaque sulista | 208 | 1× | 730 | `fBD19tfE58bkETeiwUoC` |
+
+Limite: o tom foi medido, mas a escolha é de ouvido. As amostras são textos dos donos das vozes, não falas dos episódios.
+
 ## Como foi escolhido
 
 - Busca ampliada de 2.515 para 4.843 vozes, com os filtros Characters & Animation e as palavras raspy, italian, elderly, grumpy, energetic, cartoon.
