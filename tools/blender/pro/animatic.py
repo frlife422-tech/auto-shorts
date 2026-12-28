@@ -31,11 +31,22 @@ def card(who, text, k=1.0):
 def frames(p): return int(subprocess.check_output(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', p]))
 
 
+def flashes(p):
+    """A part that turns black from one frame to the next while the rest of the picture stays (a broken material on the render machine)."""
+    import numpy as np
+    r = subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-i', p, '-vf', 'scale=270:480', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout; v = np.frombuffer(r, np.uint8).reshape(-1, 480, 270, 3).max(-1).astype(np.int16); B = []
+    for i in range(1, len(v)):
+        for a, b in ((v[i - 1], v[i]), (v[i], v[i - 1])):
+            if ((a > 60) & (b < 14)).mean() > .003 and np.median(abs(a - b)) < 3 and (abs(a - b) > 30).mean() < .10: B.append(i)
+    return B
+
+
 def main(ep, src, out):
     G = json.load(open(os.path.join(ROOT, 'episodes', 'v2', f'{ep}.guide.json'))); t0, n = {}, 0
     for s, k in G['cenas']:
         q = frames(f'{src}/{s}.mp4'); assert q == k, (s, 'has', q, 'frames, expected', k); t0[s] = n; n += k
     L = [(t0[s] + a, t0[s] + b, who, t) for s, a, b, who, t in G['legendas']]; L.sort(); size = dict(map(tuple, G['cenas']))
+    bad = {s: b for s, _ in G['cenas'] if (b := flashes(f'{src}/{s}.mp4'))}; print('black flashes:', bad or 'none')
     for s, a, b, who, t in G['legendas']: assert 0 <= a < b < size[s] and len(t.split()) <= 15, (s, a, b, t)
     for p, q in zip(L, L[1:]): assert p[1] < q[0], ('overlap', p, q)
     blank = Image.new('RGBA', (W, H)).tobytes(); cache = {}
