@@ -12,29 +12,29 @@ São estas as vozes oficiais. As listas abaixo ficam só como histórico. Contin
 |---|---|---|---|---|---|
 | Tony | Antonio | `s2wvuS7SwITYg8dqsJdn` | Giovanni | `HyHGxQiODYfIg9zwQxeO` | 1x / 1x |
 | Vó | Grandma Rachel | `0rEo3eAjssGDUCXHYENf` | Edna | `FrCDCQwye0euHmliGxP9` | 1x / 2x |
-| Síndico | Grampa Werthers | `MKlLqCItoCkvdhrxgtLv` | Grampa Werthers | `MKlLqCItoCkvdhrxgtLv` | 1x / 1x |
-| Policial | Eryn | `wa4sQVgbDDzUDEzJwch3` | Klara | `vPFocGjG5CEBbSByU2UY` | 1x / 1x |
+| Síndico | Grampa Werthers | `MKlLqCItoCkvdhrxgtLv` | Rone | `kTHtUhzWgPoZQizp92iH` | 1x / 1x |
+| Policial | Eryn | `wa4sQVgbDDzUDEzJwch3` | Scheila | `cyD08lEy76q03ER1jZ7y` | 1x / 1x |
 | Entregador | Nelson | `EaX6rnyDKjJx35tchi80` | Zozo | `4dlXQwYXFHlCAUmQAu9j` | 1x / 1x |
-| Gerente | Olive | `IJJySUEVLg9C7TLap4r6` | Olive | `IJJySUEVLg9C7TLap4r6` | 1x / 1x |
+| Gerente | Olive | `IJJySUEVLg9C7TLap4r6` | Larissa (Vibrant and Playful) | `xcNJswC7UcxsIiCuih19` | 1x / 1x |
 | Rival | Chadwitch | `eadgjmk4R4uojdsheG9t` | Rannox Elion | `NvHN9pLXN2C3JhUv7ZCi` | 1x / 1x |
-| Vizinha | Aerisita | `03vEurziQfq3V8WZhQvn` | Ailra | `XtDNqqtU5YUpm1etgl1C` | 1x / 1x |
+| Vizinha | Aerisita | `03vEurziQfq3V8WZhQvn` | Ara-BR | `F29zjlh5Wug425uW3MAD` | 1x / 1x |
 | Barbeiro | Jamal | `gEbPipggTRT0KI7IMYvs` | Rafael | `OnbWuebEBkyajRrZM9LQ` | 1x / 1x |
 | Figurante homem | Timmy | `mrQhZWGbb2k9qWJb5qeA` | Dagozin | `3gem3OI2VZ4v8d4ra5sM` | 1x / 1x |
 | Figurante mulher | Zibby | `wIzYfKZE8c87XZD7bDLH` | Rebeca | `0cbJtWrvYRsXFL9VQf9b` | 1x / 1x |
 | Figurante idoso | Herbie | `Kz0DA4tCctbPjLay2QT1` | Noel Natal | `oQL5kq26ctJzupM0mJot` | 1x / 2x |
-| Pipoqueiro | Deadpan Cynic with a Slight Lisp | `RIxlkEgVTlW2XuYWyYjL` | Cory Nathan | `XyC7eRkxD74sSMKrYgmd` | 1x / 1x |
+| Pipoqueiro | Deadpan Cynic with a Slight Lisp | `RIxlkEgVTlW2XuYWyYjL` | Bane | `oSHjab50V5OS5WLcJC5j` | 1x / 1x |
 | Feirante | Crazy Eddie | `OTMqA7lryJHXgAnPIQYt` | Nassif | `zhza6dIY7yb1xz5MKTvQ` | 1x / 1x |
 | Confeiteiro | Olivier | `GFj5Qf6cNQ3Lgp8VKBwc` | Gaspard | `33ritDQDbehrbmfcJgxF` | 1x / 1x |
-| Diretor | Edward | `zYcjlYFOd3taleS0gkk3` | Synchro Sam | `JTpoNHy6INFLV7b5DDwt` | 1x / 1x |
+| Diretor | Edward | `zYcjlYFOd3taleS0gkk3` | Zel | `O4zHchxaTYyyLhoM3tNt` | 1x / 1x |
 | Segurança | Danny | `Nagtyt9MktF8AWSgjotJ` | Adriano | `hwnuNyWkl9DjdTFykrN6` | 1x / 1x |
 | Max Knuckle | Caelan | `482uNsgswFPs3grclyBu` | David | `7i7dgyCkKt4c16dLtwT3` | 1x / 1x |
-| Glorp | Lord Nyx | `KjuWmOt9t4c5YfNrJTvn` | Azrak | `GSg9QvjLdHGJoVVCDWGu` | 1x / 1x |
-| Professor Oops | Dr. Quibble | `RDSy0QN68yhrjuOgqzQ4` | Snorre | `JSV4pJFuHRMCWZTxkpoQ` | 1x / 1x |
+| Glorp | Lord Nyx | `KjuWmOt9t4c5YfNrJTvn` | Jeff | `Y2FC5kvrlnIBEcpj3IN1` | 1x / 1x |
+| Professor Oops | Dr. Quibble | `RDSy0QN68yhrjuOgqzQ4` | Alan Weslley | `qYw7gEJzJ1vnEBBeLUmI` | 1x / 1x |
 | Lorde Sombrio | Joe | `RsWhJadjwfxA0DsrtYJe` | Jota Guimarães | `RFgLCblpOzr6uL1vxGRk` | 1x / 1x |
 | Cris R7 | Tiguere | `qZD4lsr8kIiotITUSBmL` | João | `uSLIsyEZR0zap18vVyEt` | 1x / 1x |
 | Ney Desmaio | Krish | `d4HKSPfcNWZBCEvLxipW` | Gyro | `BOYge8jiiI3FDxFbbxQr` | 1x / 1x |
 
-- **Atenção à Ailra (vizinha, PT):** o dono da voz só precisa avisar 30 dias antes de retirá-la. Reserva: a opção C (Carla rural, 3x) ou A (Aisyah).
+- **Scheila (Policial, PT) e Alan Weslley (Professor Oops, PT):** a biblioteca não informa prazo de aviso; tratar como se pudessem sair a qualquer hora. Reservas brasileiras: Karine Janiques (`JGtej6zmb7gr7TwbIdRU`) e Rogério silva (`z7lpKSQt5qSE9gT4lYbl`).
 - **Antonio (Tony, EN) e Edna (Vó, PT):** aviso de 90 dias.
 - Edna e Noel Natal custam o dobro por letra.
 - **Danny (Segurança, EN):** a biblioteca não informa prazo de aviso; tratar como se pudesse sair a qualquer hora. Reserva: Dale (`YUV6QMQkHFvJu0y8DX2t`).
@@ -45,13 +45,13 @@ São estas as vozes oficiais. As listas abaixo ficam só como histórico. Contin
 - **Feirante (PT, Nassif):** falar como vendedor malandro de parque, nunca como locutor de comercial. O roteiro cuida disso: gíria, promessa exagerada, frase interrompida, chamar o cliente de "chefia".
 - **Segurança (EN e PT):** filtro leve de rádio comunicador na mixagem: corte de graves abaixo de 300 Hz e de agudos acima de 3,4 kHz, saturação leve, clique curto ao abrir e fechar a fala. A voz tem de continuar clara no celular.
 - **Glorp:** quando "vira manteiga", a voz afina. Primeira opção: a mesma voz com tom mais alto. Segunda, em inglês: trocar para o Nib (`orASQhpwBqekbsFnmI9m`). O Nib não tem amostra em português; lá o equivalente é o Toby (`Z7RrOqZFTyLpIlzCgfsp`).
-- **Pipoqueiro (PT, Cory Nathan):** seco, entediado e sarcástico, igual ao inglês. Escolhido na 2ª audição (2026-12-23), porque as 3 primeiras opções ficaram animadas demais. Voz neozelandesa falando português: conferir o sotaque na primeira fala gerada. Reserva brasileira: Deivyd (`t38wph634Q68LK6XkJpL`).
+- **Pipoqueiro (PT, Bane):** seco, lento e sarcástico, igual ao inglês. Reserva: Lax (`tS45q0QcrDHqHoaWdCDR`).
 
-## Troca por brasileiros nativos em português (2026-12-28) — aguardando escolha
+## Troca por brasileiros nativos em português (2026-12-28) — escolhida
 
 Revisão do usuário: voz estrangeira falando português quebra a naturalidade quando conversa com os personagens brasileiros. **Regra permanente:** em português, só brasileiro nativo. Sotaque estrangeiro fica apenas no Tony (italiano) e no Confeiteiro (francês). As vozes em inglês não mudam.
 
-As vozes PT de Síndico, Policial, Gerente, Vizinha, Diretor, Pipoqueiro e Professor Oops na tabela travada **saem** assim que o usuário escolher. O Glorp não estava no pedido, mas a voz PT dele (Azrak) é alemã; por isso entram duas opções extras.
+Escolhas do usuário: Síndico B, Policial C, Gerente B, Vizinha B, Diretor B, Pipoqueiro A, Professor Oops A, Glorp A. Já estão na tabela travada. **Elenco de vozes (PT e EN) 100 % fechado em 2026-12-28.**
 
 | Personagem | Opção | Voz | Perfil | Tom (Hz) | Custo | Aviso (dias) | voice_id |
 |---|---|---|---|---|---|---|---|

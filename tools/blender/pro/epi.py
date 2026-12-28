@@ -50,7 +50,7 @@ def move(o, n, at, f0=0, s=None):
 
 def body(s, key, seq, route, spec, lock=(), walk=None, flight=None, mark=(0, 0), hold=(), hook=None):
     """An actor who may leave the floor, spin or lie down. route(f) in place coordinates (starclip.free); hold: names of hand props that stay."""
-    a = cast.build(key); [bpy.data.objects.remove(o) for o in list(a.children_recursive) if o.get('held') and not any(h in o['kind'] for h in hold) and o.name in bpy.data.objects]; b = rig.prepare(a); s.who.append(a)
+    a = cast.build(key); [bpy.data.objects.remove(o) for o in list(a.children_recursive) if o.get('held') and not any(h in o['kind'] for h in hold) and o.name in bpy.data.objects]; hook and hook(a); b = rig.prepare(a); s.who.append(a)
     def R(f):
         r = dict(route(f)); p = s.at(r['x'], r['y']); r.update(x=p.x, y=p.y, yaw=r.get('yaw', 0) + s.rz, air=r.get('air', 0) + r.get('z', 0) + s.fz)
         if r.get('hands'): h = r['hands']; r['hands'] = lambda q, z: h(q, z + s.fz / a.scale.z)

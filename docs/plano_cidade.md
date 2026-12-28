@@ -1,6 +1,6 @@
 # Plano: a cidade primeiro, os vídeos depois
 
-**Situação (2026-12-28):** Etapa 6B aprovada. Etapa 6C (cinema, parque, shopping, padaria e teatro) aprovada em 2026-12-28. Etapa 6D (estádio, fliperama e as 10 estrelas aprovadas) aprovada em 2026-12-28. Etapa 7: dez histórias em `docs/historias_etapa7.md`, escolhidas em 2026-12-28 a 1 (cinema), a 2 (estádio) e a 5 (hospital). Etapa 8 em andamento: animatic colorido sem voz das três. Vozes das três estrelas escolhidas; sete vozes em português em troca por brasileiros nativos (`docs/vozes_elenco.md`). Nenhum crédito de voz gasto.
+**Situação (2026-12-28):** Etapa 6B aprovada. Etapa 6C (cinema, parque, shopping, padaria e teatro) aprovada em 2026-12-28. Etapa 6D (estádio, fliperama e as 10 estrelas aprovadas) aprovada em 2026-12-28. Etapa 7: dez histórias em `docs/historias_etapa7.md`, escolhidas em 2026-12-28 a 1 (cinema), a 2 (estádio) e a 5 (hospital). Etapa 8 em andamento: animatic colorido sem voz das três. Elenco de vozes PT e EN 100 % fechado (`docs/vozes_elenco.md`). Nenhum crédito de voz gasto.
 
 ## 1. O que estava errado (medido no P001, P002 e P003)
 
