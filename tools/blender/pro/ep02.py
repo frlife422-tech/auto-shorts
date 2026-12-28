@@ -57,10 +57,10 @@ def whistle(a, b):
     c.pipe(P, .006, m, 8); g = surf(0xffb703, .25, .6); z = z0 - dz - .035; c.push((0, b.f - .035, z)); c.cyl((-.012, 0, 0), .032, .036, g, 28, 'y'); c.box((.034, 0, .018), (.062, .034, .026), g, .004); c.box((.022, 0, .0315), (.018, .026, .003), surf(0x1a1206, .8), 0); c.torus((-.050, 0, .010), .010, .003, surf(0xc6ccd2, .3, .9), 16, 6); c.pop(); o = c.done(coll='cast'); return epi.put(o, a, 'spine_02', Matrix())
 
 
-HZ = .34; HUG = .57                                                                         # metres between the two spines
+HZ = .14; HUG = .76                                                                         # metres between the two spines
 def hug(a, b, z, f0=None, x=0.0):
-    """Arm targets for the bear hug, in the space of the one who hugs: forearms round the ribs, one hand over the other."""
-    return {sd: hand_((None, (x + sg * .30, -(HUG + .31), z)), (-sg, -.12, .05), (0, -.1, 1), (sg, .25, -.15)) for sd, sg in (('l', 1), ('r', -1))}
+    """Arm targets for the bear hug, in the space of the one who hugs: forearms along the ribs, a big hand clamped on each side, fingers round to the front."""
+    return {sd: hand_((None, (x + sg * (cast.CAST['cris']['dims'][2] / 2 + .150), -(HUG - .02), z)), (-sg * .10, -1, .02), (0, .05, 1), (sg, .1, -.42)) for sd, sg in (('l', 1), ('r', -1))}
 
 
 # ------------------------------------------------------------------ 1
@@ -128,14 +128,14 @@ def abraco(s):
     """The referee's solution: a hug from behind. Cris runs on the spot, in the air, and shakes."""
     n = s.n; c1, c2 = 66, 114; g = 48; stadium.alive(0, n, 'calm', 2.0); ball = theball(s); balls(s, ball, lambda f: (0, SPOT, R + .004 * abs(math.sin(f * 1.9)) * (f > 70), 0)); UPZ = .10
     lift = lambda f: UPZ * W(f, g + 5, g + 14); shiv = lambda f: W(f, g + 12, g + 40) * (1 + .5 * W(f, 110, n))
-    def route(f): k = shiv(f); return dict(x=CX + .004 * k * math.sin(f * 2.3), y=CY, yaw=180 + 1.0 * k * math.sin(f * 1.9), roll=.8 * k * math.sin(f * 2.7 + 1), air=lift(f), sink=.07 * W(f, 26, 34) * (1 - W(f, 38, 44)))
+    def route(f): k = shiv(f); return dict(x=CX + .004 * k * math.sin(f * 2.3), y=CY, yaw=180 + 1.0 * k * math.sin(f * 1.9), roll=.8 * k * math.sin(f * 2.7 + 1), air=lift(f), sink=.02 * W(f, 26, 32) * (1 - W(f, 34, 40)))
     def spec(b, f):
         k = shiv(f); u = W(f, 24, 36); q = lambda sg: ('spine_02', (sg * (b.TW / 2 + b.AW * .60), -.04, b.L - b.TH * .02)); A = lambda sg: dict(mix=(q(sg), ('spine_02', (sg * (b.TW / 2 + b.AL * .16) + .012 * k * math.sin(f * 2.4 + sg), -.10, b.top + b.AL * .74 + .015 * k * math.sin(f * 2.9 + sg))), u), pole=(sg, .3, -.2), thumb=(0, -1, .2))
-        return dict(r=A(-1), l=A(1), head=(-7 * W(f, g, g + 10) + 1.2 * k * math.sin(f * 2.2), 2 * k * math.sin(f * 1.7), 0), emo='happy' if f < g else 'shocked' if f < g + 14 else 'panic' if f < 120 else 'rage', vis='O' if g <= f < g + 14 else 'M' if f < 120 else 'I')
-    a, b = body(s, 'cris', [(0, 'Idle_Loop', 1.6, 0, 0), (g + 6, 'Jog_Fwd_Loop', 1.7, 0, 10)], route, spec, [(1, 25)]); c, bc, Mc = s.actor('juiz', (CX, CY - HUG), 180); whistle(c, bc); plan = rig.entrance(c, s.clips, 0, n, s.at(2.9, CY - 6.6).xy, s.at(CX, CY - HUG).xy, 180, g - 4); plan['floor'] = s.fz; Z = cast.CAST['cris']['dims']; z = lambda f: Z[0] + Z[1] * HZ + lift(f)
+        return dict(r=A(-1), l=A(1), head=(3 * W(f, g, g + 10) + 1.2 * k * math.sin(f * 2.2), 2 * k * math.sin(f * 1.7), 0), emo='happy' if f < g else 'shocked' if f < g + 14 else 'panic' if f < 120 else 'rage', vis='O' if g <= f < g + 14 else 'M' if f < 120 else 'I')
+    a, b = body(s, 'cris', [(0, 'Idle_Loop', 1.6, 0, 0), (g + 6, 'Idle_Loop', 2.6, 0, 10)], route, spec, [(1, 25)]); c, bc, Mc = s.actor('juiz', (CX, CY - HUG), 180); whistle(c, bc); plan = rig.entrance(c, s.clips, 0, n, s.at(2.9, CY - 6.6).xy, s.at(CX, CY - HUG).xy, 180, g - 4); plan['floor'] = s.fz; Z = cast.CAST['cris']['dims']; z = lambda f: Z[0] + Z[1] * HZ + lift(f)
     zs = c.data.bones['upperarm_l'].head_local.z; opn = lambda q: hand_((None, (q * 1.12, -(HUG + .10), 1.10)), (-q * .15, -1, .05), (0, 0, 1), (q, .2, -.3)); T = lambda sd: lambda f: hug(c, bc, z(f))[sd]
     H = {sd: hug(c, bc, Z[0] + Z[1] * HZ + UPZ)[sd] for sd in 'lr'}; H0 = {sd: hug(c, bc, Z[0] + Z[1] * HZ)[sd] for sd in 'lr'}
-    s.scene.actor(c, plan=plan, right=[(g - 18, None), (g - 7, opn(-1)), (g + 3, H0['r']), (g + 5, H0['r']), (g + 14, H['r'])], left=[(g - 18, None), (g - 7, opn(1)), (g + 3, H0['l']), (g + 5, H0['l']), (g + 14, H['l'])], fingers_r=[(g - 14, 'relax'), (g - 8, 'open'), (g + 6, 'relax')], fingers_l=[(g - 14, 'relax'), (g - 8, 'open'), (g + 6, 'relax')], bend=[(g - 8, 0, 0, 0), (g + 3, 9, 13, 0), (g + 14, 3, 13, 0), (n, 5, 15, 0)], crouch=[(g - 8, 0), (g + 3, .10), (g + 14, .02)], gaze=[(0, lambda f: s.at(CX, CY, 1.6)), (g + 16, lambda f: s.at(1.0, PY, 1.7))], mood=[(0, 'suspicious'), (g, 'happy'), (c1, 'smug'), (c2 + 8, 'suspicious'), (c2 + 26, 'shocked')], touch=[(sd, o.name) for sd in 'lr' for o in a.children])
+    s.scene.actor(c, plan=plan, right=[(g - 18, None), (g - 7, opn(-1)), (g + 3, H0['r']), (g + 5, H0['r']), (g + 14, H['r'])], left=[(g - 18, None), (g - 7, opn(1)), (g + 3, H0['l']), (g + 5, H0['l']), (g + 14, H['l'])], fingers_r=[(g - 14, 'relax'), (g - 8, 'open'), (g + 6, 'relax')], fingers_l=[(g - 14, 'relax'), (g - 8, 'open'), (g + 6, 'relax')], bend=[(g - 8, 0, 0, 0), (g + 3, 0, 2, 0), (g + 14, -2, 2, 0), (n, -2, 3, 0)], crouch=[(g - 8, 0), (g + 3, .10), (g + 14, .02)], gaze=[(0, lambda f: s.at(CX, CY, 1.6)), (g + 16, lambda f: s.at(1.0, PY, 1.7))], mood=[(0, 'suspicious'), (g, 'happy'), (c1, 'smug'), (c2 + 8, 'suspicious'), (c2 + 26, 'shocked')], touch=[(sd, o.name) for sd in 'lr' for o in a.children])
     s.scene.bake(); s.touch = {}; head = lambda f: a.matrix_world @ rig.frame(a, 'Head') @ Vector((0, 0, b.chin + b.HH * .8)); fx.sweat(head, c1 + 6, 1, 3, .036, view=(.3, 1, .1)); fx.sweat(head, c2 + 12, -1, 3, .036, view=(.3, 1, .1))
     cuts(s, [(0, (2.9, 21.9, 1.05), (-.52, 19.15, 1.16), (2.75, 21.75, 1.05), (-.50, 19.15, 1.20), (CX, CY, 1.4), 24), (c1, (1.75, 20.75, 1.60), (-.46, 18.66, 1.68), (1.62, 20.62, 1.60), (-.46, 18.66, 1.72), (CX, CY + .2, 1.7), 30), (c2, (-3.1, 21.9, .45), (-.36, 18.66, 1.18), (-2.95, 21.75, .45), (-.36, 18.66, 1.20), (CX, CY, 1.4), 26)], 26, 5.0)
 
@@ -157,13 +157,13 @@ def explode(s):
         if f < T0: return dict(x=CX + .006 * math.sin(f * 2.3), y=CY, yaw=180 + 1.6 * math.sin(f * 1.9), roll=1.2 * math.sin(f * 2.7 + 1), air=.10)
         r = leap(f, T0, T1, (CX, CY), (CX, CY), 180, YH, 3); r['air'] += .10 * (1 - W(f, T0, T1)); return r
     def spec(b, f):
-        if f < T0: q = lambda sg: dict(p=('spine_02', (sg * (b.TW / 2 + b.AL * .16), -.10, b.top + b.AL * .74 + .015 * math.sin(f * 2.9 + sg))), pole=(sg, .3, -.2), thumb=(0, -1, .2)); return dict(r=q(-1), l=q(1), emo='rage', vis='I', head=(-7, 3 * math.sin(f * 1.7), 0))
+        if f < T0: q = lambda sg: dict(p=('spine_02', (sg * (b.TW / 2 + b.AL * .16), -.10, b.top + b.AL * .74 + .015 * math.sin(f * 2.9 + sg))), pole=(sg, .3, -.2), thumb=(0, -1, .2)); return dict(r=q(-1), l=q(1), emo='rage', vis='I', head=(3, 3 * math.sin(f * 1.7), 0))
         u, d, v = siu(f, T0, T1); return dict(**arms(b, u, d), head=(-10 * d, 0, 0), spine=(-9 * d, 0), emo='happy' if f < T1 else 'smug', vis=v)
     Z = cast.CAST['cris']['dims']; HUGZ = Z[0] + Z[1] * HZ + .10
-    a, b = body(s, 'cris', [(0, 'Jog_Fwd_Loop', 2.0, 0, 0), (T0, 'Jump_Loop', 1, 0, 4), (T1 - 7, 'Idle_Loop', .6, 0, 6)], route, spec, [(T1, n)])
+    a, b = body(s, 'cris', [(0, 'Idle_Loop', 2.6, 0, 0), (T0, 'Jump_Loop', 1, 0, 4), (T1 - 7, 'Idle_Loop', .6, 0, 6)], route, spec, [(T1, n)])
     # the referee is thrown off, reels back and sits down on the grass
     def spc(b_, f):
-        k = W(f, T0, T0 + 5); q = 1 - W(f, T1 + 6, T1 + 18); fl = lambda sg: dict(mix=(hug(None, b_, HUGZ)['l' if sg > 0 else 'r']['p'], (None, (sg * (b_.TW / 2 + b_.AL * .62), b_.f - .30, b_.top + .10)), k), pole=(sg, .25, -.15 - .2 * k), thumb=UP, hand=(-sg * (1 - k) + sg * .5 * k, -.4 * k, .3 * k)); return dict(r=fl(-1), l=fl(1), emo='shocked', vis='O' if f > T0 else None) if f < T0 + 9 else dict(emo='shocked', vis='O' if f < T1 + 30 else None)
+        k = W(f, T0 - 5, T0 + 2); q = 1 - W(f, T1 + 6, T1 + 18); fl = lambda sg: dict(mix=(hug(None, b_, HUGZ)['l' if sg > 0 else 'r']['p'], (None, (sg * (b_.TW / 2 + b_.AL * .62), b_.f - .30, b_.top + .10)), k), pole=(sg, .1 + .15 * k, -.6 + .3 * k), thumb=UP, hand=(-sg * .1 * (1 - k) + sg * .5 * k, -1 + .6 * k, .3 * k)); return dict(r=fl(-1), l=fl(1), emo='shocked', vis='O' if f > T0 else None) if f < T0 + 9 else dict(emo='shocked', vis='O' if f < T1 + 30 else None)
     c, bc = body(s, 'juiz', [(0, 'Idle_Loop', .5, 0, 0), (T0 + 1, 'mx:flop', 1.25, 0, 5)], lambda f: dict(x=CX - .30 * W(f, T0, T0 + 12), y=CY - HUG - .75 * W(f, T0, T0 + 16), yaw=180, air=.05 * abs(math.sin((f - T1) * .5)) * math.exp(-max(0, f - T1) / 5) * (f > T1)), spc); whistle(c, bc); fx.dust(s.at(CX, CY, .01), T0, .7, col=0xb9c48a)
     land(s, CX, CY, T1, .8); cuts(s, [(0, (2.1, 23.6, .55), (.05, 18.4, 1.30), (2.0, 23.9, .50), (.05, 18.4, 1.75), (CX, CY, 1.4), 22), (c1, (.62, 21.75, .26), (-.10, 19.6, .52), (.72, 22.95, .27), (-.10, 20.3, .40), lambda f: s.at(0, Yb(f), .2), 26)], 26, 6.0); shake(s, (T0, .02, 8), (T1, .10, 30)); s.off = {c.name: lambda f: f >= c1 or f >= T0 + 1, a.name: lambda f: f >= c1 or T0 + 6 < f < T1 - 4}
 

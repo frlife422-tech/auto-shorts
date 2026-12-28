@@ -347,7 +347,7 @@ SWING = {'case', 'bag', 'can', 'board'}                                         
 
 def arm_to(arm, side, s):
     """Resolve one arm spec from a tic: p or mix=(p0, p1, k) are (bone or None, rest point)."""
-    pt = lambda q: (frame(arm, q[0]) if q[0] else Matrix()) @ Vector(q[1])
+    pt = lambda q: pt(q[1]).lerp(pt(q[2]), q[3]) if q[0] == 'mix' else (frame(arm, q[0]) if q[0] else Matrix()) @ Vector(q[1])
     if 'mix' in s: a, b, k = s['mix']; T = pt(a).lerp(pt(b), k); T.y -= 0.05 * math.sin(math.pi * k)     # arcs forward, round the chest
     else: T = pt(s['p'])
     o = next((c for c in arm.children if c.get('held') == side and c.get('grip') and not c.hide_render), None)
