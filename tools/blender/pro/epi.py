@@ -118,7 +118,7 @@ def make(name, blend, fd):
 
 
 def main(ep):
-    A = sys.argv[1:]; t0 = time.time(); names = list(actclip.X)
+    A = sys.argv[1:]; t0 = time.time(); names = [k for k, v in actclip.X.items() if v[0].__module__ in ('__main__', ep)]
     if A[0] == 'jobs':
         q, H, spp = (int(v) for v in (A[1:] + ['40', '960', '20'][len(A) - 1:])); L = []
         for k in names:
