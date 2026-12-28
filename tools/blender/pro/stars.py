@@ -219,7 +219,7 @@ class StarWear:
     def x_bird(s, sg=1):
         """A small yellow tenant on the shoulder."""
         b = s.new('bird'); y = cloth((0xffd23e, 'knit')); d = cloth(0xf2b01e); k = surf(0x17110f, .15); b.ball((0, 0, .060), .056, y, 16, 11, .92); b.ball((0, -.030, .132), .043, y, 16, 11); [b.box((q * .054, .012, .062), (.014, .070, .046), d, .010, R=kit.rotx(-.3)) for q in (-1, 1)]; b.box((0, .072, .052), (.040, .060, .012), d, .004, R=kit.rotx(.35)); b.bar((0, -.068, .128), (0, -.102, .122), .013, surf(0xff8a2b, .4), 4, r2=.002); [b.ball((q * .024, -.066, .144), .0068, k, 8, 6) for q in (-1, 1)]; [b.bar((q * .018, 0, 0), (q * .018, 0, .02), .004, surf(0xff8a2b, .5), 6) for q in (-1, 1)]; [b.bar((0, .0, .172), (q * .008, .012, .194), .004, d, 5) for q in (-1, 0, 1)]
-        s.live(b, 'spine_02', 'bird', Matrix.Translation((sg * s.TW * .30, -.02, s.top + .085)) @ Matrix.Rotation(.35 * sg, 4, 'Z'))
+        s.live(b, 'spine_02', 'bird', Matrix.Translation((sg * s.TW * .30, -.02, s.top + .042)) @ Matrix.Rotation(.35 * sg, 4, 'Z'))
 
     def x_daisy(s, sg=-1): b = s.new('daisy'); p = Vector((sg * s.HW * .60, -s.HD * .36, s.chin + s.HH * .80)); R = Vector((sg * .6, -1, .15)).to_track_quat('Z', 'Y').to_matrix(); [b.box(p + R @ Vector((.030 * math.cos(i * 1.0472), .030 * math.sin(i * 1.0472), 0)), (.034, .020, .008), surf(0xffffff, .7), .006, R=np.array(R @ Matrix.Rotation(i * 1.0472, 3, 'Z'))) for i in range(6)]; b.ball(p + R @ Vector((0, 0, .004)), .015, surf(0xffcf3a, .6), 10, 7); s.put(b, 'Head')
 

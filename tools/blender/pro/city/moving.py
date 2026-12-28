@@ -34,8 +34,8 @@ def ride(name, a0, speed):
     return go
 
 
-def arcade(claw=None):
-    def go(): from . import arcade as A; A.alive(0, N, claw=claw)
+def arcade(claw=None, n=N):
+    def go(): from . import arcade as A; A.alive(0, n, claw=claw)
     return go
 
 
@@ -55,7 +55,7 @@ PARTS = {       # part: (place, light, camera, target, lens, what moves)
     'ferris': ('funland', 'night', (108.0, 53.5, 1.7), (116.6, 62.0, 8.8), 13, ride('ferris', 10, 0.55)),
     'hockey': ('arcade', 'night', (6.7, 6.9, 1.95), (8.75, 4.8, 0.85), 18, arcade()),
     'hoops': ('arcade', 'night', (3.55, 8.4, 1.8), (1.3, 11.8, 1.45), 16, arcade()),
-    'claw': ('arcade', 'night', (4.15, 3.45, 1.75), (2.75, 1.35, 1.3), 31, arcade(claw=4)),
+    'claw': ('arcade', 'night', (4.15, 3.45, 1.75), (2.75, 1.35, 1.3), 31, arcade(claw=4, n=144)),
 }
 
 

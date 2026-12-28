@@ -82,6 +82,8 @@ def face_mat(who, base, img, glow=0.0):
     nt.links.new(inv.outputs[0], mul.inputs[0])
     if p.inputs['Subsurface Weight'].default_value > 0: nt.links.new(mul.outputs[0], p.inputs['Subsurface Weight'])
     if p.inputs['Metallic'].default_value > 0: mul.inputs[1].default_value = p.inputs['Metallic'].default_value; nt.links.new(mul.outputs[0], p.inputs['Metallic'])
+    if p.inputs['Metallic'].default_value == 0:                                      # painted eyes and mouth are matt: a lamp in the mirror angle must not wash the expression out
+        sp = nt.nodes.new('ShaderNodeMix'); sp.inputs[2].default_value = p.inputs['Specular IOR Level'].default_value * .6; sp.inputs[3].default_value = 0.0; nt.links.new(t.outputs['Alpha'], sp.inputs['Factor']); nt.links.new(sp.outputs[0], p.inputs['Specular IOR Level'])
     if glow: e = nt.nodes.new('ShaderNodeMath'); e.operation = 'MULTIPLY'; e.inputs[1].default_value = glow; nt.links.new(t.outputs['Alpha'], e.inputs[0]); nt.links.new(e.outputs[0], p.inputs['Emission Strength']); nt.links.new(t.outputs['Color'], p.inputs['Emission Color'])
     return m
 
