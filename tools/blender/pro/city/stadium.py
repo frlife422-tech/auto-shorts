@@ -387,7 +387,7 @@ def build(org):
     print('stadium seats', len(seats), 'fans', crowd(P, seats, rnd, 0.66)); [tower(P, x, y, i) for i, (x, y) in enumerate(((21.3, -33.3), (-21.3, -33.3), (-21.8, 31.0), (21.8, 31.0)))]; scoreboard(P)
     dugout(P, -15.5, 6.0, 'HOME (COUCH MODE)', 'snavy'); dugout(P, -15.5, -6.0, 'AWAY (GO AWAY)', 'sred'); rooms(P, rnd); snackbar(P, rnd); shellwork(P, rnd)
     for k, x, y, z, rz in ((0, 16.54, 5.0, 0.55, -90), (1, 16.54, 14.0, 0.55, -90), (2, -5.5, -28.54, 0.55, 180), (3, -9.0, 28.54, 3.75, 0)): banner(P, k, x, y, z, rz)
-    football(P, (0.25, 16.0, 0.148)); football(P, (0, 0, 0.158)); [football(P, (-13.9, 9.4 + 0.42 * i, 0.144), 'trainball') for i in range(3)]
+    football(P, (0.25, 16.0, 0.148)); football(P, (0, PY - 4.4, 0.148)); football(P, (0, 0, 0.158)); [football(P, (-13.9, 9.4 + 0.42 * i, 0.144), 'trainball') for i in range(3)]
     b = P.B('fourth'); b.bar((-14.4, 0.0, -0.02), (-14.4, 0.0, 1.05), 0.03, d['steel'], 8); b.box((-14.4, 0.0, 1.4), (0.09, 0.62, 0.9), d['cblk'], 0.02); P.put(b); P.pic('std_board4', (-14.345, 0, 1.4), 0.5, 0.83, 90, glow_=0.8)
     [flag(P, f'f{i}', (x, ON - 0.1, 9.6), 180, 2.3, 1.35, q) for i, (x, q) in enumerate(((-15, (d['sred'], d['scream'])), (15, (d['snavy'], d['sgold']))))]; b = P.B('masts'); [b.bar((x, ON - 0.1, 7.8), (x, ON - 0.1, 10.95), 0.035, d['steel'], 8) for x in (-15, 15)]; P.put(b)
     for (x, y, r) in ((0, 12, 0), (0, 1.2, 0), (0, PY - 4.4, 0), (6, 20, 40), (-6, 20, -40)): P.snap('stand', (x, y, 0), r, note='pitch')
