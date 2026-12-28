@@ -30,6 +30,9 @@ São estas as vozes oficiais. As listas abaixo ficam só como histórico. Contin
 | Max Knuckle | Caelan | `482uNsgswFPs3grclyBu` | David | `7i7dgyCkKt4c16dLtwT3` | 1x / 1x |
 | Glorp | Lord Nyx | `KjuWmOt9t4c5YfNrJTvn` | Azrak | `GSg9QvjLdHGJoVVCDWGu` | 1x / 1x |
 | Professor Oops | Dr. Quibble | `RDSy0QN68yhrjuOgqzQ4` | Snorre | `JSV4pJFuHRMCWZTxkpoQ` | 1x / 1x |
+| Lorde Sombrio | Joe | `RsWhJadjwfxA0DsrtYJe` | Jota Guimarães | `RFgLCblpOzr6uL1vxGRk` | 1x / 1x |
+| Cris R7 | Tiguere | `qZD4lsr8kIiotITUSBmL` | João | `uSLIsyEZR0zap18vVyEt` | 1x / 1x |
+| Ney Desmaio | Krish | `d4HKSPfcNWZBCEvLxipW` | Gyro | `BOYge8jiiI3FDxFbbxQr` | 1x / 1x |
 
 - **Atenção à Ailra (vizinha, PT):** o dono da voz só precisa avisar 30 dias antes de retirá-la. Reserva: a opção C (Carla rural, 3x) ou A (Aisyah).
 - **Antonio (Tony, EN) e Edna (Vó, PT):** aviso de 90 dias.
@@ -44,7 +47,50 @@ São estas as vozes oficiais. As listas abaixo ficam só como histórico. Contin
 - **Glorp:** quando "vira manteiga", a voz afina. Primeira opção: a mesma voz com tom mais alto. Segunda, em inglês: trocar para o Nib (`orASQhpwBqekbsFnmI9m`). O Nib não tem amostra em português; lá o equivalente é o Toby (`Z7RrOqZFTyLpIlzCgfsp`).
 - **Pipoqueiro (PT, Cory Nathan):** seco, entediado e sarcástico, igual ao inglês. Escolhido na 2ª audição (2026-12-23), porque as 3 primeiras opções ficaram animadas demais. Voz neozelandesa falando português: conferir o sotaque na primeira fala gerada. Reserva brasileira: Deivyd (`t38wph634Q68LK6XkJpL`).
 
-## Estrelas da 1ª leva (audição gratuita, 2026-12-28) — aguardando escolha
+## Troca por brasileiros nativos em português (2026-12-28) — aguardando escolha
+
+Revisão do usuário: voz estrangeira falando português quebra a naturalidade quando conversa com os personagens brasileiros. **Regra permanente:** em português, só brasileiro nativo. Sotaque estrangeiro fica apenas no Tony (italiano) e no Confeiteiro (francês). As vozes em inglês não mudam.
+
+As vozes PT de Síndico, Policial, Gerente, Vizinha, Diretor, Pipoqueiro e Professor Oops na tabela travada **saem** assim que o usuário escolher. O Glorp não estava no pedido, mas a voz PT dele (Azrak) é alemã; por isso entram duas opções extras.
+
+| Personagem | Opção | Voz | Perfil | Tom (Hz) | Custo | Aviso (dias) | voice_id |
+|---|---|---|---|---|---|---|---|
+| Síndico | A | Papai Noel | 60 anos, grave, um pouco rouco | 96 | 1× | não informado | `mBxe7tYxRAMLpIP3fPEp` |
+| Síndico | B | Rone | 51 anos, o mais rouco dos três | 141 | 1× | 730 | `kTHtUhzWgPoZQizp92iH` |
+| Síndico | C | Manoel Lopes | idoso de verdade, menos grave | 186 | 1× | 730 | `zoe2cQFqDDW4DteHDEWI` |
+| Policial | A | Karine Janiques | 43 anos, firme e séria | 222 | 1× | 730 | `JGtej6zmb7gr7TwbIdRU` |
+| Policial | B | Larissa Vasconcelos | voz forte, mais jovem | 229 | 1× | 730 | `E8coQI8QJIMu5Hxt4hIx` |
+| Policial | C | Scheila | séria e direta, mais grave | 188 | 1× | não informado | `cyD08lEy76q03ER1jZ7y` |
+| Gerente | A | Carolina | animada, sorriso na voz | 250 | 1× | 4015 | `4NRXT5DGqWzIcL6iVqtF` |
+| Gerente | B | Larissa | brincalhona e rápida | 242 | 1× | 4015 | `xcNJswC7UcxsIiCuih19` |
+| Gerente | C | Teresinha | a mais aguda e empolgada | 314 | 1× | 730 | `zgJtwLCCTv9gwvuazaOj` |
+| Vizinha | A | Bianca | mais velha, rouca e travessa | 213 | 1× | 4015 | `HReOQZPV9tH5iTEnSbGo` |
+| Vizinha | B | Ara- BR | carioca, conversa de portão | 229 | 1× | 730 | `F29zjlh5Wug425uW3MAD` |
+| Vizinha | C | Carla | interior de SP, fala muito | 235 | 3× | 90 | `x8FWrDHAK5xiFTJLpnHq` |
+| Diretor | A | Rafael | barítono solene, pausas dramáticas | 100 | 1× | 730 | `SCTYZgYWRghAZE0mP4k6` |
+| Diretor | B | Zel | dublador de anime, exagerado | 145 | 1× | 730 | `O4zHchxaTYyyLhoM3tNt` |
+| Diretor | C | Renker | poético e expressivo | 172 | 1× | 730 | `ltddJLtxzo7tq3s1UhuS` |
+| Pipoqueiro | A | Bane | humor seco, fala devagar | 152 | 1× | 730 | `oSHjab50V5OS5WLcJC5j` |
+| Pipoqueiro | B | Lax | sarcástico e folgado | 105 | 1× | 730 | `tS45q0QcrDHqHoaWdCDR` |
+| Pipoqueiro | C | Márcio | o mais lento de todos | 119 | 1× | 180 | `kv4F2tOuwMtk9oZhhkmo` |
+| Professor Oops | A | Alan Weslley | agudo, rápido e engraçado | 262 | 1× | não informado | `qYw7gEJzJ1vnEBBeLUmI` |
+| Professor Oops | B | Rogério silva | energia alta, jovem | 193 | 1× | 730 | `z7lpKSQt5qSE9gT4lYbl` |
+| Professor Oops | C | Nikolas | narrador de animação, cômico | 135 | 1× | 730 | `qFUlzR6oDn8rdvk5O5jr` |
+| Glorp | A | Jeff | grave de história de terror | 115 | 1× | 730 | `Y2FC5kvrlnIBEcpj3IN1` |
+| Glorp | B | Cassian | muito grave e aveludado | 108 | 1× | 4015 | `SvP2QJFsRvn3JevnwLQM` |
+
+Todas marcadas na biblioteca como português do Brasil, sotaque brasileiro, e ainda listadas em 2026-12-28. Nenhum crédito gasto. Limite: as amostras são textos dos donos das vozes; o ouvido final é o do usuário.
+
+## Ajustes de geração (regra do usuário, 2026-12-28)
+
+Fala de personagem tem de soar como diálogo, nunca como leitura reta.
+
+- **Estabilidade mais baixa** e **exagero de estilo mais alto** que o padrão. Ponto de partida a testar: estabilidade 0,30 a 0,40, estilo 0,45 a 0,65. Os números são hipótese; confirmar numa fala por personagem antes de gerar o lote.
+- Pausas e reações escritas no texto: reticências, frase cortada, "hã?", suspiro, riso.
+- Gerar a fala com o contexto da anterior e da seguinte, para a entonação responder ao outro personagem.
+- Estabilidade baixa varia mais entre tentativas: conferir se a transcrição bate com o roteiro e se a voz não mudou de sotaque.
+
+## Estrelas da 1ª leva (audição gratuita, 2026-12-28) — escolhidas em 2026-12-28 (ver tabela travada)
 
 Só amostras públicas da biblioteca; nenhum crédito gasto. Regra: voz caricata própria, nunca imitação de ator ou jogador. Vozes já usadas no elenco ficaram de fora.
 
