@@ -40,13 +40,15 @@ class Low:
     """Lowest point of the body, exact (vertices), for feet, hands, knees, hair."""
     def __init__(s, arm):
         s.o = [o for o in arm.children if o.type == 'MESH' and o.parent_type == 'BONE' and not o.get('held') and not o.get('flap') and not o.get('fx') and not o.hide_render]; s.v = []
+        s.rig = arm; s.shin = [o.parent_bone if o.parent_bone.startswith('calf') else None for o in s.o]
         s.arm = [o.parent_bone.startswith(('hand', 'lowerarm', 'upperarm', 'x_f', 'x_t')) for o in s.o]
         for o in s.o: V = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', V); s.v.append(V.reshape(-1, 3))
 
     def __call__(s, arms=True):
-        z = 9.0
-        for o, V, a in zip(s.o, s.v, s.arm):
+        z = 9.0; up = {b: abs((s.rig.matrix_world @ s.rig.pose.bones[b].matrix).to_3x3().col[1].normalized().z) > .5 for b in set(s.shin) - {None}}
+        for o, V, a, c in zip(s.o, s.v, s.arm, s.shin):
             if a and not arms: continue
+            if c and up[c]: continue                                               # a shin that stands is inside its shoe: the sole carries the weight, not the shin's lower corner
             m = o.matrix_world; z = min(z, float((V @ np.array(m)[2, :3]).min()) + m.translation.z)
         return z
 
@@ -336,13 +338,13 @@ def kaka(c):
         r = dict(mix=(b.front(-.02, .93, .22), b.face(-.02, .10, .15), e), pole=(-1, .3, -.3), thumb=(.45, .1, .9), hand=(.85, -.15, .5)) if f < 34 else dict(mix=(b.front(-.12, .90, .24), b.side(-1, .50 + j, .16, -.22), W(f, 34, T0)) if f < T1 else (b.side(-1, .50, .16, -.22), b.side(-1, .02, .08, -.06), W(f, T1, T1 + 12)), pole=(-1, .5, -.4), thumb=UP if f < T1 + 6 else FWD)
         return dict(r=r, l=l, head=(8 * (1 - k) - 16 * k + 11 * q, -8 * q, 0), spine=(3 - 9 * k + 4 * q, 0), emo='happy' if f < T0 - 3 else 'rage' if f < T1 else 'shocked' if f < T1 + 12 else 'sad', vis=('M', 'rest', 'O')[int(f / 3) % 3] if f < 34 else 'A' if T0 < f < T1 else 'O' if T1 + 2 < f < T1 + 8 else None, fx=dict(eat=W(f, 4, 33)))
     free(a, c.clips, c.n, [(0, 'Idle_Loop', .8, 0, 0)], route, spec, [(1, c.n)], c.fd); r = random.Random(5); m = fx.soft('aura', (1.0, .34, .01), 1.25, 1.5, 1.6, 1.1); core = fx.lit(0xffd75a, 5.0); Bd = rig.prepare(a)
-    for i in range(110):                                                            # flames that climb around him
-        f = T0 + 2 + int(i * (T1 - T0 - 6) / 110); g = r.uniform(-.45, math.pi + .45); R_ = Bd.TW * r.uniform(.72, 1.0); L = r.uniform(.45, .8); h = r.uniform(1.0, 2.1); s = r.uniform(.12, .24)
-        fx.bake(fx.spawn('drop', m, 'aura'), f, c.n, lambda t, g=g, R_=R_, L=L, h=h, s=s: (Vector((math.cos(g) * R_ * (1 - .45 * t / L), .14 + math.sin(g) * R_ * .8 * (1 - .45 * t / L), .10 + h * t / L)), (s * (1 - .6 * t / L), s * (1 - .6 * t / L), s * (1.5 + 1.2 * t / L)), None, math.sin(math.pi * min(1, t / L)) * .55), (f, f + int(L * FPS)))
-    for i in range(46): f = T0 + 2 + i; g = r.uniform(0, 6.283); R_ = Bd.TW * r.uniform(.7, 1.25); L = r.uniform(.3, .55); h = r.uniform(1.6, 2.6); fx.bake(fx.spawn('streak', core, 'aura'), f, c.n, lambda t, g=g, R_=R_, L=L, h=h: (Vector((math.cos(g) * R_, math.sin(g) * R_, .15 + h * t / L)), (.16, .16, .20 * math.sin(math.pi * min(1, t / L)) + .01), None, 1), (f, f + int(L * FPS)))
+    for i in range(110):                                                            # flames that climb behind him: arms and face stay clear
+        f = T0 + 2 + int(i * (T1 - T0 - 6) / 110); g = r.uniform(0, math.pi); R_ = Bd.TW * r.uniform(.80, 1.12); L = r.uniform(.45, .8); h = r.uniform(1.0, 2.1); s = r.uniform(.12, .24)
+        fx.bake(fx.spawn('drop', m, 'aura'), f, c.n, lambda t, g=g, R_=R_, L=L, h=h, s=s: (Vector((math.cos(g) * R_ * (1 - .45 * t / L), .46 + math.sin(g) * R_ * .6 * (1 - .45 * t / L), .10 + h * t / L)), (s * (1 - .6 * t / L), s * (1 - .6 * t / L), s * (1.5 + 1.2 * t / L)), None, math.sin(math.pi * min(1, t / L)) * .55), (f, f + int(L * FPS)))
+    for i in range(46): f = T0 + 2 + i; g = r.uniform(0, math.pi); R_ = Bd.TW * r.uniform(.7, 1.25); L = r.uniform(.3, .55); h = r.uniform(1.6, 2.6); fx.bake(fx.spawn('streak', core, 'aura'), f, c.n, lambda t, g=g, R_=R_, L=L, h=h: (Vector((math.cos(g) * R_, .40 + math.sin(g) * R_, .15 + h * t / L)), (.16, .16, .20 * math.sin(math.pi * min(1, t / L)) + .01), None, 1), (f, f + int(L * FPS)))
     st = surf(0x8a8078, .9)
     for i in range(16):
-        g = i * 2.399; R_ = r.uniform(.75, 1.5); s = r.uniform(.025, .06); h = r.uniform(.35, 1.3); sp = r.uniform(1, 3); p0 = Vector((math.cos(g) * R_, math.sin(g) * R_ * .8, s * .45)); f1 = T1 + 2 + r.randint(0, 3); ax = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized(); fa = T0 + r.randint(2, 14)
+        g = i * 2.399; R_ = r.uniform(.75, 1.5); s = r.uniform(.025, .06); h = r.uniform(.35, 1.3); sp = r.uniform(1, 3); p0 = Vector((math.cos(g) * R_, math.sin(g) * R_ * .8, s * .45)); p0.y = abs(p0.y) if abs(p0.x) < .62 else p0.y; f1 = T1 + 2 + r.randint(0, 3); ax = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized(); fa = T0 + r.randint(2, 14)
         def at(f, p0=p0, h=h, f1=f1, fa=fa, ax=ax, sp=sp, s=s): u = h * W(f, fa, fa + 26); u = u if f < f1 else max(0.0, u - .5 * 9.8 * ((f - f1) / FPS) ** 2); return Matrix.Translation(p0 + Vector((0, 0, u))) @ Matrix.Rotation(sp * (min(f, f1 + 8) - fa) / 20 * (f > fa), 4, ax) @ Matrix.Diagonal((s, s, s, 1))
         keyed(fx.spawn('chunk', st, 'stone'), c.n, at)
     fx.dust((0, 0, 0), T0 + 1, 1.1); fx.dust((0, 0, 0), T1 + 9, .5, seed=8); l = bpy.data.lights.new('aura', 'POINT'); l.color = (1, .70, .22); l.shadow_soft_size = .6; o = bpy.data.objects.new('aura', l); bpy.context.scene.collection.objects.link(o); o.location = (0, -.9, .5)
