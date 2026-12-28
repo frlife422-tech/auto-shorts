@@ -23,7 +23,7 @@ def m_():
     d = ML.m_()
     if 'ncyan' not in d:
         d.setdefault('pinkx', plain('i_pinkx', 0xff8fc0, 0.5)); d.update({k: glow('arc_' + k, c, 7.5, 4.5) for k, c in NE.items()})
-        d.update(awall=plain('arc_wall', 0x2c1f5c, 0.75, bump=0.2), awall2=plain('arc_wall2', 0x17143a, 0.6, bump=0.2), ablk=plain('arc_blk', 0x111119, 0.42, coat=0.25, bump=0.1), abez=plain('arc_bez', 0x08080c, 0.25, coat=0.5), ahock=plain('arc_hock', 0xf2f6ff, 0.12, coat=0.7), arail=plain('arc_rail', 0x2a55e0, 0.3, coat=0.5), felt=plain('arc_felt', 0x5a2a8a, 0.9, bump=0.5, bscale=190), ball=plain('arc_ball', 0xe8742a, 0.7, bump=0.8, bscale=120), acryl=pane('arc_acryl', (0.85, 0.92, 1.0), 0.06) if 'pane' in globals() else d['glassc'],
+        d.update(awall=plain('arc_wall', 0x2c1f5c, 0.75, bump=0.2), awall2=plain('arc_wall2', 0x17143a, 0.6, bump=0.2), ablk=plain('arc_blk', 0x111119, 0.42, coat=0.25, bump=0.1), abez=plain('arc_bez', 0x08080c, 0.25, coat=0.5), ahock=plain('arc_hock', 0xf2f6ff, 0.12, coat=0.7), arail=plain('arc_rail', 0x2a55e0, 0.3, coat=0.5), felt=plain('arc_felt', 0x5a2a8a, 0.9, bump=0.5, bscale=190), ball=plain('arc_ball', 0xe8742a, 0.7, bump=0.8, bscale=120), acryl=pane('arc_acryl', (0.85, 0.92, 1.0), 0.06, 0.03) if 'pane' in globals() else d['glassc'],
                  hskin=plain('arc_skin', 0xd9a27c, 0.6), hhair=plain('arc_hair', 0x3b2417, 0.7, bump=0.4), hood=plain('arc_hood', 0xffa02a, 0.75, bump=0.4), tick=plain('arc_tick', 0xffd23a, 0.7), **{f'tile{k}': glow(f'arc_tile{k}', (0xff3fa4, 0x35e8ff, 0xb6ff3a, 0xffc02e)[k], 2.6, 2.0) for k in range(4)}, **{f'bump{k}': glow(f'arc_bump{k}', (0xff3fa4, 0x35e8ff, 0xffd23a)[k], 4.0, 2.6) for k in range(3)})
     return d
 
