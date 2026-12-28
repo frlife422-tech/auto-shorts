@@ -650,24 +650,26 @@ def perform(arm, clips, f0, f1, base='Idle_Loop', tic=None, path=None, phase=0, 
         if hk: s.update(hk)
         if (spec or {}).get('look'): s['look'] = spec['look']
         st[f] = s
+    E_ = int(arm.get('thin', 1))                                                 # crowd: one key for every E_ frames, the caller has squeezed the time
     ad = arm.animation_data_create(); ad.action = bpy.data.actions.new(arm.name + '_perf')
     for nm, Q in rec.items():
         p = arm.pose.bones[nm]; prev = None
         for i, q in enumerate(Q):
             if prev is not None and prev.dot(q) < 0: q = -q
-            p.rotation_quaternion = q; p.keyframe_insert('rotation_quaternion', frame=f0 + i); prev = q
+            p.rotation_quaternion = q; p.keyframe_insert('rotation_quaternion', frame=f0 + i * E_); prev = q
     for nm, LL in loc.items():
-        for i, l in enumerate(LL): p = arm.pose.bones[nm]; p.location = l; p.keyframe_insert('location', frame=f0 + i)
+        for i, l in enumerate(LL): p = arm.pose.bones[nm]; p.location = l; p.keyframe_insert('location', frame=f0 + i * E_)
     for nm, LL in siz.items():                                                     # shins that stretch while somebody sits
         if max((v - Vector((1, 1, 1))).length for v in LL) < 1e-4: arm.pose.bones[nm].scale = (1, 1, 1); continue
-        for i, v in enumerate(LL): p = arm.pose.bones[nm]; p.scale = v; p.keyframe_insert('scale', frame=f0 + i)
+        for i, v in enumerate(LL): p = arm.pose.bones[nm]; p.scale = v; p.keyframe_insert('scale', frame=f0 + i * E_)
     z0 = arm.location.z
-    for i, (l, z, bob) in enumerate(root): arm.location = (l.x, l.y, (l.z if plan else z0) + bob); arm.keyframe_insert('location', frame=f0 + i); arm.rotation_euler.z = z; arm.keyframe_insert('rotation_euler', index=2, frame=f0 + i)
+    for i, (l, z, bob) in enumerate(root): arm.location = (l.x, l.y, (l.z if plan else z0) + bob); arm.keyframe_insert('location', frame=f0 + i * E_); arm.rotation_euler.z = z; arm.keyframe_insert('rotation_euler', index=2, frame=f0 + i * E_)
     for nm, L in objs.items():
         o = bpy.data.objects[nm]; o.rotation_mode = 'QUATERNION'; prev = None
         for f, M in L:
-            l, q, _ = M.decompose(); q = -q if prev is not None and prev.dot(q) < 0 else q; prev = q; o.location = l; o.rotation_quaternion = q; o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_quaternion', frame=f)
-    if face_dir: blocky.face_track(arm, st, os.path.join(face_dir, arm.name), range(f0, f1 + 1))
+            l, q, _ = M.decompose(); q = -q if prev is not None and prev.dot(q) < 0 else q; prev = q; o.location = l; o.rotation_quaternion = q; o.keyframe_insert('location', frame=f0 + (f - f0) * E_); o.keyframe_insert('rotation_quaternion', frame=f0 + (f - f0) * E_)
+    if E_ > 1: st = {f0 + i * E_ + q: v for i, v in enumerate(st[f] for f in range(f0, f1 + 1)) for q in range(E_)}
+    if face_dir: blocky.face_track(arm, st, os.path.join(face_dir, arm.name), range(f0, f0 + (f1 - f0) * E_ + 1))
     return st
 
 

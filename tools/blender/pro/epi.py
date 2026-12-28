@@ -48,7 +48,7 @@ def move(o, n, at, f0=0, s=None):
     starclip.keyed(o, n, at, f0); return o
 
 
-def body(s, key, seq, route, spec, lock=(), walk=None, flight=None, mark=(0, 0), hold=(), hook=None):
+def body(s, key, seq, route, spec, lock=(), walk=None, flight=None, mark=(0, 0), hold=(), hook=None, thin=1):
     """An actor who may leave the floor, spin or lie down. route(f) in place coordinates (starclip.free); hold: names of hand props that stay."""
     a = cast.build(key); [bpy.data.objects.remove(o) for o in list(a.children_recursive) if o.get('held') and not any(h in o['kind'] for h in hold) and o.name in bpy.data.objects]; hook and hook(a); b = rig.prepare(a); s.who.append(a)
     def R(f):
@@ -56,7 +56,31 @@ def body(s, key, seq, route, spec, lock=(), walk=None, flight=None, mark=(0, 0),
         if r.get('hands'): h = r['hands']; r['hands'] = lambda q, z: h(q, z + s.fz / a.scale.z)
         r['ground'] = s.fz
         return r
-    starclip.free(a, s.clips, s.n, seq, R, spec, lock, s.fd_, walk, flight); s.loose.append((a, [(int(x), int(y)) for x, y in lock])); return a, b
+    if thin > 1: a['thin'] = thin; starclip.free(a, s.clips, -(-s.n // thin), [(int(q[0] / thin), q[1], q[2] * thin if not callable(q[2]) else q[2], *q[3:]) for q in seq], lambda f: R(f * thin), lambda b_, f: spec(b_, f * thin), (), s.fd_)          # people in the background: a key every `thin` frames
+    else: starclip.free(a, s.clips, s.n, seq, R, spec, lock, s.fd_, walk, flight)
+    s.loose.append((a, [(int(x), int(y)) for x, y in lock])); return a, b
+
+
+def park(s, *actors):
+    """Everything that is finished leaves the calculation (the room, actors already animated): each pose update then costs a fraction. make() brings it all back."""
+    L = bpy.context.view_layer.layer_collection.children; s.parked = getattr(s, 'parked', set())
+    if not actors:
+        for l in L:
+            if l.name not in ('cast', 'fx') and not l.exclude: l.exclude = True; s.parked.add(l.name)
+        return
+    c = bpy.data.collections.get('parked') or bpy.data.collections.new('parked')
+    if c.name not in s.sc.collection.children: s.sc.collection.children.link(c)
+    for a in actors:
+        for o in [a, *a.children_recursive]:
+            for q in list(o.users_collection): q.objects.unlink(o)
+            c.objects.link(o)
+    next(l for l in L if l.name == 'parked').exclude = True; s.parked.add('parked')
+
+
+def unpark(s):
+    for l in bpy.context.view_layer.layer_collection.children:
+        if l.name in getattr(s, 'parked', ()): l.exclude = False
+    rig.up()
 
 
 def boneat(a, bone, f, p=(0, 0, 0)): bpy.context.scene.frame_set(f); return a.matrix_world @ rig.frame(a, bone) @ Vector(p)
@@ -115,7 +139,7 @@ def loosegate(s, step=2, solid=()):
 
 
 def make(name, blend, fd):
-    f, place, n, mood = actclip.X[name]; s = actclip.Set(place, blend, n, mood, fd); s.fd_ = fd; s.loose = []; s.touch = {}; s.fz = s.o.z; s.asp = V; s.moving = []; f(s); return s
+    f, place, n, mood = actclip.X[name]; s = actclip.Set(place, blend, n, mood, fd); s.fd_ = fd; s.loose = []; s.touch = {}; s.fz = s.o.z; s.asp = V; s.moving = []; f(s); unpark(s); return s
 
 
 def main(ep):

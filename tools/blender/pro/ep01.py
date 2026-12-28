@@ -29,12 +29,18 @@ def begin(s, reel, seat2=True):
     rig.up(); s.fz = s.o.z; s.off = {}; s.reel = reel; film(s, D['SCREEN_cinema'].data.materials[0], reel); r = random.Random(2)
     l = bpy.data.lights.new('screenlight', 'AREA'); l.size = 5; o = D.new('screenlight', l); s.sc.collection.objects.link(o); o.location = s.at(13.5, 27.9, 4.4); o.rotation_euler = (s.at(13.7, 21.0, 1.0) - o.location).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False
     for f in range(0, s.n + 1, 3): q = reel(f); red = q < 100; l.energy = 330 * (1 + .22 * r.uniform(-1, 1)); l.color = (1, .62, .50) if red and (f // 18) % 2 else (.80, .86, 1) if (f // 24) % 2 else (1, .84, .66); l.keyframe_insert('energy', frame=f); l.keyframe_insert('color', frame=f)
-    s.touch = {}
+    s.touch = {}; s.static = [o for o in s.static if 'beam' not in o.name]; epi.park(s)
 
 
 def film(s, m, reel, node=None):
     t = node or next(n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE'); im = bpy.data.images.load(os.path.abspath(os.path.join(REEL, 'f_0000.jpg')), check_existing=False); im.source = 'SEQUENCE'; t.image = im; u = t.image_user; u.frame_duration = 1000; u.frame_start = 1; u.use_auto_refresh = True; u.use_cyclic = False
     for f in range(0, s.n + 1): u.frame_offset = int(round(max(0, min(259, reel(f))))) - f; u.keyframe_insert('frame_offset', frame=f)
+
+
+def wave(s, f0, f1, f, hit=(.4, -1.7), **k):
+    """The picture ripples like water from f on (between f0 and f1 a rippling copy stands in for the screen). hit: from the middle of the screen, in metres."""
+    scr = bpy.data.objects['SCREEN_cinema']; hide(scr, (0, f0 == 0), *([(f0, True)] if f0 else []), (f1, False)); im = bpy.data.images.load(os.path.abspath(os.path.join(REEL, 'f_0000.jpg')), check_existing=False); k = dict(dict(amp=.075, speed=1.5, glow=1.9), **k)
+    R = fx.ripple(im, s.at(13.5, SY - .012, STAGE + cinema.SH / 2), cinema.SW, cinema.SH, f, f1 - 2, hit=(-hit[0] if s.rz else hit[0], hit[1]), normal=s.at(0, -1) - s.at(0, 0), **k); hide(R[0], (0, f0 > 0), *([(f0, False)] if f0 else []), (f1, True)); film(s, R[0].data.materials[0], s.reel)
 
 
 def lamp(s, at, to, watts, size=1.0, col=(1, .90, .78)): s.key(at, to, watts, size, col)
@@ -60,7 +66,7 @@ def sitter(s, key, x, back, spec, z=0.0, depth=.45, seq=None, hands=None, when=N
     """An actor in a chair that faces the screen. back = y of the backrest; when(f) -> frame of the sitting down (0..30 sits, 60 = seated)."""
     B = {}
     def hook(a):
-        a.matrix_world = Matrix.Translation(s.at(x, back + .6, z)) @ Matrix.Rotation(rad(180 + s.rz), 4, 'Z'); rig.up(); B.update(acts.seat(a, s.clips, s.at(x, back).xy, 180 + s.rz, seat=s.fz + z + .45, depth=depth, floor=s.fz + z, left='lap', right='lap')); p = rooms.local(s.place, Vector((*B['mark'], s.fz))); B['at'] = (p.x, p.y); a.matrix_world = Matrix.Translation((*B['mark'], s.fz + z)) @ Matrix.Rotation(rad(180 + s.rz), 4, 'Z'); rig.up()
+        a.matrix_world = Matrix.Translation(s.at(x, back + .6, z)) @ Matrix.Rotation(rad(180 + s.rz), 4, 'Z'); rig.up(); B.update(acts.seat(a, s.clips, s.at(x, back).xy, 180 + s.rz, seat=s.fz + z + .45, depth=depth, floor=s.fz + z, left='lap', right='lap', rest='pouf')); p = rooms.local(s.place, Vector((*B['mark'], s.fz))); B['at'] = (p.x, p.y); a.matrix_world = Matrix.Translation((*B['mark'], s.fz + z)) @ Matrix.Rotation(rad(180 + s.rz), 4, 'Z'); rig.up()
     def rt(f):
         d = dict(x=B['at'][0], y=B['at'][1], yaw=180); d.update(route(f, B) if route else {}); d['seat'] = (when(f) if when else 60, 0, 30, B)
         if hands: d['hands'] = lambda b, g: hands(b, f)
@@ -95,8 +101,8 @@ def public(s, act, only=None):
     """Nine people in the two rows behind. act(i, b, f, ph) -> spec."""
     P = []
     for i, (key, x, row) in enumerate(ROWS):
-        if only and key not in only: continue
-        big = row == 2 and 12 < x < 15; y = cinema.YF - cinema.PITCH * row - .66 - .08 * (row == 2); P.append(sitter(s, key, x, y - (.33 if big else .25), lambda b, f, i=i: act(i, b, f, i * 1.7), z=.35 * row, depth=.54 if big else .46)[0])
+        if (only and key not in only) or os.environ.get('CROWD') == '0': continue
+        big = row == 2 and 12 < x < 15; y = cinema.YF - cinema.PITCH * row - .66 - .08 * (row == 2); P.append(sitter(s, key, x, y - (.33 if big else .25), lambda b, f, i=i: act(i, b, f, i * 1.7), z=.35 * row, depth=.54 if big else .46, thin=3)[0]); epi.park(s, P[-1])
     s.crowd = P; [s.off.__setitem__(a.name, lambda f: True) for a in P]; return P
 
 
@@ -132,7 +138,7 @@ def crunch(s, a, frames, power=1.0, view=None):
 
 
 def bix(s, spec, **k):
-    a, b = sitter(s, 'bix', XX, 21.59, spec, depth=.46, **k); s.touch[a.name] = ('cinema_', ); return a, b
+    a, b = sitter(s, 'bix', XX + .05, 21.59, spec, depth=.46, **k); s.touch[a.name] = ('cinema_', ); return a, b
 
 
 # ------------------------------------------------------------------ Lorde Sombrio's own things
@@ -183,7 +189,7 @@ def mastiga(s):
     public(s, act)
     def sx(b_, f): t = (f - 2) % CR; k = math.exp(-t / 5) * (f > 1); return dict(**ears(b_), head=(6 - 12 * k, 30, 0), spine=(4 - 8 * k, 0), emo='angry', vis='E')
     x, bx = bix(s, sx); crunch(s, a, C, 1.3)
-    cuts(s, [(0, (12.95, 25.75, 1.62), (13.25, 21.9, 1.30), (12.85, 25.35, 1.60), (13.10, 21.9, 1.34), (XB, 22.0, 1.6), 24), (c1, (13.35, 16.75, 3.95), (13.45, 29, 2.55), (13.35, 17.1, 3.85), (13.45, 29, 2.60), (13.5, 26, 2), 13)], 24, 5.0); shake(s, *[(f, .016, 7) for f in C]); s.off.update({x.name: lambda f: True, 'brutus': lambda f: f >= c1})
+    cuts(s, [(0, (12.95, 26.05, 1.62), (12.78, 21.9, 1.22), (12.85, 25.55, 1.62), (12.70, 21.9, 1.30), (XB, 22.0, 1.6), 23), (c1, (13.35, 16.75, 3.95), (13.5, 29, 2.85), (13.35, 17.5, 3.75), (13.6, 29, 2.95), (13.5, 28, 2), 17)], 24, 5.0); shake(s, *[(f, .016, 7) for f in C]); s.off.update({x.name: lambda f: True, 'brutus': lambda f: f >= c1})
 
 
 def kernels_at(s, at=CORN):
@@ -205,9 +211,9 @@ def sai(s):
     L, bl = lorde(s, [(0, 'Walk_Loop', 1, 0, 0), (45, 'Idle_Loop', 1, 0, 6)], route, spec, walk=50, lock=[(J1 + 1, J1 + 3), (J1 + 16, n)], armed=False)
     a, b = brutus(s, lambda b_, f: dict(emo='happy', look=(0, .4 * W(f, J1, J1 + 6))) if f < J1 else dict(emo='neutral', look=(0, .6)), t0=8); crunch(s, a, [f for f in range(c1, n) if (f + 8) % CR == 0], 1.2)
     def sx(b_, f): k = W(f, J1 - 4, J1 + 2); return dict(**blend(lap(b_), {sd: dict(p=('Head', (sg * b_.hx * .9, b_.fy - .06, b_.chin + .03)), pole=(sg, .3, -.4), thumb=(-sg, .2, .4), hand=(-sg * .5, .1, 1), shape='open') for sd, sg in sd_}, k), head=(-6 * k, 34, 0), emo='shocked', vis='O' if f > J1 - 6 else None)
-    x, bx = bix(s, sx); D = bpy.data.objects; scr = D['SCREEN_cinema']; hide(scr, (0, True), (c1, False)); im = bpy.data.images.load(os.path.abspath(os.path.join(REEL, 'f_0000.jpg')), check_existing=False); R = fx.ripple(im, s.at(13.5, SY - .012, STAGE + cinema.SH / 2), cinema.SW, cinema.SH, 3, c1 - 2, hit=(-.4 if s.rz else .4, -1.7), normal=s.at(0, -1) - s.at(0, 0), amp=.075, speed=1.5, glow=1.9); hide(R[0], (0, False), (c1, True)); m = R[0].data.materials[0]; film(s, m, s.reel)
-    fx.dust(s.at(LX, LY - .1, .01), J1, .9, col=0x8a7f92); lamp(s, (11.6, 24.6, 3.4), (13.8, 27.5, 2.0), 130, 1.2); lamp(s, (15.2, 26.0, 3.0), (12.9, 23.4, 1.4), 90, 1.0, (.80, .88, 1))
-    cuts(s, [(0, (11.75, 23.7, 1.75), (13.55, 29.0, 2.30), (11.95, 24.1, 1.75), (13.60, 28.6, 2.25), (13.9, 28.4, 2), 17), (c1, (17.35, 24.25, 1.62), (13.05, 23.75, 1.42), (16.95, 24.15, 1.58), (12.95, 23.35, 1.34), (13, 23.6, 1.4), 17)], 18, 6.0); shake(s, (J1, .035, 12)); s.off.update({x.name: lambda f: True, 'brutus': lambda f: f < c1, L.name: lambda f: f < 26}); s.touch[L.name] = ('fx_ripple', 'SCREEN')
+    x, bx = bix(s, sx); wave(s, 0, c1, 3)
+    fx.dust(s.at(LX, LY - .1, .01), J1, .9, col=0x8a7f92); lamp(s, (11.6, 24.6, 3.4), (13.8, 27.5, 2.0), 130, 1.2); lamp(s, (10.2, 24.9, 3.2), (12.9, 23.4, 1.4), 110, 1.0, (.80, .88, 1))
+    cuts(s, [(0, (11.75, 23.7, 1.75), (13.55, 29.0, 2.30), (11.95, 24.1, 1.75), (13.60, 28.6, 2.25), (13.9, 28.4, 2), 17), (c1, (8.35, 23.35, 1.70), (13.0, 24.9, 1.60), (8.75, 23.40, 1.66), (12.85, 23.10, 1.36), (12.9, 23.6, 1.4), 18)], 18, 6.0); shake(s, (J1, .035, 12)); s.off.update({x.name: lambda f: True, 'brutus': lambda f: f < c1, L.name: lambda f: f < 26}); s.touch[L.name] = ('fx_ripple', 'SCREEN')
 
 
 OUT_ = 101
@@ -222,45 +228,45 @@ def sabre(s):
         u = W(f, 8, 20); j = .010 * math.sin(f * 1.9) * (f > 24); up_ = ('spine_02', (-b.TW * .30, b.f - .42, b.top - .10 + j)); q = W(f, 118, 124); t = max(0, math.sin((f - 118) * .8)) * q; A = dict(r=dict(mix=(('spine_02', (-b.TW * .5 - .14, b.f - .04, b.L + .16)), up_, u), pole=(-1, .3, -.4), thumb=(-.15, -.25, 1), shape='fist'), l=dict(mix=(('mix', ('spine_02', (.10, b.f - b.AL * .64, b.top - .04)), ('spine_02', (b.TW * .5 + .12, b.f - .03, b.L + .12)), W(f, 4, 14)), ('spine_02', (-b.TW * .02 - .06 * t, b.f - .40, b.top - .04)), q), pole=(1, .4, -.3), thumb=UP, hand=(0, -1, -.1) if f < 8 else (-1, -.2, .1) if q > .5 else None, shape='point' if f < 8 or q > .5 else 'fist'))
         return dict(**A, head=(4 + 6 * W(f, 60, 70), -24 * W(f, 62, 72), 6 * W(f, 106, 112)), emo='rage' if f < 50 else 'angry' if f < 84 else 'neutral' if f < 112 else 'suspicious', fx=dict(saber=lin(K, f)), vis='A' if f < 16 and f % 8 < 5 else None, blink=1.0 if 108 < f < 111 or 128 < f < 131 else 0.0)
     L, bl = lorde(s, [(0, 'Idle_Loop', .6, 0, 0)], lambda f: dict(x=LX, y=LY, yaw=0, stance=.03), spec, lock=[(1, n)])
-    a, b = brutus(s, lambda b_, f: dict(emo='shocked' if 12 < f < 44 else 'neutral', look=(-.2, .7), vis='O' if 14 < f < 60 else 'M') if f > 12 else None, busy=lambda f: W(f, 12, 18), corn=lambda b_, f: dict(p=b_.front(-.15, .95, .34), pole=(-1, .1, -.4), thumb=(.3, -.5, .6), hand=(.4, -.5, .6)))
+    a, b = brutus(s, lambda b_, f: dict(emo='shocked' if 12 < f < 44 else 'neutral', look=(-.2, .7), vis='O' if 14 < f < 60 else 'M') if f > 12 else None, busy=lambda f: W(f, 12, 18), corn=lambda b_, f: dict(p=b_.front(-.15, .95, .34) if f < c1 else b_.front(-.20, .22, .30), pole=(-1, .1, -.4), thumb=(.3, -.5, .6), hand=(.4, -.5, .6) if f < c1 else (.5, -.8, -.1)))
     def act(i, b_, f, ph): k = W(f, 26 + i, 40 + i); return dict(**lap(b_), head=(-4 + 6 * k, (18 if ROWS[i][1] < XB else -10) * -1, 4 * math.sin(ph)), spine=(10 * k, 0), emo='shocked' if f < 60 else 'neutral', vis='O' if k > .5 and f < 60 else None)
     public(s, act); x, bx = bix(s, lambda b_, f: dict(**lap(b_), head=(-4, 40, 0), spine=(8 * W(f, 30, 44), 0), emo='panic' if f < 40 else 'suspicious', vis='O' if f < 40 else None))
-    lamp(s, (15.4, 25.6, 3.2), (12.9, 23.6, 1.5), 110, 1.0); glow(s, L, [(0, 0), (24, 0), (40, 6), (66, 22), (112, 42), (n, 42)])
-    cuts(s, [(0, (16.75, 25.05, 1.72), (13.05, 23.25, 1.42), (16.35, 24.85, 1.68), (13.0, 23.35, 1.46), (13, 23.7, 1.5), 19), (c1, (13.75, 21.75, 1.66), (12.98, 24.05, 1.98), (13.62, 21.98, 1.72), (12.92, 24.05, 2.02), (12.9, 23.9, 1.9), 18)], 19, 5.0)
-    P = {f: tip(s, L, f).copy() for f in range(0, n + 1)}; r = s.cam; pos = lambda f: P[f] + (s.cam.matrix_world.to_3x3() @ Vector((-.34, .02, .05))); percent(s, L, [(c1, 83, '62%'), (84, 97, '80%'), (98, 105, '97%'), (106, 111, '98%'), (112, n, '99%')], pos, .15); wheel(s, L, 112, n + 1); s.off.update({x.name: lambda f: True, 'brutus': lambda f: f >= c1})
+    lamp(s, (10.4, 25.0, 3.2), (12.9, 23.6, 1.5), 120, 1.0); glow(s, L, [(0, 0), (24, 0), (40, 6), (66, 22), (112, 42), (n, 42)])
+    cuts(s, [(0, (8.35, 22.75, 1.78), (12.9, 23.12, 1.42), (8.85, 22.80, 1.76), (12.9, 23.16, 1.50), (12.9, 23.9, 1.6), 21), (c1, (13.35, 21.35, 1.72), (12.78, 24.05, 2.02), (13.25, 21.60, 1.76), (12.74, 24.05, 2.06), (12.9, 23.9, 1.9), 18)], 19, 5.0)
+    P = {f: tip(s, L, f).copy() for f in range(0, n + 1)}; r = s.cam; pos = lambda f: P[f] + (s.cam.matrix_world.to_3x3() @ Vector((.0, .30, .05))); percent(s, L, [(c1, 83, '62%'), (84, 97, '80%'), (98, 105, '97%'), (106, 111, '98%'), (112, n, '99%')], pos, .15); wheel(s, L, 112, n + 1); s.off.update({x.name: lambda f: True, 'brutus': lambda f: f >= c1})
 
 
 # ------------------------------------------------------------------ 4
 @shot('cinema', 142, 'night')
 def senta(s):
     """Ninety-nine per cent. He can hardly stand there. Is this seat taken? Brutus makes room, and gives him something to hold."""
-    n = s.n; arr, T0, S0, c1 = 24, 26, 44, 104; begin(s, lambda f: 138 + f * .8); o, c, p = kernels_at(s); hide(p, (0, True)); G0, G1, P0, P1 = 8, 24, 70, 86; LAP = (XL - .02, 22.33, .80)
-    way = lambda f: Vector(CORN).lerp(Vector((13.62, 22.35, 1.42)), W(f, G0, G1)).lerp(Vector(LAP), W(f, P0, P1)) + Vector((0, 0, .10 * math.sin(math.pi * W(f, P0, P1)))); M = lambda f: Matrix.Translation(s.at(*way(f))); [move(q, n, M) for q in (o, c)]
-    def hold_(b, f): a = bpy.data.objects['brutus']; w = way(f); return dict(p=there(s, a, (w.x - .15, w.y + .04, w.z + .16)), pole=(-1, .2, -.35), thumb=UP, hand=(-.35, -1, .05), shape='open')
-    a, b = brutus(s, lambda b_, f: dict(head=(4, (-34 if G0 - 6 < f < 34 or P0 - 6 < f < P1 + 14 else -10 if f < 100 else 0), 0), spine=(4, -10 * (W(f, 0, G0) * (1 - W(f, G1, G1 + 8)) + W(f, P0, P1) * (1 - W(f, P1 + 6, P1 + 18)))), emo='happy', vis=None if f < 104 else ('M', 'A')[int(f) // 3 % 2]), busy=lambda f: 1 - W(f, P1 + 6, P1 + 18), corn=hold_)
+    n = s.n; arr, T0, S0, c1 = 24, 26, 44, 104; begin(s, lambda f: 138 + f * .8); o, c, p = kernels_at(s); hide(p, (0, True)); G0, G1, P0, P1 = 8, 24, 70, 86; LAP = (XL - .04, 22.60, .80)
+    way = lambda f: Vector(CORN).lerp(Vector((13.20, 22.86, 1.22)), W(f, G0, G1)).lerp(Vector(LAP), W(f, P0, P1)) + Vector((0, .08, .04)) * math.sin(math.pi * W(f, P0, P1)); M = lambda f: Matrix.Translation(s.at(*way(f))); [move(q, n, M) for q in (o, c)]
+    def hold_(b, f): a = bpy.data.objects['brutus']; w = way(f); return dict(p=there(s, a, (w.x - .15, w.y + .04, w.z + .22)), pole=(-.2, -1, .15), thumb=UP, hand=(-.35, -1, .05), shape='open')
+    a, b = brutus(s, lambda b_, f: dict(head=(4, (-34 if G0 - 6 < f < 34 or P0 - 6 < f < P1 + 14 else -10 if f < 100 else 0), 0), spine=(4 + 14 * W(f, P0 - 8, P0 + 4) * (1 - W(f, P1 + 6, P1 + 18)), -4 * (W(f, 0, G0) * (1 - W(f, G1, G1 + 8)) + W(f, P0, P1) * (1 - W(f, P1 + 6, P1 + 18)))), emo='happy', vis=None if f < 104 else ('M', 'A')[int(f) // 3 % 2]), busy=lambda f: 1 - W(f, P1 + 6, P1 + 18), corn=hold_)
     def rl(f, B):
-        t = W(f, T0, T0 + 14); y0 = B['at'][1]; return dict(x=B['at'][0], y=y0, yaw=180 * t if f < S0 else 180, air=.07 * math.sin(math.pi * min(1, max(0, (f - T0) / 14))))
+        t = W(f, T0, T0 + 14); y0 = B['at'][1]; return dict(x=B['at'][0] + .06 * (1 - t), y=y0 + .72 * (1 - t), yaw=180 * t if f < S0 else 180, air=.07 * math.sin(math.pi * min(1, max(0, (f - T0) / 14))))
     def spec(b_, f):
-        st = W(f, S0, S0 + 14); kn = W(f, S0 + 4, S0 + 16); got = W(f, P1 - 6, P1 + 2); up1 = W(f, S0 - 6, S0 + 8); r = dict(mix=(('spine_02', (-b_.TW * .5 - .10, b_.f - .30, b_.L + b_.TH * .45)), ('spine_02', (-b_.TW * .5 - .02, b_.f - .36, b_.L + b_.TH * .34)), kn), pole=(-1, .3, -.3), thumb=(-.10, -.12, 1), shape='fist')
-        l = dict(mix=(('mix', rig.rest_arm(b_, 1), ('spine_02', (b_.TW * .30, b_.f - .26, b_.L + .16)), kn), ('spine_02', (b_.TW * .5 + .14, b_.f - .22, b_.L + .30)), got), pole=(1, .5, -.3), thumb=UP, shape='flat' if got < .5 else 'open'); h = 30 * W(f, P1 - 10, P1 - 4) * (1 - W(f, P1 + 8, P1 + 14)); return dict(r=r, l=l, head=(6 * st + .4 * h, h - 20 * W(f, 124, 130), 0), emo='neutral' if f < P1 - 8 else 'suspicious' if f < 118 else 'tired', fx=dict(saber=.99), look=(-.3 if 60 < f < 70 else 0, 0), blink=1.0 if f % 37 in (4, 5, 6) else 0.0)
-    L, bl = sitter(s, 'sombrio', XL, 21.43, spec, depth=.54, route=rl, when=lambda f: f - S0, seq=[(0, 'Idle_Loop', .8, 0, 0)], hold=('saber',)); s.touch[L.name] = ('cinema_', 'cornb', 'corn')
+        st = W(f, S0, S0 + 14); kn = W(f, S0 + 4, S0 + 16); got = W(f, P1 - 6, P1 + 2); up1 = W(f, S0 - 6, S0 + 8); r = dict(mix=(('spine_02', (-b_.TW * .5 - .02, b_.f - .30, b_.L + b_.TH * .45)), ('spine_02', (-b_.TW * .5 - .02, b_.f - .36, b_.L + b_.TH * .34)), kn), pole=(-.35, .5, -.8), thumb=(-.10, -.12, 1), shape='fist')
+        l = dict(mix=(('mix', rig.rest_arm(b_, 1), ('spine_02', (b_.TW * .5 + .05, b_.f + .10, b_.L + .16)), kn), ('spine_02', (b_.TW * .34, b_.f - .40, b_.L + .30)), W(f, P1 + 14, P1 + 22)), pole=(.3, .5, -.8), thumb=UP, shape='flat' if got < .5 else 'open'); h = 30 * W(f, P1 - 10, P1 - 4) * (1 - W(f, P1 + 8, P1 + 14)); return dict(r=r, l=l, head=(6 * st + .4 * h, h - 20 * W(f, 124, 130), 0), emo='neutral' if f < P1 - 8 else 'suspicious' if f < 118 else 'tired', fx=dict(saber=.99), look=(-.3 if 60 < f < 70 else 0, 0), blink=1.0 if f % 37 in (4, 5, 6) else 0.0)
+    L, bl = sitter(s, 'sombrio', XL + .07, 21.43, spec, depth=.54, route=rl, when=lambda f: f - S0, seq=[(0, 'Idle_Loop', .8, 0, 0)], hold=('saber',)); s.touch[L.name] = ('cinema_', 'cornb', 'corn')
     def act(i, b_, f, ph): return dict(**lap(b_), head=(-2, max(-34, min(34, -26 * (XL - ROWS[i][1]))) , 4 * math.sin(ph)), spine=(6, 0), emo=('neutral', 'suspicious', 'shocked')[i % 3], blink=1.0 if (f + 9 * i) % 41 < 3 else 0.0)
     public(s, act); x, bx = bix(s, lambda b_, f: dict(**lap(b_), head=(-6 * W(f, 30, 40), 44 * W(f, 6, 12), 0), spine=(-4, -8 * W(f, S0, S0 + 12)), emo='shocked' if f < 90 else 'suspicious', vis='O' if 30 < f < 60 else None))
     lamp(s, (12.0, 26.4, 3.6), (14.0, 22.0, 1.2), 150, 1.4); glow(s, L, [(0, 26), (n, 26)])
-    cuts(s, [(0, (13.75, 28.55, 2.75), (13.98, 21.9, 1.12), (13.85, 28.1, 2.65), (14.05, 21.9, 1.10), (XL, 22.2, 1.4), 19), (c1, (14.95, 25.15, 1.62), (14.30, 22.1, 1.28), (14.88, 24.95, 1.60), (14.30, 22.1, 1.28), (XL, 22.2, 1.5), 21)], 19, 7.0)
-    P = {f: tip(s, L, f).copy() for f in range(0, n + 1)}; percent(s, L, [(0, n, '99%')], lambda f: P[f] + (s.cam.matrix_world.to_3x3() @ Vector((.24 if f < c1 else .20, .10, .05))), .15); wheel(s, L, 0, n + 1); s.off.update({x.name: lambda f: True})
+    cuts(s, [(0, (13.75, 28.35, 2.35), (13.98, 21.9, 1.42), (13.85, 27.8, 2.25), (14.05, 21.9, 1.40), (XL, 22.2, 1.4), 19), (c1, (14.95, 25.35, 1.62), (14.52, 22.1, 1.30), (14.88, 25.15, 1.60), (14.52, 22.1, 1.30), (XL, 22.2, 1.5), 21)], 19, 7.0)
+    P = {f: tip(s, L, f).copy() for f in range(0, n + 1)}; percent(s, L, [(0, c1 - 1, '99%')], lambda f: P[f] + (s.cam.matrix_world.to_3x3() @ Vector((0, .36, .05))), .27); percent(s, L, [(c1, n, '99%')], lambda f: P[f] + (s.cam.matrix_world.to_3x3() @ Vector((0, .24, .05))), .17); wheel(s, L, 0, n + 1); s.off.update({x.name: lambda f: True})
 
 
 # ------------------------------------------------------------------ 5
 @shot('cinema', 152, 'night')
 def sozinho(s):
     """In the film the hero hits the air. Boo! Somebody has to put the villain back. Bix pushes. The screen says no."""
-    n = s.n; c1 = 66; F0 = 118; begin(s, lambda f: 146 + f if f < c1 else 214 + abs((f - c1 + 45) % 90 - 45)); o, c, p = kernels(s); hide(p, (0, True)); seat_ = (XL - .02, 22.33, .80); PX = 13.55
+    n = s.n; c1 = 66; F0 = 118; begin(s, lambda f: 146 + f if f < c1 else 214 + abs((f - c1 + 45) % 90 - 45)); o, c, p = kernels(s); hide(p, (0, True)); seat_ = (XL - .02, 21.86, .455); PX = 13.55
     ly = lambda f: 27.95 + lerp([(c1, 0), (c1 + 26, .50), (c1 + 36, .42), (F0 - 4, .50), (F0 + 10, .30), (n, .30)], f)
     # a: front row from behind; b: on the stage
     def rl(f): return dict(x=PX, y=ly(f), yaw=180, z=STAGE, pitch=-7 * (1 - W(f, F0, F0 + 10)) - 2 * math.sin(f * .7) * (f < F0), stance=.05)
     def sl(b_, f):
-        q = W(f, F0 + 4, F0 + 14); return dict(r=dict(p=('spine_02', (-b_.TW * .5 - .20, b_.f - .30, b_.L + b_.TH * .66)), pole=(-1, .3, -.3), thumb=(-.35, -.10, 1), shape='fist'), l=dict(p=('spine_02', (b_.TW * .5 + .02, b_.f - .22, b_.L + b_.TH * .30)), pole=(1, .5, -.4), thumb=UP, hand=(-.55, -.9, .15), shape='open'), head=(8 * q, 52 * W(f, c1 + 4, c1 + 12) * (1 - q) - 60 * q, 0), emo='tired' if f < F0 else 'suspicious', fx=dict(saber=.99), blink=1.0 if f % 41 in (3, 4) else 0.0)
+        q = W(f, F0 + 4, F0 + 14); return dict(r=dict(p=('spine_02', (-b_.TW * .5 - .20, b_.f - .30, b_.L + b_.TH * .66)), pole=(-1, .3, -.3), thumb=(-.35, -.10, 1), shape='fist'), l=dict(p=('spine_02', (b_.TW * .5 + .02, b_.f - .22, b_.L + b_.TH * .30)), pole=(1, .5, -.4), thumb=UP, hand=(-.55, -.9, .15), shape='open'), head=(8 * q, -52 * W(f, c1 + 4, c1 + 12) * (1 - q) - 66 * q, 0), emo='tired' if f < F0 else 'suspicious', fx=dict(saber=.99), blink=1.0 if f % 41 in (3, 4) else 0.0)
     L, bl = lorde(s, [(0, 'Idle_Loop', .5, 0, 0)], rl, sl); s.touch[L.name] = ('cornb', 'corn', 'SCREEN', 'bix_', 'fx_'); lb = {}
     def corn(f):
         if f < c1: return Matrix.Translation(s.at(*seat_))
@@ -268,7 +274,7 @@ def sozinho(s):
     [move(q, n, corn) for q in (o, c)]
     bx_ = lambda f: ly(f) - .92
     def rx(f):
-        d = W(f, F0, F0 + 9); return dict(x=PX - .10, y=bx_(min(f, F0)) + .10 * d, yaw=180, z=STAGE, pitch=(24 + 3 * math.sin(f * 1.3)) * (1 - d) + 90 * d ** 1.6, prone=W(f, F0 + 5, F0 + 10), air=.05 * math.sin(math.pi * min(1, max(0, (f - F0 - 9) / 6))), stance=.04)
+        d = W(f, F0, F0 + 9); return dict(x=PX - .10, y=bx_(min(f, F0)) - .70 * d, yaw=180, z=STAGE, pitch=(24 + 3 * math.sin(f * 1.3)) * (1 - d) + 90 * d ** 1.6, prone=W(f, F0 + 5, F0 + 10), air=.05 * math.sin(math.pi * min(1, max(0, (f - F0 - 9) / 6))), stance=.04)
     def sx(b_, f): d = W(f, F0 - 1, F0 + 6); return dict(**{sd: dict(mix=(('spine_02', (sg * b_.TW * .42, b_.f - b_.AL * .62, b_.top - .02)), ('spine_02', (sg * (b_.TW * .5 + .12), b_.f - .30, b_.top + .42)), d), pole=(sg, .4, -.3), thumb=UP, hand=(0, -.35, 1), shape='open') for sd, sg in sd_}, head=(-14 - 14 * d, 0, 0), emo='rage' if f < F0 else 'tired', vis='E' if f < F0 else 'O')
     X, bx = body(s, 'bix', [(0, 'Jog_Fwd_Loop', 1.25, 0, 0), (F0, 'Idle_Loop', .3, 0, 6)], rx, sx); s.touch[X.name] = ('sombrio', )
     a, b = brutus(s, lambda b_, f: dict(emo='happy'), t0=4)
@@ -277,9 +283,9 @@ def sozinho(s):
     for ob in [L, X]: [hide(q, (0, True), (c1, False)) for q in ob.children_recursive if q.type == 'MESH' and not q.get('fx')]
     for q in L.children_recursive:
         if q.get('fx') == 'cell': hide(q, (0, True), (c1, False))
-    fx.dust(s.at(PX - .1, 27.9, STAGE + .01), F0 + 9, .6, col=0x8a7f92); lamp(s, (11.2, 24.8, 4.0), (13.5, 28.3, 2.0), 170, 1.3); glow(s, L, [(0, 0), (c1 - 1, 0), (c1, 22), (n, 22)])
-    cuts(s, [(0, (13.55, 16.55, 3.95), (13.5, 29, 2.55), (13.55, 17.2, 3.75), (13.5, 29, 2.65), (13.5, 26, 2), 13), (c1, (10.75, 24.35, 2.05), (13.42, 28.35, 2.20), (11.05, 24.75, 2.00), (13.35, 28.35, 2.05), (13.5, 28.2, 2), 17)], 17, 6.0)
-    P = {f: tip(s, L, f).copy() for f in range(0, n + 1)}; percent(s, L, [(c1, n, '99%')], lambda f: P[f] + (s.cam.matrix_world.to_3x3() @ Vector((-.30, .10, .10))), .16); s.off.update({'brutus': lambda f: True, L.name: lambda f: f < c1 + 8, X.name: lambda f: f < c1 or f > F0})
+    fx.dust(s.at(PX - .1, 27.9, STAGE + .01), F0 + 9, .6, col=0x8a7f92); lamp(s, (16.6, 24.4, 3.6), (13.5, 28.0, 1.9), 110, 1.6); wave(s, c1, n + 1, c1 + 25, (.05, -1.6), amp=.05); glow(s, L, [(0, 0), (c1 - 1, 0), (c1, 22), (n, 22)])
+    cuts(s, [(0, (13.55, 16.55, 3.95), (13.5, 29, 2.55), (13.55, 17.2, 3.75), (13.5, 29, 2.65), (13.5, 26, 2), 13), (c1, (16.85, 26.35, 2.10), (13.50, 28.32, 2.10), (16.45, 26.45, 2.05), (13.50, 28.25, 1.95), (13.5, 28.0, 2), 18)], 17, 6.0)
+    P = {f: tip(s, L, f).copy() for f in range(0, n + 1)}; percent(s, L, [(c1, n, '99%')], lambda f: P[f] + (s.cam.matrix_world.to_3x3() @ Vector((-.05, .34, .10))), .22); s.off.update({'brutus': lambda f: True, L.name: lambda f: f < c1 + 8, X.name: lambda f: f < c1 or f > F0})
 
 
 # ------------------------------------------------------------------ 6
@@ -295,7 +301,7 @@ def cem(s):
     """A hundred per cent! And red hot. Next to a bucket of kernels."""
     n = s.n; T, c1, TP = 20, 44, 74; LX, LY = 13.55, 27.75; begin(s, lambda f: 214 + abs((f + 45) % 90 - 45)); o, c, p = kernels(s)
     def sl(b_, f):
-        u = W(f, T, T + 8); w = W(f, c1 + 8, c1 + 18); hot = W(f, TP - 4, TP + 2); hi = ('spine_02', (-b_.TW * .5 - .16, b_.f - .30, b_.top + .16)); lo = ('spine_02', (-b_.TW * .5 - .10, b_.f - .36, b_.L + b_.TH * .72)); side = ('spine_02', (-b_.TW * .20, b_.f - .56, b_.L + b_.TH * .60)); return dict(r=dict(mix=(('mix', lo, hi, u), side, w), pole=(-1, .3, -.3), thumb=(-.10, -.12, 1) if w < .5 else (.55, -.25, .75), shape='fist'), l=dict(p=('spine_02', (b_.TW * .5 + .05, b_.f - .30, b_.L + b_.TH * .34)), pole=(1, .5, -.4), thumb=UP, hand=(-.55, -.9, .15), shape='open'), head=(-10 * u * (1 - w) + 14 * w * (1 - hot) - 14 * hot, -14 * (1 - u) + 34 * w * (1 - hot), 0), spine=(-5 * u * (1 - w) - 6 * hot, 0), emo='neutral' if f < T else 'rage' if f < TP - 8 else 'shocked', fx=dict(saber=.99 if f < T else 1.0), vis='A' if T < f < T + 26 else 'O' if f > TP - 6 else None, blink=0.0)
+        u = W(f, T, T + 8); w = W(f, c1 + 8, c1 + 18); hot = W(f, TP - 4, TP + 2); hi = ('spine_02', (-b_.TW * .5 - .16, b_.f - .30, b_.top + .16)); lo = ('spine_02', (-b_.TW * .5 - .10, b_.f - .36, b_.L + b_.TH * .72)); side = ('spine_02', (-b_.TW * .34, b_.f - .54, b_.L + b_.TH * .52)); return dict(r=dict(mix=(('mix', lo, hi, u), side, w), pole=(-1, .3, -.3), thumb=(-.10, -.12, 1) if w < .5 else (.92, -.30, .26), shape='fist'), l=dict(p=('spine_02', (b_.TW * .5 + .05, b_.f - .30, b_.L + b_.TH * .34)), pole=(1, .5, -.4), thumb=UP, hand=(-.55, -.9, .15), shape='open'), head=(-10 * u * (1 - w) + 14 * w * (1 - hot) - 14 * hot, -14 * (1 - u) + 34 * w * (1 - hot), 0), spine=(-5 * u * (1 - w) - 6 * hot, 0), emo='neutral' if f < T else 'rage' if f < TP - 8 else 'shocked', fx=dict(saber=.99 if f < T else 1.0), vis='A' if T < f < T + 26 else 'O' if f > TP - 6 else None, blink=0.0)
     L, bl = lorde(s, [(0, 'Idle_Loop', .6, 0, 0)], lambda f: dict(x=LX, y=LY, yaw=0, z=STAGE, stance=.04), sl, lock=[(1, n)]); s.touch[L.name] = ('cornb', 'corn', 'cornp', 'fx_'); G = held_corn(s, L, bl, o, c, p, TP)
     def sx(b_, f): k = W(f, TP, TP + 8); return dict(**blend(lap(b_), {sd: dict(p=('Head', (sg * (b_.hx + .24), b_.fy + .02, b_.chin + b_.HH * 1.05 + .04 * math.sin(f * .6 + sg))), pole=(sg, .2, -.1), thumb=(-sg, 0, .2), hand=(sg * .2, 0, 1), shape='open') for sd, sg in sd_}, k), head=(-26, -30, 0), emo='shocked' if f < TP + 12 else 'happy', vis='O' if f < TP + 12 else 'A')
     X, bx = body(s, 'bix', [(0, 'Idle_Loop', .8, 0, 0)], lambda f: dict(x=12.30, y=27.35, yaw=26, z=STAGE, kneel=1.0), sx); at = lambda f: G[f] @ Vector((0, 0, .33)); d = s.at(0, -1) - s.at(0, 0)
@@ -303,7 +309,7 @@ def cem(s):
         f = TP + 3 * i; pw = (1.5, 1.25, 1.2, 1.1, 1.0, .9, .7, .6, .5)[i]; fx.scatter(at(f), f, n, 'pop', POP, int(46 * pw), .040, speed=1.9 * pw, up=5.4 * pw, floor=s.fz + STAGE, seed=30 + i, direction=(d.x, d.y), spread=2.6, tag='pop')
     fx.sparks(at(TP), TP, 1.2, 16, view=tuple(d)); fx.steam(lambda f: at(min(n, max(0, int(f)))), TP - 14, TP + 30, .07)
     lamp(s, (12.2, 24.4, 4.2), (13.4, 27.8, 2.2), 190, 1.3); glow(s, L, [(0, 26), (T - 1, 26), (T, 150), (T + 10, 90), (n, 90)])
-    cuts(s, [(0, (13.05, 25.55, 2.62), (13.35, 27.75, 2.62), (13.10, 25.75, 2.62), (13.35, 27.75, 2.72), (13.4, 27.5, 2.6), 20), (c1, (12.75, 23.15, 1.75), (13.15, 27.8, 2.38), (12.85, 23.45, 1.72), (13.15, 27.8, 2.58), (13.4, 27.6, 2.3), 17)], 18, 6.0); shake(s, (T, .02, 8), (TP, .04, 16))
+    cuts(s, [(0, (12.85, 25.05, 2.62), (13.18, 27.75, 2.72), (12.90, 25.25, 2.62), (13.18, 27.75, 2.86), (13.4, 27.5, 2.6), 19), (c1, (12.75, 23.15, 1.75), (13.15, 27.8, 2.38), (12.85, 23.45, 1.72), (13.15, 27.8, 2.58), (13.4, 27.6, 2.3), 17)], 18, 6.0); shake(s, (T, .02, 8), (TP, .04, 16))
     P = {f: tip(s, L, f).copy() for f in range(0, n + 1)}; percent(s, L, [(0, T - 1, '99%'), (T, c1 - 1, '100%')], lambda f: P[f] + (s.cam.matrix_world.to_3x3() @ Vector((-.02, .28, .10))), .17); s.off.update({X.name: lambda f: f < c1})
 
 
@@ -317,12 +323,12 @@ def prova(s):
     n = s.n; LX, LY = 13.55, 27.75; begin(s, lambda f: 214 + abs((f + 45) % 90 - 45)); o, c, p = kernels(s); A0 = 10
     def k(f): return lerp([(0, 0), (A0, 0), (24, .55), (40, .55), (50, 1), (56, 1), (62, 0), (68, 1), (71, 1), (76, 0), (80, 1), (83, 1), (87, 0), (91, 1), (94, 1), (98, 0), (101, 1), (104, 1), (107, 0), (110, 1), (n, 1)], f)
     def sl(b_, f):
-        q = k(f); dip = ('spine_02', (b_.TW * .34, b_.f - .30, b_.L + b_.TH * .62)); mo = ('Head', (-.02, b_.fy - .075, b_.chin + b_.HH * .10)); see = ('Head', (-.10, b_.fy - .34, b_.chin + b_.HH * .36)); one = f < 62; return dict(r=dict(mix=(dip, see, min(1, q / .55)) if one and q <= .55 else (see if one else dip, mo, (q - .55) / .45 if one else q), pole=(-1, .2, -.4), thumb=(.5, -.2, .6), hand=(.6, -.3, -.6 + 1.4 * q), shape='relax'), l=dict(p=('spine_02', (b_.TW * .5 + .05, b_.f - .30, b_.L + b_.TH * .34)), pole=(1, .5, -.4), thumb=UP, hand=(-.55, -.9, .15), shape='open'), head=(12 * (1 - W(f, 14, 24)) + (4 if f < 62 else 8 * (1 - q)), 16 * (1 - W(f, 14, 24)), 0), emo='suspicious' if f < 54 else 'shocked' if f < 60 else 'happy', look=(-.2, .1) if 22 < f < 42 else None, vis='A' if 48 < f < 53 else ('M' if f % 4 < 2 else 'A') if f > 56 else None, blink=1.0 if 31 < f < 34 else 0.0)
+        q = k(f); dip = ('spine_02', (b_.TW * .34, b_.f - .30, b_.L + b_.TH * .62)); mo = ('Head', (-.02, b_.fy - .075, b_.chin + b_.HH * .10)); see = ('Head', (-.24, b_.fy - .36, b_.chin + b_.HH * .36)); one = f < 62; return dict(r=dict(mix=(dip, see, min(1, q / .55)) if one and q <= .55 else (see if one else dip, mo, (q - .55) / .45 if one else q), pole=(-1, .2, -.4), thumb=(.5, -.2, .6), hand=(.6, -.3, -.6 + 1.4 * q), shape='relax'), l=dict(p=('spine_02', (b_.TW * .5 + .05, b_.f - .30, b_.L + b_.TH * .34)), pole=(1, .5, -.4), thumb=UP, hand=(-.55, -.9, .15), shape='open'), head=(12 * (1 - W(f, 14, 24)) + (4 if f < 62 else 8 * (1 - q)), 16 * (1 - W(f, 14, 24)), 0), emo='suspicious' if f < 54 else 'shocked' if f < 60 else 'happy', look=(-.2, .1) if 22 < f < 42 else None, vis='A' if 48 < f < 53 else ('M' if f % 4 < 2 else 'A') if f > 56 else None, blink=1.0 if 31 < f < 34 else 0.0)
     L, bl = lorde(s, [(0, 'Idle_Loop', .7, 0, 0)], lambda f: dict(x=LX, y=LY, yaw=-6, z=STAGE, stance=.04), sl, lock=[(1, n)], armed=False); s.touch[L.name] = ('cornb', 'corn', 'cornp', 'fx_'); held_corn(s, L, bl, o, c, p, 0); litter(s, 260)
     b1 = rig.prepare(L); one = kit.Batch('onepop'); cinema.popcorn(one, 0, 0, 0, 5, .008, .008, random.Random(1), .012, .017); one = one.done(coll='fx'); one['prop'] = 1
     def tk(f):
         if not 14 <= f < 50: return None
-        s.sc.frame_set(f); return Matrix.Translation(starclip.hand(L, 'r', f) @ Vector((0, 0, 0)) + (s.at(0, -1) - s.at(0, 0)) * .07 + Vector((0, 0, .05)))
+        s.sc.frame_set(f); return Matrix.Translation(starclip.hand(L, 'r', f) + (s.at(0, -1) - s.at(0, 0)) * .07 + Vector((0, 0, .05)))
     move(one, n, tk); crunch(s, L, E_, 1.5); lamp(s, (12.0, 24.8, 3.9), (13.5, 27.8, 2.2), 190, 1.3)
     cuts(s, [(0, (12.95, 24.75, 2.28), (13.55, 27.75, 2.18), (13.15, 25.45, 2.32), (13.55, 27.75, 2.28), (13.5, 27.5, 2.4), 21)], 21, 5.0); shake(s, *[(f, .018 + .004 * i, 8) for i, f in enumerate(E_)])
 
@@ -346,7 +352,7 @@ def shhh(s):
         z = f > T + 6; mo = ('Head', (-.02, b_.fy - .075, b_.chin + b_.HH * .10)); dn = W(f, c1 + 24, c1 + 34); return dict(r=dict(mix=(mo, ('spine_02', (-.02, b_.f - .34, b_.L + b_.TH * .80)), dn), pole=(-1, .2, -.4), thumb=(.5, -.2, .6), hand=(.6, -.3, .5), shape='relax'), l=dict(p=('spine_02', (b_.TW * .5 + .05, b_.f - .30, b_.L + b_.TH * .34)), pole=(1, .5, -.4), thumb=UP, hand=(-.55, -.9, .15), shape='open'), head=(4, 22 * W(f, c1 + 10, c1 + 15) * (1 - W(f, c1 + 20, c1 + 25)) - 22 * W(f, c1 + 22, c1 + 27) * (1 - W(f, c1 + 34, c1 + 38)), 0), emo='shocked' if f < c1 + 26 else 'suspicious' if f < 94 else 'happy', vis='M' if f < 95 else 'E', blink=1.0 if c1 + 5 < f < c1 + 8 else 0.0)
     L, bl = lorde(s, [(0, 'Idle_Loop', .3, 0, 0)], lambda f: dict(x=LX, y=LY, yaw=-2, z=STAGE, stance=.04), sl, lock=[(1, n)], armed=False); s.touch[L.name] = ('cornb', 'corn', 'cornp', 'fx_'); held_corn(s, L, bl, o, c, p, 0); litter(s, 260); crunch(s, L, CH, 1.4)
     lamp(s, (12.6, 26.2, 3.6), (14.0, 21.5, 1.5), 170, 1.6); lamp(s, (12.0, 24.8, 3.9), (13.5, 27.8, 2.2), 150, 1.3)
-    cuts(s, [(0, (13.75, 26.35, 2.10), (13.95, 20.9, 1.50), (13.78, 26.05, 2.05), (13.95, 20.9, 1.52), (13.9, 21.8, 1.5), 16), (c1, (13.15, 25.15, 2.32), (13.55, 27.75, 2.30), (13.25, 25.65, 2.36), (13.55, 27.75, 2.36), (13.5, 27.5, 2.4), 21)], 17, 6.0); shake(s, (T, .02, 10), (96, .022, 8)); s.off.update({L.name: lambda f: f < c1, 'brutus': lambda f: f >= c1, x.name: lambda f: f >= c1})
+    cuts(s, [(0, (13.95, 28.25, 2.55), (14.10, 21.9, 1.42), (14.0, 27.55, 2.42), (14.10, 21.9, 1.36), (13.9, 21.8, 1.5), 17), (c1, (13.15, 25.15, 2.32), (13.55, 27.75, 2.30), (13.25, 25.65, 2.36), (13.55, 27.75, 2.36), (13.5, 27.5, 2.4), 21)], 17, 6.0); shake(s, (T, .02, 10), (96, .022, 8)); s.off.update({L.name: lambda f: f < c1, 'brutus': lambda f: f >= c1, x.name: lambda f: f >= c1}); [hide(q, (0, True), (c1, False)) for q in [o, p, bpy.data.objects['litter']] + [q for q in L.children_recursive if q.type == 'MESH' and not q.get('fx')]]
 
 
 if __name__ == '__main__': epi.main('ep01')
