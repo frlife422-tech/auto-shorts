@@ -1,0 +1,13 @@
+saib0 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sai /tmp/cinema.blend $OUT 0 28 1 960 20
+saib1 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sai /tmp/cinema.blend $OUT 29 57 1 960 20
+sabreb0 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sabre /tmp/cinema.blend $OUT 0 41 1 960 20
+sabreb1 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sabre /tmp/cinema.blend $OUT 42 72 1 960 20
+sabreb2 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sabre /tmp/cinema.blend $OUT 73 104 1 960 20
+sabreb3 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sabre /tmp/cinema.blend $OUT 105 135 1 960 20
+sozinhob0 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sozinho /tmp/cinema.blend $OUT 38 65 1 960 20
+sozinhob1 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sozinho /tmp/cinema.blend $OUT 66 86 1 960 20
+sozinhob2 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sozinho /tmp/cinema.blend $OUT 87 108 1 960 20
+sozinhob3 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sozinho /tmp/cinema.blend $OUT 109 130 1 960 20
+sozinhob4 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render sozinho /tmp/cinema.blend $OUT 131 151 1 960 20
+shhhb0 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render shhh /tmp/cinema.blend $OUT 0 27 1 960 20
+shhhb1 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render shhh /tmp/cinema.blend $OUT 28 55 1 960 20

@@ -70,6 +70,8 @@ def free(arm, clips, n, seq, route, spec, lock=(), fd=None, walk=None, flight=No
             p = arm.pose.bones['pelvis']; A = {sd: arm.pose.bones[f'foot_{sd}'].matrix.translation.copy() for sd in 'lr'}; p.matrix = Matrix.Translation((0, 0, -r['sink'])) @ p.matrix; rig.up()
             for sd in 'lr': rig.lift(arm, sd, A[sd] - arm.pose.bones[f'foot_{sd}'].matrix.translation)
         if r.get('stance'): [rig.lift(arm, sd, (sg * r['stance'], 0, 0)) for sd, sg in (('l', 1), ('r', -1))]
+        if r.get('square'):                                                        # chest square to the front (both hands on something): the run no longer twists the shoulders
+            rig.up(); x = rig.frame(arm, 'spine_02').col[0]; rig.turn(arm, 'spine_01', roll=math.degrees(math.asin(max(-1, min(1, x.z)))) * r['square'], yaw=-math.degrees(math.atan2(x.y, x.x)) * r['square']); rig.up()
         if 'kneel' in r and 'toe' not in st:
             rig.up(); st['tv'] = [(o, [v.co.copy() for v in sorted(o.data.vertices, key=lambda v: (o.matrix_world @ v.co).dot(Vector((math.sin(rad(r['yaw'])), -math.cos(rad(r['yaw']))  , 0))))[-12:]]) for o in rig.soles(arm)]; st['toe'] = None
         if r.get('kneel'):                                                         # down on both knees, square to the front: thighs upright, shins and insteps flat on the floor behind

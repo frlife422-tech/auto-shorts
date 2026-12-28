@@ -120,7 +120,7 @@ def _apply(arm, ch, th, ph):
 class Sway:
     """Damped pendulums, one per bone, driven by the hinge's own acceleration and the tilt of the body part it hangs from."""
 
-    def __init__(s, arm): s.arm = arm; s.C = chains(arm); s.P = _pts(arm); s.st = {c['name']: dict(th=[0.0] * len(c['bones']), ph=[0.0] * len(c['bones']), vt=[0.0] * len(c['bones']), vp=[0.0] * len(c['bones']), H=None, V=None) for c in s.C}
+    def __init__(s, arm): s.arm = arm; s.C = [dict(c, stiff=0.0) if c['name'] == arm.get('flat') else c for c in chains(arm)]; s.P = _pts(arm); s.st = {c['name']: dict(th=[0.0] * len(c['bones']), ph=[0.0] * len(c['bones']), vt=[0.0] * len(c['bones']), vp=[0.0] * len(c['bones']), H=None, V=None) for c in s.C}
 
     def step(s, dt=1 / FPS, still=False):
         arm = s.arm; Mw = arm.matrix_world; pts = {sd: [Mw @ frame(arm, o.parent_bone) @ (arm.matrix_world.inverted() @ Mw) @ (arm.data.bones[o.parent_bone].matrix_local @ _rest(arm, o)) @ v for o, L in s.P[sd] for v in L] for sd in 'lr'} if any(c['kind'] in ('front', 'back') for c in s.C) else None

@@ -93,7 +93,7 @@ class Set:
 
     def key(s, at, to, watts=120, size=1.2, col=(1, .93, .84)):
         """Soft light that shapes the actors; the set keeps its own lamps."""
-        l = bpy.data.lights.new('key', 'AREA'); l.energy = watts; l.size = size; l.color = col; o = bpy.data.objects.new('key', l); s.sc.collection.objects.link(o); o.location = s.at(*at); o.rotation_euler = (s.at(*to) - o.location).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False
+        l = bpy.data.lights.new('key', 'AREA'); l.energy = watts; l.size = size; l.color = col; o = bpy.data.objects.new('key', l); s.sc.collection.objects.link(o); o.location = s.at(*at); o.rotation_euler = (s.at(*to) - o.location).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False; return o
 
     def look(s, H=480, spp=24):
         for l in s.far: l.exclude = False
