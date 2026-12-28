@@ -64,14 +64,8 @@ def hug(a, b, z, f0=None, x=0.0):
 
 
 # ------------------------------------------------------------------ 1
-@shot('stadium', 104)
-def vibra(s):
-    """Already in the air, already celebrating. The arena shakes, the scoreboard cracks. The ball has not moved."""
-    n = s.n; T1 = 14; stadium.alive(0, n, 'goal', .4); ball = theball(s); balls(s, ball, lambda f: (0, SPOT, R + .035 * abs(math.sin((f - T1) * .55)) * math.exp(-max(0, f - T1) / 6) * (f > T1), 0))
-    def spec(b, f): u, d, v = siu(f, -10, T1); return dict(**arms(b, u, d), head=(13 * (1 - d) - 10 * d, 0, 0), spine=(-9 * d, 0), emo='happy' if f < T1 else 'smug', vis=v)
-    a, b = body(s, 'cris', [(0, 'Jump_Loop', 1, 0, 0), (T1 - 7, 'Idle_Loop', .6, 0, 6)], lambda f: leap(f, -10, T1, (CX, CY), (CX, CY), YH, YH, 1), spec, [(T1, n)])
-    land(s, CX, CY, T1, .8); board = 52; crack = 60; fx.confetti(s.at(CX, CY, 3.6), T1 + 2, n, 120, .05, s.fz, seed=5, up=1.2, speed=2.0)
-    # the crack: it runs from the middle of the board to the edges, then plates come off
+def cracked(s, crack=None):
+    """The broken scoreboard. crack = frame on which it breaks (None: it is broken from the start). Returns y of its face and height of its middle."""
     c = kit.Batch; k0, w0 = surf(0x07080c, .9), surf(0xdfe8f5, .3); y = -stadium.OS + .55; Z = 8.6; r = np.random.default_rng(3); parts = [[] for _ in range(4)]
     for i, q in enumerate(np.linspace(0, 2 * math.pi, 9)[:-1]):
         p = np.array([-.9, .35]); q = q + r.uniform(-.25, .25)
@@ -82,7 +76,19 @@ def vibra(s):
     for i, L in enumerate(parts):
         b_ = c(f'crack{i}')
         for p, e, w in L: b_.bar((p[0], y, Z + p[1]), (e[0], y, Z + e[1]), w, k0, 6); b_.bar((p[0] + .03, y + .035, Z + p[1] + .05), (e[0] + .03, y + .035, Z + e[1] + .05), w * .22, w0, 5)
-        o = b_.done(coll='fx'); o.location += s.o; hide(o, (0, True), (crack + 2 * i, False))
+        o = b_.done(coll='fx'); o.location += s.o; hide(o, (0, True), (crack + 2 * i, False)) if crack is not None else None
+    return y, Z
+
+
+@shot('stadium', 104)
+def vibra(s):
+    """Already in the air, already celebrating. The arena shakes, the scoreboard cracks. The ball has not moved."""
+    n = s.n; T1 = 14; stadium.alive(0, n, 'goal', .4); ball = theball(s); balls(s, ball, lambda f: (0, SPOT, R + .035 * abs(math.sin((f - T1) * .55)) * math.exp(-max(0, f - T1) / 6) * (f > T1), 0))
+    def spec(b, f): u, d, v = siu(f, -10, T1); return dict(**arms(b, u, d), head=(13 * (1 - d) - 10 * d, 0, 0), spine=(-9 * d, 0), emo='happy' if f < T1 else 'smug', vis=v)
+    a, b = body(s, 'cris', [(0, 'Jump_Loop', 1, 0, 0), (T1 - 7, 'Idle_Loop', .6, 0, 6)], lambda f: leap(f, -10, T1, (CX, CY), (CX, CY), YH, YH, 1), spec, [(T1, n)])
+    land(s, CX, CY, T1, .8); board = 52; crack = 60; fx.confetti(s.at(CX, CY, 3.6), T1 + 2, n, 120, .05, s.fz, seed=5, up=1.2, speed=2.0)
+    # the crack: it runs from the middle of the board to the edges, then plates come off
+    y, Z = cracked(s, crack)
     for i, (x, z, sd) in enumerate(((-.9, .4, 3), (1.6, -.8, 4), (-2.8, -1.0, 6), (2.6, 1.2, 8))): fx.scatter(s.at(x, y + .2, Z + z), crack + 2 * i, n, 'chunk', (0x10131c, 0x22304f, 0xdfe8f5), 22, .16, speed=1.6, up=.8, floor=s.fz, seed=sd, direction=(0, 1), spread=1.8)
     fx.sparks(s.at(-.9, y + .3, Z + .4), crack, 6.0, 26, view=(0, 1, 0)); fx.sparks(s.at(2.4, y + .3, Z - 1.4), crack + 14, 5.0, 20, view=(0, 1, 0), seed=12)
     cuts(s, [(0, *HERO, (1.62, 23.9, .38), (.32, 18.9, 1.22), (0, CY, 1.2)), (board, (3.4, -13.6, 3.2), (0, -35, 7.7), (3.0, -15.0, 3.6), (0, -35, 7.9), (0, -35, 8), 26)], 26, 6.0); shake(s, (T1, .055, 26), (crack, .16, 24)); s.off = {a.name: lambda f: f >= board}
@@ -92,6 +98,7 @@ def vibra(s):
 @shot('stadium', 126)
 def aponta(s):
     """Bix points: the ball. Cris looks down. Ah."""
+    cracked(s)
     n = s.n; c0 = 58; stadium.alive(0, n, 'calm', 1.0); ball = theball(s); balls(s, ball, lambda f: (0, SPOT, R, 0)); k, bk, Mk = s.actor('bix', (.12, PY - .40), -4); zs = k.data.bones['upperarm_l'].head_local.z; s.off = {}
     P = lambda e=0.0, u=0.0: hand_(('spine_02', (-(bk.TW / 2 - .02), bk.f - .30 - e, zs - .05 + u)), (.10, -1, -.20 + u), (0, .1, 1), (-1, .2, -.6)); hip = hand_(('spine_02', (bk.TW / 2 + .06, bk.f + .03, zs - .30)), (-.7, .1, -.55), (0, .8, .4), (1, .5, .1))
     s.scene.actor(k, base='Idle_Loop', path=lambda f: (*s.at(.12, PY - .40).xy, -4), right=[(0, None), (8, None), (18, P(0, .10)), (24, P(.05)), (30, P(-.05)), (36, P(.05)), (42, P(-.04)), (48, P(.05))], left=[(6, None), (20, hip)], fingers_r=[(6, 'relax'), (14, 'point')], fingers_l=[(8, 'relax'), (18, 'fist')], bend=[(6, 0, 0, 0), (18, 8, 0, 8), (24, 11, 0, 12), (30, 6, 0, 8), (36, 11, 0, 12), (n, 6, 0, 6)], gaze=[(0, lambda f: s.at(CX, CY, 1.6)), (10, lambda f: s.at(0, SPOT, .1)), (34, lambda f: s.at(CX, CY, 1.6)), (46, lambda f: s.at(0, SPOT, .1))], mood=[(0, 'suspicious'), (30, 'smug')], extra=lambda f, b: dict(vis='AEOM'[f // 4 % 4] if 18 <= f < 50 else None) if 18 <= f < 50 else None)
@@ -106,6 +113,7 @@ def aponta(s):
 def bandeira(s):
     """Full run-up... past the ball. He celebrates at the corner, and the flag goes down with him."""
     import starclip
+    cracked(s)
     n = s.n; c0 = 42; T0, T1 = 62, 82; hit = 77; stadium.alive(0, n, 'goal', 1.0); ball = theball(s); balls(s, ball, lambda f: (0, SPOT, R, 0)); E = (12.30, 23.62); V = .222; YE = 153
     def route(f):
         if f < c0: y = 11.9 + V * f; return dict(x=-.62 - .02 * f * 0, y=y, yaw=180)
@@ -144,6 +152,7 @@ def abraco(s):
 @shot('stadium', 112)
 def explode(s):
     """He cannot hold it. The landing shakes the pitch, and the ball sets off by itself."""
+    cracked(s)
     n = s.n; T0, T1 = 12, 46; c1 = 56; stadium.alive(0, n, 'goal', .6); ball = theball(s); hop = T1 + 1; roll = T1 + 24; V = .020
     def Yb(f): t = max(0, f - roll); return SPOT + V * (t * t / 24 if t < 12 else t - 6)
     def zb(f):
@@ -187,6 +196,7 @@ def rola(s):
 @shot('stadium', 128)
 def mania(s):
     """It is catching. Bix leaps, turns, lands: 'Siiiiu!'. The ball goes by underneath, in no hurry at all."""
+    cracked(s)
     n = s.n; T0, T1 = 14, 38; c1 = 62; X, Y = .10, PY - .50; stadium.alive(0, n, 'goal', .3 if False else 1.6); ball = theball(s); yb = lambda f: 23.05 + .0129 * f; balls(s, ball, lambda f: (0, yb(f), R, -(yb(f) - SPOT) / R))
     def spec(b, f): u, d, v = siu(f, T0, T1); q = W(f, 80, 87); m = arms(b, u, d); return dict(**m, head=(-10 * d * (1 - q) + 6 * q, 40 * q, 0), spine=(-9 * d * (1 - .6 * q), 20 * q), emo='panic' if f < T0 else 'happy' if f < T1 else 'smug' if f < 82 else 'shocked', vis=('O' if f < T0 else v) if f < 82 else 'O')
     a, b = body(s, 'bix', [(0, 'Idle_Loop', 1, 0, 0), (T0, 'Jump_Loop', 1, 0, 5), (T1 - 7, 'Idle_Loop', .6, 0, 6)], lambda f: dict(leap(f, T0, T1, (X, Y), (X, Y), 0, 0, 2), stance=.15 * W(f, T1 - 10, T1 - 1)), spec, [(1, T0 - 10), (T1, n)]); land(s, X, Y, T1, .45)
