@@ -262,7 +262,7 @@ def senta(s):
 def sozinho(s):
     """In the film the hero hits the air. Boo! Somebody has to put the villain back. Bix pushes. The screen says no."""
     n = s.n; c1 = 66; F0 = 118; begin(s, lambda f: 146 + f if f < c1 else 214 + abs((f - c1 + 45) % 90 - 45)); o, c, p = kernels(s); hide(p, (0, True)); seat_ = (XL - .02, 21.86, .455); PX = 13.55
-    ly = lambda f: 27.95 + lerp([(c1, .42), (c1 + 26, .54), (c1 + 36, .47), (F0 - 4, .50), (F0 + 10, .30), (n, .30)], f)
+    ly = lambda f: 27.95 + lerp([(c1, .42), (c1 + 26, .54), (c1 + 36, .47), (F0 - 4, .50), (F0 + 10, .52), (n, .52)], f)
     # a: front row from behind; b: on the stage
     def rl(f): return dict(x=PX, y=ly(f), yaw=180, z=STAGE, pitch=-7 * (1 - W(f, F0, F0 + 10)) - 2 * math.sin(f * .7) * (f < F0), stance=.05)
     def sl(b_, f):
@@ -277,8 +277,8 @@ def sozinho(s):
     for f in range(c1 - 2, F0 + 4): s.sc.frame_set(f); back[f] = L.matrix_world @ rig.frame(L, 'spine_02')
     def palm(f, sg): return back[max(c1 - 2, int(f))] @ Vector((sg * .30 - .08, .322 + .128, .82))          # his palms on the cape, wherever the back goes
     def rx(f):
-        d = W(f, F0, F0 + 9); return dict(x=PX - .10, y=bx_(min(f, F0)) - .70 * d, yaw=180, z=STAGE, pitch=(19 + 2 * math.sin(f * 1.3)) * (1 - d) + 90 * d ** 1.6, prone=W(f, F0 + 5, F0 + 10), square=1 - d, **(dict(hands=lambda b_, z: push(b_, f)) if f < F0 + 7 else {}), air=.05 * math.sin(math.pi * min(1, max(0, (f - F0 - 9) / 6))), stance=.09)
-    def push(b_, f): d = W(f, F0 - 1, F0 + 6); return {sd: dict(mix=(there(s, bpy.data.objects['bix'], palm(min(f, F0 + 2), sg)), ('spine_02', (sg * (b_.TW * .5 + .12), b_.f - .30, b_.top + .42)), d), pole=(sg, .4, -.3), thumb=UP, hand=(0, -.35, 1), shape='open') for sd, sg in sd_}
+        d = W(f, F0, F0 + 9); return dict(x=PX - .10, y=bx_(min(f, F0)) - .36 * d, yaw=180, z=STAGE, pitch=(19 + 2 * math.sin(f * 1.3)) * (1 - d) + 90 * d ** 1.6, prone=W(f, F0 + 5, F0 + 10), square=1 - d, **(dict(hands=lambda b_, z: push(b_, f)) if f < F0 + 7 else {}), air=.05 * math.sin(math.pi * min(1, max(0, (f - F0 - 9) / 6))), stance=.09)
+    def push(b_, f): d = W(f, F0 - 1, F0 + 6); return {sd: dict(mix=(there(s, bpy.data.objects['bix'], palm(min(f, F0 + 2), sg)), ('spine_02', (sg * (b_.TW * .5 + .14), b_.f - .02, b_.top + .36)), d), pole=(sg, .4, -.3), thumb=UP, hand=(0, -.35, 1), shape='open') for sd, sg in sd_}
     def sx(b_, f): d = W(f, F0 - 1, F0 + 6); return dict(**push(b_, f), head=(-14 - 14 * d, 0, 0), emo='rage' if f < F0 else 'tired', vis='E' if f < F0 else 'O')
     X, bx = body(s, 'bix', [(0, 'Jog_Fwd_Loop', 1.25, 0, 0), (F0, 'Idle_Loop', .3, 0, 6)], rx, sx); s.touch[X.name] = ('sombrio', )
     a, b = brutus(s, lambda b_, f: dict(emo='happy'), t0=4)
@@ -288,8 +288,8 @@ def sozinho(s):
     for q in L.children_recursive:
         if q.get('fx') == 'cell': hide(q, (0, True), (c1, False))
     fx.dust(s.at(PX - .1, 27.9, STAGE + .01), F0 + 9, .6, col=0x8a7f92); lamp(s, (16.6, 24.4, 3.6), (13.5, 28.0, 1.9), 110, 1.6, mirror=False); wave(s, c1, n + 1, c1 + 25, (.05, -1.6), amp=.05); glow(s, L, [(0, 0), (c1 - 1, 0), (c1, 22), (n, 22)])
-    cuts(s, [(0, (13.55, 16.55, 3.95), (13.5, 29, 2.55), (13.55, 17.2, 3.75), (13.5, 29, 2.65), (13.5, 26, 2), 13), (c1, (16.95, 26.25, 2.10), (13.50, 28.12, 2.02), (16.65, 26.35, 2.05), (13.50, 28.06, 1.92), (13.5, 28.0, 2), 16)], 17, 6.0)
-    P = {f: tip(s, L, f).copy() for f in range(0, n + 1)}; percent(s, L, [(c1, n, '99%')], lambda f: P[f] + (s.cam.matrix_world.to_3x3() @ Vector((-.05 - .13 * W(f, F0 - 20, F0 + 10), .34, .10))), .22); s.off.update({'brutus': lambda f: True, L.name: lambda f: f < c1 + 8, X.name: lambda f: f < c1 or f > F0})
+    cuts(s, [(0, (13.55, 16.55, 3.95), (13.5, 29, 2.55), (13.55, 17.2, 3.75), (13.5, 29, 2.65), (13.5, 26, 2), 13), (c1, (16.95, 26.25, 2.10), (13.50, 28.12, 2.02), (16.65, 26.35, 2.05), (13.50, 28.17, 1.92), (13.5, 28.0, 2), 16)], 17, 6.0)
+    P = {f: tip(s, L, f).copy() for f in range(0, n + 1)}; percent(s, L, [(c1, n, '99%')], lambda f: P[f] + (s.cam.matrix_world.to_3x3() @ Vector((-.05 - .17 * W(f, F0 - 20, F0 + 10), .34, .10))), .22); s.off.update({'brutus': lambda f: True, L.name: lambda f: f < c1 + 8, X.name: lambda f: f < c1})
 
 
 # ------------------------------------------------------------------ 6
