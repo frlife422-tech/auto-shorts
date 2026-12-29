@@ -210,3 +210,41 @@ Todos com proporção calibrada, rosto de 11 expressões, tique próprio, entrad
 2. **Zero cruzamento:** móveis, atrações, poltronas e personagens novos passam pelo mesmo script: nada dentro do piso ou da parede, pé 100 % apoiado também sentado, piso nunca coberto pela malha da cidade.
 3. **Paródia é arquétipo, não cópia.** Nome, roupa, bordão, logotipo e pôster são criados por nós e não podem lembrar um filme ou personagem específico. O telão só mostra imagem nossa ou com licença, nunca trecho ou trailer de filme real: isso derruba vídeo e monetização.
 4. **Voz:** os 8 entram na próxima audição gratuita (Characters & Animation), com estereótipo marcado. Nenhuma gravação paga antes da aprovação.
+
+---
+
+# Parte IV: retenção viral e engenharia de história
+
+**Status: proposta de 29/12/2026, aguardando aprovação do usuário.** Evidências, engenharia reversa e exemplos: `reports/Engenharia de retenção e história.md`. Onde esta parte for mais rígida que as anteriores, vale esta.
+
+## A. Retenção
+1. **Gancho de 1,5 s:** o quadro 1 mostra quem, o problema e o movimento. Proibido abrir com diálogo parado.
+2. **Algo novo a cada 2 a 3 s:** ângulo, expressão ou deslocamento. Plano parado acima de 2,5 s reprova. Plano longo só com movimento contínuo.
+3. **Pergunta aberta:** cada resposta abre a próxima dúvida, até o fim.
+4. **Loop:** a última ação emenda na primeira.
+5. **Fala é tempero:** meta de até 40 % do tempo com fala; o resto vive de ação, som ambiente e reações, sem buracos de silêncio.
+6. **Conversa natural:** o final divide opiniões ou lembra um amigo. Nunca pedir "curta e se inscreva" dentro do vídeo.
+7. **Tema:** preferir problema pequeno e comum tratado como fim do mundo.
+
+## B. Trava de Integridade Narrativa
+Nenhum roteiro vira animatic, e nenhum animatic recebe voz, sem passar em todos.
+
+| Código | Teste |
+|---|---|
+| `QA_09_CAUSA` | Toda batida se liga à anterior por "por isso" ou "mas"; "e aí" reprova |
+| `QA_10_CONTINUIDADE` | Lugar, postura, mãos e objetos no fim de uma cena são iguais no começo da próxima; quem caiu levanta na tela |
+| `QA_11_OBJETOS` | Todo objeto importante tem origem, uso e destino visíveis |
+| `QA_12_MUDO` | A história é 100 % entendida sem som e sem legenda |
+| `QA_13_TELA_LIMPA` | Zero onomatopeia escrita; só legenda de fala e texto que existe no mundo (placa, tela, placar) |
+| `QA_14_RITMO` | Regra A.2 medida no vídeo |
+| `QA_15_PROMESSA` | O que o começo promete aparece no final |
+| `QA_16_ESTRUTURA` | Usa uma das 5 estruturas, diferente da do episódio anterior |
+
+## C. As 5 estruturas, em rodízio
+1. **Absurdo que Cresce:** problema minúsculo, mesmo objetivo, degraus cada vez maiores.
+2. **Expectativa vs. Realidade / Castigo na Hora:** o plano espertinho atinge o próprio autor.
+3. **Quebra da Quarta Parede / Choque de Mundos:** o ícone preso numa situação banal.
+4. **Tensão Silenciosa / Missão Secreta:** não pode fazer barulho; três quase-acidentes.
+5. **O Detalhe Escondido:** a pista aparece desde o quadro 1, em 3 planos ou mais, sem destaque artificial.
+
+As cinco aparecem a cada bloco de seis episódios.

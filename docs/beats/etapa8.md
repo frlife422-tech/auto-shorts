@@ -1,5 +1,7 @@
 # Beats dos três episódios da Etapa 8
 
+> **Versão 3 proposta (29/12/2026, aguardando aprovação):** `reports/Engenharia de retenção e história.md`, parte 5. As tabelas abaixo descrevem os animatics já entregues.
+
 Animatics coloridos, sem voz, com legendas guia. Cada beat é uma cena de `tools/blender/pro/<ep>.py`; as legendas guia ficam em `episodes/v2/<ep>.guide.json` e a montagem em `tools/blender/pro/animatic.py`.
 
 ## Silêncio no Cinema (`ep01`, 42.9 s)
