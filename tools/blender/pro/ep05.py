@@ -21,8 +21,8 @@ def rooms_local(s, o):
 
 def clear(s):
     """The wet-floor sign stands where the camera needs to be: it waits by the far wall today."""
-    for o in list(s.static):
-        if o.name.startswith(('hospital_wet', 'hospital_stepstool', 'hospital_step')) and rooms_local(s, o).y < 5: o.matrix_world = Matrix.Translation(s.at(2.2, 7.2) - s.at(6.42, 3.62)) @ o.matrix_world
+    for o in list(s.static) + [o for o in bpy.data.objects if o.name.startswith('sign_BIX')]:          # the name painted on the stool goes with the stool
+        if o.name.startswith(('hospital_wet', 'hospital_stepstool', 'hospital_step', 'sign_BIX')) and rooms_local(s, o).y < 5: o.matrix_world = Matrix.Translation(s.at(2.2, 7.2) - s.at(6.42, 3.62)) @ o.matrix_world
 
 
 def heavy(s):
@@ -68,10 +68,10 @@ def up(f, F0, F1, p0, p1, w0, w1, H=.34):
 
 
 def doors(s, k):
-    """The street doors, open (1) or shut (0): one value, or a function of the frame."""
+    """The street doors, open (1), shut (0) or pushed open to the street (-1, when somebody lies behind them): one value, or a function of the frame."""
     from city import inside
-    for q in 'LR':
-        o = bpy.data.objects[f'JOINT_hospital_entry_{q}']
+    s.swing = [bpy.data.objects[f'JOINT_hospital_entry_{q}'] for q in 'LR']
+    for o in s.swing:
         if not callable(k): inside.set_joint(o, k * o['lim'] * .87); continue
         for f in range(0, s.n + 1): inside.set_joint(o, k(f) * o['lim'] * .87); o.keyframe_insert('rotation_euler', frame=f)
 
@@ -355,7 +355,7 @@ def cadeira(s):
     one = dict(p=('spine_02', (b.TW / 2 + .10, b.f - .26, b.top + .16)), pole=(1, .3, -.6), thumb=(-1, 0, .2), hand=(0, -.10, 1))
     s.scene.actor(a, plan=plan, right=[(0, hd(-1)), (n, hd(-1))], left=[(0, hd(1)), (L0, hd(1)), (L0 + 10, one)], fingers_r=[(0, 'fist')], fingers_l=[(0, 'fist'), (L0 + 2, 'fist'), (L0 + 7, 'point')], bend=[(0, 10, 0, 0), (ar, 10, 0, 0), (L0 + 8, 2, 0, 0)], gaze=[(0, lambda f: s.at(9.3, 2.5, .3)), (L0 + 8, lambda f: s.at(6.0, .6, 1.4))], mood=[(0, 'neutral'), (L0 + 6, 'happy')], extra=lambda f, b_: dict(vis='AEOM'[f // 4 % 4]) if L0 + 8 < f < c1 - 6 else None); s.scene.bake()
     def sb(b_, f): return dict(**over(b_, 1), head=(-34, 0, 0), emo='tired', blink=1.0 if f < 70 else 0.0, vis='O' if f < 70 else 'E')
-    e, be = slab(s, lambda f: 90.0, sb); pale(e, (0, 1)); dropped(s, e, None); victim(s, 'bix', PB, -1, 42, False); victim(s, 'ney', PN, 1, 42, False); doors(s, lambda f: W(f, c1 + 2, c1 + 14))
+    e, be = slab(s, lambda f: 90.0, sb); pale(e, (0, 1)); dropped(s, e, None); victim(s, 'bix', PB, -1, 42, False); victim(s, 'ney', PN, 1, 42, False); doors(s, lambda f: -W(f, c1 + 2, c1 + 14))
     cuts(s, [(0, (12.45, 1.10, 2.05), (7.9, 2.62, .78), (12.15, 1.20, 1.95), (7.7, 2.60, .84), (7.0, 2.5, 1.2), 19), (c1, (9.75, 3.75, 2.35), (9.0, .25, .98), (9.65, 3.55, 2.25), (9.0, .25, .94), (9.0, .4, 1), 20)], 19, 8.0); s.off = {q.name: (lambda f: f >= c1) for q in s.who}
 
 

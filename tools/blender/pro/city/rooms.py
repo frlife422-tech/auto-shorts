@@ -86,6 +86,15 @@ def lit(n, mood, street=False):
     bpy.context.scene.view_settings.exposure += getattr(m, 'EXP', {}).get(mood, -1.45 if night else 0.0); dim(n, getattr(m, 'FILL', {}).get(mood, 0.75 if night else 1.0)); house(n, night)
 
 
+def outdoors(n, k=2.8):
+    """Only the room is loaded, yet the street is there: what the camera sees through doors and windows is the panorama of city.plate. The light in the room stays as it was."""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plates', f'{n}.exr')
+    if not os.path.exists(p): return
+    nt = bpy.context.scene.world.node_tree; N, L = nt.nodes, nt.links; out = next(x for x in N if x.type == 'OUTPUT_WORLD'); old = out.inputs[0].links[0].from_socket
+    e = N.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(p, check_existing=True); b = N.new('ShaderNodeBackground'); L.new(e.outputs[0], b.inputs[0]); b.inputs[1].default_value = k; lp = N.new('ShaderNodeLightPath')
+    s = N.new('ShaderNodeMath'); s.operation = 'MAXIMUM'; L.new(lp.outputs['Is Camera Ray'], s.inputs[0]); L.new(lp.outputs['Is Transmission Ray'], s.inputs[1]); m = N.new('ShaderNodeMixShader'); L.new(s.outputs[0], m.inputs[0]); L.new(old, m.inputs[1]); L.new(b.outputs[0], m.inputs[2]); L.new(m.outputs[0], out.inputs[0])
+
+
 def dim(n, k):
     """Soft fill lights of a place at share k: at night the visible lamps, the TV and the windows do the work."""
     for o in bpy.data.collections['in_' + n].objects:

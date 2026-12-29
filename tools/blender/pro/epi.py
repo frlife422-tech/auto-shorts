@@ -117,14 +117,14 @@ def loosegate(s, step=2, solid=()):
     from city import folk
     sc = s.sc; bad = {}; kids = lambda a: [o for o in a.children if o.type == 'MESH' and not o.hide_render]
     def note(k, f, v): q = bad.setdefault(k, [0, f, f, v, f]); q[0] += 1; q[2] = f; q[4] = f if v > q[3] else q[4]; q[3] = max(q[3], v)
-    lows = [(a, starclip.Low(a), lock) for a, lock in s.loose]; old = {}
+    lows = [(a, starclip.Low(a), lock) for a, lock in s.loose]; old = {}; swing = getattr(s, 'swing', []); solid = [o for o in solid if o not in swing]          # doors that move are measured where they are at each frame
     for f in range(0, s.n + 1, step):
         sc.frame_set(f); [folk._T.pop(n, None) for n in list(folk._T) if n not in {o.name for o in solid}]
         for a, low, lock in lows:
             if s.off.get(a.name) and s.off[a.name](f): continue
             z = low() - s.fz; z < -.012 and note((a.name, 'under the floor'), f, round(-z * 1000))
             for mm, part, into in acts.own_body(a): mm > 30 and note((a.name, part, 'inside', into), f, mm)
-            O = list(solid) + [o for b in s.who if b is not a and (b, ) and not (b.name < a.name and any(b is x for x, _, _ in lows)) for o in kids(b)]; skip = s.touch.get(a.name, ())
+            O = list(solid) + swing + [o for b in s.who if b is not a and (b, ) and not (b.name < a.name and any(b is x for x, _, _ in lows)) for o in kids(b)]; skip = s.touch.get(a.name, ())
             for mm, part, thing, at in folk.crossings(a, O, .012): any(thing.startswith(t) for t in skip) or note((a.name, part.split('_', 1)[-1], thing), f, mm)
     for f in range(0, s.n + 1):
         sc.frame_set(f); rig.up()
