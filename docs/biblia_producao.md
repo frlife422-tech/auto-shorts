@@ -215,7 +215,7 @@ Todos com proporção calibrada, rosto de 11 expressões, tique próprio, entrad
 
 # Parte IV: retenção viral e engenharia de história
 
-**Status: proposta de 29/12/2026, aguardando aprovação do usuário.** Evidências, engenharia reversa e exemplos: `reports/Engenharia de retenção e história.md`. Onde esta parte for mais rígida que as anteriores, vale esta.
+**Status: oficial, aprovada pelo usuário em 29/12/2026.** Evidências, engenharia reversa e exemplos: `reports/Engenharia de retenção e história.md`. Onde esta parte for mais rígida que as anteriores, vale esta.
 
 ## A. Retenção
 1. **Gancho de 1,5 s:** o quadro 1 mostra quem, o problema e o movimento. Proibido abrir com diálogo parado.
@@ -248,3 +248,8 @@ Nenhum roteiro vira animatic, e nenhum animatic recebe voz, sem passar em todos.
 5. **O Detalhe Escondido:** a pista aparece desde o quadro 1, em 3 planos ou mais, sem destaque artificial.
 
 As cinco aparecem a cada bloco de seis episódios.
+
+## D. Travas extras da aprovação (29/12/2026)
+1. **Objeto na mão conta como corpo:** sabre, balde, halter e qualquer objeto segurado mantêm distância segura de quem está caído ou por perto, com zero atravessamento. O teste mede o objeto, não só o corpo de quem segura.
+2. **Emenda de loop sem contradição:** se algo do cenário muda durante a história (placar, porta, objeto quebrado), a emenda acontece num plano fechado em que esse item não aparece.
+3. **Entrega de todo animatic em duas versões:** uma 100 % muda e sem legenda, outra com legendas guia. Só depois da aprovação das duas se fala em orçamento de voz.

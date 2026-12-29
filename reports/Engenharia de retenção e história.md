@@ -1,6 +1,6 @@
 # Engenharia de retenção e história: Bix & Brutus
 
-29/12/2026. **Status: proposta, aguardando sua aprovação.** Nenhum crédito foi gasto. A produção está parada até você aprovar.
+29/12/2026. **Status: aprovado em 29/12/2026.** As regras são a Parte IV da Bíblia. Nenhum crédito foi gasto.
 
 ## Resumo
 
