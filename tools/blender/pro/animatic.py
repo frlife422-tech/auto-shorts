@@ -1,8 +1,8 @@
-"""Joins the scenes of an episode and lays the guide captions over them (no voice): who speaks, what, and the big noises.
+"""Joins the scenes of an episode and lays the guide captions over them (no voice): who speaks and what. Noises are never written on the picture (the user, 2026-12-29).
 
     python3 animatic.py <ep01|ep02|ep05> <dir with scene.mp4> <out.mp4>
 
-Captions: episodes/v2/<ep>.guide.json = {"titulo", "cenas": [[scene, frames]], "legendas": [[scene, first, last, who, text]]}, frames count from the start of the scene."""
+Captions: episodes/v2/<ep>.guide.json = {"titulo", "cenas": [[scene, frames]], "legendas": [[scene, first, last, who, text]]}, frames count from the start of the scene. "sons": [[scene, first, last, noise]] is only for the sound mix: it is not drawn."""
 import json, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')); FONT = os.path.join(ROOT, 'assets', 'fonts', 'InterDisplay-Black.otf'); W, H, FPS = 1080, 1920, 24
@@ -21,10 +21,9 @@ def wrap(d, t, f, w):
 
 def card(who, text, k=1.0):
     """One caption as a full transparent frame. k = size while it pops in."""
-    im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im); noise = who == 'som'; size = int((116 if noise else 66) * k); f = ImageFont.truetype(FONT, size); L = wrap(d, text, f, 940); y = 1430 - len(L) * size * .58
-    if not noise:
-        g = ImageFont.truetype(FONT, int(34 * k)); w = d.textlength(NAME[who], font=g); d.rounded_rectangle((W / 2 - w / 2 - 22, y - 62, W / 2 + w / 2 + 22, y - 10), 18, fill=(14, 14, 20, 235)); d.text((W / 2, y - 36), NAME[who], font=g, fill=COL[who], anchor='mm')
-    for i, l in enumerate(L): d.text((W / 2, y + size * (.62 + 1.12 * i)), l, font=f, fill=(255, 212, 0) if noise else (255, 255, 255), stroke_width=int(size * .13), stroke_fill=(0, 0, 0), anchor='mm')
+    im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im); size = int(66 * k); f = ImageFont.truetype(FONT, size); L = wrap(d, text, f, 940); y = 1430 - len(L) * size * .58
+    g = ImageFont.truetype(FONT, int(34 * k)); w = d.textlength(NAME[who], font=g); d.rounded_rectangle((W / 2 - w / 2 - 22, y - 62, W / 2 + w / 2 + 22, y - 10), 18, fill=(14, 14, 20, 235)); d.text((W / 2, y - 36), NAME[who], font=g, fill=COL[who], anchor='mm')
+    for i, l in enumerate(L): d.text((W / 2, y + size * (.62 + 1.12 * i)), l, font=f, fill=(255, 255, 255), stroke_width=int(size * .13), stroke_fill=(0, 0, 0), anchor='mm')
     return im
 
 
@@ -47,7 +46,7 @@ def main(ep, src, out):
         q = frames(f'{src}/{s}.mp4'); assert q == k, (s, 'has', q, 'frames, expected', k); t0[s] = n; n += k
     L = [(t0[s] + a, t0[s] + b, who, t) for s, a, b, who, t in G['legendas']]; L.sort(); size = dict(map(tuple, G['cenas']))
     bad = {s: b for s, _ in G['cenas'] if (b := flashes(f'{src}/{s}.mp4'))}; print('black flashes:', bad or 'none')
-    for s, a, b, who, t in G['legendas']: assert 0 <= a < b < size[s] and len(t.split()) <= 15, (s, a, b, t)
+    for s, a, b, who, t in G['legendas']: assert who in NAME and 0 <= a < b < size[s] and len(t.split()) <= 15, (s, a, b, t)
     for p, q in zip(L, L[1:]): assert p[1] < q[0], ('overlap', p, q)
     blank = Image.new('RGBA', (W, H)).tobytes(); cache = {}
     open(out + '.txt', 'w').write(''.join(f"file '{os.path.abspath(src)}/{s}.mp4'\n" for s, _ in G['cenas']))

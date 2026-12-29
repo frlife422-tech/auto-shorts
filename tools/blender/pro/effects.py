@@ -223,15 +223,20 @@ def spotlight(src, dst, r=.9, watts=700, col=(1, .93, .80), f0=1, f1=48, follow=
     return O
 
 
-def ripple(image, centre, width, height, f, f1, hit=(0, 0), normal=(0, -1, 0), amp=.035, speed=.9, glow=1.6):
-    """Screen that behaves like water: waves run out from the point that is touched (hit, metres from the middle of the screen) and calm down. image = bpy image, or a colour."""
+def ripple(image, centre, width, height, f, f1, hit=(0, 0), normal=(0, -1, 0), amp=.035, speed=.9, glow=1.6, more=(), push=()):
+    """Screen that behaves like water: waves run out from the point that is touched (hit, metres from the middle of the screen) and calm down. image = bpy image, or a colour. more = further touches (frame, x, y, amp); push = (first, last, x, y, height, width): the skin swells out where something presses from behind, and lets go at `last`."""
     nx, ny = 160, max(24, int(160 * height / width)); V = [(width * (i / nx - .5), height * (j / ny - .5), 0) for j in range(ny + 1) for i in range(nx + 1)]; F = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)]; me = bpy.data.meshes.new('fx_ripple'); me.from_pydata(V, [], F); me.polygons.foreach_set('use_smooth', [True] * len(F)); uv = me.uv_layers.new(name='uv'); vi = np.empty(len(me.loops), int); me.loops.foreach_get('vertex_index', vi); uv.data.foreach_set('uv', np.array([(v[0] / width + .5, v[1] / height + .5) for v in V])[vi].ravel())
     m = bpy.data.materials.new('fx_ripple'); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']; p.inputs['Roughness'].default_value = .07; p.inputs['Coat Weight'].default_value = 1; p.inputs['Emission Strength'].default_value = glow; p.inputs['Base Color'].default_value = (.02, .02, .03, 1)
     if isinstance(image, (int, tuple)): p.inputs['Emission Color'].default_value = (*(HEX(image) if isinstance(image, int) else image), 1)
     else: t = nt.nodes.new('ShaderNodeTexImage'); t.image = image; nt.links.new(t.outputs[0], p.inputs['Emission Color'])
     me.materials.append(m); o = bpy.data.objects.new('fx_ripple', me); kit.coll('fx').objects.link(o); o['fx'] = 'ripple'; n = Vector(normal).normalized(); x = Vector((0, 0, 1)).cross(n).normalized(); o.matrix_world = Matrix.Translation(Vector(centre)) @ Matrix((x, n.cross(x), n)).transposed().to_4x4(); P = np.array(V); D = np.hypot(P[:, 0] - hit[0], P[:, 1] - hit[1]); edge = np.clip(np.minimum(width / 2 - abs(P[:, 0]), height / 2 - abs(P[:, 1])) / (.12 * min(width, height)), 0, 1); lam = max(.12, height * .14); o.shape_key_add(name='flat')
     for g in range(f, f1 + 1):                                                     # exact wave per frame, one shape key each: the picture bends and the highlights run
-        t = (g - f) / FPS; fr = speed * t; z = amp * math.exp(-1.6 * t) * np.sin(2 * math.pi * (D - fr) / lam) * np.exp(-((D - fr) / (lam * 1.6)) ** 2) * edge + amp * .8 * math.exp(-2.4 * t) * math.cos(11 * t) * np.exp(-(D / (lam * .9)) ** 2) * edge; k = o.shape_key_add(name=f'f{g}'); Q = P.copy(); Q[:, 2] = z; k.data.foreach_set('co', Q.ravel())
+        t = (g - f) / FPS; fr = speed * t; z = amp * math.exp(-1.6 * t) * np.sin(2 * math.pi * (D - fr) / lam) * np.exp(-((D - fr) / (lam * 1.6)) ** 2) * edge + amp * .8 * math.exp(-2.4 * t) * math.cos(11 * t) * np.exp(-(D / (lam * .9)) ** 2) * edge
+        for f2, x2, y2, a2 in more:
+            if g > f2: t2 = (g - f2) / FPS; D2 = np.hypot(P[:, 0] - x2, P[:, 1] - y2); z = z + a2 * math.exp(-1.6 * t2) * np.sin(2 * math.pi * (D2 - speed * t2) / lam) * np.exp(-((D2 - speed * t2) / (lam * 1.6)) ** 2) * edge
+        for f2, f3, x2, y2, h2, w2 in push:
+            u = min(1, max(0, (g - f2) / (f3 - f2))); u = u * u if g <= f3 else math.exp(-(g - f3) / 1.6) * math.cos(1.9 * (g - f3)); z = z + (h2 * u * np.exp(-(((P[:, 0] - x2) ** 2 + (P[:, 1] - y2) ** 2) / w2 ** 2)) * edge if g > f2 else 0)
+        k = o.shape_key_add(name=f'f{g}'); Q = P.copy(); Q[:, 2] = z; k.data.foreach_set('co', Q.ravel())
         for q, v in ((g - 1, 0.0), (g, 1.0), (g + 1, 0.0)): k.value = v; k.keyframe_insert('value', frame=q)
     return [o]
 

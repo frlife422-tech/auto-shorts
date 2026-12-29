@@ -10,11 +10,9 @@
   ["vaga", 112, 136, "bix", "A minha dói mais!"],
   ["desmaio", 4, 28, "bix", "Estou vendo uma luz..."],
   ["desmaio", 54, 92, "ney", "Eu estou vendo DUAS!"],
-  ["desmaio", 95, 108, "som", "PLOFT!"],
   ["rolam", 6, 44, "bix", "Aiii! Aiii!"],
   ["rolam", 48, 86, "ney", "AIIIII! AIIIII!"],
   ["rolam", 100, 134, "bix", "Quem está ganhando?"],
-  ["olha", 4, 38, "som", "croc croc croc"],
   ["olha", 74, 90, "enfermeira", "Ah, não..."],
   ["passa", 2, 24, "enfermeira", "Emergência! Abram espaço!"],
   ["passa", 30, 52, "bix", "Aqui! Sou eu!"],
@@ -22,8 +20,12 @@
   ["descobre", 2, 28, "enfermeira", "Isso não está doendo?!"],
   ["descobre", 36, 58, "brutus", "Isso o quê?"],
   ["descobre", 84, 112, "brutus", "Ah. Isso."],
-  ["tomba", 42, 56, "som", "BUM!"],
   ["tomba", 80, 122, "ney", "Agora está doendo de verdade!"],
   ["tomba", 130, 172, "enfermeira", "O próximo é ele!"]
+ ],
+ "sons": [
+  ["desmaio", 95, 108, "PLOFT!"],
+  ["olha", 4, 38, "croc croc croc"],
+  ["tomba", 42, 56, "BUM!"]
  ]
 }
