@@ -86,7 +86,7 @@ O #5 é o mais parado dos nossos: 3,9 no meu índice de movimento, contra 6,0 do
 **Por que funciona:** o objetivo nunca muda, só o tamanho da loucura. A narração é contínua, mas a ação se entende sem ela.
 
 ### Mashles, "quando o Wi-Fi cai" (43 s, 89,3 mi no YouTube)
-Celular na mão, roteador apagado, o relógio gira, os irmãos viram homens das cavernas, acham o roteador, o sinal volta, os dois relaxam. Nos últimos 3 s a luz acaba e **o Wi-Fi some outra vez**.
+Celular na mão, roteador apagado, o relógio gira, o irmão mais velho vira homem das cavernas, eles acham o roteador, o sinal volta, os dois relaxam. Nos últimos 3 s a luz acaba e **o Wi-Fi some outra vez**.
 - **Piada visual:** a roupa de caverna conta "passou muito tempo" sem uma palavra.
 - **Final:** alívio, corte, desastre maior.
 
