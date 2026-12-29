@@ -21,6 +21,43 @@
    "falhas": [],
    "quadros": 104
   },
+  "abraco": {
+   "portao": "passou",
+   "falhas": [
+    {
+     "tipo": "visao",
+     "nivel": "aviso",
+     "quadro": 12,
+     "texto": "O rosto do Brutus só aparece em 31% da cena.",
+     "medida": "31%",
+     "proposta": "Conferir no vídeo se a cena precisa mesmo do rosto."
+    }
+   ],
+   "quadros": 132
+  },
+  "explode": {
+   "portao": "passou",
+   "falhas": [
+    {
+     "tipo": "corpo",
+     "nivel": "aviso",
+     "quadro": 3,
+     "mm": 41,
+     "texto": "O cotovelo do Cris encosta no braço do Brutus (41 mm por dentro).",
+     "medida": "41 mm em 2 medições",
+     "proposta": "Afastar os dois no script da cena e medir de novo."
+    },
+    {
+     "tipo": "visao",
+     "nivel": "aviso",
+     "quadro": 0,
+     "texto": "O rosto do Brutus só aparece em 33% da cena.",
+     "medida": "33%",
+     "proposta": "Conferir no vídeo se a cena precisa mesmo do rosto."
+    }
+   ],
+   "quadros": 112
+  },
   "rola": {
    "portao": "passou",
    "falhas": [],
@@ -32,27 +69,8 @@
    "quadros": 84
   },
   "levanta": {
-   "portao": "falhou",
-   "falhas": [
-    {
-     "tipo": "corpo",
-     "nivel": "bloqueia",
-     "quadro": 36,
-     "mm": 142,
-     "texto": "O cabelo do Cris encosta nos dedos do Brutus (142 mm por dentro).",
-     "medida": "142 mm em 1 medições",
-     "proposta": "Afastar os dois no script da cena e medir de novo."
-    },
-    {
-     "tipo": "corpo",
-     "nivel": "bloqueia",
-     "quadro": 36,
-     "mm": 87,
-     "texto": "A cabeça do Cris encosta nos dedos do Brutus (87 mm por dentro).",
-     "medida": "87 mm em 1 medições",
-     "proposta": "Afastar os dois no script da cena e medir de novo."
-    }
-   ],
+   "portao": "passou",
+   "falhas": [],
    "quadros": 56
   },
   "apita": {

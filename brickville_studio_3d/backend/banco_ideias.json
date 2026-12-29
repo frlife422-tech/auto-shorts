@@ -1,0 +1,32 @@
+{
+ "roteiro": [
+  {"estrutura": 4, "lugar": "Lavanderia", "elenco": "Bix, Brutus", "titulo": "A Meia Fugitiva", "gancho": "Uma meia sai andando sozinha da secadora e o Bix já está no ar, mergulhando em cima dela.", "virada": "A meia sobe nas máquinas, some no cesto e o Brutus a veste. Dentro dela está o celular do Bix, vibrando.", "loop": "O celular toca de novo, e outra meia sai andando."},
+  {"estrutura": 1, "lugar": "Academia", "elenco": "Brutus, Bix, Vó, Tony, Policial", "titulo": "Só Mais Uma", "gancho": "O Brutus levanta a barra com o Bix já pendurado nela, aos gritos.", "virada": "A cada subida alguém novo se pendura para ajudar a contar. Com cinco na barra, um passarinho pousa e tudo tomba.", "loop": "O Brutus pega a barra de volta: o Bix ficou pendurado."},
+  {"estrutura": 2, "lugar": "Banco", "elenco": "Bix, Brutus, Policial", "titulo": "Porta Giratória", "gancho": "O Bix passa voando dentro da porta giratória, de cara colada no vidro.", "virada": "O Brutus empurra para ajudar e a porta acelera. O Policial entra para salvar e vira o segundo carona.", "loop": "A porta para, o Bix sai tonto para o lado errado e entra de novo."},
+  {"estrutura": 5, "lugar": "Barbearia", "elenco": "Bix, Brutus, Barbeiro", "titulo": "Olho Fechado", "gancho": "A máquina abre uma trilha no meio do cabelo do Bix, e ele ainda sorri para o espelho.", "virada": "Desde o primeiro quadro o Barbeiro está dormindo em pé. Só o Brutus vê, e levanta a placa sem conseguir avisar.", "loop": "O Barbeiro acorda, boceja e chama o próximo: o Brutus."},
+  {"estrutura": 3, "lugar": "Padaria", "elenco": "Capitão Ferro, Confeiteiro, Bix", "titulo": "Trinta Segundos", "gancho": "O peito do Capitão Ferro abre no meio da fila e cospe pipoca em todo mundo.", "virada": "O forno da padaria quebrou. O Confeiteiro olha para o peito dele e começa a enfiar pão lá dentro.", "loop": "Ele decola com a fornada dentro, e a fila fica olhando para o teto."},
+  {"estrutura": 4, "lugar": "Escola", "elenco": "Bix, Brutus, professora", "titulo": "Prova em Silêncio", "gancho": "A barriga do Brutus ronca e as carteiras da sala inteira andam um palmo.", "virada": "O Bix passa um sanduíche escondido por três carteiras, três quase flagras. O ronco seguinte é da professora.", "loop": "Ela dá uma mordida, e a sala treme outra vez."},
+  {"estrutura": 1, "lugar": "Delegacia", "elenco": "Bix, Policial, Brutus", "titulo": "A Algema de Teste", "gancho": "Clique: o Bix testa a algema no próprio pulso e a chave cai no ralo.", "virada": "Cada tentativa de soltar prende mais uma coisa: cadeira, armário, Policial e máquina de café, tudo em fila.", "loop": "O Brutus abre a primeira algema com um dedo e testa no pulso dele."},
+  {"estrutura": 3, "lugar": "Mercado", "elenco": "Morcego, Bix, Brutus", "titulo": "Acabou a Luz", "gancho": "O mercado apaga e o Morcego já pulou no colo do Brutus.", "virada": "Ele salva o dia só com a lanterna acesa, até a pilha acabar no corredor das pilhas.", "loop": "A luz volta, todos olham, e ele finge uma pose heroica no colo."},
+  {"estrutura": 5, "lugar": "Teatro", "elenco": "Bix, Ney Desmaio, Brutus", "titulo": "A Corda", "gancho": "O Ney morre em cena pela terceira vez, e a plateia joga flores.", "virada": "A corda da cortina está enrolada no pé do Bix desde o primeiro quadro. Quando ele agradece, o cenário inteiro sobe.", "loop": "O Ney abre um olho, vê a plateia de pé e morre de novo."},
+  {"estrutura": 2, "lugar": "Pizzaria", "elenco": "Tony, Bix, Brutus", "titulo": "Massa no Teto", "gancho": "A massa sobe girando e não desce. Os três olham para cima.", "virada": "O Bix sobe na mesa, na cadeira e no Brutus para puxar. A massa cai nos três e assa com eles dentro da sombra.", "loop": "O Tony joga outra."},
+  {"estrutura": 4, "lugar": "Escritório", "elenco": "Bix, Brutus, chefe", "titulo": "O Espirro", "gancho": "O Brutus prende um espirro e os papéis da mesa já flutuam.", "virada": "O Bix segura o nariz dele durante a reunião inteira. A chefe oferece pimenta para a pizza.", "loop": "A sala fica vazia, só com o Brutus e um lenço."},
+  {"estrutura": 1, "lugar": "Parque", "elenco": "Bix, Brutus, Brutamontes Verde", "titulo": "Gangorra", "gancho": "O Brutus senta na gangorra e o Bix some do quadro, para cima.", "virada": "Para equilibrar, entram banco, carrinho e estátua. O Brutamontes Verde senta para ajudar.", "loop": "O Bix finalmente cai, bem na ponta da gangorra."}
+ ],
+ "camera": [
+  {"titulo": "Carona no objeto", "texto": "Por 1 segundo a câmera viaja presa à bola, à pipoca ou à pizza, e pousa junto com ela na virada."},
+  {"titulo": "O espelho conta antes", "texto": "Vitrine, espelho ou bandeja mostram a consequência chegando enquanto o personagem ainda sorri em primeiro plano."},
+  {"titulo": "Chicote da causa para o efeito", "texto": "Giro de 6 quadros entre quem provocou e quem recebeu, no lugar de um corte seco."},
+  {"titulo": "Atraso no tecido", "texto": "Capa, avental e cabelo param 2 a 3 quadros depois do corpo, para o peso aparecer."},
+  {"titulo": "Luz que reage", "texto": "A lâmpada mais próxima balança no impacto e a sombra varre o chão por meio segundo."},
+  {"titulo": "Pó no caminho", "texto": "Farinha, pipoca ou grama levantam no lugar exato do pé, com direção e queda próprias."}
+ ],
+ "personagens": [
+  {"titulo": "O Brutus entende depois", "texto": "Reação em três tempos: olha, pisca, e só um segundo depois o rosto muda. Vira marca dele."},
+  {"titulo": "O tique do Bix", "texto": "Uma orelha da touca treme meio segundo antes de toda mentira. O público aprende a esperar."},
+  {"titulo": "Garoto Aranha no fliperama", "texto": "Estreia dele na história 3 da Etapa 7, já escrita: o Bix preso dentro da máquina de garra."},
+  {"titulo": "A Vó não perde nunca", "texto": "Ela resolve em um gesto o que os dois tentaram o episódio inteiro, sem largar o tricô."},
+  {"titulo": "Personagem novo: Seu Nublado", "texto": "Morador que carrega a própria nuvem de chuva em cima da cabeça. Entra num lugar seco e tudo muda."},
+  {"titulo": "O passarinho comenta", "texto": "O passarinho do Brutamontes Verde reage antes dele: tampa o ouvido, vira a cara, aplaude."}
+ ]
+}

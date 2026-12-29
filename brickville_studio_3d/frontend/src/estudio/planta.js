@@ -1,37 +1,27 @@
-// Planta da sala, em metros. x: esquerda/direita, z: fundo (−) / câmera (+). yaw 0 = de frente para a câmera.
-export const SALA = { L: 14.8, P: 14, A: 6.5 }, MESA = { x: 0, z: .55, r: 1.1 }
-const e = (x, z, graus) => ({ x, z, yaw: graus * Math.PI / 180 })
-export const ESTACAO = {
-  diretor: e(-5.35, 1.05, 62), brutus: e(-5.35, -1.75, 50), bix: e(-4.6, -4.7, 26),
-  confeiteiro: e(4.35, -4.55, -24), pipoqueiro: e(5.85, -3.05, -42), oops: e(5.85, -1.0, -56), seguranca: e(5.75, 1.0, -62), policial: e(5.7, 2.95, -68),
-  tony: e(-1.05, -4.85, 0), vo: e(1.15, -4.85, 0),
-}
-// Sai pela lateral da mesa de trabalho antes de atravessar a sala.
-const LADO = { bix: 1, brutus: 1, diretor: -1, confeiteiro: -1, pipoqueiro: -1, oops: 1, seguranca: -1, policial: -1, tony: -1, vo: 1 }
-export const frente = (s, f, l = 0) => [s.x + Math.sin(s.yaw) * f + Math.cos(s.yaw) * l, s.z + Math.cos(s.yaw) * f - Math.sin(s.yaw) * l]
-const saida = k => { const s = ESTACAO[k], l = LADO[k] * (k === 'brutus' ? 1.75 : 1.3); return [frente(s, 0, l), frente(s, 1.55, l)] }
-
-export function lugarNaMesa(quem, k) {                                         // meio círculo no fundo da mesa: todos de rosto para a câmera
-  const ordem = [...quem].sort((a, b) => ESTACAO[a].x - ESTACAO[b].x), n = ordem.length, i = ordem.indexOf(k), abre = n > 1 ? Math.min(2.5, .85 * (n - 1)) : 0, a = n > 1 ? -abre / 2 + abre * i / (n - 1) : 0, r = MESA.r + (k === 'brutus' ? 1.05 : .8)
-  return { x: MESA.x + Math.sin(a) * r * 1.15, z: MESA.z - Math.cos(a) * r }
-}
-function desviar(a, b) {                                                       // não atravessa a mesa redonda
-  const dx = b[0] - a[0], dz = b[1] - a[1], q = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((MESA.x - a[0]) * dx + (MESA.z - a[1]) * dz) / q)), px = a[0] + dx * t - MESA.x, pz = a[1] + dz * t - MESA.z, d = Math.hypot(px, pz), r = MESA.r + .85
-  if (d >= r || t <= 0 || t >= 1) return [b]
-  const n = d > .05 ? [px / d, pz / d] : [0, -1]; return [[MESA.x + n[0] * r * 1.1, MESA.z + n[1] * r * 1.1], b]
-}
-export function caminho(de, para, k, indo) {
-  const S = saida(k), P = indo ? [...S, [para.x, para.z]] : [S[1], S[0], [para.x, para.z]], out = []; let a = [de.x, de.z]
-  for (const b of P) { out.push(...desviar(a, b)); a = b }
-  return out
-}
-// Câmeras: posição, alvo e a largura que precisa caber na tela.
+// Planta do complexo de gravação, em metros. x: esquerda/direita, z: fundo (−) / câmera (+). yaw 0 = de frente para a câmera.
+export const AREA = { x0: -15, x1: 15, z0: -13.4, z1: 11 }
+export const SET = { x: -5, z: -7.4 }                                          // origem do set de gravação: as atuações do Blender são contadas daqui
+export const TRILHO = { z: -1.75, a: -8.3, b: -2.3 }                           // trilho da câmera
+export const ENSAIO = [{ x: -12.7, z: -8.9 }, { x: -12.7, z: -4.6 }]            // onde as estrelas de fora do episódio treinam
+export const QUADRO = { x: -8.75, z: 2.12, w: 7.6, h: 2.62, y: .62 }           // mural de storyboards
+export const GIRO = { x: 8.6, z: 5.3, r: 1.25 }                                 // mesa giratória da oficina
+export const PROVA = { x: 4.7, z: 4.6 }                                         // teste de física
+export const TELAO = { x: 10, z: -13.12, w: 9.2, h: 5.3, y: .75 }               // telão da ilha de montagem
+export const MURAL = { x: 0, z: 1.55, w: 4.5, h: 2.9, y: .55 }
+// Câmeras de passeio: posição, alvo, largura e altura que precisam caber na tela.
 export const CAMERAS = {
-  geral: { rotulo: 'Visão geral', de: [0, 3.9, 10.4], para: [0, 2.05, -2.6], larg: 15.4 },
-  telao: { rotulo: 'Telão e linha do tempo', de: [0, 4.2, 2.1], para: [0, 4.12, -6.8], larg: 8.35, frente: true },
-  mesa: { rotulo: 'Mesa de debate', de: [0, 2.6, 5.6], para: [0, 1.3, -1.0], larg: 5.6 },
+  drone: { rotulo: 'Drone geral do estúdio', de: [0, 21, 25], para: [0, 0, -2.6], larg: 38, estreito: 21 },
+  set: { rotulo: 'Set de gravação', de: [-2.6, 7.4, 5.2], para: [-5.4, .75, -5.7], larg: 14.2, estreito: 7.4 },
+  roteiro: { rotulo: 'Sala de roteiro', de: [-7.4, 3.0, 12.6], para: [-8.7, 1.5, 3.1], larg: 10.6, estreito: 5 },
+  oficina: { rotulo: 'Oficina 3D', de: [7.4, 2.9, 12.4], para: [8.6, 1.35, 4.2], larg: 11.4, estreito: 5.4 },
+  ilha: { rotulo: 'Ilha de montagem', de: [10, 3.7, -1.0], para: [10, 3.05, -11.6], larg: 12, estreito: 6 },
+  telao: { rotulo: 'Telão cheio', de: [TELAO.x, TELAO.y + TELAO.h / 2, -5], para: [TELAO.x, TELAO.y + TELAO.h / 2, TELAO.z], larg: 9.3, estreito: 2.9, alt: 5.2, reto: true },
+  mural: { de: [0, 2.05, 8], para: [0, 2.0, MURAL.z], larg: 4.7, estreito: 4.6, alt: 3.0 },
 }
-for (const [k, s] of Object.entries(ESTACAO)) {
-  const d = k === 'brutus' ? 4.6 : 4.0, [x, z] = frente(s, d, k === 'tony' ? .9 : k === 'vo' ? -.9 : 0), [ax, az] = frente(s, 0, 0)
-  CAMERAS[k] = { de: [x, k === 'bix' || k === 'vo' ? 1.9 : 2.2, z], para: [ax, k === 'brutus' ? 1.75 : 1.45, az], larg: 3.4 }
+export const BOTOES = ['drone', 'set', 'roteiro', 'oficina', 'ilha', 'telao']
+// Altura do chão: só o palco do cinema tem degrau.
+export const PALCO = { x0: -8.7, x1: -1.3, z0: -13.0, z1: -7.92, h: .95, e0: -10.1 }
+export function chao(x, z, cinema) {
+  if (!cinema || z > PALCO.z1 || x > PALCO.x1 || x < PALCO.e0) return 0
+  return x >= PALCO.x0 ? PALCO.h : z < -11.3 ? PALCO.h * (x - PALCO.e0) / (PALCO.x0 - PALCO.e0) : 0
 }

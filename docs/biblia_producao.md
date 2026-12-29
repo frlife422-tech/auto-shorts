@@ -253,3 +253,19 @@ As cinco aparecem a cada bloco de seis episódios.
 1. **Objeto na mão conta como corpo:** sabre, balde, halter e qualquer objeto segurado mantêm distância segura de quem está caído ou por perto, com zero atravessamento. O teste mede o objeto, não só o corpo de quem segura.
 2. **Emenda de loop sem contradição:** se algo do cenário muda durante a história (placar, porta, objeto quebrado), a emenda acontece num plano fechado em que esse item não aparece.
 3. **Entrega de todo animatic em duas versões:** uma 100 % muda e sem legenda, outra com legendas guia. Só depois da aprovação das duas se fala em orçamento de voz.
+
+# Evolução contínua
+O estúdio anota aqui o que entrou nos episódios e o que está na fila. Ideia da fila nunca vira episódio sem aprovação escrita do dono do canal.
+
+<!-- evolucao:inicio -->
+Última atualização: 29/12/2026. Lista completa em `brickville_studio_3d/dados/evolucao_continua.json`.
+
+**Roteiro, aplicado:** #1: o Lorde atravessa o telão; #2: emenda em plano fechado; #5: a pista está lá desde o quadro 1; Zero barulho escrito na tela.
+**Roteiro, esperando aprovação:** Porta Giratória; Olho Fechado; Prova em Silêncio.
+
+**3D e câmera, aplicado:** #5: cenas remedidas no Blender; #2: cenas remedidas no Blender; #2: pulo e gol no mesmo plano; #1: queda do Bix longe do sabre.
+**3D e câmera, esperando aprovação:** O espelho conta antes; Carona no objeto.
+
+**Personagens, aplicado:** Mastigada com bochecha que incha; Mania que passa de um para o outro; 10 estrelas de paródia no elenco; Rostos com 11 expressões bem diferentes.
+**Personagens, esperando aprovação:** O tique do Bix; O Brutus entende depois.
+<!-- evolucao:fim -->

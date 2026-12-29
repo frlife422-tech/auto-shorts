@@ -85,13 +85,19 @@ def blender(ep):
     return ler_json(RAIZ / 'episodes' / 'v2' / f'{ep}.qa.json', {})
 
 
+def rotulo(nome):
+    """'v3_mudo' -> 'Versão 3, muda'; 'antes_v2' -> 'Versão 2, anterior'."""
+    n = nome.lower(); v = re.search(r'v(\d+)', n); a = f'Versão {v[1]}' if v else nome.replace('_', ' ').capitalize()
+    return a + (', com legendas guia' if 'legenda' in n and 'sem' not in n else ', muda' if 'mudo' in n or 'sem_legenda' in n else ', anterior' if 'antes' in n else '')
+
+
 def videos(ep):
     """Todas as versões de um episódio: midia/<ep>/*.mp4 e os cortes já feitos aqui em saida/<ep>/."""
     out = []
     for base, tipo in ((MIDIA / ep, 'midia'), (SAIDA / ep, 'saida')):
         if base.is_dir():
             for p in sorted(base.iterdir(), key=lambda q: q.stat().st_mtime):
-                if p.suffix.lower() in VIDEO: out.append(dict(nome=p.stem, arquivo=p.name, tipo=tipo, url=f'/{tipo}/{ep}/{p.name}', mb=round(p.stat().st_size / 1e6, 1), feito=p.stat().st_mtime))
+                if p.suffix.lower() in VIDEO: out.append(dict(nome=p.stem, rotulo=rotulo(p.stem), arquivo=p.name, tipo=tipo, url=f'/{tipo}/{ep}/{p.name}', mb=round(p.stat().st_size / 1e6, 1), feito=p.stat().st_mtime))
     return out
 
 
@@ -131,3 +137,26 @@ def soltos():
             if p.suffix.lower() in VIDEO or f.endswith('.guide.json') or (p.parent.name == 'v2' and re.fullmatch(r'P\d+\.json', f)): out.append(dict(arquivo=str(p.relative_to(RAIZ)).replace('\\', '/'), tipo='video' if p.suffix.lower() in VIDEO else 'roteiro', mb=round(p.stat().st_size / 1e6, 2)))
         if len(out) > 400: break
     return out[:400]
+
+
+def cenas_de(ep, m, video=None):
+    """As cenas do guia; vídeo sem guia é dividido pelos cortes medidos."""
+    L = linha_do_tempo(ep, video)
+    if L and abs(L['quadros'] - m['quadros']) <= 48: return L['cenas']
+    B = [0]; [B.append(c) for c in m['cortes'] if c - B[-1] >= 60]; B.append(m['quadros']); return [dict(nome=f'plano {i + 1}', rotulo=f'Plano {i + 1}', ini=a, fim=b, resumo='') for i, (a, b) in enumerate(zip(B, B[1:]))]
+
+
+def storyboard(ep, v, cenas):
+    """Um quadro de cada cena, tirado do vídeo, numa folha só: é o que fica preso no mural da sala de roteiro."""
+    cenas = cenas[:18]
+    if not (v and cenas and FFMPEG): return None
+    pasta = DADOS / 'quadros'; pasta.mkdir(exist_ok=True); p = pasta / f'{ep}_{v["nome"]}_{int(v["mb"] * 10)}_{len(cenas)}.jpg'; cols = 6; W, H = 288, 512
+    if not p.exists():
+        from PIL import Image
+        import io
+        f = caminho(ep, v['tipo'], v['arquivo']); S = Image.new('RGB', (W * cols, H * -(-len(cenas) // cols)), (30, 40, 44))
+        for i, c in enumerate(cenas):
+            r = rodar([FFMPEG, '-hide_banner', '-nostdin', '-loglevel', 'error', '-ss', f'{(c["ini"] + (c["fim"] - c["ini"]) * .6) / FPS:.3f}', '-i', f, '-frames:v', '1', '-vf', f'scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:-1:-1', '-f', 'image2pipe', '-c:v', 'png', '-'])
+            if r.stdout: S.paste(Image.open(io.BytesIO(r.stdout)).convert('RGB'), (i % cols * W, i // cols * H))
+        S.save(p, quality=86)
+    return dict(url=f'/quadros/{p.name}', cols=cols, n=len(cenas))

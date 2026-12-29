@@ -44,7 +44,7 @@ def auditar(ep, video=None, estilo=None):
     if video:
         m = M.medir(P.caminho(ep, video['tipo'], video['arquivo'])); f = m['ficha']; n = m['quadros']
         if abs(f['largura'] / f['altura'] - 9 / 16) > .01: add('QA_13_TELA_LIMPA', 'policial', 'bloqueia', 0, n, f'Formato {f["largura"]}×{f["altura"]}: não é 9:16.', 'Enquadrar em 1080×1920.', dict(tipo='enquadrar'))
-        if f['altura'] < 1280: add('QA_08_CAMERA_LOS', 'policial', 'aviso', 0, n, f'Resolução {f["largura"]}×{f["altura"]}, abaixo de 720×1280.', 'Rascunho serve para debater; a versão final sai em 1080×1920.', None)
+        if f['altura'] < 1280: add('QA_08_CAMERA_LOS', 'policial', 'aviso', 0, n, f'Resolução {f["largura"]}×{f["altura"]}, abaixo de 720×1280.', 'Rascunho serve para revisarr; a versão final sai em 1080×1920.', None)
         for i in m['piscadas']: add('QA_10_CONTINUIDADE', 'seguranca', 'bloqueia', i, i + 1, f'Quadro preto no meio da cena, em {M.tempo(i)}.', 'Renderizar o quadro de novo.', dict(tipo='blender', pedido=f'renderizar o quadro {i}'))
         pr = [i for i, x in enumerate(m['preto']) if x > .01]
         if pr: add('QA_08_CAMERA_LOS', 'policial', 'aviso', pr[0], pr[-1], f'{len(pr)} quadros com mais de 1 % de preto puro.', 'Abrir a luz de preenchimento no Blender (AgX).', dict(tipo='blender', pedido='preto puro acima de 1 %'), f'pior: {max(m["preto"]):.1%}'.replace('%', ' %'))

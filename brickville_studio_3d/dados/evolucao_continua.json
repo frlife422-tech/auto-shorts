@@ -1,0 +1,371 @@
+{
+ "registros": [
+  {
+   "id": 25,
+   "data": "2026-12-29",
+   "area": "camera",
+   "titulo": "#5: cenas remedidas no Blender",
+   "texto": "9 cenas passaram pelo teste de corpo e objeto sem bloqueio.",
+   "estado": "aplicado",
+   "ep": "ep05",
+   "versao": "b15e",
+   "fonte": "Relatório do Blender"
+  },
+  {
+   "id": 24,
+   "data": "2026-12-29",
+   "area": "camera",
+   "titulo": "#2: cenas remedidas no Blender",
+   "texto": "11 cenas passaram pelo teste de corpo e objeto sem bloqueio.",
+   "estado": "aplicado",
+   "ep": "ep02",
+   "versao": "4a03",
+   "fonte": "Relatório do Blender"
+  },
+  {
+   "id": 23,
+   "data": "2026-12-29",
+   "area": "personagens",
+   "titulo": "O tique do Bix",
+   "texto": "Uma orelha da touca treme meio segundo antes de toda mentira. O público aprende a esperar.",
+   "estado": "ideia",
+   "fonte": "Banco de ideias"
+  },
+  {
+   "id": 22,
+   "data": "2026-12-29",
+   "area": "camera",
+   "titulo": "O espelho conta antes",
+   "texto": "Vitrine, espelho ou bandeja mostram a consequência chegando enquanto o personagem ainda sorri em primeiro plano.",
+   "estado": "ideia",
+   "fonte": "Banco de ideias"
+  },
+  {
+   "id": 21,
+   "data": "2026-12-29",
+   "area": "roteiro",
+   "titulo": "Porta Giratória",
+   "texto": "O Bix passa voando dentro da porta giratória, de cara colada no vidro.",
+   "estado": "ideia",
+   "fonte": "Banco de ideias",
+   "estrutura": 2,
+   "lugar": "Banco",
+   "elenco": "Bix, Brutus, Policial",
+   "virada": "O Brutus empurra para ajudar e a porta acelera. O Policial entra para salvar e vira o segundo carona.",
+   "loop": "A porta para, o Bix sai tonto para o lado errado e entra de novo."
+  },
+  {
+   "id": 20,
+   "data": "2026-12-29",
+   "area": "personagens",
+   "titulo": "O Brutus entende depois",
+   "texto": "Reação em três tempos: olha, pisca, e só um segundo depois o rosto muda. Vira marca dele.",
+   "estado": "ideia",
+   "fonte": "Banco de ideias"
+  },
+  {
+   "id": 19,
+   "data": "2026-12-29",
+   "area": "camera",
+   "titulo": "Carona no objeto",
+   "texto": "Por 1 segundo a câmera viaja presa à bola, à pipoca ou à pizza, e pousa junto com ela na virada.",
+   "estado": "ideia",
+   "fonte": "Banco de ideias"
+  },
+  {
+   "id": 18,
+   "data": "2026-12-29",
+   "area": "roteiro",
+   "titulo": "Olho Fechado",
+   "texto": "A máquina abre uma trilha no meio do cabelo do Bix, e ele ainda sorri para o espelho.",
+   "estado": "ideia",
+   "fonte": "Banco de ideias",
+   "estrutura": 5,
+   "lugar": "Barbearia",
+   "elenco": "Bix, Brutus, Barbeiro",
+   "virada": "Desde o primeiro quadro o Barbeiro está dormindo em pé. Só o Brutus vê, e levanta a placa sem conseguir avisar.",
+   "loop": "O Barbeiro acorda, boceja e chama o próximo: o Brutus."
+  },
+  {
+   "id": 17,
+   "data": "2026-12-29",
+   "area": "roteiro",
+   "titulo": "Prova em Silêncio",
+   "texto": "A barriga do Brutus ronca e as carteiras da sala inteira andam um palmo.",
+   "estado": "ideia",
+   "fonte": "Banco de ideias",
+   "estrutura": 4,
+   "lugar": "Escola",
+   "elenco": "Bix, Brutus, professora",
+   "virada": "O Bix passa um sanduíche escondido por três carteiras, três quase flagras. O ronco seguinte é da professora.",
+   "loop": "Ela dá uma mordida, e a sala treme outra vez."
+  },
+  {
+   "id": 16,
+   "data": "2026-12-29",
+   "area": "roteiro",
+   "titulo": "A Algema de Teste",
+   "texto": "Clique: o Bix testa a algema no próprio pulso e a chave cai no ralo.",
+   "estado": "ideia",
+   "fonte": "Banco de ideias",
+   "estrutura": 1,
+   "lugar": "Delegacia",
+   "elenco": "Bix, Policial, Brutus",
+   "virada": "Cada tentativa de soltar prende mais uma coisa: cadeira, armário, Policial e máquina de café, tudo em fila.",
+   "loop": "O Brutus abre a primeira algema com um dedo e testa no pulso dele."
+  },
+  {
+   "id": 15,
+   "data": "2026-12-29",
+   "area": "roteiro",
+   "titulo": "A Meia Fugitiva",
+   "texto": "Uma meia sai andando sozinha da secadora e o Bix já está no ar, mergulhando em cima dela.",
+   "estado": "ideia",
+   "fonte": "Banco de ideias",
+   "estrutura": 4,
+   "lugar": "Lavanderia",
+   "elenco": "Bix, Brutus",
+   "virada": "A meia sobe nas máquinas, some no cesto e o Brutus a veste. Dentro dela está o celular do Bix, vibrando.",
+   "loop": "O celular toca de novo, e outra meia sai andando."
+  },
+  {
+   "id": 14,
+   "data": "2026-12-29",
+   "area": "roteiro",
+   "titulo": "Só Mais Uma",
+   "texto": "O Brutus levanta a barra com o Bix já pendurado nela, aos gritos.",
+   "estado": "ideia",
+   "fonte": "Banco de ideias",
+   "estrutura": 1,
+   "lugar": "Academia",
+   "elenco": "Brutus, Bix, Vó, Tony, Policial",
+   "virada": "A cada subida alguém novo se pendura para ajudar a contar. Com cinco na barra, um passarinho pousa e tudo tomba.",
+   "loop": "O Brutus pega a barra de volta: o Bix ficou pendurado."
+  },
+  {
+   "id": 13,
+   "data": "2026-12-29",
+   "area": "roteiro",
+   "titulo": "#1: o Lorde atravessa o telão",
+   "texto": "A tela ondula, saem a mão, o peito e o corpo. A última mastigada dele emenda na primeira do Brutus.",
+   "estado": "aplicado",
+   "fonte": "ep01.guide.json",
+   "ep": "ep01",
+   "versao": "Versão 3",
+   "estrutura": 3
+  },
+  {
+   "id": 12,
+   "data": "2026-12-29",
+   "area": "roteiro",
+   "titulo": "#2: emenda em plano fechado",
+   "texto": "O fim emenda no começo com o rosto do Cris R7, sem o placar no fundo para entregar o corte.",
+   "estado": "aplicado",
+   "fonte": "ep02.guide.json",
+   "ep": "ep02",
+   "versao": "Versão 3",
+   "estrutura": 2
+  },
+  {
+   "id": 11,
+   "data": "2026-12-29",
+   "area": "roteiro",
+   "titulo": "#5: a pista está lá desde o quadro 1",
+   "texto": "O halter já está em cima do pé do Brutus na primeira imagem, sem seta nem círculo. Só a enfermeira vê.",
+   "estado": "aplicado",
+   "fonte": "ep05.guide.json",
+   "ep": "ep05",
+   "versao": "Versão 3",
+   "estrutura": 5
+  },
+  {
+   "id": 10,
+   "data": "2026-12-29",
+   "area": "camera",
+   "titulo": "#2: pulo e gol no mesmo plano",
+   "texto": "O Bix pula, a bola passa por baixo dele e estufa a rede sem nenhum corte.",
+   "estado": "aplicado",
+   "fonte": "ep02.py",
+   "ep": "ep02",
+   "versao": "Versão 3"
+  },
+  {
+   "id": 9,
+   "data": "2026-12-29",
+   "area": "camera",
+   "titulo": "#1: queda do Bix longe do sabre",
+   "texto": "Distâncias medidas com ele no chão: 1,84 m do sabre, 70 cm do pé e 38 cm da capa.",
+   "estado": "aplicado",
+   "fonte": "ep01.py",
+   "ep": "ep01",
+   "versao": "Versão 3"
+  },
+  {
+   "id": 8,
+   "data": "2026-12-29",
+   "area": "camera",
+   "titulo": "#5: tombo num plano só",
+   "texto": "O Brutus desaba com 1,40 m de ar até o Bix e 1,55 m até o Ney, medidos no Blender.",
+   "estado": "aplicado",
+   "fonte": "ep05.py",
+   "ep": "ep05",
+   "versao": "Versão 3"
+  },
+  {
+   "id": 7,
+   "data": "2026-12-29",
+   "area": "personagens",
+   "titulo": "Mastigada com bochecha que incha",
+   "texto": "Quem come mostra: bochecha cheia, mandíbula trabalhando e olho no próximo pedaço.",
+   "estado": "aplicado",
+   "fonte": "ep01.py e ep05.py",
+   "versao": "Versão 3"
+  },
+  {
+   "id": 6,
+   "data": "2026-12-29",
+   "area": "personagens",
+   "titulo": "Mania que passa de um para o outro",
+   "texto": "A mão do Bix treme de vontade de comemorar, igual à do Cris: a mesma reação em dois corpos.",
+   "estado": "aplicado",
+   "fonte": "ep02.py",
+   "ep": "ep02",
+   "versao": "Versão 3"
+  },
+  {
+   "id": 5,
+   "data": "2026-12-29",
+   "area": "camera",
+   "titulo": "Objeto na mão conta como corpo",
+   "texto": "O teste mede sabre, balde e halter, não só braços e pernas. Vale para todos os episódios.",
+   "estado": "aplicado",
+   "fonte": "biblia_producao.md, parte IV"
+  },
+  {
+   "id": 4,
+   "data": "2026-12-29",
+   "area": "roteiro",
+   "titulo": "Zero barulho escrito na tela",
+   "texto": "Nenhum \"crunch\", \"bum\" ou \"vuuu\" aparece em texto. A imagem e o som contam.",
+   "estado": "aplicado",
+   "fonte": "biblia_producao.md, QA_13"
+  },
+  {
+   "id": 3,
+   "data": "2026-12-29",
+   "area": "roteiro",
+   "titulo": "As 5 estruturas entram em rodízio",
+   "texto": "O #1 usa Choque de mundos, o #2 usa Castigo na hora e o #5 usa Detalhe escondido. Nenhum episódio repete a estrutura do anterior.",
+   "estado": "aplicado",
+   "fonte": "biblia_producao.md, parte IV"
+  },
+  {
+   "id": 2,
+   "data": "2026-12-28",
+   "area": "personagens",
+   "titulo": "10 estrelas de paródia no elenco",
+   "texto": "Referência clara mais uma piada só nossa em cada uma, com gesto e objeto próprios.",
+   "estado": "aplicado",
+   "fonte": "plano_cidade.md"
+  },
+  {
+   "id": 1,
+   "data": "2026-12-23",
+   "area": "personagens",
+   "titulo": "Rostos com 11 expressões bem diferentes",
+   "texto": "Pupila sempre visível e boca própria para cada emoção, no elenco inteiro.",
+   "estado": "aplicado",
+   "fonte": "Elenco"
+  }
+ ],
+ "visto": {
+  "videos": [
+   "ep01/antes_v1/396",
+   "ep02/antes_v2/474",
+   "ep05/antes_v2/301"
+  ],
+  "blender_ep01": "efa4e185f7e2",
+  "blender_ep02": "4a03d83962ac",
+  "blender_ep05": "b15ee0e31134",
+  "regras": {
+   "QA_01_HOOK": "O Beat 1 tem ação física ou movimento nos primeiros 48 frames (2 s)?",
+   "QA_02_VISUAL_CAST": "Toda entidade citada no diálogo tem `actor_id` ou `prop_id` ativo naquele intervalo de frames?",
+   "QA_03_PROP_LIFECYCLE": "Todo prop tem `spawn_frame < action_frame <= despawn_frame` e `Child Of` se for segurado?",
+   "QA_04_WORD_SYNC": "A animação de impacto começa 4 a 6 frames *antes* do timestamp da palavra-gatilho?",
+   "QA_05_BLOCKING": "A distância `(x, y)` entre Brutus e Bix muda pelo menos 3 vezes no episódio?",
+   "QA_06_ANTI_REPEAT": "Nenhuma ação Mixamo se repete com intervalo menor que 4 beats?",
+   "QA_07_SCREEN_BAN": "`phone_screen_count <= 1` e zero texturas fallback genéricas?",
+   "QA_08_CAMERA_LOS": "Raycast livre entre câmera e cabeça dos atores ativos (sem parede/prop e sem clipping de chão)?",
+   "QA_09_CAUSA": "Toda batida se liga à anterior por \"por isso\" ou \"mas\"; \"e aí\" reprova",
+   "QA_10_CONTINUIDADE": "Lugar, postura, mãos e objetos no fim de uma cena são iguais no começo da próxima; quem caiu levanta na tela",
+   "QA_11_OBJETOS": "Todo objeto importante tem origem, uso e destino visíveis",
+   "QA_12_MUDO": "A história é 100 % entendida sem som e sem legenda",
+   "QA_13_TELA_LIMPA": "Zero onomatopeia escrita; só legenda de fala e texto que existe no mundo (placa, tela, placar)",
+   "QA_14_RITMO": "Regra A.2 medida no vídeo",
+   "QA_15_PROMESSA": "O que o começo promete aparece no final",
+   "QA_16_ESTRUTURA": "Usa uma das 5 estruturas, diferente da do episódio anterior"
+  },
+  "licoes": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19
+  ],
+  "ideia_do_dia": "2026-12-29",
+  "partida": true
+ },
+ "numeros": {
+  "ep01": [
+   {
+    "versao": "Versão 1, anterior",
+    "segundos": 42.9,
+    "plano": 3.3,
+    "parado": 0.0,
+    "gancho": 1.0,
+    "fala": 0.51,
+    "bloqueios": 6,
+    "cenas": 8
+   }
+  ],
+  "ep02": [
+   {
+    "versao": "Versão 2, anterior",
+    "segundos": 40.8,
+    "plano": 2.4,
+    "parado": 0.0,
+    "gancho": 0.7,
+    "fala": 0.6,
+    "bloqueios": 4,
+    "cenas": 8
+   }
+  ],
+  "ep05": [
+   {
+    "versao": "Versão 2, anterior",
+    "segundos": 43.1,
+    "plano": 3.08,
+    "parado": 0.0,
+    "gancho": 1.5,
+    "fala": 0.59,
+    "bloqueios": 5,
+    "cenas": 8
+   }
+  ]
+ },
+ "atualizado": "2026-12-29 20:18"
+}

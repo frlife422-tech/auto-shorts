@@ -8,3 +8,5 @@ frontend/node_modules/
 __pycache__/
 .venv/
 *.parte
+frontend/dist-demo/
+dados/quadros/

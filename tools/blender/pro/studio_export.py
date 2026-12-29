@@ -7,7 +7,7 @@ from PIL import Image
 import cast, faces, figure_rig as rig
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', 'brickville_studio_3d', 'frontend', 'public', 'elenco'))
-KEYS = ('bix', 'brutus', 'diretor', 'oops', 'confeiteiro', 'pipoqueiro', 'seguranca', 'policial', 'tony', 'vo')
+KEYS = ('bix', 'brutus', 'diretor', 'oops', 'confeiteiro', 'pipoqueiro', 'seguranca', 'policial', 'tony', 'vo', 'cris', 'sombrio', 'ney', 'glorp', 'max', 'ferro', 'aranha', 'bruxo', 'verde', 'kaka')          # the crew, the actors on the set, the ones on the test table
 BONES = [('pelvis', None), ('spine_02', 'pelvis'), ('Head', 'spine_02')] + [(f'{b}_{s}', p if p == 'spine_02' or p == 'pelvis' else f'{p}_{s}') for s in 'lr' for b, p in (('upperarm', 'spine_02'), ('lowerarm', 'upperarm'), ('hand', 'lowerarm'), ('thigh', 'pelvis'), ('calf', 'thigh'), ('foot', 'calf'))]
 EMO = ('neutral', 'happy', 'angry', 'shocked', 'suspicious', 'tired', 'smug', 'panic'); COL = (('rest', 0.0), ('A', 0.0), ('E', 0.0), ('rest', 1.0)); PX = 192
 NAMES = [b for b, _ in BONES]
@@ -30,7 +30,7 @@ def colour(m):
 
 
 def export(key):
-    a = cast.build(key); rig.up(); hang(a); dg = bpy.context.evaluated_depsgraph_get(); P = {}; piv = {n: (a.matrix_world @ a.pose.bones[n].matrix).translation.copy() for n in NAMES}; face = None
+    a = cast.build(key); rig.up(); hang(a); dg = bpy.context.evaluated_depsgraph_get(); P = {}; HANG = {n: a.matrix_world @ a.pose.bones[n].matrix for n in NAMES}; piv = {n: HANG[n].translation.copy() for n in NAMES}; face = None
     for o in a.children_recursive:
         if o.type != 'MESH' or o.hide_render: continue
         e = o.evaluated_get(dg); me = e.to_mesh(); me.calc_loop_triangles(); M = e.matrix_world.copy(); R = M.to_3x3().inverted().transposed(); b = home(o, a); uv = me.uv_layers.active; mats = [colour(s.material) + (s.material.name if s.material else '',) for s in e.material_slots] or [((200, 200, 200), 0, '')]
@@ -47,7 +47,7 @@ def export(key):
     for (b, em), (_, L, I) in P.items():
         vo = np.array([y(v) for v, _, _ in L]); no = np.array([y(n) for _, n, _ in L]); co = np.array([c for *_, c in L], np.uint8); d = dict(bone=b, glow=em, n=len(L), i=len(I), at=len(buf)); buf += np.clip(vo / S, -32767, 32767).round().astype('<i2').tobytes(); buf += b'\0' * (-len(buf) % 4); buf += (no * 127).round().astype('i1').tobytes(); buf += b'\0' * (-len(buf) % 4); buf += co.tobytes(); buf += b'\0' * (-len(buf) % 4); buf += np.array(I, '<u4' if len(L) > 65535 else '<u2').tobytes(); buf += b'\0' * (-len(buf) % 4); parts.append(d)
     L_, TH, TW, TD, HH = cast.CAST[key]['dims'][:5]
-    json.dump(dict(key=key, name=cast.CAST[key].get('title', key), scale=S, dims=[round(x, 3) for x in cast.CAST[key]['dims']], height=round(L_ + TH + HH, 3), bones=[dict(name=n, parent=p, pivot=[round(q, 4) for q in y(piv[n])]) for n, p in BONES], parts=parts, face=dict(pos=[round(q, 4) for v in face[0] for q in y(v)], uv=[round(q, 4) for u in face[1] for q in u]) if face else None, emo=EMO, cols=len(COL)), open(f'{OUT}/{key}.json', 'w'), separators=(',', ':'))
+    json.dump(dict(key=key, name=cast.CAST[key].get('title', key), scale=S, dims=[round(x, 3) for x in cast.CAST[key]['dims']], height=round(L_ + TH + HH, 3), bones=[dict(name=n, parent=p, pivot=[round(q, 4) for q in y(piv[n])], hang=[round(q, 5) for q in HANG[n].to_quaternion()]) for n, p in BONES], parts=parts, face=dict(pos=[round(q, 4) for v in face[0] for q in y(v)], uv=[round(q, 4) for u in face[1] for q in u]) if face else None, emo=EMO, cols=len(COL)), open(f'{OUT}/{key}.json', 'w'), separators=(',', ':'))
     open(f'{OUT}/{key}.bin', 'wb').write(buf); im = Image.new('RGBA', (PX * len(COL), PX * len(EMO)))
     for r, emo in enumerate(EMO):
         for c, (vis, bl) in enumerate(COL): im.paste(faces.draw(key, emo, vis, blink=bl).resize((PX, PX), Image.LANCZOS), (PX * c, PX * r))

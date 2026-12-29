@@ -1,56 +1,53 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { api } from './api.js'
-import { usar, bloqueios, video } from './loja.js'
-import { CAMERAS } from './estudio/planta.js'
-import { EQUIPE, nomeDe, corDe } from './equipe.js'
-import Debate from './painel/Debate.jsx'
-import Linha from './painel/Linha.jsx'
-import Comparar from './painel/Comparar.jsx'
-import Memoria from './painel/Memoria.jsx'
-import Marcas from './marcas.jsx'
-import Seletor from './painel/Seletor.jsx'
+import { api, FPS, relogio } from './api.js'
+import { usar, video } from './loja.js'
+import { BOTOES, CAMERAS } from './estudio/planta.js'
+import Evolucao from './painel/Evolucao.jsx'
 const Estudio = lazy(() => import('./estudio/Estudio.jsx'))
-const ABAS = { debate: 'Debate', linha: 'Cenas e corte', comparar: 'Comparar', memoria: 'Memória' }
 
-function Cameras() {
-  const c = usar(s => s.camera.nome), auto = usar(s => s.auto), olhar = usar(s => s.olhar), seguir = usar(s => s.seguir), est = CAMERAS[c]?.rotulo ? '' : c
-  return <div className="cameras" role="group" aria-label="Câmeras do estúdio">
-    <button aria-pressed={auto} onClick={seguir} title="A câmera acompanha quem está falando">Seguir a conversa</button>
-    {['geral', 'telao', 'mesa'].map(k => <button key={k} aria-pressed={!auto && c === k} onClick={() => olhar(k)}>{CAMERAS[k].rotulo}</button>)}
-    <select aria-label="Câmera por estação" value={auto ? '' : est} onChange={e => e.target.value && olhar(e.target.value)}><option value="">Estação…</option>{Object.entries(EQUIPE).map(([k, e]) => <option key={k} value={k}>{e.nome}: {e.cargo}</option>)}</select>
+function Episodios() {
+  const est = usar(s => s.estado), ep = usar(s => s.ep), d = usar(s => s.d), escolher = usar(s => s.escolher), L = est?.episodios || []
+  return <div className="escolha">
+    <div className="grupo" role="group" aria-label="Episódio">{L.slice(0, 4).map(e => <button key={e.id} aria-pressed={e.id === ep} onClick={() => escolher(e.id)}>{e.numero === '+' ? e.titulo : `${e.numero} ${e.lugar}`}</button>)}
+      {L.length > 4 && <select aria-label="Outros episódios" value={L.slice(4).some(e => e.id === ep) ? ep : ''} onChange={e => e.target.value && escolher(e.target.value)}><option value="">Outros…</option>{L.slice(4).map(e => <option key={e.id} value={e.id}>{e.titulo}</option>)}</select>}</div>
+    {d?.videos.length > 0 && <select aria-label="Versão do vídeo" value={d.video?.nome} onChange={e => escolher(ep, e.target.value)}>{d.videos.map(v => <option key={v.nome} value={v.nome}>{v.rotulo}</option>)}</select>}
   </div>
 }
 
-function Alerta() {
-  const a = usar(s => s.alerta), n = usar(s => bloqueios(s.d)); if (!a && !n) return null
-  return <div className={'alerta' + (a ? ' forte' : '')} role="status">{a ? (a.regra === 'TRAVA' ? 'Trava de créditos: gasto pago bloqueado' : `Erro encontrado: ${String(a.regra).replace(/_/g, ' ')}`) : `${n} ${n > 1 ? 'bloqueios' : 'bloqueio'} nesta versão`}</div>
+function Cameras() {
+  const c = usar(s => s.camera.nome), olhar = usar(s => s.olhar)
+  return <nav className="cameras" aria-label="Câmeras de passeio">{BOTOES.map(k => <button key={k} aria-pressed={c === k} onClick={() => olhar(k)}>{CAMERAS[k].rotulo}</button>)}</nav>
 }
 
-function Legenda() { const f = usar(s => s.fala); return f ? <p className="legenda3d" aria-hidden="true"><b style={{ color: corDe(f.quem) }}>{nomeDe(f.quem)}</b> {f.texto}</p> : null }
+// Só aparece no telão cheio: tocar, avançar e som.
+function Projecao() {
+  const cam = usar(s => s.camera.nome), toca = usar(s => s.toca), som = usar(s => s.som), amp = usar(s => s.ampliado), d = usar(s => s.d), barra = useRef(), hora = useRef(), on = cam === 'telao' && d?.video
+  useEffect(() => { if (!on) return; let f; const t = () => { if (barra.current && document.activeElement !== barra.current) barra.current.value = video.currentTime; if (hora.current) hora.current.textContent = `${relogio(video.currentTime * FPS)} de ${relogio((video.duration || 0) * FPS)}`; f = requestAnimationFrame(t) }; t(); return () => cancelAnimationFrame(f) }, [on])
+  if (!on) return null
+  return <div className="projecao"><button onClick={() => toca ? video.pause() : video.play()}>{toca ? 'Pausar' : 'Tocar'}</button>
+    <input type="range" ref={barra} min="0" max={d.linha.quadros / FPS || 45} step="0.04" aria-label="Posição do vídeo" onInput={e => { video.currentTime = +e.target.value }} onPointerUp={e => e.target.blur()} /><span ref={hora} />
+    <button aria-pressed={amp} onClick={() => usar.setState({ ampliado: !amp })}>{amp ? 'Voltar ao telão' : 'Ampliar vídeo'}</button>
+    {d.medidas?.som && <button aria-pressed={som} onClick={() => { video.muted = som; usar.setState({ som: !som }) }}>{som ? 'Som ligado' : 'Ligar som'}</button>}</div>
+}
+
+// O mesmo vídeo do telão, do maior tamanho que a janela deixa.
+function Ampliado() { const on = usar(s => s.ampliado), r = useRef(); useEffect(() => { if (on) { r.current.append(video); usar.getState().toca && video.play().catch(() => {}) } return () => { const t = !video.paused; video.remove(); if (t) video.play().catch(() => {}) } }, [on]); return on ? <div className="ampliado" ref={r} /> : null }
 
 export default function App() {
-  const abrir = usar(s => s.abrir), aba = usar(s => s.aba), erro = usar(s => s.erro), aviso = usar(s => s.aviso), q = usar(s => s.qualidade), d = usar(s => s.d), estado = usar(s => s.estado), tem = useRef(null), [web, setWeb] = useState(true)
-  useEffect(() => { abrir(); const fim = api.ouvir(m => usar.getState().aviso_ws(m)); try { const c = document.createElement('canvas'); setWeb(!!c.getContext('webgl2')) } catch { setWeb(false) } return fim }, [])
-  useEffect(() => { tem.current?.append(video); video.controls = false }, [])
-  const ab = Object.keys(ABAS), tecla = e => { const i = ab.indexOf(aba), n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (n) { const k = ab[(i + n + ab.length) % ab.length]; usar.setState({ aba: k }); document.getElementById('aba-' + k)?.focus() } }
-  return <main className="estudio">
-    <section className="palco" aria-label="Estúdio 3D">
-      {web ? <Suspense fallback={<p className="carrega">Montando o estúdio…</p>}><Estudio /></Suspense> : <p className="carrega">Este navegador está sem WebGL. O painel ao lado funciona normalmente.</p>}
-      <Marcas /><Alerta /><Cameras /><Legenda />
-    </section>
-    <aside className="painel">
-      <header>
-        <div className="marca"><h1>Brickville Studio</h1><label className="qual">Qualidade<select value={q} onChange={e => usar.getState().qual(e.target.value)}><option value="leve">Leve</option><option value="medio">Médio</option><option value="alto">Alto</option></select></label></div>
-        <Seletor />
-        <p className="seguro"><span aria-hidden="true" />MODO SEGURO: R$ 0,00 GASTOS <small>ElevenLabs e Higgsfield bloqueados{api.demo ? '. Demonstração' : ''}</small></p>
-      </header>
-      {erro ? <div className="vazio"><p>{erro}</p><p>Feche a janela preta do estúdio e abra o INICIAR_ESTUDIO_BRICKVILLE.bat de novo.</p><button className="forte" onClick={abrir}>Tentar de novo</button></div> : <>
-        <div className="abas" role="tablist" aria-label="Partes do painel" onKeyDown={tecla}>{ab.map(k => <button key={k} id={'aba-' + k} role="tab" aria-selected={aba === k} aria-controls="conteudo" tabIndex={aba === k ? 0 : -1} onClick={() => usar.setState({ aba: k })}>{ABAS[k]}{k === 'linha' && d?.plano.length ? <em>{d.plano.length}</em> : null}</button>)}</div>
-        <div id="conteudo" role="tabpanel" aria-labelledby={'aba-' + aba} className={'conteudo ' + aba}>
-          <div className="fixo" hidden={aba !== 'linha'} ref={tem} />
-          {!d ? <p className="vazio">Abrindo o episódio…</p> : aba === 'debate' ? <Debate /> : aba === 'linha' ? <Linha /> : aba === 'comparar' ? <Comparar /> : <Memoria estado={estado} />}
-        </div></>}
-      <div className="torrada" role="status" aria-live="polite" data-on={!!aviso}>{aviso}</div>
-    </aside>
+  const abrir = usar(s => s.abrir), erro = usar(s => s.erro), painel = usar(s => s.painel), nova = usar(s => s.novidade), abrirPainel = usar(s => s.abrirPainel), [web, setWeb] = useState(true)
+  useEffect(() => { abrir(); const fim = api.ouvir(m => usar.getState().aviso(m)); try { setWeb(!!document.createElement('canvas').getContext('webgl2')) } catch { setWeb(false) } return fim }, [])
+  return <main className={'estudio' + (painel ? ' aberto' : '')}>
+    {web ? <Suspense fallback={<p className="carrega">Acendendo as luzes do estúdio…</p>}><Estudio /></Suspense> : <p className="carrega">Este navegador está sem WebGL 2, e o estúdio 3D precisa dele. Ligue a aceleração de vídeo nas configurações do navegador e abra de novo.</p>}
+    <Ampliado />
+    <header className="topo">
+      <h1>Brickville Studio</h1>
+      <Episodios />
+      <p className="seguro"><span aria-hidden="true" /><b>MODO SEGURO: R$ 0,00 GASTOS</b> <small>ElevenLabs/Higgsfield bloqueados</small></p>
+      <button className="evo" aria-expanded={painel} aria-controls="evolucao" onClick={() => abrirPainel(!painel)}>Evolução do canal</button>
+    </header>
+    {erro && <p className="carrega erro" role="alert">O estúdio não conseguiu abrir os episódios ({erro}). Feche a janela preta e abra o INICIAR_ESTUDIO_BRICKVILLE.bat de novo. <button onClick={abrir}>Tentar de novo</button></p>}
+    {painel && <Evolucao />}
+    <footer className="base"><Projecao /><Cameras /></footer>
+    <p className="nova" role="status" data-on={!!nova}>{nova && <>Novo no mural: <b>{nova}</b></>}</p>
   </main>
 }
