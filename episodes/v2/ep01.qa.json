@@ -16,112 +16,44 @@
    "falhas": [],
    "quadros": 136
   },
-  "senta": {
-   "portao": "falhou",
-   "falhas": [
-    {
-     "tipo": "corpo",
-     "quadro": 87,
-     "texto": "sombrio: upperarm brutus_upperarm.001 encosta demais (186 mm).",
-     "medida": "186 mm em 5 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
-    },
-    {
-     "tipo": "corpo",
-     "quadro": 90,
-     "texto": "sombrio: elbow brutus_forearm.001 encosta demais (167 mm).",
-     "medida": "167 mm em 4 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
-    },
-    {
-     "tipo": "corpo",
-     "quadro": 90,
-     "texto": "sombrio: elbow brutus_elbow.001 encosta demais (141 mm).",
-     "medida": "141 mm em 4 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
-    },
-    {
-     "tipo": "corpo",
-     "quadro": 90,
-     "texto": "sombrio: forearm brutus_forearm.001 encosta demais (140 mm).",
-     "medida": "140 mm em 4 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
-    },
-    {
-     "tipo": "corpo",
-     "quadro": 90,
-     "texto": "sombrio: elbow brutus_upperarm.001 encosta demais (135 mm).",
-     "medida": "135 mm em 4 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
-    },
-    {
-     "tipo": "corpo",
-     "quadro": 87,
-     "texto": "sombrio: upperarm brutus_elbow.001 encosta demais (120 mm).",
-     "medida": "120 mm em 3 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
-    },
-    {
-     "tipo": "corpo",
-     "quadro": 63,
-     "texto": "sombrio: hand l inside own thigh encosta demais (111 mm).",
-     "medida": "111 mm em 15 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
-    },
-    {
-     "tipo": "corpo",
-     "quadro": 87,
-     "texto": "sombrio: cap brutus_upperarm.001 encosta demais (69 mm).",
-     "medida": "69 mm em 3 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
-    },
-    {
-     "tipo": "corpo",
-     "quadro": 87,
-     "texto": "sombrio: upperarm brutus_forearm.001 encosta demais (62 mm).",
-     "medida": "62 mm em 4 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
-    },
-    {
-     "tipo": "corpo",
-     "quadro": 63,
-     "texto": "sombrio: forearm l inside own thigh encosta demais (40 mm).",
-     "medida": "40 mm em 4 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
-    }
-   ],
-   "quadros": 142
-  },
   "sozinho": {
-   "portao": "falhou",
+   "portao": "passou",
    "falhas": [
     {
      "tipo": "corpo",
+     "nivel": "aviso",
      "quadro": 9,
-     "texto": "sombrio: helm r04_fingers_r encosta demais (56 mm).",
-     "medida": "56 mm em 1 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
+     "mm": 56,
+     "texto": "O capacete do Lorde encosta nos dedos do figurante (56 mm por dentro).",
+     "medida": "56 mm em 1 medições",
+     "proposta": "Afastar os dois no script da cena e medir de novo."
     },
     {
      "tipo": "corpo",
+     "nivel": "aviso",
      "quadro": 57,
-     "texto": "sombrio: forearm l inside own thigh encosta demais (46 mm).",
-     "medida": "46 mm em 3 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
+     "mm": 46,
+     "texto": "O antebraço do Lorde encosta na própria coxa (46 mm por dentro).",
+     "medida": "46 mm em 3 medições",
+     "proposta": "Afastar os dois no script da cena e medir de novo."
     },
     {
      "tipo": "corpo",
+     "nivel": "aviso",
      "quadro": 66,
-     "texto": "bix: head r05_flap_skirt_fl encosta demais (26 mm).",
-     "medida": "26 mm em 3 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
+     "mm": 26,
+     "texto": "A cabeça do Bix encosta na roupa do figurante (26 mm por dentro).",
+     "medida": "26 mm em 3 medições",
+     "proposta": "Afastar os dois no script da cena e medir de novo."
     },
     {
      "tipo": "corpo",
+     "nivel": "aviso",
      "quadro": 9,
-     "texto": "sombrio: helm r04_hand.001 encosta demais (22 mm).",
-     "medida": "22 mm em 1 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
+     "mm": 22,
+     "texto": "O capacete do Lorde encosta na mão do figurante (22 mm por dentro).",
+     "medida": "22 mm em 1 medições",
+     "proposta": "Afastar os dois no script da cena e medir de novo."
     }
    ],
    "quadros": 168

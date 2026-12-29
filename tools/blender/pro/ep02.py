@@ -314,7 +314,7 @@ def levanta(s):
     def sj(b, f): k = W(f, 34, 42); return dict(emo='tired' if f < 14 else 'suspicious' if f < 36 else 'shocked', head=(-6 * k, 0, 0), vis='O' if f > 38 else None, blink=1.0 if 10 < f < 13 else 0.0)
     c, bc = body(s, 'juiz', [(0, 'mx:flop', lambda q: 80 - 1.75 * max(0, q - 3), 0, 0)], lambda f: dict(x=SITX, y=SITY, yaw=180), sj); whistle(c, bc)
     def sc_(b, f): k = W(f, 22, 32); hd = lambda sg: ('Head', (sg * (b.hx + .055), -.02, b.chin + b.HH * .62)); A = lambda sg: dict(mix=(('spine_02', (sg * (b.TW / 2 + b.AL * .50), .10, b.L + b.TH * .10)), hd(sg), k), pole=(sg, .4 - .6 * k, .1), thumb=(0, -1, .2) if k < .5 else (0, 1, -.2), hand=(sg * .55, .1, -.85) if k < .5 else (-sg * .12, .25, 1), shape='flat'); return dict(r=A(-1), l=A(1), emo='smug' if f < 20 else 'shocked', vis='O' if f > 26 else None, head=(-10 * (1 - k), 0, 0), spine=(-9 * (1 - k), 0))
-    a, b = body(s, 'cris', [(0, 'Idle_Loop', .6, 0, 0)], lambda f: dict(x=CX + .44, y=CY, yaw=162, stance=.115), sc_, [(1, n)])
+    a, b = body(s, 'cris', [(0, 'Idle_Loop', .6, 0, 0)], lambda f: dict(x=CX + .22, y=CY, yaw=162, stance=.115), sc_, [(1, n)])
     cuts(s, [(0, (3.25, 21.05, .85), (-.72, 18.05, 1.00), (3.0, 21.0, .95), (-.72, 18.05, 1.30), lambda f: epi.boneat(c, 'spine_02', f, (0, 0, .3)), 19)], 19, 6.0)
 
 

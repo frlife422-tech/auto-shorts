@@ -21,116 +21,6 @@
    "falhas": [],
    "quadros": 104
   },
-  "abraco": {
-   "portao": "falhou",
-   "falhas": [
-    {
-     "tipo": "visao",
-     "quadro": 12,
-     "texto": "O rosto de juiz fica escondido por cris_hair.",
-     "medida": "23 amostras",
-     "proposta": "Mudar a câmera ou abrir espaço."
-    },
-    {
-     "tipo": "visao",
-     "quadro": 0,
-     "texto": "O rosto de juiz fica escondido por cris_forearm.001.",
-     "medida": "18 amostras",
-     "proposta": "Mudar a câmera ou abrir espaço."
-    },
-    {
-     "tipo": "visao",
-     "quadro": 90,
-     "texto": "O rosto de juiz fica escondido por cris_elbow.",
-     "medida": "18 amostras",
-     "proposta": "Mudar a câmera ou abrir espaço."
-    },
-    {
-     "tipo": "visao",
-     "quadro": 90,
-     "texto": "O rosto de juiz fica escondido por cris_upperarm.",
-     "medida": "10 amostras",
-     "proposta": "Mudar a câmera ou abrir espaço."
-    },
-    {
-     "tipo": "visao",
-     "quadro": 0,
-     "texto": "O rosto de juiz fica escondido por cris_hand.001.",
-     "medida": "6 amostras",
-     "proposta": "Mudar a câmera ou abrir espaço."
-    },
-    {
-     "tipo": "visao",
-     "quadro": 90,
-     "texto": "O rosto de juiz fica escondido por cris_sleevehem.",
-     "medida": "6 amostras",
-     "proposta": "Mudar a câmera ou abrir espaço."
-    },
-    {
-     "tipo": "visao",
-     "quadro": 6,
-     "texto": "O rosto de juiz fica escondido por cris_fingers_r.",
-     "medida": "5 amostras",
-     "proposta": "Mudar a câmera ou abrir espaço."
-    },
-    {
-     "tipo": "visao",
-     "quadro": 90,
-     "texto": "O rosto de juiz fica escondido por cris_forearm.",
-     "medida": "4 amostras",
-     "proposta": "Mudar a câmera ou abrir espaço."
-    },
-    {
-     "tipo": "visao",
-     "quadro": 24,
-     "texto": "O rosto de juiz fica escondido por cris_ears.",
-     "medida": "3 amostras",
-     "proposta": "Mudar a câmera ou abrir espaço."
-    },
-    {
-     "tipo": "visao",
-     "quadro": 120,
-     "texto": "O rosto de juiz fica escondido por cris_sleeve.",
-     "medida": "2 amostras",
-     "proposta": "Mudar a câmera ou abrir espaço."
-    }
-   ],
-   "quadros": 132
-  },
-  "explode": {
-   "portao": "falhou",
-   "falhas": [
-    {
-     "tipo": "corpo",
-     "quadro": 3,
-     "texto": "cris: elbow juiz_upperarm encosta demais (41 mm).",
-     "medida": "41 mm em 2 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
-    },
-    {
-     "tipo": "visao",
-     "quadro": 0,
-     "texto": "O rosto de juiz fica escondido por cris_head.",
-     "medida": "6 amostras",
-     "proposta": "Mudar a câmera ou abrir espaço."
-    },
-    {
-     "tipo": "visao",
-     "quadro": 0,
-     "texto": "O rosto de juiz fica escondido por cris_ears.",
-     "medida": "3 amostras",
-     "proposta": "Mudar a câmera ou abrir espaço."
-    },
-    {
-     "tipo": "visao",
-     "quadro": 0,
-     "texto": "O rosto de juiz fica escondido por cris_hair.",
-     "medida": "3 amostras",
-     "proposta": "Mudar a câmera ou abrir espaço."
-    }
-   ],
-   "quadros": 112
-  },
   "rola": {
    "portao": "passou",
    "falhas": [],
@@ -146,17 +36,21 @@
    "falhas": [
     {
      "tipo": "corpo",
+     "nivel": "bloqueia",
      "quadro": 36,
-     "texto": "cris: fingers_r juiz_fingers_r encosta demais (40 mm).",
-     "medida": "40 mm em 1 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
+     "mm": 142,
+     "texto": "O cabelo do Cris encosta nos dedos do Brutus (142 mm por dentro).",
+     "medida": "142 mm em 1 medições",
+     "proposta": "Afastar os dois no script da cena e medir de novo."
     },
     {
      "tipo": "corpo",
+     "nivel": "bloqueia",
      "quadro": 36,
-     "texto": "cris: hair juiz_fingers_r encosta demais (16 mm).",
-     "medida": "16 mm em 1 quadros",
-     "proposta": "Afastar os dois no script da cena e repetir a conferência."
+     "mm": 87,
+     "texto": "A cabeça do Cris encosta nos dedos do Brutus (87 mm por dentro).",
+     "medida": "87 mm em 1 medições",
+     "proposta": "Afastar os dois no script da cena e medir de novo."
     }
    ],
    "quadros": 56

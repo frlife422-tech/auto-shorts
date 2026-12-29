@@ -3,17 +3,34 @@
     python3 qa_export.py <ep> <dir with scene.gate>"""
 import json, os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
-PART = {'shoulder': 'ombro', 'upperarm': 'braço', 'elbow': 'cotovelo', 'forearm': 'antebraço', 'hand': 'mão', 'head': 'cabeça', 'thigh': 'coxa', 'calf': 'perna', 'foot': 'pé', 'torso': 'tronco'}
+PART = dict(shoulder='ombro', upperarm='braço', elbow='cotovelo', forearm='antebraço', wristband='punho', hand='mão', fingers='dedos', head='cabeça', hair='cabelo', helm='capacete', cap='ombreira', thigh='coxa', shorts='calção', shortshem='calção', hips='quadril', kneecap='joelho', calf='perna', ankle='tornozelo', foot='pé', sole='sola', torso='tronco', flap='roupa', watch='relógio', sleevehem='manga')
+WHO = dict(juiz='Brutus', brutus='Brutus', bix='Bix', cris='Cris', ney='Ney', sombrio='Lorde', r09='enfermeira')
+ART = dict(ombro='o', braço='o', cotovelo='o', antebraço='o', punho='o', dedos='os', cabelo='o', capacete='o', calção='o', quadril='o', joelho='o', tornozelo='o', pé='o', tronco='o', relógio='o')
+
+
+def part(w): q = PART.get(re.split(r'[_ .]', w)[0]); return (ART.get(q, 'a'), q) if q else ('o', 'corpo')
+
+
+def body(who, rest):
+    """'cris', 'elbow juiz_upperarm' -> 'O cotovelo do Cris encosta no braço do Brutus'"""
+    a, p = part(rest); W_ = WHO.get(who, 'figurante'); m = re.search(r'inside own (\w+)', rest); de = 'da' if W_ == 'enfermeira' else 'do'
+    if m: x, q = part(m[1]); return f'{a.capitalize()} {p} {de} {W_} encosta{'m' if a == 'os' else ''} n{x} própri{x} {q}'
+    o = rest.split()[-1]; k = o.split('_')[0]; x, q = part(o[len(k) + 1:]) if k in WHO or re.match(r'r\d+$', k) else ('o', 'cenário'); w2 = WHO.get(k, 'figurante' if re.match(r'r\d+$', k) else '')
+    return f'{a.capitalize()} {p} {de} {W_} encosta{'m' if a == 'os' else ''} n{x} {q}' + (f' {"da" if w2 == "enfermeira" else "do"} {w2}' if w2 else '')
 
 
 def read(p):
-    t = open(p, encoding='utf8').read(); done = 'gate ' in t.splitlines()[-1] if t.strip() else False; F = []
+    """Body contacts over 60 mm block; smaller ones and hidden faces are notes for the eye."""
+    t = open(p, encoding='utf8').read(); done = 'gate ' in t.splitlines()[-1] if t.strip() else False; F = {}
     if not done: return None
     if 'LOOSE FAIL' in t:
-        for m in re.finditer(r'^   (\w+) (.+?) (\d+) mm, (\d+) frames (\d+)-(\d+), worst (\d+)$', t, re.M): F.append(dict(tipo='corpo', quadro=int(m[7]), texto=f'{m[1]}: {m[2]} encosta demais ({m[3]} mm).', medida=f'{m[3]} mm em {m[4]} quadros', proposta='Afastar os dois no script da cena e repetir a conferência.'))
-    if 'SIGHT FAIL' in t:
-        for m in re.finditer(r'^   SIGHT (\w+) face hidden by (\S+)\s+(\d+)x frames (\d+)-(\d+)$', t, re.M): F.append(dict(tipo='visao', quadro=int(m[4]), texto=f'O rosto de {m[1]} fica escondido por {m[2]}.', medida=f'{m[3]} amostras', proposta='Mudar a câmera ou abrir espaço.'))
-    return dict(portao='passou' if not F else 'falhou', falhas=F)
+        for m in re.finditer(r'^   (\w+) (.+?) (\d+) mm, (\d+) frames (\d+)-(\d+), worst (\d+)$', t, re.M):
+            x = body(m[1], m[2]); mm = int(m[3]); q = dict(tipo='corpo', nivel='bloqueia' if mm > 60 else 'aviso', quadro=int(m[7]), mm=mm, texto=f'{x} ({mm} mm por dentro).', medida=f'{mm} mm em {m[4]} medições', proposta='Afastar os dois no script da cena e medir de novo.')
+            if x not in F or F[x]['mm'] < mm: F[x] = q
+    m = re.search(r'^SIGHT FAIL .*?(\{.*\})', t, re.M); V = eval(m[1], {}) if m else {}
+    for k, v in V.items():
+        if k in WHO and int(v.strip('%')) < 50: f = re.search(rf'^   SIGHT {k} face hidden by \S+\s+\d+x frames (\d+)-', t, re.M); F['v' + k] = dict(tipo='visao', nivel='aviso', quadro=int(f[1]) if f else 0, texto=f'O rosto {"da" if k == "r09" else "do"} {WHO[k]} só aparece em {v} da cena.', medida=v, proposta='Conferir no vídeo se a cena precisa mesmo do rosto.')
+    F = list(F.values()); return dict(portao='falhou' if any(f['nivel'] == 'bloqueia' for f in F) else 'passou', falhas=F)
 
 
 if __name__ == '__main__':

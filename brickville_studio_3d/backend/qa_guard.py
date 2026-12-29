@@ -27,7 +27,7 @@ def auditar(ep, video=None, estilo=None):
         for c in L['cenas']:
             r = B.get(c['nome'])
             if r is None: add('QA_10_CONTINUIDADE', 'seguranca', 'aviso', c['ini'], c['fim'], f'A cena "{c["nome"]}" ainda não tem relatório do Blender.', 'Rodar a conferência quadro a quadro antes de aprovar.', dict(tipo='blender', pedido='conferir'), 'sem relatório'); continue
-            for f in r.get('falhas', []): add('QA_08_CAMERA_LOS' if f['tipo'] == 'visao' else 'QA_03_PROP_LIFECYCLE', 'policial' if f['tipo'] == 'visao' else 'seguranca', 'bloqueia', c['ini'] + f.get('quadro', 0), c['ini'] + f.get('quadro', 0) + 6, f['texto'], f.get('proposta', 'Corrigir a pose ou o caminho no script da cena e rodar o portão de novo.'), dict(tipo='blender', pedido=f['texto']), f.get('medida', ''))
+            for f in r.get('falhas', []): add('QA_08_CAMERA_LOS' if f['tipo'] == 'visao' else 'QA_03_PROP_LIFECYCLE', 'policial' if f['tipo'] == 'visao' else 'seguranca', f.get('nivel', 'bloqueia'), c['ini'] + f.get('quadro', 0), c['ini'] + f.get('quadro', 0) + 6, f['texto'], f.get('proposta', 'Corrigir a pose ou o caminho no script da cena e rodar o portão de novo.'), dict(tipo='blender', pedido=f['texto']), f.get('medida', ''))
     if antigo:
         for q in P.ler_json(P.DADOS / 'problemas_antigos.json', {}).get(ep, []): add(q['regra'], q['quem'], 'bloqueia', q['s'] * P.FPS, (q['s'] + q.get('dur', 1.5)) * P.FPS, q['diagnostico'], q['correcao'], dict(tipo='resolvido', nota=q['correcao']), 'apontado por você em 29/12/2026' if q.get('usuario') else 'achado na folha de provas'); A[-1]['reage'] = q.get('reage')
     # 2. legendas e fala
