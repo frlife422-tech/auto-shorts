@@ -25,8 +25,10 @@ ul, ol { list-style: none; padding: 0 } p { text-wrap: pretty }
 .alerta { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; z-index: 30; background: #5a2529; border: 1px solid #ff7a6b; color: #ffe0da; padding: 6px 12px; border-radius: 8px; font-weight: 600; max-inline-size: calc(100% - 24px) }
 .alerta.forte { background: #c8322a; color: #fff; animation: pisca .5s ease-in-out infinite alternate } @keyframes pisca { to { background: #8f2320 } }
 .legenda3d { display: none }
-.balao { transform: translate(-50%, -100%); background: var(--creme); color: #17282c; border-radius: 12px; padding: 9px 13px 10px; box-shadow: 0 6px 22px #0007; font-size: 15px; line-height: 1.35; position: relative; animation: abre .16s ease-out }
-.balao::after { content: ""; position: absolute; inset-inline-start: calc(50% - 8px); inset-block-end: -9px; border: 9px solid transparent; border-block-end: 0; border-block-start-color: var(--creme) }
+.falas3d { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none } .falas3d > * { position: absolute; inset-block-start: 0; inset-inline-start: 0 } .falas3d .placa { pointer-events: auto }
+.balao[hidden] { display: none }
+.balao { inline-size: max-content; max-inline-size: min(330px, 100% - 24px); background: var(--creme); color: #17282c; border-radius: 12px; padding: 9px 13px 10px; box-shadow: 0 6px 22px #0007; font-size: 15px; line-height: 1.35 }
+.balao::after { content: ""; position: absolute; inset-inline-start: calc(50% - 9px + var(--bico, 0px)); inset-block-end: -9px; border: 9px solid transparent; border-block-end: 0; border-block-start-color: var(--creme) }
 .balao b { display: flex; justify-content: space-between; gap: 10px; color: color-mix(in oklab, var(--c) 62%, #17282c) } .balao i { font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; color: #5a6a6b }
 @keyframes abre { from { opacity: 0; scale: .94 } }
 .placa { min-block-size: 24px; padding: 1px 9px; font-size: 13px; white-space: nowrap; background: #12282cd9; border: 0; border-radius: 6px; color: var(--creme); box-shadow: inset 0 -2px 0 var(--c) }
@@ -34,7 +36,7 @@ ul, ol { list-style: none; padding: 0 } p { text-wrap: pretty }
 .painel { container: painel / inline-size; display: flex; flex-direction: column; min-inline-size: 0; min-block-size: 0; border-inline-start: 1px solid var(--linha); position: relative }
 .painel header { padding: 12px 14px 10px; display: grid; gap: 9px; border-block-end: 1px solid var(--linha) }
 .marca { display: flex; justify-content: space-between; align-items: center; gap: 10px } .qual, .vel, .versao, .toca label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--suave) }
-.seletor { display: grid; gap: 7px } .eps { display: flex; flex-wrap: wrap; gap: 6px } .eps b { font-weight: 750 } .versao select { flex: 1; min-inline-size: 0 }
+.seletor { display: grid; gap: 7px } .eps {  display: flex; flex-wrap: wrap; gap: 6px } .eps b { font-weight: 750 } .versao select { flex: 1; min-inline-size: 0 }
 .seguro { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 700; font-size: 13px; color: var(--verde); background: #163f35; border-radius: 8px; padding: 6px 10px } .seguro span { inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--verde) } .seguro small { color: #b8dcc6; font-weight: 500 }
 .abas { display: flex; border-block-end: 1px solid var(--linha); overflow-x: auto; scrollbar-width: none } .abas button { flex: 1 0 auto; border: 0; border-radius: 0; background: none; padding: 8px 10px; color: var(--suave); white-space: nowrap; font-size: 14px } .abas button[aria-selected="true"] { color: var(--creme); box-shadow: inset 0 -3px 0 var(--tijolo) } .abas button:focus-visible { outline-offset: -3px }
 .abas em { font-style: normal; font-size: 12px; background: var(--sol); color: #17343a; border-radius: 9px; padding: 0 6px; margin-inline-start: 5px }
@@ -45,7 +47,7 @@ ul, ol { list-style: none; padding: 0 } p { text-wrap: pretty }
 .feed li:not(.vazio, .pensa, [aria-hidden]) { padding: 7px 11px 8px; background: var(--placa); border-radius: 4px 12px 12px 12px } .feed b { color: color-mix(in oklab, var(--c) 78%, white); font-size: 14px } .feed li[data-viva="true"] { background: #24474e }
 .feed .eu { background: #3a4a2f; border-radius: 12px 4px 12px 12px; margin-inline-start: 34px } .pensa { color: var(--suave) }
 .tempo { min-block-size: 24px; padding: 0 7px; margin-inline-start: 8px; font-size: 13px; font-variant-numeric: tabular-nums; background: #0d2024; color: var(--sol) }
-.chat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; align-items: end } .chat textarea { resize: none } .ideias, .chat small { grid-column: 1 / -1 } .ideias { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none } .ideias button { font-size: 13px; white-space: nowrap; min-block-size: 26px; padding: 2px 9px; font-weight: 400 }
+.chat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; align-items: end } .chat textarea { resize: none } .ideias, .chat small { grid-column: 1 / -1 } .ideias { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none } .ideias button { flex: none; font-size: 13px; white-space: nowrap; min-block-size: 26px; padding: 2px 9px; font-weight: 400 }
 
 .fixo { flex: none } .fixo:not([hidden]) { display: grid; justify-content: center } .fixo video { block-size: min(34dvh, 340px); aspect-ratio: 9 / 16; border-radius: 8px; background: #061013; object-fit: contain }
 .toca { display: flex; align-items: center; gap: 8px; flex-wrap: wrap } .rel { font-variant-numeric: tabular-nums; color: var(--suave); font-size: 14px; white-space: nowrap } .toca label { margin-inline-start: auto }
@@ -74,3 +76,6 @@ dialog { margin: auto; inline-size: min(560px, calc(100vw - 32px)); max-block-si
 }
 @media (max-width: 860px) and (max-height: 760px) { .versao, .seguro small, .chat small { display: none } }
 @media (prefers-reduced-motion: reduce) { .alerta.forte, .balao { animation: none } .torrada { transition: none } }
+
+@container painel (inline-size < 470px) { .eps { flex-wrap: nowrap; gap: 5px } .eps button { flex: 1 1 auto; padding-inline: 6px; font-size: 14px; white-space: nowrap } }
+@container painel (inline-size < 400px) { .eps button { font-size: 13px; padding-inline: 4px } .abas button { padding-inline: 6px; font-size: 13px } }

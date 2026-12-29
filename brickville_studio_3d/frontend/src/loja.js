@@ -62,7 +62,7 @@ export const usar = create((set, get) => ({
   },
   // Toca a lista de eventos na ordem: a pessoa certa acende a estação, quem discute anda até a mesa e só então fala.
   async tocar(eventos, longo) {
-    const eu = ++vez, vivo = () => eu === vez, passo = async s => { let t = s * 1000 / +get().veloz; while (t > 0 && vivo()) { await espera(50); if (!get().pausado) t -= 50 } }
+    const eu = ++vez, vivo = () => eu === vez, passo = async s => { let t = s * 1000 / +get().veloz, u = performance.now(); while (t > 0 && vivo()) { await espera(Math.min(50, t)); const v = performance.now(); if (!get().pausado) t -= v - u; u = v } }
     set({ debatendo: true, pausado: false })
     for (const e of eventos) {
       while (vivo() && get().pausado) await espera(80)
@@ -78,6 +78,7 @@ export const usar = create((set, get) => ({
         if (get().auto) get().olhar(e.quem.length ? 'mesa' : 'geral', false)
         const lim = performance.now() + 7500; while (e.quem.length && vivo() && performance.now() < lim && !e.quem.every(q => get().chegaram[q])) await espera(80)
       } else if (e.tipo === 'fala') {
+        if (get().auto && !get().mesa.quem.length && longo && get().camera.nome !== e.quem) { get().olhar(e.quem, false); await espera(350) }
         get().dizer(e); set({ fala: { ...e, n: ++chave } }); if (e.quadro != null) get().ir(e.quadro, true)
         await passo(e.dur || 2.5); if (vivo()) set({ fala: null }); await passo(.18)
       }

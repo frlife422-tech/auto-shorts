@@ -340,13 +340,14 @@ def sozinho(s):
     def rx(f, B=None):
         if f < c1: return {}
         if f < c2:
-            x, y, w = lo(f); u = behind(f); w2 = 292 + (w - 292) * u; d = 1.40 + (1.16 - 1.40) * u; e = rad(w); P1 = Vector((x - math.sin(e) * d, y + math.cos(e) * d)); P0 = Vector((MK['x'] + 1.32, MK['y'] - .16)); q = P0.lerp(P1, u); j = .03 * math.sin((f - c1) * .9) * (f < S1); return dict(x=q.x + j, y=q.y, yaw=w2, pitch=16 + 6 * W(f, S0 - 4, S0 + 4), hands=lambda b_, z: push(b_, f), square=1)
+            x, y, w = lo(f); u = behind(f); w2 = 292 + (w - 292) * u; d = 1.40 + (1.16 - 1.40) * u; e = rad(w); P1 = Vector((x - math.sin(e) * d, y + math.cos(e) * d)); P0 = Vector((MK['x'] + 1.22, MK['y'] - .16)); q = P0.lerp(P1, u); j = .03 * math.sin((f - c1) * .9) * (f < S1); return dict(x=q.x + j, y=q.y, yaw=w2, pitch=16 + 6 * W(f, S0 - 4, S0 + 4), hands=lambda b_, z: push(b_, f), square=1)
         d = W(f, F0, F0 + 9); y0 = YS - .64 + lerp([(c2, -.09), (F0 - 12, .02), (F0 - 6, -.03), (F0, .02)], min(f, F0)); k = W(f, F0 - 1, F0 + 9)
         return dict(x=PX - .10 - .78 * k, y=y0 + (27.36 - y0) * k, yaw=180 + 90 * k, z=STAGE, pitch=(19 + 2 * math.sin(f * 1.3)) * (1 - d) + 90 * d ** 1.6, prone=W(f, F0 + 5, F0 + 10), square=1 - d, **(dict(hands=lambda b_, z: push(b_, f)) if f < F0 + 7 else {}), air=.10 * math.sin(math.pi * min(1, max(0, (f - F0) / 9))) + .05 * math.sin(math.pi * min(1, max(0, (f - F0 - 9) / 6))), stance=.09)
     def palm(f, sg):                                                                # on his arm while he sits, on the cape afterwards
         a = back[f] @ Vector((-bl.TW * .5 - .26, .02 + sg * -.13, bl.L + bl.TH * .50)); q = back[f] @ Vector((sg * .30 - .08, .322 + .128, .82)); return a.lerp(q, behind(f)) if f < c2 else q
     def push(b_, f):
-        d = W(f, F0 - 1, F0 + 6) if f >= c2 else 0; return {sd: dict(mix=(there(s, bpy.data.objects['bix'], palm(min(f, F0 + 2), sg)), ('spine_02', (sg * (b_.TW * .5 + .05), b_.f - .02, b_.top + .36)), d), pole=(sg, .4, -.3), thumb=UP, hand=(0, -.35, 1), shape='open') for sd, sg in sd_}
+        if f < c2: return {sd: dict(mix=(there(s, bpy.data.objects['bix'], palm(f, sg)), ('spine_02', (sg * (b_.TW * .5 + .10), b_.f - .30, b_.L + b_.TH * .80)), W(f, S1 - 16, S1 - 10) * (1 - W(f, S1 + 5, S1 + 13))), pole=(sg, .4, -.3), thumb=UP, hand=(0, -.35, 1), shape='open') for sd, sg in sd_}
+        d = W(f, F0 - 1, F0 + 6); return {sd: dict(mix=(there(s, bpy.data.objects['bix'], palm(min(f, F0 + 2), sg)), ('spine_02', (sg * (b_.TW * .5 + .05), b_.f - .02, b_.top + .36)), d), pole=(sg, .4, -.3), thumb=UP, hand=(0, -.35, 1), shape='open') for sd, sg in sd_}
     def sx(b_, f):
         if f < c1: return dict(**ears(b_), head=(4, 40, 0), emo='angry', vis='E')
         d = W(f, F0 - 1, F0 + 6); return dict(**push(b_, f), head=(-14 - 14 * d, 0, 0), emo='rage' if f < F0 else 'tired', vis=('A', 'E', 'O')[int(f) // 4 % 3] if c1 + 4 < f < c1 + 48 else 'E' if f < F0 else 'O')
@@ -357,7 +358,7 @@ def sozinho(s):
     fx.dust(s.at(PX - 1.2, 27.36, STAGE + .01), F0 + 9, .6, col=0x8a7f92); lamp(s, (11.2, 25.4, 3.6), (14.0, 22.6, 1.2), 130, 1.4, mirror=False); lamp(s, (10.2, 24.6, 3.6), (13.5, 28.0, 1.7), 90, 1.6, mirror=False); wave(s, c2, n + 1, c2 + 16, (.05, -1.6), amp=.05); glow(s, L, [(0, 26), (n, 26)])
     l = max((q for q in bpy.data.lights if q.type == 'AREA'), key=lambda q: q.size)
     for f, k in ((0, 1), (c2 - 1, 1), (c2, .30)): l.energy = 900 * k; l.keyframe_insert('energy', frame=f)          # the light in front of the screen stands right at his face there
-    cuts(s, [(0, (13.75, 16.55, 3.95), (13.7, 29, 2.45), (13.75, 17.3, 3.75), (13.8, 29, 2.50), (13.8, 26, 2), 14), (c1, (16.45, 26.05, 1.55), (14.95, 22.3, 1.10), (16.55, 26.25, 1.55), (14.35, 22.95, 1.12), lambda f: epi.boneat(L, 'spine_02', f, (0, 0, .4)), 21), (c2, (12.55, 23.55, 3.10), (13.25, 28.0, 2.00), (12.60, 23.75, 3.10), (13.15, 27.9, 1.72), (13.2, 28.0, 1.8), 17)], 17, 6.0); g_ = s.key((13.7, 16.2, 4.7), (13.7, 21.5, .9), 260, 4.0, (.62, .72, 1)); g_.visible_glossy = False; [(setattr(g_.data, 'energy', v), g_.data.keyframe_insert('energy', frame=f)) for f, v in ((0, 260), (c1 - 1, 260), (c1, 0))]
+    cuts(s, [(0, (13.75, 16.55, 3.95), (13.7, 29, 2.45), (13.75, 17.3, 3.75), (13.8, 29, 2.50), (13.8, 26, 2), 14), (c1, (16.45, 26.25, 1.65), (15.30, 22.3, 1.05), (16.60, 26.45, 1.65), (14.72, 22.95, 1.10), lambda f: epi.boneat(L, 'spine_02', f, (0, 0, .4)), 19), (c2, (12.55, 23.55, 3.10), (13.25, 28.0, 2.00), (12.60, 23.75, 3.10), (13.15, 27.9, 1.72), (13.2, 28.0, 1.8), 17)], 17, 6.0); g_ = s.key((13.7, 16.2, 4.7), (13.7, 21.5, .9), 260, 4.0, (.62, .72, 1)); g_.visible_glossy = False; [(setattr(g_.data, 'energy', v), g_.data.keyframe_insert('energy', frame=f)) for f, v in ((0, 260), (c1 - 1, 260), (c1, 0))]
     percent(s, L, [(0, n, '99%')]); wheel(s, L, 0, c2); s.off.update({'brutus': lambda f: True, X.name: lambda f: f < c1}); s.checks = [lambda s: gap(s, X, L, F0 + 9, n), lambda s: gap(s, X, L, F0 + 9, n, 'saber'), lambda s: gap(s, X, L, F0 + 9, n, 'cape'), lambda s: gap(s, X, L, F0 + 9, n, 'foot')]
 
 

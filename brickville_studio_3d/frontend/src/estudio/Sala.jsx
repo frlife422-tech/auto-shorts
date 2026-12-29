@@ -13,13 +13,13 @@ const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647
 
 function estrutura() {
   const o = new Obra(), r = rnd(11)
-  o.cx('#5b3a26', 0, -.12, 0, L, .1, P, { r: 0 })
-  for (let i = 0; i < 28; i++) { const z = -Z + .25 + i * .5; let x = -X - r() * 1.8; while (x < X) { const w = 1.6 + r() * 1.3, a = Math.max(-X, x), b = Math.min(X, x + w); if (b - a > .1) o.cx(PISO[Math.floor(r() * 4)], (a + b) / 2, -.03, z, b - a - .012, .03, .488, { r: 0 }); x += w } }
+  o.cx('#5b3a26', 0, -.12, 3, L, .1, P + 6, { r: 0 })
+  for (let i = 0; i < 40; i++) { const z = -Z + .25 + i * .5; let x = -X - r() * 1.8; while (x < X) { const w = 1.6 + r() * 1.3, a = Math.max(-X, x), b = Math.min(X, x + w); if (b - a > .1) o.cx(PISO[Math.floor(r() * 4)], (a + b) / 2, -.03, z, b - a - .012, .03, .488, { r: 0 }); x += w } }
   // fundo e laterais: tijolo à vista até a metade, parede pintada e rodapé
   o.cx(PAREDE, 0, 0, -Z - .1, L + .4, A, .2, { r: 0 }); o.cx(RODAPE, 0, 0, -Z + .03, L, .22, .06)
-  o.cx(PAREDE, X + .1, 0, 0, .2, A, P, { r: 0 }); o.cx(RODAPE, X - .03, 0, 0, .06, .22, P)
+  o.cx(PAREDE, X + .1, 0, 3, .2, A, P + 6, { r: 0 }); o.cx(RODAPE, X - .03, 0, 3, .06, .22, P + 6)
   // parede da janela (esquerda), com vão
-  const ja = { a: -4.9, b: 1.5, y0: 1.35, y1: 4.7 }; o.cx(PAREDE, -X - .1, 0, 0, .2, ja.y0, P, { r: 0 }); o.cx(PAREDE, -X - .1, ja.y1, 0, .2, A - ja.y1, P, { r: 0 }); o.cx(PAREDE, -X - .1, ja.y0, (-Z + ja.a) / 2, .2, ja.y1 - ja.y0, ja.a + Z, { r: 0 }); o.cx(PAREDE, -X - .1, ja.y0, (Z + ja.b) / 2, .2, ja.y1 - ja.y0, Z - ja.b, { r: 0 }); o.cx(RODAPE, -X + .03, 0, 0, .06, .22, P)
+  const ja = { a: -4.9, b: 1.5, y0: 1.35, y1: 4.7 }; o.cx(PAREDE, -X - .1, 0, 0, .2, ja.y0, P, { r: 0 }); o.cx(PAREDE, -X - .1, 0, Z + 3, .2, A, 6, { r: 0 }); o.cx(PAREDE, -X - .1, ja.y1, 0, .2, A - ja.y1, P, { r: 0 }); o.cx(PAREDE, -X - .1, ja.y0, (-Z + ja.a) / 2, .2, ja.y1 - ja.y0, ja.a + Z, { r: 0 }); o.cx(PAREDE, -X - .1, ja.y0, (Z + ja.b) / 2, .2, ja.y1 - ja.y0, Z - ja.b, { r: 0 }); o.cx(RODAPE, -X + .03, 0, 0, .06, .22, P)
   for (let k = 0; k <= 4; k++) o.cx(CREME, -X - .02, ja.y0, ja.a + (ja.b - ja.a) * k / 4, .16, ja.y1 - ja.y0, .1)
   for (const y of [ja.y0 - .08, (ja.y0 + ja.y1) / 2, ja.y1 - .04]) o.cx(CREME, -X + (y < 2 ? .1 : -.02), y, (ja.a + ja.b) / 2, y < 2 ? .42 : .16, .11, ja.b - ja.a + .2)
   // faixas de tijolo ao lado do telão
@@ -27,8 +27,8 @@ function estrutura() {
   // parede acústica (direita): cunhas de espuma em dois tons
   for (let z = 0; z < 13; z++) for (let y = 0; y < 5; y++) { const c = AC[(z * 2 + y * 3 + (z * y) % 3) % 4], v = (z + y) % 2; o.em(X - .02, .75 + y * .95, -5.7 + z * .95, -Math.PI / 2, q => { for (let i = 0; i < 4; i++) v ? q.cx(c, -.33 + i * .22, 0, .06, .17, .9, .12, { r: .05 }) : q.cx(c, 0, .02 + i * .22, .06, .9, .17, .12, { r: .05 }) }) }
   // forro: vigas, trilho e calhas de luz
-  for (let k = 0; k < 6; k++) o.cx('#5a3825', 0, A - .42, -Z + 1 + k * 2.35, L, .34, .26)
-  o.cx('#3a2519', 0, A - .06, 0, L, .08, P, { r: 0 })
+  for (let k = 0; k < 8; k++) o.cx('#5a3825', 0, A - .42, -Z + 1 + k * 2.35, L, .34, .26)
+  o.cx('#3a2519', 0, A - .06, 3, L, .08, P + 6, { r: 0 })
   for (const x of [-5.3, 5.3]) { o.cx(ESC, x, A - .62, .3, .07, .07, 11, { m: 'metal' }); for (let k = 0; k < 4; k++) { const z = -4.4 + k * 2.6; o.cil(ESC, x, A - .92, z, .13, .3, { r2: .1, m: 'metal' }); o.cil('#ffd9a0', x, A - .94, z, .11, .03, { m: 'luz' }) } }
   // tapete da mesa, em blocos
   for (let i = -5; i <= 5; i++) for (let j = -4; j <= 4; j++) { const b = Math.abs(i) === 5 || Math.abs(j) === 4; o.cx(b ? '#e2a23c' : (i + j) % 2 ? '#2f6a70' : '#285b61', i * .5, 0, MESA.z + j * .5 - .1, .49, .022, .49, { r: 0 }) }
@@ -37,7 +37,7 @@ function estrutura() {
   for (const [a, d, c, w] of [[-.9, .72, '#fbf1dd', .34], [.35, .8, '#fbf1dd', .3], [1.4, .7, '#f7dc8c', .22], [2.6, .72, '#fbf1dd', .3]]) o.cx(c, MESA.x + Math.sin(a) * d, .96, MESA.z + Math.cos(a) * d, w, .012, w * 1.3, { ry: a, r: 0 })
   for (const [a, c] of [[-1.7, '#d8473f'], [.9, '#4fb3a5'], [2.1, '#9b6bd3']]) { const x = MESA.x + Math.sin(a) * .82, z = MESA.z + Math.cos(a) * .82; o.cil(c, x, .96, z, .055, .12, { m: 'liso' }); o.cx(c, x + .075, .98, z, .05, .07, .02, { m: 'liso' }) }
   // refletores de estúdio, pendurados no forro para não tampar ninguém
-  for (const s of [-1, 1]) o.em(s * 2.7, 0, 3.4, Math.PI, q => { q.cx(ESC, 0, A - .95, 0, .05, .6, .05, { m: 'metal' }); q.cx(ESC, 0, A - 1.5, .02, 1.1, .74, .2, { rx: .5 }); q.cx('#ffe2b5', 0, A - 1.47, .13, 1.0, .62, .04, { rx: .5, m: 'luz' }) })
+  for (const s of [-1, 1]) o.em(s * 3.9, 0, 2.6, 0, q => { for (const l of [-.6, .6]) q.cx(ESC, l, A - .95, 0, .03, .75, .03, { m: 'metal' }); q.cx(ESC, 0, A - 1.05, 0, 1.7, .1, .8); q.cx('#ffe2b5', 0, A - 1.07, 0, 1.58, .03, .68, { m: 'luz' }) })
   // plantas e caixas de rolo de filme
   for (const [x, z, h] of [[-6.75, 5.2, 1.2], [6.85, -5.9, 1.3], [-6.8, -3.0, 1.0]]) { o.cx('#d9653b', x, 0, z, .46, .42, .46); o.cx('#4a2f1f', x, .4, z, .38, .04, .38); for (let i = 0; i < 16; i++) { const a = i * 2.4, d = .06 + r() * .17; o.cx(['#4f8f4a', '#5fa556', '#3f7a3e'][i % 3], x + Math.sin(a) * d, .42 + r() * h * .5, z + Math.cos(a) * d, .07, .3 + r() * h * .4, .07, { rx: Math.cos(a) * .4, rz: -Math.sin(a) * .4 }) } }
   for (const [x, z, n] of [[6.7, 5.7, 3]]) for (let i = 0; i < n; i++) o.cil(['#8f9aa0', '#c0c8cb', '#7b868c'][i], x, i * .1, z, .3, .09, { m: 'metal', n: 24 })
@@ -99,7 +99,7 @@ function Estacao({ k }) {
       caixa(x, 56, 186, 540, 92, 18, ativo ? E.cor : n ? '#7e2b2e' : '#1f3d43'); escrever(x, ativo ? 'Analisando' + (cena ? ': ' + (rot || cena) : '') : n ? `${n} ${n > 1 ? 'bloqueios' : 'bloqueio'} neste vídeo` : 'Tudo certo por aqui', 84, 246, 38, ativo ? '#142a2e' : n ? '#ffd9d2' : '#9fb7b4', 700, 490); t.needsUpdate = true
     }; document.fonts.ready.then(f); return () => { vivo = false }
   }, [ativo, cena, n, rot, k])
-  useFrame((_, dt) => { if (mat.current) mat.current.emissiveIntensity = T.MathUtils.damp(mat.current.emissiveIntensity, ativo ? 1.15 : .42, 6, dt); if (luz.current) luz.current.intensity = T.MathUtils.damp(luz.current.intensity, ativo ? 9 : 0, 6, dt) })
+  useFrame((_, dt) => { if (mat.current) mat.current.emissiveIntensity = T.MathUtils.damp(mat.current.emissiveIntensity, ativo ? 1.15 : .6, 6, dt); if (luz.current) luz.current.intensity = T.MathUtils.damp(luz.current.intensity, ativo ? 9 : 0, 6, dt) })
   if (!m) return null
   const alto = Math.max(2.12, m.h + .3), w = 1.7, h = .85, chapa = k === 'tony' || k === 'vo'
   return <>
@@ -107,8 +107,8 @@ function Estacao({ k }) {
     <group position={chapa ? [s.x, m.dh * .5 - (alto + h / 2) * .62, s.z + m.fim + .03] : [px, 0, pz]} rotation-y={s.yaw} scale={chapa ? .62 : 1}>
       {chapa ? null : <mesh position={[0, alto / 2, -.05]} castShadow><boxGeometry args={[.08, alto, .06]} /><meshStandardMaterial color={ESC} metalness={.6} roughness={.4} /></mesh>}
       <mesh position={[0, alto + h / 2, -.03]} castShadow><boxGeometry args={[w + .1, h + .1, .08]} /><meshStandardMaterial color="#101c1f" roughness={.5} /></mesh>
-      <mesh position={[0, alto + h / 2, .015]}><planeGeometry args={[w, h]} /><meshStandardMaterial ref={mat} color="#000" emissive="#fff" emissiveMap={pin.t} emissiveIntensity={.4} roughness={.4} /></mesh>
-      <pointLight ref={luz} position={[0, alto + .2, .75]} color={EQUIPE[k].cor} intensity={0} distance={4.5} decay={2} />
+      <mesh position={[0, alto + h / 2, .015]}><planeGeometry args={[w, h]} /><meshStandardMaterial ref={mat} color="#000" emissive="#fff" emissiveMap={pin.t} emissiveIntensity={.4} roughness={1} envMapIntensity={0} /></mesh>
+      <pointLight ref={luz} position={[0, alto + .1, 1.5]} color={EQUIPE[k].cor} intensity={0} distance={4.5} decay={2} />
     </group>
   </>
 }

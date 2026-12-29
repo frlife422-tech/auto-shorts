@@ -96,7 +96,7 @@ def eater(s, spec=None, route=None, lock=None, clip=('Idle_Loop', .55)):
     per = 44
     def eat(b, f, ph=0):
         t = (f + ph) % per; k = lerp([(0, 0), (8, 0), (17, 1), (21, 1), (30, 0), (per, 0)], t); dig = .03 * math.sin(t * 1.2) * (t < 8 or t > 34)
-        return dict(l=dict(p=b.front(.42, .30, .20), pole=(.35, .5, -1)), r=dict(mix=(b.front(.34 + .16 * math.sin(math.pi * k), .62 + dig + .22 * math.sin(math.pi * k), .24 + .22 * math.sin(math.pi * k)), b.face(-.02, .02, .02), k), pole=(-.9, .1, -.7), thumb=(.4, -.3, .7), hand=(.55, -.35, -.25 + .9 * k), shape='relax'), head=(6 * (1 - k) - 2 * k, 0, 0), vis=('E' if k > .75 else ('M', 'A', 'M', 'E')[int(t) // 3 % 4] if t > 21 else None), emo='happy', blink=1.0 if 100 < f < 103 else 0.0)
+        return dict(l=dict(p=b.front(.42, .30, .20), pole=(.35, .5, -1)), r=dict(mix=(b.front(.34 + .16 * math.sin(math.pi * k), .62 + dig + .22 * math.sin(math.pi * k), .24 + .22 * math.sin(math.pi * k)), b.face(-.02, .02, .02), k), pole=(-1, -.25, -.55), thumb=(.4, -.3, .7), hand=(.55, -.35, -.25 + .9 * k), shape='relax'), head=(6 * (1 - k) - 2 * k, 0, 0), vis=('E' if k > .75 else ('M', 'A', 'M', 'E')[int(t) // 3 % 4] if t > 21 else None), emo='happy', blink=1.0 if 100 < f < 103 else 0.0)
     def sp(b, f): d = eat(b, f); return spec(b, f, d) if spec else d
     a, b = body(s, 'brutus', [(0, *clip, 0, 0)], route or (lambda f: dict(x=BX, y=BY, yaw=BYAW)), sp, [lock or (1, s.n)], hold=('chips_no',), hook=bagged); return a, b
 
@@ -249,8 +249,8 @@ def passa(s):
         def rt(f): r_ = up(f, J0, J1, p0, (9.0, y1), 90, 270, .42); r_['yaw'] += q * 180 * W(f, hit + 3, hit + 18); r_['roll'] = -q * 13 * W(f, hit - 10, hit - 2) * (1 - W(f, hit + 8, hit + 18)); return r_
         return rt
     a, b = body(s, 'bix', [(0, 'Idle_Loop', .4, 0, 0), (J0, 'Jump_Loop', 1, 0, 4), (J1 - 3, 'Idle_Loop', 1, 0, 6)], way((XB + .10, YB_), YL, 0, -1), champ(0, 1), [(J1 + 14, hit - 3)]); c, bc = body(s, 'ney', [(0, 'Idle_Loop', .4, 0, 0), (J0, 'Jump_Loop', 1, 0, 4), (J1 - 3, 'Idle_Loop', 1, 0, 6)], way((XN + .06, YN), YR, 0, 1), champ(1, -1), [(J1 + 15, hit - 3)]); eater(s, lambda b_, f, d: dict(d, look=(0, .3)) if f > hit else d)
-    def sn(b_, f): k = W(f, arr - 8, arr + 2); return dict(r=dict(p=('spine_02', (-b_.TW * .40, b_.f - .36 - .05 * math.sin(f * .9), b_.L + b_.TH * .62)), pole=(-.4, .6, -1), thumb=UP), l=dict(mix=(('spine_02', (b_.TW * .40, b_.f - .34 + .08 * math.sin(f * .9), b_.L + b_.TH * .55)), ('spine_02', (.22, b_.f - .42, b_.L + b_.TH * .30)), k), pole=(.4, .6, -1), thumb=UP, shape='open'), head=(20 * k, 0, 0), emo='panic', vis='O' if f < arr else 'A')
-    d, bd = nurse(s, [(0, 'Jog_Fwd_Loop', 1.15, 0, 0), (arr - 6, 'Idle_Loop', 1, 0, 10)], lambda f: dict(x=9.78, y=2.72, yaw=90 + 12 * W(f, arr - 4, arr + 6)), sn, walk=arr + 6)
+    def sn(b_, f): k = W(f, arr - 8, arr + 2); return dict(r=dict(p=('spine_02', (-b_.TW * .33, b_.f - .36 - .05 * math.sin(f * .9), b_.L + b_.TH * .62)), pole=(-.4, .6, -1), thumb=UP), l=dict(mix=(('spine_02', (b_.TW * .33, b_.f - .34 + .08 * math.sin(f * .9), b_.L + b_.TH * .55)), ('spine_02', (.22, b_.f - .42, b_.L + b_.TH * .30)), k), pole=(.4, .6, -1), thumb=UP, shape='open'), head=(20 * k, 0, 0), emo='panic', vis='O' if f < arr else 'A')
+    d, bd = nurse(s, [(0, 'Jog_Fwd_Loop', 1.15, 0, 0), (arr - 6, 'Idle_Loop', 1, 0, 10)], lambda f: dict(x=9.78, y=2.712, yaw=90 + 12 * W(f, arr - 4, arr + 6)), sn, walk=arr + 6)
     [fx.dust(s.at(9.0, y, .01), J1, .3, col=0xdfe8ee, seed=int(y * 9)) for y in (YL, YR)]; cuts(s, [(0, (4.85, 2.20, 1.72), (8.95, 2.80, .70), (5.20, 2.20, 1.55), (9.15, 2.76, .92), (9.0, 2.7, .9), 17)], 17, 8.0); s.off = {d.name: lambda f: True}
 
 
@@ -271,7 +271,7 @@ def descobre(s):
 
 
 # ------------------------------------------------------------------ 8
-FALL = -88; PB, PN = (8.85, 1.66), (8.80, 3.62)                                     # the way he falls; where the shoes of the two end
+FALL = -88; PB, PN = (8.85, 1.66), (8.80, 3.70)                                     # the way he falls; where the shoes of the two end
 
 
 def flat(f, T0, T1, PT=90.0): u = min(1, max(0, (f - T0) / (T1 - T0))); return PT * u ** 2.3 - 3.5 * math.sin(math.pi * min(1, max(0, (f - T1) / 8)))
@@ -296,7 +296,7 @@ def dropped(s, a, T0, spot=(8.56, 2.66)):
 
 def over(b, k):
     """Arms forward and out, as they come down over two backs."""
-    return {sd: dict(p=('spine_02', (sg * (b.TW / 2 + (.38 if sg > 0 else .50)), .45 - .26 * k, b.top + b.AL * .60)), pole=(sg * .5, 1, .1), thumb=(-sg, 0, .3), hand=(sg * .25, 0, 1), shape='open') for sd, sg in (('l', 1), ('r', -1))}
+    return {sd: dict(p=('spine_02', (sg * (b.TW / 2 + (.38 - .09 * (1 - k) if sg > 0 else .50)), .45 - .26 * k, b.top + b.AL * .60)), pole=(sg * .5, 1, .1), thumb=(-sg, 0, .3), hand=(sg * .25, 0, 1), shape='open') for sd, sg in (('l', 1), ('r', -1))}
 
 
 def victim(s, key, p, sg, T1, flee=True):
@@ -325,7 +325,7 @@ def tomba(s):
     def sb(b, f): k = W(f, T0 + 2, T1 - 6); q = W(f, T1, T1 + 6); return dict(**blend(dict(r=dict(p=b.front(-.60, .20, .16), pole=(-.6, .4, -1), thumb=UP, shape='open'), l=dict(p=b.front(.42, .30, .20), pole=(.35, .5, -1))), over(b, q), k), head=(-34 * q, 0, 0), emo='sad' if f < T0 + 6 else 'tired', blink=1.0 if f > T0 + 6 else 0.0, vis='O')
     a, b = slab(s, ph, sb); pale(a, (0, 1)); dropped(s, a, T0 + 5); c, bd = victim(s, 'bix', PB, -1, T1); d, be = victim(s, 'ney', PN, 1, T1); tipped(s, T0 + 6)
     fx.dust(s.at(9.6, 2.4, .02), T1, 1.3, col=0xdfe8ee); fx.scatter(s.at(9.3, 3.0, .7), T1 - 2, n, 'chip', (0xf2c14e, 0xe9a93a, 0xffd97a), 34, .045, speed=1.5, up=2.6, floor=s.fz, seed=9)
-    cuts(s, [(0, (4.90, 2.62, 1.36), (9.6, 2.56, 1.08), (5.20, 2.60, 1.62), (9.0, 2.54, .44), (9.0, 2.6, .8), 14)], 14, 8.0); shake(s, (T1, .06, 22)); s.off = {}; s.checks += [lambda s: epi_gap(s, c, a, T1 + 2, n), lambda s: epi_gap(s, d, a, T1 + 2, n)]
+    cuts(s, [(0, (4.70, 2.70, 1.36), (9.6, 2.68, 1.02), (4.95, 2.70, 1.62), (9.0, 2.68, .40), (9.0, 2.6, .8), 14)], 14, 8.0); shake(s, (T1, .06, 22)); s.off = {}; s.checks += [lambda s: epi_gap(s, c, a, T1 + 2, n), lambda s: epi_gap(s, d, a, T1 + 2, n)]
 
 
 def epi_gap(s, a, b, f0, f1, bones=('thigh', 'calf', 'foot')):

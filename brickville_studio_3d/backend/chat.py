@@ -73,7 +73,7 @@ def perguntar_ollama(texto, ep, cenas):
 
 def achar_na_biblia(texto):
     """Sem modelo de linguagem: responde com a linha dos documentos que mais combina com a pergunta."""
-    q = {w[:6] for w in re.findall(r'\w{4,}', liso(texto))} - {'como', 'qual', 'quais', 'onde', 'quando', 'porque', 'quanto', 'para', 'esta', 'esse', 'essa', 'fazer', 'pode'}; melhor = (0, '', '')
+    q = {w[:6] for w in re.findall(r'\w{4,}', liso(texto))} - {'regra', 'regras', 'como', 'qual', 'quais', 'onde', 'quando', 'porque', 'quanto', 'para', 'esta', 'esse', 'essa', 'fazer', 'pode'}; melhor = (0, '', '')
     for n in P.DOCS:
         for l in P.texto(n).splitlines():
             s = re.sub(r'[|*`#>]+', ' ', l).strip(' -'); w = {x[:6] for x in re.findall(r'\w{4,}', liso(s))}; v = len(q & w) - len(s) / 900

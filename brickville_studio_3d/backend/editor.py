@@ -70,7 +70,7 @@ def novo_quadro(S):
 
 def editar(ep, video, ops, aviso=lambda k: None, altura=1920):
     """Aplica o plano. Devolve o caminho do arquivo novo."""
-    src = P.caminho(ep, video['tipo'], video['arquivo']); f = P.ficha(src); n = round(f['duracao'] * P.FPS); S = segmentos(n, ops); L = P.linha_do_tempo(ep); leg = next((o for o in ops if o['tipo'] == 'legenda'), None); aud = next((o for o in ops if o['tipo'] == 'audio'), None)
+    src = P.caminho(ep, video['tipo'], video['arquivo']); f = P.ficha(src); n = round(f['duracao'] * P.FPS); S = segmentos(n, ops); L = P.linha_do_tempo(ep, video); leg = next((o for o in ops if o['tipo'] == 'legenda'), None); aud = next((o for o in ops if o['tipo'] == 'audio'), None)
     if not S: raise ValueError('o plano cortaria o vídeo inteiro')
     g, total = novo_quadro(S); w, h = round(altura * 9 / 32) * 2, altura; base = [P.FFMPEG, '-hide_banner', '-nostdin', '-loglevel', 'error', '-y', '-i', src]; fx = [f'[0:v]fps={P.FPS},split={len(S)}' + ''.join(f'[a{i}]' for i in range(len(S)))]
     for i, (a, b, z, v) in enumerate(S): fx.append(f'[a{i}]trim=start_frame={a}:end_frame={b},setpts=(PTS-STARTPTS)/{v},fps={P.FPS},scale={int(w * z / 2) * 2}:{int(h * z / 2) * 2}:flags=lanczos,crop={w}:{h}:(iw-ow)/2:(ih-oh)*.42,setsar=1[v{i}]')
@@ -89,7 +89,7 @@ def editar(ep, video, ops, aviso=lambda k: None, altura=1920):
         fx.append(''.join(f'[s{i}]' for i in range(len(S))) + f'concat=n={len(S)}:v=0:a=1[ac]')
     if aud and aud.get('trilha') and trilha.exists():
         base += ['-stream_loop', '-1', '-i', trilha]; fx.append(f'[{ent}:a]atrim=end={total / P.FPS},volume=-9dB,afade=t=out:st={max(0, total / P.FPS - .4)}:d=.4[mu]')
-        fx.append('[mu][ac]sidechaincompress=threshold=.04:ratio=8:release=350[md];[ac][md]amix=inputs=2:normalize=0[am]' if False else ('[ac][mu]amix=inputs=2:duration=first:normalize=0[am]' if f['som'] else '[mu]anull[am]')); fx.append('[am]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[ao]'); mapa += ['-map', '[ao]']
+        fx.append('[ac][mu]amix=inputs=2:duration=first:normalize=0[am]' if f['som'] else '[mu]anull[am]'); fx.append('[am]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[ao]'); mapa += ['-map', '[ao]']
     elif f['som']: fx.append('[ac]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[ao]'); mapa += ['-map', '[ao]']
     d = P.SAIDA / ep; d.mkdir(parents=True, exist_ok=True); k = 1 + max([int(m[1]) for x in d.glob('corte_*.mp4') if (m := re.match(r'corte_(\d+)', x.name))] + [0]); out = d / f'corte_{k:02d}.mp4'
     cmd = [*base, '-filter_complex', ';'.join(fx), *mapa, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', out]; pr = subprocess.Popen([str(x) for x in cmd], stdin=subprocess.PIPE if G or (leg and L) else subprocess.DEVNULL, stderr=subprocess.PIPE, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))

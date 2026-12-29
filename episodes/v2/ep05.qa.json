@@ -1,0 +1,218 @@
+{
+ "ep": "ep05",
+ "cenas": {
+  "rolando": {
+   "portao": "falhou",
+   "falhas": [
+    {
+     "tipo": "corpo",
+     "quadro": 24,
+     "texto": "brutus: forearm r inside own torso encosta demais (43 mm).",
+     "medida": "43 mm em 2 quadros",
+     "proposta": "Afastar os dois no script da cena e repetir a conferência."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 18,
+     "texto": "O rosto de ney fica escondido por hospital_floor.",
+     "medida": "22 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 0,
+     "texto": "O rosto de ney fica escondido por JOINT_hospital_entry_L.",
+     "medida": "12 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 42,
+     "texto": "O rosto de ney fica escondido por hospital_lines.",
+     "medida": "4 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 18,
+     "texto": "O rosto de brutus fica escondido por bix_elbow.001.",
+     "medida": "1 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 18,
+     "texto": "O rosto de brutus fica escondido por bix_shoulder.001.",
+     "medida": "1 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 18,
+     "texto": "O rosto de brutus fica escondido por bix_upperarm.001.",
+     "medida": "1 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    }
+   ],
+   "quadros": 112
+  },
+  "vaga": {
+   "portao": "falhou",
+   "falhas": [
+    {
+     "tipo": "visao",
+     "quadro": 48,
+     "texto": "O rosto de ney fica escondido por hospital_floor.",
+     "medida": "4 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    }
+   ],
+   "quadros": 152
+  },
+  "desmaio": {
+   "portao": "falhou",
+   "falhas": [
+    {
+     "tipo": "corpo",
+     "quadro": 24,
+     "texto": "brutus: forearm r inside own torso encosta demais (41 mm).",
+     "medida": "41 mm em 2 quadros",
+     "proposta": "Afastar os dois no script da cena e repetir a conferência."
+    }
+   ],
+   "quadros": 134
+  },
+  "rolam": {
+   "portao": "falhou",
+   "falhas": [
+    {
+     "tipo": "corpo",
+     "quadro": 24,
+     "texto": "brutus: forearm r inside own torso encosta demais (43 mm).",
+     "medida": "43 mm em 1 quadros",
+     "proposta": "Afastar os dois no script da cena e repetir a conferência."
+    }
+   ],
+   "quadros": 126
+  },
+  "olha": {
+   "portao": "falhou",
+   "falhas": [
+    {
+     "tipo": "corpo",
+     "quadro": 24,
+     "texto": "brutus: forearm r inside own torso encosta demais (42 mm).",
+     "medida": "42 mm em 1 quadros",
+     "proposta": "Afastar os dois no script da cena e repetir a conferência."
+    }
+   ],
+   "quadros": 114
+  },
+  "passa": {
+   "portao": "falhou",
+   "falhas": [
+    {
+     "tipo": "corpo",
+     "quadro": 24,
+     "texto": "brutus: forearm r inside own torso encosta demais (55 mm).",
+     "medida": "55 mm em 1 quadros",
+     "proposta": "Afastar os dois no script da cena e repetir a conferência."
+    },
+    {
+     "tipo": "corpo",
+     "quadro": 18,
+     "texto": "bix: hand r inside own torso encosta demais (33 mm).",
+     "medida": "33 mm em 1 quadros",
+     "proposta": "Afastar os dois no script da cena e repetir a conferência."
+    },
+    {
+     "tipo": "corpo",
+     "quadro": 66,
+     "texto": "bix: fingers_r r09_hips encosta demais (13 mm).",
+     "medida": "13 mm em 1 quadros",
+     "proposta": "Afastar os dois no script da cena e repetir a conferência."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 42,
+     "texto": "O rosto de ney fica escondido por r09_hair.",
+     "medida": "14 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 0,
+     "texto": "O rosto de ney fica escondido por hospital_floor.",
+     "medida": "11 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    }
+   ],
+   "quadros": 96
+  },
+  "descobre": {
+   "portao": "passou",
+   "falhas": [],
+   "quadros": 118
+  },
+  "tomba": {
+   "portao": "passou",
+   "falhas": [],
+   "quadros": 104
+  },
+  "cadeira": {
+   "portao": "falhou",
+   "falhas": [
+    {
+     "tipo": "visao",
+     "quadro": 0,
+     "texto": "O rosto de ney fica escondido por brutus_head.",
+     "medida": "68 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 0,
+     "texto": "O rosto de bix fica escondido por brutus_upperarm.",
+     "medida": "64 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 0,
+     "texto": "O rosto de brutus fica escondido por hospital_mat.",
+     "medida": "36 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 0,
+     "texto": "O rosto de bix fica escondido por brutus_elbow.",
+     "medida": "32 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 0,
+     "texto": "O rosto de ney fica escondido por brutus_torso.",
+     "medida": "19 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 66,
+     "texto": "O rosto de ney fica escondido por brutus_hair.",
+     "medida": "9 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    },
+    {
+     "tipo": "visao",
+     "quadro": 0,
+     "texto": "O rosto de brutus fica escondido por hospital_floor.",
+     "medida": "8 amostras",
+     "proposta": "Mudar a câmera ou abrir espaço."
+    }
+   ],
+   "quadros": 118
+  }
+ }
+}

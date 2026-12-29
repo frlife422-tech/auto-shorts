@@ -7,6 +7,7 @@ import Debate from './painel/Debate.jsx'
 import Linha from './painel/Linha.jsx'
 import Comparar from './painel/Comparar.jsx'
 import Memoria from './painel/Memoria.jsx'
+import Marcas from './marcas.jsx'
 import Seletor from './painel/Seletor.jsx'
 const Estudio = lazy(() => import('./estudio/Estudio.jsx'))
 const ABAS = { debate: 'Debate', linha: 'Cenas e corte', comparar: 'Comparar', memoria: 'Memória' }
@@ -35,7 +36,7 @@ export default function App() {
   return <main className="estudio">
     <section className="palco" aria-label="Estúdio 3D">
       {web ? <Suspense fallback={<p className="carrega">Montando o estúdio…</p>}><Estudio /></Suspense> : <p className="carrega">Este navegador está sem WebGL. O painel ao lado funciona normalmente.</p>}
-      <Alerta /><Cameras /><Legenda />
+      <Marcas /><Alerta /><Cameras /><Legenda />
     </section>
     <aside className="painel">
       <header>

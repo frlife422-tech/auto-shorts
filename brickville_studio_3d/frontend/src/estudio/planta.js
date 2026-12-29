@@ -2,12 +2,12 @@
 export const SALA = { L: 14.8, P: 14, A: 6.5 }, MESA = { x: 0, z: .55, r: 1.1 }
 const e = (x, z, graus) => ({ x, z, yaw: graus * Math.PI / 180 })
 export const ESTACAO = {
-  bix: e(-5.75, 2.75, 62), brutus: e(-5.45, -.75, 56), diretor: e(-4.75, -4.35, 30),
-  confeiteiro: e(4.35, -4.55, -24), pipoqueiro: e(5.85, -3.05, -42), oops: e(5.95, -.65, -58), seguranca: e(5.95, 1.65, -62), policial: e(5.95, 3.65, -66),
+  diretor: e(-5.35, 1.05, 62), brutus: e(-5.35, -1.75, 50), bix: e(-4.6, -4.7, 26),
+  confeiteiro: e(4.35, -4.55, -24), pipoqueiro: e(5.85, -3.05, -42), oops: e(5.85, -1.0, -56), seguranca: e(5.75, 1.0, -62), policial: e(5.7, 2.95, -68),
   tony: e(-1.05, -4.85, 0), vo: e(1.15, -4.85, 0),
 }
 // Sai pela lateral da mesa de trabalho antes de atravessar a sala.
-const LADO = { bix: -1, brutus: 1, diretor: 1, confeiteiro: -1, pipoqueiro: -1, oops: 1, seguranca: -1, policial: -1, tony: -1, vo: 1 }
+const LADO = { bix: 1, brutus: 1, diretor: -1, confeiteiro: -1, pipoqueiro: -1, oops: 1, seguranca: -1, policial: -1, tony: -1, vo: 1 }
 export const frente = (s, f, l = 0) => [s.x + Math.sin(s.yaw) * f + Math.cos(s.yaw) * l, s.z + Math.cos(s.yaw) * f - Math.sin(s.yaw) * l]
 const saida = k => { const s = ESTACAO[k], l = LADO[k] * (k === 'brutus' ? 1.75 : 1.3); return [frente(s, 0, l), frente(s, 1.55, l)] }
 
@@ -27,7 +27,7 @@ export function caminho(de, para, k, indo) {
 }
 // Câmeras: posição, alvo e a largura que precisa caber na tela.
 export const CAMERAS = {
-  geral: { rotulo: 'Visão geral', de: [0, 4.0, 10.4], para: [0, 2.0, -2.2], larg: 13.4 },
+  geral: { rotulo: 'Visão geral', de: [0, 3.9, 10.4], para: [0, 2.05, -2.6], larg: 15.4 },
   telao: { rotulo: 'Telão e linha do tempo', de: [0, 4.2, 2.1], para: [0, 4.12, -6.8], larg: 8.35, frente: true },
   mesa: { rotulo: 'Mesa de debate', de: [0, 2.6, 5.6], para: [0, 1.3, -1.0], larg: 5.6 },
 }
