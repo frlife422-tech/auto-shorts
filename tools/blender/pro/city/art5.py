@@ -21,13 +21,13 @@ def stadium():
     def score(k):
         def g(a):
             a.grad(0, 0, 1280, 640, 0x0a1026, 0x1a2a5c); a.rect(0, 0, 1280, 92, RD); a.text('BRICKVILLE ARENA', 640, 48, 62, W, 900)
-            if k == 0:
-                a.text('BRICKS', 280, 170, 84, 0xff8a7a, 420); a.text('VISITORS', 1000, 170, 84, 0x9ad0ff, 420); a.text('0', 280, 340, 260, W); a.text('0', 1000, 340, 260, W); a.text('89:59', 640, 330, 120, GD); a.text('(SINCE TUESDAY)', 640, 430, 40, W); ball(a, 640, 206, 48); a.rect(0, 520, 1280, 640, K); a.text('NEXT GOAL WINS A PIZZA. BRUTUS IS NOW PLAYING.', 640, 580, 54, GD, 1200)
+            if k in (0, 4):
+                a.text('BRICKS', 280, 170, 84, 0xff8a7a, 420); a.text('VISITORS', 1000, 170, 84, 0x9ad0ff, 420); a.text('1' if k else '0', 280, 340, 260, GD if k else W); a.text('0', 1000, 340, 260, W); a.text('89:59', 640, 330, 120, GD); a.text('(SINCE TUESDAY)', 640, 430, 40, W); ball(a, 640, 206, 48); a.rect(0, 520, 1280, 640, K); a.text('GOAL! NOBODY KICKED IT.' if k else 'NEXT GOAL WINS A PIZZA. BRUTUS IS NOW PLAYING.', 640, 580, 54, GD, 1200)
             if k == 1: a.rays(640, 366, 900, 0x24387a, 18); a.rect(0, 0, 1280, 92, RD); a.text('BRICKVILLE ARENA', 640, 48, 62, W, 900); a.text('GOAL!', 640, 330, 330, GD, 1100, out=RD, ow=14); a.text('(ASK YOUR NEIGHBOR HOW)', 640, 560, 62, W, 1100)
             if k == 2: a.text('VIDEO REVIEW', 640, 180, 110, W, 1100); [a.rect(150 + 200 * i, 290, 320 + 200 * i, 450, (0x2a3f86, 0x32509f)[i % 2], 14) for i in range(5)]; [bust(a, 235 + 200 * i, 372, 34, c, **{q: v for q, v in p.items() if q != 'shirt'}) for i, (p, c) in enumerate(((BIX, RD), (BRUTUS, GD), (TONY, W), (VO, 0xf08fb0), (SIND, 0x9ad0ff)))]; a.text('NOBODY SAW ANYTHING', 640, 560, 72, GD, 1100)
             if k == 3: a.rect(330, 130, 950, 600, 0xf08fb0, 30); bust(a, 640, 330, 120, W, **{q: v for q, v in VO.items() if q != 'shirt'}); a.text('KISS CAM', 640, 550, 90, W, 560); [a.text('<3', x, 350, 130, RD) for x in (170, 1110)]
         return g
-    for k in range(4): board(f'std_score{k}', 1280, 640, 0, score(k))
+    for k in range(5): board(f'std_score{k}', 1280, 640, 0, score(k))
     def tactics(a):
         a.rect(0, 0, 1000, 640, 0x2f7f45); [a.rect(0, 80 * i, 1000, 80 * i + 40, 0x348a4c) for i in range(8)]; a.rect(24, 24, 976, 616, None, 0, W, 6); a.line([(500, 24), (500, 616)], W, 6); a.oval(500, 320, 84, None, None, W, 6); [a.rect(*q, None, 0, W, 6) for q in ((24, 180, 150, 460), (850, 180, 976, 460))]
         for x, y, t in ((96, 320, 'GK'), (250, 130, '2'), (250, 510, '3'), (420, 320, '7'), (390, 170, '10'), (390, 470, '10')): a.oval(x, y, 32, None, RD, W, 4); a.text(t, x, y, 32, W)

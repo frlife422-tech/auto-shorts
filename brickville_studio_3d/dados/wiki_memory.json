@@ -1,0 +1,198 @@
+{
+ "trava_creditos": {
+  "ligada": true,
+  "gasto": 0.0,
+  "servicos": [
+   "ElevenLabs",
+   "Higgsfield"
+  ],
+  "motivo": "Só o dono do canal destrava, por escrito, depois de aprovar os animatics e ver o orçamento."
+ },
+ "regras": [
+  {
+   "id": 1,
+   "quando": "2026-12-29",
+   "texto": "Zero barulho escrito na tela, em qualquer idioma.",
+   "na_biblia": true
+  },
+  {
+   "id": 2,
+   "quando": "2026-12-29",
+   "texto": "A emenda do loop do #2 é um plano fechado no Cris R7, sem o placar no fundo.",
+   "na_biblia": true
+  }
+ ],
+ "licoes": [
+  {
+   "id": 1,
+   "quando": "2026-12-29",
+   "ep": "ep01",
+   "erro": "Barulho da mordida escrito na tela, três vezes seguidas.",
+   "como_evitar": "Na versão nova: nenhum barulho escrito. Sobra só o visor de 99 % e 100 % no sabre.",
+   "qa": "QA_13_TELA_LIMPA",
+   "quem": "vo"
+  },
+  {
+   "id": 2,
+   "quando": "2026-12-29",
+   "ep": "ep01",
+   "erro": "O Lorde aparece na sala sem atravessar o telão.",
+   "como_evitar": "Na versão nova: ele toca a tela, ela ondula e brilha, e saem a mão, o peito e o corpo, sem corte.",
+   "qa": "QA_11_OBJETOS",
+   "quem": "vo"
+  },
+  {
+   "id": 3,
+   "quando": "2026-12-29",
+   "ep": "ep01",
+   "erro": "O balde some quando o Lorde sai da poltrona.",
+   "como_evitar": "Na versão nova: o balde vai na mão dele da poltrona até o palco.",
+   "qa": "QA_10_CONTINUIDADE",
+   "quem": "vo"
+  },
+  {
+   "id": 4,
+   "quando": "2026-12-29",
+   "ep": "ep01",
+   "erro": "O Bix cai em cima da capa e do pé do Lorde.",
+   "como_evitar": "Na versão nova: o Bix cai longe da capa, do pé e do sabre, com a folga medida em cada quadro.",
+   "qa": "QA_10_CONTINUIDADE",
+   "quem": "vo"
+  },
+  {
+   "id": 5,
+   "quando": "2026-12-29",
+   "ep": "ep01",
+   "erro": "O Lorde mastiga por 5 s quase sem mudar a imagem.",
+   "como_evitar": "Na versão nova: seis ângulos, um a cada mordida, cada vez mais perto.",
+   "qa": "QA_14_RITMO",
+   "quem": "vo"
+  },
+  {
+   "id": 6,
+   "quando": "2026-12-29",
+   "ep": "ep01",
+   "erro": "O Bix foi soterrado no palco e aparece sentado na plateia.",
+   "como_evitar": "Na versão nova: a poltrona fica vazia e a cabeça dele sai de dentro da pipoca.",
+   "qa": "QA_10_CONTINUIDADE",
+   "quem": "vo"
+  },
+  {
+   "id": 7,
+   "quando": "2026-12-29",
+   "ep": "ep02",
+   "erro": "O Cris está na bandeirinha e, no corte, já aparece na marca do pênalti.",
+   "como_evitar": "Na versão nova: o Brutus traz o Cris debaixo do braço e solta na marca.",
+   "qa": "QA_10_CONTINUIDADE",
+   "quem": "vo"
+  },
+  {
+   "id": 8,
+   "quando": "2026-12-29",
+   "ep": "ep02",
+   "erro": "A bola some depois do pulo do Bix e nunca chega ao gol.",
+   "como_evitar": "Na versão nova: no mesmo plano a bola passa embaixo do Bix, cruza a linha e estufa a rede.",
+   "qa": "QA_03_PROP_LIFECYCLE",
+   "quem": "vo"
+  },
+  {
+   "id": 9,
+   "quando": "2026-12-29",
+   "ep": "ep02",
+   "erro": "O Brutus estava sentado na grama e aparece de pé.",
+   "como_evitar": "Na versão nova: ele levanta da grama na frente da câmera.",
+   "qa": "QA_10_CONTINUIDADE",
+   "quem": "vo"
+  },
+  {
+   "id": 10,
+   "quando": "2026-12-29",
+   "ep": "ep02",
+   "erro": "O gol é anulado e a história termina sem consequência.",
+   "como_evitar": "Na versão nova: o Brutus apita e aponta o centro, o placar vira 1 x 0 e ninguém sabe quem chutou.",
+   "qa": "QA_16_ESTRUTURA",
+   "quem": "vo"
+  },
+  {
+   "id": 11,
+   "quando": "2026-12-29",
+   "ep": "ep05",
+   "erro": "O Ney cai atravessando a porta de vidro.",
+   "como_evitar": "Na versão nova: a porta fica fechada e o desmaio acontece dentro da recepção.",
+   "qa": "QA_10_CONTINUIDADE",
+   "quem": "vo"
+  },
+  {
+   "id": 12,
+   "quando": "2026-12-29",
+   "ep": "ep05",
+   "erro": "Os dois estão no chão e aparecem de pé sem levantar.",
+   "como_evitar": "Na versão nova: quando a enfermeira grita, os dois levantam num pulo, na mesma imagem.",
+   "qa": "QA_10_CONTINUIDADE",
+   "quem": "vo"
+  },
+  {
+   "id": 13,
+   "quando": "2026-12-29",
+   "ep": "ep05",
+   "erro": "Círculo vermelho de depuração em volta do halter.",
+   "como_evitar": "Na versão nova: sem círculo: o olhar da enfermeira desce até o halter.",
+   "qa": "QA_13_TELA_LIMPA",
+   "quem": "vo"
+  },
+  {
+   "id": 14,
+   "quando": "2026-12-29",
+   "ep": "ep05",
+   "erro": "O círculo vermelho aparece de novo.",
+   "como_evitar": "Na versão nova: sem círculo em nenhuma cena.",
+   "qa": "QA_13_TELA_LIMPA",
+   "quem": "vo"
+  },
+  {
+   "id": 15,
+   "quando": "2026-12-29",
+   "ep": "ep05",
+   "erro": "A queda do Brutus tem um corte no meio e a perna dele atravessa o Bix.",
+   "como_evitar": "Na versão nova: um plano só, com a distância entre a perna e o Bix medida quadro a quadro.",
+   "qa": "QA_10_CONTINUIDADE",
+   "quem": "vo"
+  },
+  {
+   "id": 16,
+   "quando": "2026-12-29",
+   "ep": "todos",
+   "erro": "Braço dentro da cabeça e mão atravessando objeto.",
+   "como_evitar": "Rodar o portão quadro a quadro em toda cena antes de renderizar.",
+   "qa": "QA_03_PROP_LIFECYCLE",
+   "quem": "vo"
+  },
+  {
+   "id": 17,
+   "quando": "2026-12-29",
+   "ep": "todos",
+   "erro": "Boneco parado mexendo só um braço.",
+   "como_evitar": "Peso, quadril, rosto e olhar trabalham junto com o gesto.",
+   "qa": "QA_05_BLOCKING",
+   "quem": "vo"
+  },
+  {
+   "id": 18,
+   "quando": "2026-12-29",
+   "ep": "todos",
+   "erro": "Objeto fora de escala ou letreiro cortado.",
+   "como_evitar": "Abrir cada lugar com plano geral e conferir o recorte ampliado.",
+   "qa": "QA_08_CAMERA_LOS",
+   "quem": "vo"
+  },
+  {
+   "id": 19,
+   "quando": "2026-12-29",
+   "ep": "todos",
+   "erro": "Som agudo ou apito estridente.",
+   "como_evitar": "Apito baixo e curto; raiva e susto sem som agudo.",
+   "qa": "QA_04_WORD_SYNC",
+   "quem": "vo"
+  }
+ ]
+}

@@ -1,37 +1,239 @@
 {
  "titulo": "Silêncio no Cinema",
- "cenas": [["mastiga", 112], ["sai", 124], ["sabre", 136], ["senta", 142], ["sozinho", 152], ["cem", 132], ["prova", 120], ["shhh", 112]],
+ "cenas": [
+  [
+   "mastiga",
+   112
+  ],
+  [
+   "sai",
+   158
+  ],
+  [
+   "sabre",
+   136
+  ],
+  [
+   "senta",
+   142
+  ],
+  [
+   "sozinho",
+   168
+  ],
+  [
+   "cem",
+   132
+  ],
+  [
+   "prova",
+   120
+  ],
+  [
+   "shhh",
+   126
+  ]
+ ],
+ "batidas": {
+  "mastiga": "Brutus mastiga, a sala treme e o Lorde para a luta dentro do filme",
+  "sai": "Por isso o Lorde atravessa o telão: a superfície ondula, a mão, o peito, o corpo",
+  "sabre": "Por isso saca o sabre contra o Brutus. Mas ele carrega devagar e trava em 99 %",
+  "senta": "Por isso senta para esperar, e o Brutus põe o balde no colo dele",
+  "sozinho": "Mas o herói soca o vazio na tela; o Bix leva o Lorde ao palco e cai longe dele",
+  "cem": "Por isso chega a 100 %, o sabre esquenta, o balde estoura e o Bix some na pipoca",
+  "prova": "Mas o Lorde prova uma, gosta, e mastiga cada vez mais alto",
+  "shhh": "Por isso o cinema inteiro pede silêncio, até o Bix, de dentro da pipoca"
+ },
  "legendas": [
-  ["mastiga", 76, 110, "sombrio", "Quem está mastigando no meu final?!"],
-  ["sai", 4, 44, "sombrio", "Eu ensaiei essa cena por três anos!"],
-  ["sai", 84, 100, "sombrio", "Foi VOCÊ!"],
-  ["sabre", 2, 22, "sombrio", "Sinta o poder do meu sabre!"],
-  ["sabre", 76, 108, "sombrio", "Um minutinho. Está carregando."],
-  ["sabre", 114, 134, "sombrio", "Sempre trava no final."],
-  ["senta", 2, 24, "sombrio", "Posso esperar aqui?"],
-  ["senta", 30, 60, "brutus", "Senta, tio! Tem lugar!"],
-  ["senta", 68, 98, "brutus", "Segura o meu milho?"],
-  ["senta", 110, 138, "sombrio", "Eu era tão assustador..."],
-  ["sozinho", 8, 58, "plateia", "BUUU! Cadê o vilão?!"],
-  ["sozinho", 70, 112, "bix", "Volta pro filme! Eu paguei meia!"],
-  ["cem", 2, 17, "sombrio", "Vai... vai..."],
-  ["cem", 20, 42, "sombrio", "CEM POR CENTO!"],
-  ["cem", 48, 71, "sombrio", "Agora vocês vão ver!"],
-  ["prova", 12, 44, "sombrio", "Só uma. Para conferir."],
-  ["shhh", 8, 50, "plateia", "SHHHHHH!"],
-  ["shhh", 62, 90, "sombrio", "Desculpa."]
+  [
+   "mastiga",
+   70,
+   110,
+   "sombrio",
+   "Quem está mastigando no meu final?!"
+  ],
+  [
+   "sai",
+   8,
+   48,
+   "sombrio",
+   "Eu ensaiei essa cena por três anos!"
+  ],
+  [
+   "sai",
+   132,
+   152,
+   "sombrio",
+   "Foi VOCÊ!"
+  ],
+  [
+   "sabre",
+   2,
+   34,
+   "sombrio",
+   "Sinta o poder do meu sabre!"
+  ],
+  [
+   "sabre",
+   72,
+   108,
+   "sombrio",
+   "Um minutinho. Está carregando."
+  ],
+  [
+   "senta",
+   2,
+   26,
+   "sombrio",
+   "Posso esperar aqui?"
+  ],
+  [
+   "senta",
+   32,
+   58,
+   "brutus",
+   "Senta, tio! Tem lugar!"
+  ],
+  [
+   "senta",
+   70,
+   94,
+   "brutus",
+   "Segura o meu milho?"
+  ],
+  [
+   "sozinho",
+   8,
+   36,
+   "plateia",
+   "Cadê o vilão?!"
+  ],
+  [
+   "sozinho",
+   58,
+   98,
+   "bix",
+   "Volta pro filme! Eu paguei meia!"
+  ],
+  [
+   "cem",
+   20,
+   42,
+   "sombrio",
+   "CEM POR CENTO!"
+  ],
+  [
+   "prova",
+   12,
+   44,
+   "sombrio",
+   "Só uma. Para conferir."
+  ],
+  [
+   "shhh",
+   8,
+   38,
+   "plateia",
+   "SHHHHHH!"
+  ],
+  [
+   "shhh",
+   62,
+   82,
+   "sombrio",
+   "Desculpa."
+  ],
+  [
+   "shhh",
+   90,
+   108,
+   "bix",
+   "Shhh!"
+  ]
  ],
  "sons": [
-  ["mastiga", 2, 14, "CRUNCH!"],
-  ["mastiga", 24, 36, "CRUNCH!"],
-  ["mastiga", 46, 58, "CRUNCH!"],
-  ["sai", 102, 114, "CRUNCH!"],
-  ["sabre", 28, 64, "vuuu... tec... tec..."],
-  ["sozinho", 119, 130, "PLOFT!"],
-  ["cem", 74, 104, "POC! POC! POC!"],
-  ["prova", 54, 67, "CRUNCH!"],
-  ["prova", 70, 80, "CRUNCH!"],
-  ["prova", 82, 116, "CRUNCH CRUNCH CRUNCH!"],
-  ["shhh", 96, 110, "crunch."]
- ]
+  [
+   "mastiga",
+   2,
+   14,
+   "mordida"
+  ],
+  [
+   "mastiga",
+   24,
+   36,
+   "mordida"
+  ],
+  [
+   "mastiga",
+   46,
+   58,
+   "mordida"
+  ],
+  [
+   "sai",
+   118,
+   130,
+   "mordida"
+  ],
+  [
+   "sabre",
+   28,
+   64,
+   "sabre carregando"
+  ],
+  [
+   "sozinho",
+   134,
+   146,
+   "queda"
+  ],
+  [
+   "cem",
+   74,
+   104,
+   "pipoca estourando"
+  ],
+  [
+   "prova",
+   65,
+   76,
+   "mordida"
+  ],
+  [
+   "prova",
+   77,
+   87,
+   "mordida"
+  ],
+  [
+   "prova",
+   88,
+   118,
+   "mordida"
+  ],
+  [
+   "shhh",
+   112,
+   124,
+   "mordida"
+  ]
+ ],
+ "en": {
+  "Quem está mastigando no meu final?!": "Who is chewing during my big finale?!",
+  "Eu ensaiei essa cena por três anos!": "I rehearsed this scene for three years!",
+  "Foi VOCÊ!": "It was YOU!",
+  "Sinta o poder do meu sabre!": "Feel the power of my saber!",
+  "Um minutinho. Está carregando.": "One sec. It is charging.",
+  "Posso esperar aqui?": "Can I wait here?",
+  "Senta, tio! Tem lugar!": "Sit down, sir! Free seat!",
+  "Segura o meu milho?": "Hold my corn?",
+  "Cadê o vilão?!": "Where is the villain?!",
+  "Volta pro filme! Eu paguei meia!": "Get back in the movie! I paid half price!",
+  "CEM POR CENTO!": "ONE HUNDRED PERCENT!",
+  "Só uma. Para conferir.": "Just one. For research.",
+  "SHHHHHH!": "SHHHHHH!",
+  "Desculpa.": "Sorry.",
+  "Shhh!": "Shhh!"
+ }
 }

@@ -1,0 +1,37 @@
+{
+ "titulo": "Silêncio no Cinema",
+ "cenas": [["mastiga", 112], ["sai", 124], ["sabre", 136], ["senta", 142], ["sozinho", 152], ["cem", 132], ["prova", 120], ["shhh", 112]],
+ "legendas": [
+  ["mastiga", 76, 110, "sombrio", "Quem está mastigando no meu final?!"],
+  ["sai", 4, 44, "sombrio", "Eu ensaiei essa cena por três anos!"],
+  ["sai", 84, 100, "sombrio", "Foi VOCÊ!"],
+  ["sabre", 2, 22, "sombrio", "Sinta o poder do meu sabre!"],
+  ["sabre", 76, 108, "sombrio", "Um minutinho. Está carregando."],
+  ["sabre", 114, 134, "sombrio", "Sempre trava no final."],
+  ["senta", 2, 24, "sombrio", "Posso esperar aqui?"],
+  ["senta", 30, 60, "brutus", "Senta, tio! Tem lugar!"],
+  ["senta", 68, 98, "brutus", "Segura o meu milho?"],
+  ["senta", 110, 138, "sombrio", "Eu era tão assustador..."],
+  ["sozinho", 8, 58, "plateia", "BUUU! Cadê o vilão?!"],
+  ["sozinho", 70, 112, "bix", "Volta pro filme! Eu paguei meia!"],
+  ["cem", 2, 17, "sombrio", "Vai... vai..."],
+  ["cem", 20, 42, "sombrio", "CEM POR CENTO!"],
+  ["cem", 48, 71, "sombrio", "Agora vocês vão ver!"],
+  ["prova", 12, 44, "sombrio", "Só uma. Para conferir."],
+  ["shhh", 8, 50, "plateia", "SHHHHHH!"],
+  ["shhh", 62, 90, "sombrio", "Desculpa."]
+ ],
+ "sons": [
+  ["mastiga", 2, 14, "CRUNCH!"],
+  ["mastiga", 24, 36, "CRUNCH!"],
+  ["mastiga", 46, 58, "CRUNCH!"],
+  ["sai", 102, 114, "CRUNCH!"],
+  ["sabre", 28, 64, "vuuu... tec... tec..."],
+  ["sozinho", 119, 130, "PLOFT!"],
+  ["cem", 74, 104, "POC! POC! POC!"],
+  ["prova", 54, 67, "CRUNCH!"],
+  ["prova", 70, 80, "CRUNCH!"],
+  ["prova", 82, 116, "CRUNCH CRUNCH CRUNCH!"],
+  ["shhh", 96, 110, "crunch."]
+ ]
+}

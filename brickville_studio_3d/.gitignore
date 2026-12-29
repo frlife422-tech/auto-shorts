@@ -1,0 +1,10 @@
+midia/*
+!midia/LEIA.txt
+saida/
+dados/studio.db*
+dados/medidas/
+dados/pedidos/
+frontend/node_modules/
+__pycache__/
+.venv/
+*.parte

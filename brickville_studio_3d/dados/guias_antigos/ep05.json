@@ -1,0 +1,31 @@
+{
+ "titulo": "Quem Dói Mais?",
+ "cenas": [["rolando", 112], ["vaga", 138], ["desmaio", 134], ["rolam", 140], ["olha", 128], ["passa", 86], ["descobre", 118], ["tomba", 178]],
+ "legendas": [
+  ["rolando", 2, 56, "ney", "Ai! Ai! Ai! Minha canela!"],
+  ["rolando", 72, 108, "bix", "Ei! A fila começa ali!"],
+  ["vaga", 14, 42, "enfermeira", "Só cabe mais um."],
+  ["vaga", 50, 72, "bix", "É uma farpa enorme!"],
+  ["vaga", 80, 108, "ney", "A minha dói até no cabelo!"],
+  ["vaga", 112, 136, "bix", "A minha dói mais!"],
+  ["desmaio", 4, 28, "bix", "Estou vendo uma luz..."],
+  ["desmaio", 54, 92, "ney", "Eu estou vendo DUAS!"],
+  ["rolam", 6, 44, "bix", "Aiii! Aiii!"],
+  ["rolam", 48, 86, "ney", "AIIIII! AIIIII!"],
+  ["rolam", 100, 134, "bix", "Quem está ganhando?"],
+  ["olha", 74, 90, "enfermeira", "Ah, não..."],
+  ["passa", 2, 24, "enfermeira", "Emergência! Abram espaço!"],
+  ["passa", 30, 52, "bix", "Aqui! Sou eu!"],
+  ["passa", 60, 84, "enfermeira", "Moço... o seu pé!"],
+  ["descobre", 2, 28, "enfermeira", "Isso não está doendo?!"],
+  ["descobre", 36, 58, "brutus", "Isso o quê?"],
+  ["descobre", 84, 112, "brutus", "Ah. Isso."],
+  ["tomba", 80, 122, "ney", "Agora está doendo de verdade!"],
+  ["tomba", 130, 172, "enfermeira", "O próximo é ele!"]
+ ],
+ "sons": [
+  ["desmaio", 95, 108, "PLOFT!"],
+  ["olha", 4, 38, "croc croc croc"],
+  ["tomba", 42, 56, "BUM!"]
+ ]
+}

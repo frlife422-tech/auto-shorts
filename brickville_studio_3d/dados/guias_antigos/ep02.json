@@ -1,0 +1,31 @@
+{
+ "titulo": "Comemorou Antes",
+ "cenas": [["vibra", 104], ["aponta", 126], ["bandeira", 132], ["abraco", 160], ["explode", 112], ["rola", 126], ["mania", 128], ["volta", 92]],
+ "legendas": [
+  ["vibra", 0, 32, "cris", "SIIIIIU!"],
+  ["aponta", 18, 52, "bix", "Ô, craque! A bola ficou aqui!"],
+  ["aponta", 74, 92, "cris", "Ah."],
+  ["aponta", 98, 122, "cris", "Eu sabia. Era teste."],
+  ["bandeira", 18, 40, "cris", "Agora vai!"],
+  ["bandeira", 64, 88, "cris", "SIIIIIU!"],
+  ["bandeira", 106, 130, "cris", "A bola de novo..."],
+  ["abraco", 8, 44, "brutus", "Regra nova: chuta primeiro, comemora depois."],
+  ["abraco", 50, 64, "cris", "Ei!"],
+  ["abraco", 70, 110, "cris", "Eu não consigo segurar!"],
+  ["abraco", 118, 156, "cris", "Siiii..."],
+  ["explode", 12, 46, "cris", "SIIIIIIIU!"],
+  ["rola", 6, 42, "bix", "Essa eu pego até dormindo."],
+  ["rola", 80, 104, "bix", "Minhas mãos..."],
+  ["rola", 106, 124, "bix", "Não! Não!"],
+  ["mania", 14, 60, "bix", "SIIIIIU!"],
+  ["mania", 66, 86, "bix", "Cadê a bola?"],
+  ["mania", 94, 124, "cris", "SIIIIIU!"],
+  ["volta", 2, 46, "brutus", "Ninguém chutou! Não valeu! Volta tudo!"],
+  ["volta", 62, 80, "cris", "Com prazer."],
+  ["volta", 82, 91, "cris", "SIIII..."]
+ ],
+ "sons": [
+  ["vibra", 60, 88, "CRAC!"],
+  ["explode", 47, 58, "BUM!"]
+ ]
+}

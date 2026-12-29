@@ -1,0 +1,187 @@
+{
+ "ep01": [
+  {
+   "regra": "QA_13_TELA_LIMPA",
+   "quem": "policial",
+   "s": 0.1,
+   "dur": 2.4,
+   "diagnostico": "Barulho da mordida escrito na tela, três vezes seguidas.",
+   "correcao": "nenhum barulho aparece escrito. Só o visor do sabre mostra 99 % e 100 %.",
+   "usuario": true,
+   "reage": {
+    "quem": "confeiteiro",
+    "texto": "Barulho escrito não entra na minha vitrine. O som já conta."
+   }
+  },
+  {
+   "regra": "QA_11_OBJETOS",
+   "quem": "seguranca",
+   "s": 8.0,
+   "diagnostico": "O Lorde aparece na sala sem atravessar o telão.",
+   "correcao": "ele toca a tela, ela ondula e brilha, e saem a mão, o peito e o corpo, sem corte.",
+   "usuario": true,
+   "reage": {
+    "quem": "diretor",
+    "texto": "Vilão que sai do filme sem sair do filme? O público precisa ver a travessia."
+   }
+  },
+  {
+   "regra": "QA_10_CONTINUIDADE",
+   "quem": "seguranca",
+   "s": 23.6,
+   "diagnostico": "O balde some quando o Lorde sai da poltrona.",
+   "correcao": "o balde vai na mão dele da poltrona até o palco.",
+   "usuario": true,
+   "reage": {
+    "quem": "brutus",
+    "texto": "O balde é meu. Eu quero saber onde ele está em todo quadro."
+   }
+  },
+  {
+   "regra": "QA_10_CONTINUIDADE",
+   "quem": "seguranca",
+   "s": 26.4,
+   "diagnostico": "O Bix cai em cima da capa e do pé do Lorde.",
+   "correcao": "o Bix cai longe da capa, do pé e do sabre, com a folga medida em cada quadro.",
+   "usuario": true,
+   "reage": {
+    "quem": "brutus",
+    "texto": "Queda precisa de espaço. Um metro livre e ninguém pisa em ninguém."
+   }
+  },
+  {
+   "regra": "QA_14_RITMO",
+   "quem": "policial",
+   "s": 32.4,
+   "dur": 5,
+   "diagnostico": "O Lorde mastiga por 5 s quase sem mudar a imagem.",
+   "correcao": "são seis ângulos, um a cada mordida, cada vez mais perto.",
+   "reage": {
+    "quem": "bix",
+    "texto": "Cinco segundos do mesmo ângulo. Nesse tempo eu já vi três vídeos."
+   }
+  },
+  {
+   "regra": "QA_10_CONTINUIDADE",
+   "quem": "seguranca",
+   "s": 37.5,
+   "diagnostico": "O Bix foi soterrado no palco e aparece sentado na plateia.",
+   "correcao": "a poltrona fica vazia e a cabeça dele sai de dentro da pipoca.",
+   "reage": {
+    "quem": "bix",
+    "texto": "Eu fui soterrado e sentei? Nem eu sou tão rápido para fugir do trabalho."
+   }
+  }
+ ],
+ "ep02": [
+  {
+   "regra": "QA_10_CONTINUIDADE",
+   "quem": "seguranca",
+   "s": 15.1,
+   "diagnostico": "O Cris está na bandeirinha e, no corte, já aparece na marca do pênalti.",
+   "correcao": "o Brutus traz o Cris debaixo do braço e solta na marca.",
+   "reage": {
+    "quem": "diretor",
+    "texto": "Ninguém anda 15 metros dentro de um corte. Alguém tem que levar o craque."
+   }
+  },
+  {
+   "regra": "QA_03_PROP_LIFECYCLE",
+   "quem": "seguranca",
+   "s": 34.5,
+   "diagnostico": "A bola some depois do pulo do Bix e nunca chega ao gol.",
+   "correcao": "no mesmo plano a bola passa embaixo do Bix, cruza a linha e estufa a rede.",
+   "usuario": true,
+   "reage": {
+    "quem": "bix",
+    "texto": "Isso mata a piada do Siiiiu! Eu pulo por causa da bola, e cadê a bola?"
+   }
+  },
+  {
+   "regra": "QA_10_CONTINUIDADE",
+   "quem": "seguranca",
+   "s": 37.0,
+   "diagnostico": "O Brutus estava sentado na grama e aparece de pé.",
+   "correcao": "ele levanta da grama na frente da câmera.",
+   "reage": {
+    "quem": "brutus",
+    "texto": "Eu sentei. Para ficar de pé eu tenho que levantar. É física."
+   }
+  },
+  {
+   "regra": "QA_16_ESTRUTURA",
+   "quem": "policial",
+   "s": 38.2,
+   "diagnostico": "O gol é anulado e a história termina sem consequência.",
+   "correcao": "o Brutus apita e aponta o centro, o placar vira 1 x 0 e ninguém sabe quem chutou.",
+   "usuario": true,
+   "reage": {
+    "quem": "diretor",
+    "texto": "Sem gol não tem consequência. A piada é que valeu e ninguém chutou."
+   }
+  }
+ ],
+ "ep05": [
+  {
+   "regra": "QA_10_CONTINUIDADE",
+   "quem": "seguranca",
+   "s": 14.0,
+   "diagnostico": "O Ney cai atravessando a porta de vidro.",
+   "correcao": "a porta fica fechada e o desmaio acontece dentro da recepção.",
+   "usuario": true,
+   "reage": {
+    "quem": "brutus",
+    "texto": "Vidro não deixa passar. Eu já testei. Duas vezes."
+   }
+  },
+  {
+   "regra": "QA_10_CONTINUIDADE",
+   "quem": "seguranca",
+   "s": 20.0,
+   "dur": 7,
+   "diagnostico": "Os dois estão no chão e aparecem de pé sem levantar.",
+   "correcao": "quando a enfermeira grita, os dois levantam num pulo, na mesma imagem.",
+   "usuario": true,
+   "reage": {
+    "quem": "bix",
+    "texto": "Os dois curados pelo corte. Se a cura é a piada, mostra a cura."
+   }
+  },
+  {
+   "regra": "QA_13_TELA_LIMPA",
+   "quem": "policial",
+   "s": 26.0,
+   "diagnostico": "Círculo vermelho de depuração em volta do halter.",
+   "correcao": "não tem círculo: o olhar da enfermeira desce até o halter.",
+   "usuario": true,
+   "reage": {
+    "quem": "confeiteiro",
+    "texto": "Bolinha vermelha é de tutorial. A cara da enfermeira é o alvo."
+   }
+  },
+  {
+   "regra": "QA_13_TELA_LIMPA",
+   "quem": "policial",
+   "s": 32.0,
+   "diagnostico": "O círculo vermelho aparece de novo.",
+   "correcao": "nenhuma cena tem círculo.",
+   "usuario": true,
+   "reage": {
+    "quem": "confeiteiro",
+    "texto": "De novo a bolinha. Fora da minha tela."
+   }
+  },
+  {
+   "regra": "QA_10_CONTINUIDADE",
+   "quem": "seguranca",
+   "s": 37.0,
+   "diagnostico": "A queda do Brutus tem um corte no meio e a perna dele atravessa o Bix.",
+   "correcao": "é um plano só, com a distância entre a perna e o Bix medida quadro a quadro.",
+   "usuario": true,
+   "reage": {
+    "quem": "brutus",
+    "texto": "Eu caio inteiro. Um tombo, um plano, um chão."
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 """Joins the scenes of an episode and lays the guide captions over them (no voice): who speaks and what. Noises are never written on the picture (the user, 2026-12-29).
 
-    python3 animatic.py <ep01|ep02|ep05> <dir with scene.mp4> <out.mp4>
+    python3 animatic.py <ep01|ep02|ep05> <dir with scene.mp4> <out.mp4> [mudo]          mudo = the same cut with no caption at all
 
 Captions: episodes/v2/<ep>.guide.json = {"titulo", "cenas": [[scene, frames]], "legendas": [[scene, first, last, who, text]]}, frames count from the start of the scene. "sons": [[scene, first, last, noise]] is only for the sound mix: it is not drawn."""
 import json, os, subprocess, sys
@@ -40,11 +40,11 @@ def flashes(p):
     return B
 
 
-def main(ep, src, out):
+def main(ep, src, out, mudo=''):
     G = json.load(open(os.path.join(ROOT, 'episodes', 'v2', f'{ep}.guide.json'))); t0, n = {}, 0
     for s, k in G['cenas']:
         q = frames(f'{src}/{s}.mp4'); assert q == k, (s, 'has', q, 'frames, expected', k); t0[s] = n; n += k
-    L = [(t0[s] + a, t0[s] + b, who, t) for s, a, b, who, t in G['legendas']]; L.sort(); size = dict(map(tuple, G['cenas']))
+    L = [(t0[s] + a, t0[s] + b, who, t) for s, a, b, who, t in G['legendas']]; L.sort(); L = [] if mudo else L; size = dict(map(tuple, G['cenas']))
     bad = {s: b for s, _ in G['cenas'] if (b := flashes(f'{src}/{s}.mp4'))}; print('black flashes:', bad or 'none')
     for s, a, b, who, t in G['legendas']: assert who in NAME and 0 <= a < b < size[s] and len(t.split()) <= 15, (s, a, b, t)
     for p, q in zip(L, L[1:]): assert p[1] < q[0], ('overlap', p, q)
@@ -60,4 +60,4 @@ def main(ep, src, out):
     P.stdin.close(); assert P.wait() == 0; os.remove(out + '.txt'); print(out, n, 'frames', round(n / FPS, 1), 's', round(os.path.getsize(out) / 1e6, 1), 'MB')
 
 
-if __name__ == '__main__': main(*sys.argv[1:4])
+if __name__ == '__main__': main(*sys.argv[1:5])

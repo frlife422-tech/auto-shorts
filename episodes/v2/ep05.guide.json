@@ -1,31 +1,222 @@
 {
  "titulo": "Quem Dói Mais?",
- "cenas": [["rolando", 112], ["vaga", 138], ["desmaio", 134], ["rolam", 140], ["olha", 128], ["passa", 86], ["descobre", 118], ["tomba", 178]],
+ "cenas": [
+  [
+   "rolando",
+   112
+  ],
+  [
+   "vaga",
+   152
+  ],
+  [
+   "desmaio",
+   134
+  ],
+  [
+   "rolam",
+   126
+  ],
+  [
+   "olha",
+   114
+  ],
+  [
+   "passa",
+   96
+  ],
+  [
+   "descobre",
+   118
+  ],
+  [
+   "tomba",
+   104
+  ],
+  [
+   "cadeira",
+   118
+  ]
+ ],
+ "batidas": {
+  "rolando": "Ney entra rolando e para na frente do Bix; o halter já está em cima do pé do Brutus",
+  "vaga": "Mas só sobrou uma cadeira de rodas. Por isso Ney levanta num pulo, e a disputa começa: farpa contra canela",
+  "desmaio": "Por isso o Bix desmaia. Ney desmaia melhor, dentro da recepção",
+  "rolam": "Por isso os dois rolam, param lado a lado e abrem um olho para ver quem ganha",
+  "olha": "Mas a enfermeira olha para baixo: o halter está esmagando o pé do Brutus",
+  "passa": "Por isso ela grita \"Emergência!\". Os dois levantam na hora, e ela passa direto",
+  "descobre": "Por isso ela aponta, o Brutus olha o próprio pé e fica branco",
+  "tomba": "Por isso ele desaba como um guarda-roupa em cima dos dois, num plano só",
+  "cadeira": "Por isso a cadeira é do Brutus. A porta abre de novo"
+ },
  "legendas": [
-  ["rolando", 2, 56, "ney", "Ai! Ai! Ai! Minha canela!"],
-  ["rolando", 72, 108, "bix", "Ei! A fila começa ali!"],
-  ["vaga", 14, 42, "enfermeira", "Só cabe mais um."],
-  ["vaga", 50, 72, "bix", "É uma farpa enorme!"],
-  ["vaga", 80, 108, "ney", "A minha dói até no cabelo!"],
-  ["vaga", 112, 136, "bix", "A minha dói mais!"],
-  ["desmaio", 4, 28, "bix", "Estou vendo uma luz..."],
-  ["desmaio", 54, 92, "ney", "Eu estou vendo DUAS!"],
-  ["rolam", 6, 44, "bix", "Aiii! Aiii!"],
-  ["rolam", 48, 86, "ney", "AIIIII! AIIIII!"],
-  ["rolam", 100, 134, "bix", "Quem está ganhando?"],
-  ["olha", 74, 90, "enfermeira", "Ah, não..."],
-  ["passa", 2, 24, "enfermeira", "Emergência! Abram espaço!"],
-  ["passa", 30, 52, "bix", "Aqui! Sou eu!"],
-  ["passa", 60, 84, "enfermeira", "Moço... o seu pé!"],
-  ["descobre", 2, 28, "enfermeira", "Isso não está doendo?!"],
-  ["descobre", 36, 58, "brutus", "Isso o quê?"],
-  ["descobre", 84, 112, "brutus", "Ah. Isso."],
-  ["tomba", 80, 122, "ney", "Agora está doendo de verdade!"],
-  ["tomba", 130, 172, "enfermeira", "O próximo é ele!"]
+  [
+   "rolando",
+   4,
+   44,
+   "ney",
+   "Ai! Ai! Ai! Minha canela!"
+  ],
+  [
+   "rolando",
+   76,
+   104,
+   "bix",
+   "Ei! A fila começa ali!"
+  ],
+  [
+   "vaga",
+   12,
+   38,
+   "enfermeira",
+   "Só cabe mais um."
+  ],
+  [
+   "vaga",
+   85,
+   107,
+   "bix",
+   "É uma farpa enorme!"
+  ],
+  [
+   "vaga",
+   118,
+   148,
+   "ney",
+   "A minha dói até no cabelo!"
+  ],
+  [
+   "desmaio",
+   4,
+   32,
+   "bix",
+   "Estou vendo uma luz..."
+  ],
+  [
+   "desmaio",
+   56,
+   86,
+   "ney",
+   "Eu estou vendo DUAS!"
+  ],
+  [
+   "rolam",
+   24,
+   44,
+   "ney",
+   "AIIIII!"
+  ],
+  [
+   "rolam",
+   98,
+   122,
+   "bix",
+   "Quem está ganhando?"
+  ],
+  [
+   "olha",
+   78,
+   98,
+   "enfermeira",
+   "Ah, não..."
+  ],
+  [
+   "passa",
+   2,
+   24,
+   "enfermeira",
+   "Emergência!"
+  ],
+  [
+   "passa",
+   34,
+   54,
+   "bix",
+   "Aqui! Sou eu!"
+  ],
+  [
+   "descobre",
+   4,
+   32,
+   "enfermeira",
+   "Isso não está doendo?!"
+  ],
+  [
+   "descobre",
+   84,
+   108,
+   "brutus",
+   "Ah. Isso."
+  ],
+  [
+   "tomba",
+   68,
+   102,
+   "ney",
+   "Agora está doendo de verdade!"
+  ],
+  [
+   "cadeira",
+   56,
+   82,
+   "enfermeira",
+   "A vaga é dele!"
+  ]
  ],
  "sons": [
-  ["desmaio", 95, 108, "PLOFT!"],
-  ["olha", 4, 38, "croc croc croc"],
-  ["tomba", 42, 56, "BUM!"]
- ]
+  [
+   "rolando",
+   4,
+   50,
+   "corpo rolando"
+  ],
+  [
+   "desmaio",
+   28,
+   40,
+   "queda"
+  ],
+  [
+   "desmaio",
+   95,
+   108,
+   "queda"
+  ],
+  [
+   "olha",
+   4,
+   38,
+   "mastigando"
+  ],
+  [
+   "tomba",
+   42,
+   56,
+   "tombo pesado"
+  ],
+  [
+   "cadeira",
+   2,
+   50,
+   "rodinhas"
+  ]
+ ],
+ "en": {
+  "Ai! Ai! Ai! Minha canela!": "Ow! Ow! Ow! My shin!",
+  "Ei! A fila começa ali!": "Hey! The line starts over there!",
+  "Só cabe mais um.": "Only one spot left.",
+  "É uma farpa enorme!": "It is a giant splinter!",
+  "A minha dói até no cabelo!": "Mine hurts all the way up to my hair!",
+  "Estou vendo uma luz...": "I see a light...",
+  "Eu estou vendo DUAS!": "I see TWO!",
+  "AIIIII!": "OWWWW!",
+  "Quem está ganhando?": "Who is winning?",
+  "Ah, não...": "Oh, no...",
+  "Emergência!": "Emergency!",
+  "Aqui! Sou eu!": "Over here! That is me!",
+  "Isso não está doendo?!": "Does that not hurt?!",
+  "Ah. Isso.": "Oh. That.",
+  "Agora está doendo de verdade!": "Now it hurts for real!",
+  "A vaga é dele!": "The spot is his!"
+ }
 }

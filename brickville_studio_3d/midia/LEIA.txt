@@ -1,0 +1,1 @@
+Coloque aqui os videos de cada episodio: midia/ep01, midia/ep02, midia/ep05 ou uma pasta nova com o nome do episodio.

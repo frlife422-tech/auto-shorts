@@ -1,31 +1,236 @@
 {
  "titulo": "Comemorou Antes",
- "cenas": [["vibra", 104], ["aponta", 126], ["bandeira", 132], ["abraco", 160], ["explode", 112], ["rola", 126], ["mania", 128], ["volta", 92]],
+ "cenas": [
+  [
+   "vibra",
+   76
+  ],
+  [
+   "aponta",
+   126
+  ],
+  [
+   "bandeira",
+   132
+  ],
+  [
+   "carrega",
+   104
+  ],
+  [
+   "abraco",
+   132
+  ],
+  [
+   "explode",
+   112
+  ],
+  [
+   "rola",
+   126
+  ],
+  [
+   "mania",
+   84
+  ],
+  [
+   "levanta",
+   56
+  ],
+  [
+   "apita",
+   112
+  ],
+  [
+   "confuso",
+   122
+  ]
+ ],
+ "batidas": {
+  "vibra": "Cris comemora no ar com a bola ainda na marca; o estádio treme e o 0 x 0 racha",
+  "aponta": "Mas o Bix aponta para a bola. Cris leva as mãos à cabeça",
+  "bandeira": "Por isso Cris corre, passa pela bola e comemora derrubando a bandeirinha",
+  "carrega": "Por isso o Brutus traz o Cris de volta debaixo do braço",
+  "abraco": "E segura o Cris na marca. Mas o corpo dele treme de vontade de comemorar",
+  "explode": "Mas ele escapa, pula no Brutus, e o tranco solta a bola",
+  "rola": "Por isso a bola rola devagar. O Bix só precisa abaixar, mas as mãos dele tremem",
+  "mania": "Por isso o Bix pula \"Siiiiu!\", a bola passa embaixo dele, cruza a linha e estufa a rede",
+  "levanta": "Por isso o Brutus levanta da grama e vê a bola lá dentro",
+  "apita": "Por isso apita, aponta o centro, e o placar vira 1 x 0",
+  "confuso": "Por isso Cris comemora de novo, e o Bix não entende nada"
+ },
  "legendas": [
-  ["vibra", 0, 32, "cris", "SIIIIIU!"],
-  ["aponta", 18, 52, "bix", "Ô, craque! A bola ficou aqui!"],
-  ["aponta", 74, 92, "cris", "Ah."],
-  ["aponta", 98, 122, "cris", "Eu sabia. Era teste."],
-  ["bandeira", 18, 40, "cris", "Agora vai!"],
-  ["bandeira", 64, 88, "cris", "SIIIIIU!"],
-  ["bandeira", 106, 130, "cris", "A bola de novo..."],
-  ["abraco", 8, 44, "brutus", "Regra nova: chuta primeiro, comemora depois."],
-  ["abraco", 50, 64, "cris", "Ei!"],
-  ["abraco", 70, 110, "cris", "Eu não consigo segurar!"],
-  ["abraco", 118, 156, "cris", "Siiii..."],
-  ["explode", 12, 46, "cris", "SIIIIIIIU!"],
-  ["rola", 6, 42, "bix", "Essa eu pego até dormindo."],
-  ["rola", 80, 104, "bix", "Minhas mãos..."],
-  ["rola", 106, 124, "bix", "Não! Não!"],
-  ["mania", 14, 60, "bix", "SIIIIIU!"],
-  ["mania", 66, 86, "bix", "Cadê a bola?"],
-  ["mania", 94, 124, "cris", "SIIIIIU!"],
-  ["volta", 2, 46, "brutus", "Ninguém chutou! Não valeu! Volta tudo!"],
-  ["volta", 62, 80, "cris", "Com prazer."],
-  ["volta", 82, 91, "cris", "SIIII..."]
+  [
+   "vibra",
+   2,
+   30,
+   "cris",
+   "SIIIIIU!"
+  ],
+  [
+   "aponta",
+   18,
+   52,
+   "bix",
+   "Ô, craque! A bola ficou aqui!"
+  ],
+  [
+   "aponta",
+   90,
+   120,
+   "cris",
+   "Eu sabia. Era teste."
+  ],
+  [
+   "bandeira",
+   18,
+   40,
+   "cris",
+   "Agora vai!"
+  ],
+  [
+   "bandeira",
+   64,
+   88,
+   "cris",
+   "SIIIIIU!"
+  ],
+  [
+   "carrega",
+   8,
+   60,
+   "brutus",
+   "Regra nova: chuta primeiro, comemora depois."
+  ],
+  [
+   "abraco",
+   50,
+   86,
+   "cris",
+   "Eu não consigo segurar!"
+  ],
+  [
+   "abraco",
+   104,
+   128,
+   "cris",
+   "Siiii..."
+  ],
+  [
+   "explode",
+   12,
+   46,
+   "cris",
+   "SIIIIIIIU!"
+  ],
+  [
+   "rola",
+   6,
+   42,
+   "bix",
+   "Essa eu pego até dormindo."
+  ],
+  [
+   "rola",
+   84,
+   108,
+   "bix",
+   "Minhas mãos..."
+  ],
+  [
+   "mania",
+   22,
+   50,
+   "bix",
+   "SIIIIIU!"
+  ],
+  [
+   "levanta",
+   36,
+   53,
+   "brutus",
+   "Entrou?"
+  ],
+  [
+   "apita",
+   44,
+   62,
+   "brutus",
+   "Gol!"
+  ],
+  [
+   "confuso",
+   52,
+   74,
+   "bix",
+   "Quem chutou?"
+  ],
+  [
+   "confuso",
+   110,
+   121,
+   "cris",
+   "SIIII..."
+  ]
  ],
  "sons": [
-  ["vibra", 60, 88, "CRAC!"],
-  ["explode", 47, 58, "BUM!"]
- ]
+  [
+   "vibra",
+   36,
+   56,
+   "placar rachando"
+  ],
+  [
+   "bandeira",
+   84,
+   96,
+   "bandeirinha"
+  ],
+  [
+   "explode",
+   47,
+   58,
+   "tombo"
+  ],
+  [
+   "mania",
+   40,
+   48,
+   "pouso"
+  ],
+  [
+   "mania",
+   52,
+   62,
+   "rede"
+  ],
+  [
+   "apita",
+   16,
+   36,
+   "apito baixo"
+  ],
+  [
+   "apita",
+   78,
+   100,
+   "torcida"
+  ]
+ ],
+ "en": {
+  "SIIIIIU!": "SIIIIIU!",
+  "Ô, craque! A bola ficou aqui!": "Hey, superstar! You forgot the ball!",
+  "Eu sabia. Era teste.": "I knew that. It was a test.",
+  "Agora vai!": "This is it!",
+  "Regra nova: chuta primeiro, comemora depois.": "New rule: kick first, celebrate later.",
+  "Eu não consigo segurar!": "I cannot hold it in!",
+  "Siiii...": "Siiii...",
+  "SIIIIIIIU!": "SIIIIIIIU!",
+  "Essa eu pego até dormindo.": "I can catch this one asleep.",
+  "Minhas mãos...": "My hands...",
+  "Entrou?": "It went in?",
+  "Gol!": "Goal!",
+  "Quem chutou?": "Who kicked it?",
+  "SIIII...": "SIIII..."
+ }
 }
