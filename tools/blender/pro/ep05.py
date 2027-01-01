@@ -216,7 +216,7 @@ def desmaio(s):
         look = W(f, T0, T0 + 10) * (1 - W(f, 44, 50)); u = W(f, 44, 54); k = W(f, F1 - 8, F1 + 2); A = blend(blend(rest(b_), dict(r=dict(p=('Head', (-b_.hx * .62, b_.fy - .17, b_.chin + b_.HH * .84)), pole=(-1, -.35, -.1), thumb=(0, .2, 1), hand=(.9, -.2, .1), shape='flat'), l=dict(p=('spine_02', (b_.TW / 2 + b_.AL * .55, -.10, b_.top + b_.AL * .40)), pole=(1, .4, -.2), thumb=UP, hand=(.7, -.2, .6), shape='open')), u), dict(r=limp(b_, -1), l=limp(b_, 1)), k); return dict(**A, head=(18 * look - 16 * u * (1 - k), -40 * look, 0), spine=(-12 * u * (1 - k), 0), emo='suspicious' if f < 34 else 'smug' if f < 48 else 'sad' if f < F1 else 'tired', blink=1.0 if f > F1 else 0.0, vis='O' if 54 < f < F1 else None)
     c, bc = body(s, 'ney', [(0, 'Idle_Loop', 1, 0, 0)], rn, ns, [(1, P0 - 2)]); eater(s, lambda b_, f, d: dict(d, look=(.4, .4)) if 26 < f < 60 or f > 96 else d)
     fx.dust(s.at(XB + .1, YB_, .01), T1, .45, col=0xdfe8ee); fx.dust(s.at(XN + .1, YN, .01), F1, .6, col=0xdfe8ee, seed=8); s.off = {a.name: lambda f: f > 6, c.name: lambda f: f > 44}
-    cuts(s, [(0, FRONT, (8.80, 2.76, .84), (4.95, 2.78, 1.62), (8.75, 2.76, .62), (XB, 2.6, .9), 18)], 18, 8.0); shake(s, (T1, .012, 8), (F1, .022, 10))
+    cuts(s, [(0, FRONT, (8.80, 2.76, .84), (4.95, 2.78, 1.62), (8.75, 2.76, .62), (XB, 2.6, .9), 18), (46, (XN - 2.05, YN - .25, 1.22), (XN, YN + .06, 1.16), (XN - 1.85, YN - .21, 1.20), (XN, YN + .07, 1.20), (XN, YN, 1.3), 22), (82, (4.99, 2.78, 1.62), (8.76, 2.76, .70), (4.95, 2.78, 1.62), (8.75, 2.76, .62), (XB, 2.6, .9), 18)], 18, 8.0); shake(s, (T1, .012, 8), (F1, .022, 10))
 
 
 # ------------------------------------------------------------------ 4

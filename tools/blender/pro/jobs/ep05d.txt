@@ -1,0 +1,3 @@
+desmaiod00 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render desmaio /tmp/hospital.blend $OUT 0 44 1 960 20
+desmaiod01 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render desmaio /tmp/hospital.blend $OUT 45 88 1 960 20
+desmaiod02 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render desmaio /tmp/hospital.blend $OUT 89 133 1 960 20
