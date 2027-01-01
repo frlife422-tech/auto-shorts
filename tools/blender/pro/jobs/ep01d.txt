@@ -1,0 +1,4 @@
+sentad00 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render senta /tmp/cinema.blend $OUT 0 35 1 960 20
+sentad01 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render senta /tmp/cinema.blend $OUT 36 70 1 960 20
+sentad02 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render senta /tmp/cinema.blend $OUT 71 105 1 960 20
+sentad03 python3 -m city.rooms build cinema /tmp/cinema.blend && python3 ep01.py render senta /tmp/cinema.blend $OUT 106 141 1 960 20
