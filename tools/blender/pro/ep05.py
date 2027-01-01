@@ -10,6 +10,7 @@ from figure import surf
 W, UP, FWD, rad = rig.W, (0, 0, 1), (0, -1, 0), math.radians
 BX, BY, BYAW = 11.45, 2.62, -88                                                   # Brutus: he does not move an inch until the last beat
 QX, QY = 9.0, 2.86                                                                # Bix, first in line
+TOE, TDIR, DUMB = (11.485, 3.369), (-.76, .65), 164                                 # tip of the right shoe, its direction, and where the dumbbell points from there
 HR, HL, HT = .29, 1.08, .27                                                        # dumbbell: hex radius, length, head thickness
 
 
@@ -35,8 +36,9 @@ def heavy(s):
     for q in (-1, 1):
         for body_, z, sz in (('200', .035, .165), ('KG', -.095, .085)):
             t = kit.text(body_, (0, q * (HL / 2 + .012), z), sz, surf(0xfff6e6, .4), 180 if q > 0 else 0, .003, c='cast'); t.parent = o; P.append(t)
-    foot = Vector((-.47, -.302, 0)); M = Matrix.Translation(s.at(BX, BY)) @ Matrix.Rotation(rad(BYAW + s.rz), 4, 'Z'); fi = rad(-32)                    # out and forward from the right shoe
-    tilt = math.asin(.101 / (HL - HT)); h = HR * math.cos(rad(30)); up = Vector((0, 0, 1)); d = Vector((math.sin(fi), -math.cos(fi), 0)); c0 = foot + d * (HL / 2 - .115 + .02) + Vector((-.02, 0, 0))
+    # measured on the planted right shoe: TOE is its tip, TDIR where it points. The head of the dumbbell sits on the squashed front of that shoe.
+    M = Matrix.Rotation(rad(s.rz), 4, 'Z'); M.translation = s.at(0, 0); M.translation.z = s.fz; fi = rad(DUMB + 90); u = Vector((math.cos(rad(DUMB)), math.sin(rad(DUMB)), 0))
+    tilt = math.asin(.101 / (HL - HT)); h = HR * math.cos(rad(30)); c0 = Vector((*TOE, 0)) + Vector((*TDIR, 0)) * .16 + u * (HL / 2 - HT / 2)
     R = Matrix.Rotation(fi, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X') @ Matrix.Rotation(rad(30), 4, 'Y'); o.matrix_world = M @ Matrix.Translation(c0 + Vector((0, 0, h + .0505 + .012))) @ R; rig.up()
     V = [o.matrix_world @ v.co for v in o.data.vertices]; o.location.z -= min(v.z for v in V) - s.fz - .002; rig.up(); o['prop'] = 1; [t.__setitem__('prop', 1) for t in P[1:]]; s.moving.append(o.name); s.heavy = o; return o
 
@@ -91,6 +93,17 @@ def pale(a, *keys):
 def bagged(a): objects.give(a, 'l', 'chips')
 
 
+def flatshoe(s, a, pop=None):
+    """The front of his right shoe, flat as a pancake under 200 kg: it shows on both sides of the iron. pop = frame where it springs back."""
+    sole = next(o for o in a.children_recursive if o.name.startswith('brutus_sole_r')); s.sc.frame_set(1); rig.up(); b = kit.Batch('flatshoe'); L = .31
+    b.box((0, L / 2 - .02, .022), (.47, L, .044), surf(0xd62828, .5), .014); b.box((0, L / 2 - .025, .070), (.45, L - .02, .052), surf(0xf4f1ea, .6), .018); [b.box((x, L / 2 + .02, .0965), (.018, L * .55, .005), surf(0xd62828, .5), .002) for x in (-.195, .195)]
+    o = b.done(coll='cast'); w = Matrix.Rotation(rad(s.rz) + math.atan2(-TDIR[0], TDIR[1]), 4, 'Z'); w.translation = s.at(*TOE); w.translation.z = s.fz + .001; o.parent = sole; o.matrix_parent_inverse = sole.matrix_world.inverted(); o.matrix_world = w; rig.up()
+    if pop is not None:
+        for f, k in ((pop, 1), (pop + 2, 1.15), (pop + 4, .02)): o.scale = (1, k, 1); o.keyframe_insert('scale', frame=f)
+        for f, h in ((0, False), (pop + 4, True)): o.hide_render = o.hide_viewport = h; o.keyframe_insert('hide_render', frame=f); o.keyframe_insert('hide_viewport', frame=f)
+    s.flat = o; return o
+
+
 def eater(s, spec=None, route=None, lock=None, clip=('Idle_Loop', .55)):
     """Brutus with his snack: a crisp out of the bag, into the mouth, chew. Nothing in the world is wrong."""
     per = 44
@@ -98,7 +111,7 @@ def eater(s, spec=None, route=None, lock=None, clip=('Idle_Loop', .55)):
         t = (f + ph) % per; k = lerp([(0, 0), (8, 0), (17, 1), (21, 1), (30, 0), (per, 0)], t); dig = .03 * math.sin(t * 1.2) * (t < 8 or t > 34)
         return dict(l=dict(p=b.front(.42, .30, .20), pole=(.35, .5, -1)), r=dict(mix=(b.front(.34 + .16 * math.sin(math.pi * k), .62 + dig + .22 * math.sin(math.pi * k), .24 + .22 * math.sin(math.pi * k)), b.face(-.02, .02, .02), k), pole=(-1, -.25, -.55), thumb=(.4, -.3, .7), hand=(.55, -.35, -.25 + .9 * k), shape='relax'), head=(6 * (1 - k) - 2 * k, 0, 0), vis=('E' if k > .75 else ('M', 'A', 'M', 'E')[int(t) // 3 % 4] if t > 21 else None), emo='happy', blink=1.0 if 100 < f < 103 else 0.0)
     def sp(b, f): d = eat(b, f); return spec(b, f, d) if spec else d
-    a, b = body(s, 'brutus', [(0, *clip, 0, 0)], route or (lambda f: dict(x=BX, y=BY, yaw=BYAW)), sp, [lock or (1, s.n)], hold=('chips_no',), hook=bagged); return a, b
+    a, b = body(s, 'brutus', [(0, *clip, 0, 0)], route or (lambda f: dict(x=BX, y=BY, yaw=BYAW)), sp, [lock or (1, s.n)], hold=('chips_no',), hook=bagged); flatshoe(s, a); return a, b
 
 
 def lie(f, k): return 90 * k                                                      # on his back
@@ -229,7 +242,7 @@ def olha(s):
     n = s.n; begin(s); c1, c2 = 42, 92; eater(s, lambda b, f, d: d)
     def sn(b, f): a = W(f, 60, 66); z = W(f, 72, 77); return dict(r=dict(p=b.front(-.42, .66, .15), pole=(-.9, .15, -.8), thumb=UP), l=dict(mix=(rig.rest_arm(b, 1), ('Head', (b.hx * .30, b.fy - .13, b.chin + b.HH * .12)), z), pole=(1, .2, -.6), thumb=(-.3, 0, 1), hand=(-.6, 0, .8) if z > .4 else None, shape='open'), head=(17 - 5 * a, -16 + 26 * a, 0), spine=(8 * z, 0), emo='tired' if f < 70 else 'shocked', vis='O' if f > 74 else None, look=(.5 * a, .5) if f < 70 else (.4, .7))
     a, b = nurse(s, [(0, 'Idle_Loop', .7, 0, 0)], lambda f: dict(x=N0[0], y=N0[1], yaw=N0[2]), sn, lock=[(1, n)])
-    cuts(s, [(0, (7.95, 3.62, 1.02), (11.30, 2.78, 1.12), (8.20, 3.55, 1.02), (11.30, 2.78, 1.12), (BX, BY, 1.4), 24), (c1, (7.55, 3.75, 1.40), (5.45, 5.10, 1.34), (7.05, 4.05, 1.44), (5.42, 5.12, 1.40), (N0[0], N0[1], 1.5), 25), (c2, (10.22, 2.22, .66), (11.16, 3.02, .20), (10.36, 2.34, .56), (11.16, 3.02, .19), (11.2, 3.0, .12), 18)], 24, 7.0); s.off = {a.name: lambda f: not c1 <= f < c2, 'brutus': lambda f: f >= c1}
+    cuts(s, [(0, (7.95, 3.62, 1.02), (11.30, 2.78, 1.12), (8.20, 3.55, 1.02), (11.30, 2.78, 1.12), (BX, BY, 1.4), 24), (c1, (7.55, 3.75, 1.40), (5.45, 5.10, 1.34), (7.05, 4.05, 1.44), (5.42, 5.12, 1.40), (N0[0], N0[1], 1.5), 25), (c2, (10.22, 2.20, .64), (11.30, 3.35, .22), (10.40, 2.38, .54), (11.30, 3.35, .20), (11.35, 3.4, .12), 22)], 24, 7.0); s.off = {a.name: lambda f: not c1 <= f < c2, 'brutus': lambda f: f >= c1}
 
 
 # ------------------------------------------------------------------ 6
@@ -267,7 +280,7 @@ def descobre(s):
     # the colour leaves his face: a cold light grows on it
     L = bpy.data.lights.new('pale', 'SPOT'); L.color = (.72, .86, 1.0); L.spot_size = .55; L.spot_blend = .8; L.shadow_soft_size = .3; o = bpy.data.objects.new('pale', L); s.sc.collection.objects.link(o); o.location = s.at(9.4, 3.0, 2.3); o.rotation_euler = (s.at(BX - .3, BY, 2.0) - o.location).to_track_quat('-Z', 'Y').to_euler()
     for f, e in ((0, 0), (up_ - 4, 0), (wob, 160), (n, 200)): L.energy = e; L.keyframe_insert('energy', frame=f)
-    cuts(s, [(0, (7.85, 3.72, 1.12), (11.05, 2.46, 1.10), (8.15, 3.62, 1.10), (11.10, 2.50, 1.10), (BX - .3, BY, 1.6), 22), (dn + 6, (10.22, 2.22, .66), (11.16, 3.02, .20), (10.36, 2.34, .56), (11.16, 3.02, .19), (11.2, 3.0, .12), 18), (up_, (9.05, 3.05, 1.72), (11.35, 2.62, 1.80), (9.45, 2.98, 1.74), (11.35, 2.62, 1.84), (BX - .3, BY, 1.95), 26)], 22, 7.0); s.off = {a.name: lambda f: f >= dn, 'brutus': lambda f: dn + 6 <= f < up_}
+    cuts(s, [(0, (7.85, 3.72, 1.12), (11.05, 2.46, 1.10), (8.15, 3.62, 1.10), (11.10, 2.50, 1.10), (BX - .3, BY, 1.6), 22), (dn + 6, (10.22, 2.20, .64), (11.30, 3.35, .22), (10.40, 2.38, .54), (11.30, 3.35, .20), (11.35, 3.4, .12), 22), (up_, (9.05, 3.05, 1.72), (11.35, 2.62, 1.80), (9.45, 2.98, 1.74), (11.35, 2.62, 1.84), (BX - .3, BY, 1.95), 26)], 22, 7.0); s.off = {a.name: lambda f: f >= dn, 'brutus': lambda f: dn + 6 <= f < up_}
 
 
 # ------------------------------------------------------------------ 8
@@ -323,7 +336,7 @@ def tomba(s):
     """Now one of them really faints, and it is the biggest one. The shadow grows. They run. Not far enough. One picture, no cut."""
     n = s.n; begin(s); T0, T1 = 16, 42; ph = lambda f: flat(f, T0, T1)
     def sb(b, f): k = W(f, T0 + 2, T1 - 6); q = W(f, T1, T1 + 6); return dict(**blend(dict(r=dict(p=b.front(-.60, .20, .16), pole=(-.6, .4, -1), thumb=UP, shape='open'), l=dict(p=b.front(.42, .30, .20), pole=(.35, .5, -1))), over(b, q), k), head=(-34 * q, 0, 0), emo='sad' if f < T0 + 6 else 'tired', blink=1.0 if f > T0 + 6 else 0.0, vis='O')
-    a, b = slab(s, ph, sb); pale(a, (0, 1)); dropped(s, a, T0 + 5); c, bd = victim(s, 'bix', PB, -1, T1); d, be = victim(s, 'ney', PN, 1, T1); tipped(s, T0 + 6)
+    a, b = slab(s, ph, sb); pale(a, (0, 1)); flatshoe(s, a, T0); dropped(s, a, T0 + 5); c, bd = victim(s, 'bix', PB, -1, T1); d, be = victim(s, 'ney', PN, 1, T1); tipped(s, T0 + 6)
     fx.dust(s.at(9.6, 2.4, .02), T1, 1.3, col=0xdfe8ee); fx.scatter(s.at(9.3, 3.0, .7), T1 - 2, n, 'chip', (0xf2c14e, 0xe9a93a, 0xffd97a), 34, .045, speed=1.5, up=2.6, floor=s.fz, seed=9)
     cuts(s, [(0, (4.70, 2.70, 1.36), (9.6, 2.68, 1.02), (4.95, 2.70, 1.62), (9.0, 2.68, .40), (9.0, 2.6, .8), 14)], 14, 8.0); shake(s, (T1, .06, 22)); s.off = {}; s.checks += [lambda s: epi_gap(s, c, a, T1 + 2, n), lambda s: epi_gap(s, d, a, T1 + 2, n)]
 

@@ -134,7 +134,7 @@
    8,
    38,
    "plateia",
-   "SHHHHHH!"
+   "(a plateia pede silêncio)"
   ],
   [
    "shhh",
@@ -148,7 +148,7 @@
    90,
    108,
    "bix",
-   "Shhh!"
+   "(Bix pede silêncio)"
   ]
  ],
  "sons": [
@@ -232,8 +232,8 @@
   "Volta pro filme! Eu paguei meia!": "Get back in the movie! I paid half price!",
   "CEM POR CENTO!": "ONE HUNDRED PERCENT!",
   "Só uma. Para conferir.": "Just one. For research.",
-  "SHHHHHH!": "SHHHHHH!",
+  "(a plateia pede silêncio)": "(the audience asks for silence)",
   "Desculpa.": "Sorry.",
-  "Shhh!": "Shhh!"
+  "(Bix pede silêncio)": "(Bix asks for silence)"
  }
 }
