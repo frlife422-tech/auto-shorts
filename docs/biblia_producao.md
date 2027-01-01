@@ -261,9 +261,9 @@ O estúdio anota aqui o que entrou nos episódios e o que está na fila. Ideia d
 Última atualização: 01/01/2027. Lista completa em `brickville_studio_3d/dados/evolucao_continua.json`.
 
 **Roteiro, aplicado:** #1: o Lorde atravessa o telão; #2: emenda em plano fechado; #5: a pista está lá desde o quadro 1; Zero barulho escrito na tela.
-**Roteiro, esperando aprovação:** Só Mais Um Pouco, na Pizzaria do Tony; Trinta Segundos; Porta Giratória.
+**Roteiro, esperando aprovação:** Ninguém Pode Ver, no Shopping; Só Mais Um Pouco, na Pizzaria do Tony; Trinta Segundos.
 
-**3D e câmera, aplicado:** #2: Versão 3 medida contra a Versão 2; #1: Versão 3 medida contra a Versão 1; #5: cenas remedidas no Blender; #2: cenas remedidas no Blender.
+**3D e câmera, aplicado:** Corrigido: O cotovelo do Lorde encosta no ombro do Brutus (62 mm por dentro); #5: cenas remedidas no Blender; #1: cenas remedidas no Blender; #5: Versão 3 medida contra a Versão 2.
 **3D e câmera, esperando aprovação:** Chicote da causa para o efeito; O espelho conta antes; Carona no objeto.
 
 **Personagens, aplicado:** Mastigada com bochecha que incha; Mania que passa de um para o outro; 10 estrelas de paródia no elenco; Rostos com 11 expressões bem diferentes.
@@ -271,14 +271,15 @@ O estúdio anota aqui o que entrou nos episódios e o que está na fila. Ideia d
 
 **Regras aprendidas com erros corrigidos:**
 - Mudou de lugar ou de pose? A câmera mostra o caminho. Ninguém aparece pronto no corte. (8× em #1, #2, #5; última: O balde some quando o Lorde sai da poltrona)
+- Objeto que entra em cena tem de terminar em algum lugar que a câmera mostra. (3× em #1, #2, todos; última: O cotovelo do Lorde encosta no ombro do Brutus (62 mm por dentro))
 - Tela limpa: nenhum barulho escrito, nenhuma marca de trabalho. (3× em #1, #5; última: Barulho da mordida escrito na tela, três vezes seguidas)
-- Objeto que entra em cena tem de terminar em algum lugar que a câmera mostra. (2× em #2, todos; última: A bola some depois do pulo do Bix e nunca chega ao gol)
 - Nada pode ficar entre a câmera e o rosto de quem reage. (1× em todos; última: Objeto fora de escala ou letreiro cortado)
 - Tudo que a história cita precisa existir na tela, com quem usa encostando de verdade. (1× em #1; última: O Lorde aparece na sala sem atravessar o telão)
 - Imagem nova a cada 2 ou 3 segundos. Plano parado além de 2,5 s perde gente. (1× em #1; última: O Lorde mastiga por 5 s quase sem mudar a imagem)
 - A história muda a vida de alguém no fim, e a última imagem emenda na primeira. (1× em #2; última: O gol é anulado e a história termina sem consequência)
 - O #1 passou sem bloqueio nos testes 9 a 16: 8 batidas em 46 s, com 2 objetos que empurram a história.
 - O #2 passou sem bloqueio nos testes 9 a 16: 11 batidas em 49 s, com 3 objetos que empurram a história.
+- O #5 não tem bloqueio nos testes 9 a 16 (5 deles só gente confere): 9 batidas em 45 s, com 2 objetos que empurram a história.
 
-**Estúdio:** nível 1, Galpão Piloto, com 599 XP. Fontes em `brickville_studio_3d/dados/evolucao_state.json`.
+**Estúdio:** nível 1, Galpão Piloto, com 667 XP. Fontes em `brickville_studio_3d/dados/evolucao_state.json`.
 <!-- evolucao:fim -->

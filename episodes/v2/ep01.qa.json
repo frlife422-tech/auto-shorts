@@ -17,36 +17,8 @@
    "quadros": 136
   },
   "senta": {
-   "portao": "falhou",
-   "falhas": [
-    {
-     "tipo": "corpo",
-     "nivel": "bloqueia",
-     "quadro": 54,
-     "mm": 62,
-     "texto": "O cotovelo do Lorde encosta no ombro do Brutus (62 mm por dentro).",
-     "medida": "62 mm em 2 medições",
-     "proposta": "Afastar os dois no script da cena e medir de novo."
-    },
-    {
-     "tipo": "corpo",
-     "nivel": "aviso",
-     "quadro": 57,
-     "mm": 46,
-     "texto": "O braço do Lorde encosta no ombro do Brutus (46 mm por dentro).",
-     "medida": "46 mm em 2 medições",
-     "proposta": "Afastar os dois no script da cena e medir de novo."
-    },
-    {
-     "tipo": "corpo",
-     "nivel": "aviso",
-     "quadro": 105,
-     "mm": 45,
-     "texto": "O antebraço do Lorde encosta na própria coxa (45 mm por dentro).",
-     "medida": "45 mm em 1 medições",
-     "proposta": "Afastar os dois no script da cena e medir de novo."
-    }
-   ],
+   "portao": "passou",
+   "falhas": [],
    "quadros": 142
   },
   "sozinho": {

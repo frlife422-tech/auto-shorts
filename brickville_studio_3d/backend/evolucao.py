@@ -88,7 +88,7 @@ def atualizar():
         for l in memoria.wiki()['licoes']:
             if l['id'] in V.get('licoes', []): continue
             V.setdefault('licoes', []).append(l['id']); sujo = True
-            if V.get('partida'): anotar(e, 'camera' if l['qa'] in ('QA_03_PROP_LIFECYCLE', 'QA_05_BLOCKING', 'QA_08_CAMERA_LOCK') else 'roteiro', l['erro'].rstrip('.'), l['como_evitar'], ep=l['ep'], fonte='Lição aprendida')
+            if V.get('partida'): anotar(e, 'camera' if l['qa'] in ('QA_03_PROP_LIFECYCLE', 'QA_05_BLOCKING', 'QA_08_CAMERA_LOCK') else 'roteiro', 'Corrigido: ' + l['erro'].rstrip('.'), l['como_evitar'], ep=l['ep'], fonte='Lição aprendida')
         hoje = time.strftime('%Y-%m-%d')
         if V.get('ideia_do_dia') != hoje:
             for a in AREAS: soltar(e, a)

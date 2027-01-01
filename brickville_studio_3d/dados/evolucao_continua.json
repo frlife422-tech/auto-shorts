@@ -1,6 +1,77 @@
 {
  "registros": [
   {
+   "id": 46,
+   "data": "2027-01-01",
+   "area": "camera",
+   "titulo": "Corrigido: O cotovelo do Lorde encosta no ombro do Brutus (62 mm por dentro)",
+   "texto": "Afastar os dois no script da cena e medir de novo.",
+   "estado": "aplicado",
+   "ep": "ep01",
+   "fonte": "Lição aprendida"
+  },
+  {
+   "id": 45,
+   "data": "2027-01-01",
+   "area": "camera",
+   "titulo": "#5: cenas remedidas no Blender",
+   "texto": "9 cenas passaram pelo teste de corpo e objeto sem bloqueio.",
+   "estado": "aplicado",
+   "ep": "ep05",
+   "versao": "a96d",
+   "fonte": "Relatório do Blender"
+  },
+  {
+   "id": 44,
+   "data": "2027-01-01",
+   "area": "camera",
+   "titulo": "#1: cenas remedidas no Blender",
+   "texto": "8 cenas passaram pelo teste de corpo e objeto sem bloqueio.",
+   "estado": "aplicado",
+   "ep": "ep01",
+   "versao": "fe88",
+   "fonte": "Relatório do Blender"
+  },
+  {
+   "id": 43,
+   "data": "2027-01-01",
+   "area": "roteiro",
+   "titulo": "#5 sem bloqueio nos testes 9 a 16",
+   "texto": "O #5 não tem bloqueio nos testes 9 a 16 (5 deles só gente confere): 9 batidas em 45 s, com 2 objetos que empurram a história.",
+   "estado": "aplicado",
+   "fonte": "Motor de auto-evolução"
+  },
+  {
+   "id": 42,
+   "data": "2027-01-01",
+   "area": "roteiro",
+   "titulo": "Ninguém Pode Ver, no Shopping",
+   "texto": "O Bix e o Brutus estão parados como estátuas enquanto o Segurança passa a um palmo deles.",
+   "estado": "ideia",
+   "fonte": "Motor de auto-evolução",
+   "estrutura": 4,
+   "lugar": "Shopping",
+   "elenco": "Bix, Brutus, Segurança",
+   "virada": "Eles precisam devolver um presente antes de ele ser aberto. O Brutus se esconde atrás de coisas menores que ele, mas é o Bix que entrega os dois.",
+   "loop": "A missão dá certo, e o Segurança volta. Os dois viram estátua de novo.",
+   "exige": [
+    "Mostrar o caminho entre uma pose e outra",
+    "Tela sem barulho escrito",
+    "Dizer onde cada objeto termina"
+   ]
+  },
+  {
+   "id": 41,
+   "data": "2027-01-01",
+   "area": "camera",
+   "titulo": "#5: Versão 3 medida contra a Versão 2",
+   "texto": "Bloqueios da auditoria: 5 para 0; novo enquadramento a cada 3,0 s (antes 3,1 s); fala em 39 % do tempo (antes 59 %); 9 batidas visuais (antes 8).",
+   "estado": "aplicado",
+   "ep": "ep05",
+   "versao": "Versão 3, muda",
+   "fonte": "Medição do vídeo"
+  },
+  {
    "id": 40,
    "data": "2027-01-01",
    "area": "roteiro",
@@ -438,11 +509,13 @@
    "ep02/antes_v2/474",
    "ep05/antes_v2/301",
    "ep01/v3_mudo/447",
-   "ep02/v3_mudo/639"
+   "ep02/v3_mudo/639",
+   "ep05/v3_mudo/320",
+   "ep05/v3_mudo/329"
   ],
-  "blender_ep01": "efa4e185f7e2",
+  "blender_ep01": "fe888255faec",
   "blender_ep02": "4a03d83962ac",
-  "blender_ep05": "b15ee0e31134",
+  "blender_ep05": "a96d6373462d",
   "regras": {
    "QA_01_HOOK": "O Beat 1 tem ação física ou movimento nos primeiros 48 frames (2 s)?",
    "QA_02_VISUAL_CAST": "Toda entidade citada no diálogo tem `actor_id` ou `prop_id` ativo naquele intervalo de frames?",
@@ -480,7 +553,8 @@
    16,
    17,
    18,
-   19
+   19,
+   20
   ],
   "ideia_do_dia": "2027-01-01",
   "partida": true
@@ -540,8 +614,18 @@
     "fala": 0.59,
     "bloqueios": 5,
     "cenas": 8
+   },
+   {
+    "versao": "Versão 3, muda",
+    "segundos": 44.8,
+    "plano": 2.63,
+    "parado": 0.0,
+    "gancho": 1.5,
+    "fala": 0.39,
+    "bloqueios": 0,
+    "cenas": 9
    }
   ]
  },
- "atualizado": "2027-01-01 08:09"
+ "atualizado": "2027-01-01 09:23"
 }

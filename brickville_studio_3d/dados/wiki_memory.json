@@ -193,6 +193,15 @@
    "como_evitar": "Apito baixo e curto; raiva e susto sem som agudo.",
    "qa": "QA_04_WORD_SYNC",
    "quem": "vo"
+  },
+  {
+   "id": 20,
+   "quando": "2027-01-01",
+   "ep": "ep01",
+   "erro": "O cotovelo do Lorde encosta no ombro do Brutus (62 mm por dentro).",
+   "como_evitar": "Afastar os dois no script da cena e medir de novo.",
+   "qa": "QA_03_PROP_LIFECYCLE",
+   "quem": "seguranca"
   }
  ]
 }
