@@ -1,6 +1,7 @@
 import { mundo, ator } from './mundo.js'
 import { SET, TRILHO, ENSAIO, QUADRO, GIRO, PROVA, TELAO, PALCO } from './planta.js'
 import { ESTRELA } from '../equipe.js'
+import { usar } from '../loja.js'
 import { ganchoPos, LIXO, MESA_IDEIAS } from './lugares.js'
 
 // Quem faz o quê, em laço, sem ninguém mandar. Cada passo é um objeto: ir (andar), faz (pose), clipe (atuação gravada no Blender) ou segue (acompanha algo).
@@ -80,7 +81,9 @@ function* brutus(A) {
   yield ir(-6.6, 4.75)
   if (C.fase === 'pregar') { const [x, z] = diante(A.prof + .62); yield ir(x, z); yield { faz: 'bater', s: 1.5, yaw: Math.PI, alvo: noQuadro, olha: noQuadro }; C.preso = C.alvo; C.fase = ''; C.alvo = (C.alvo + 1) % 6; yield ir(-6.6, 4.75); yield faz('joinha', 1.4, { olha: 'bix' }); return }
   yield { faz: sorte(['pensar', 'livre', 'assistir']), yaw: 200 * g, olha: () => C.onde === 'quadro' ? noQuadro() : [ator('bix').x, 1.1, ator('bix').z], ate: () => C.fase === 'pregar', max: 3 }
-  if (C.fase !== 'pregar' && Math.random() < .4) yield { faz: 'rir', s: 1.5, olha: 'bix' }
+  // o halter só chegou ao estúdio depois que um roteiro em Blender passou a usar halter
+  if (C.fase !== 'pregar' && usar.getState().evolucao?.nivel?.props?.includes('halter') && Math.random() < .55) { yield { faz: 'rosca', yaw: 200 * g, ate: () => C.fase === 'pregar', max: 5 }; if (C.fase !== 'pregar') yield faz('comemorar', 1.1, { olha: 'bix' }) }
+  else if (C.fase !== 'pregar' && Math.random() < .4) yield { faz: 'rir', s: 1.5, olha: 'bix' }
 }
 
 // ---------------------------------------------------------------- oficina 3D

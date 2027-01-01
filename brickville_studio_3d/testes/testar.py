@@ -33,5 +33,11 @@ E.resumo_na_biblia = lambda e: None; N = E.atualizar(); vale('primeira passada s
 P.rodar([P.FFMPEG, '-y', '-f', 'lavfi', '-i', 'testsrc2=s=270x480:r=24:d=4', '-f', 'lavfi', '-i', 'color=red:s=270x480:r=24:d=4', '-filter_complex', 'concat=n=2', '-pix_fmt', 'yuv420p', d / 'mudo_teste2.mp4']); N = E.atualizar(); vale('versão nova de vídeo entra sozinha no painel, com medida', any(x['ep'] == ep and 'medida contra' in x['titulo'] for x in N if x.get('ep')))
 vale('toda ideia espera aprovação', all(x['estado'] == 'ideia' for x in E.ler()['registros'] if x['fonte'] == 'Banco de ideias')); B = P.ler_json(E.BANCO, {}); vale('o banco cobre as 5 estruturas', {q['estrutura'] for q in B['roteiro']} == set(E.ESTRUTURAS)); d_ = E.painel(); vale('a próxima estrutura é uma que ainda não foi usada', not next(s for s in d_['estruturas'] if s['vez'])['episodios'])
 vale('nenhuma ideia do banco usa barulho escrito', not any(Q.onomatopeia(str(v)) for L_ in B.values() for q in L_ for v in q.values()))
+# motor de auto-evolução: só marcos reais fazem o estúdio crescer
+import auto_evolucao as AE
+v = AE.painel(); vale('o nível sai dos marcos, nunca de simulação', v['numero'] == (1 if v['feitos'] < v['total'] else v['numero']) and v['total'] > 0)
+vale('o XP é a soma do registro', v['xp'] == sum(x['pts'] for x in v['registro'])); vale('nenhum ganho de XP conta duas vezes', len({x['id'] for x in v['registro']}) == len(v['registro']))
+vale('todo XP diz de onde veio', all(x['fonte'] and x['texto'] for x in v['registro'])); vale('toda regra aprendida tem erro e correção', all(r['regra'] and r['exemplo'] and r['correcao'] for r in v['regras'] if r['exige']))
+vale('ninguém aprovou no lugar de você', not any(m['feito'] for m in v['marcos'] if 'aprovado por você' in m['texto'])); vale('#1 é de noite, #2 e #5 são de dia', [AE.clima(x) for x in ('ep01', 'ep02', 'ep05')] == ['noite', 'dia', 'dia'])
 fonte = '\n'.join(p.read_text('utf8') for p in (AQUI / 'backend').glob('*.py')); vale('sem chat e sem debate no servidor', '/chat' not in fonte and 'def debate' not in fonte); vale('nenhum endereço da internet no servidor', not [u for u in re.findall(r'https?://([\w.\-]+)', fonte) if u not in ('127.0.0.1', 'localhost')])
 print(f'\n{"TUDO CERTO" if not ruim else str(len(ruim)) + " FALHA(S)"}'); sys.exit(bool(ruim))

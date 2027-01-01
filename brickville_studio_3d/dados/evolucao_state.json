@@ -1,0 +1,796 @@
+{
+ "passadas": 1,
+ "xp": [
+  {
+   "id": "regra_QA_10",
+   "pts": 20,
+   "texto": "Mudou de lugar ou de pose? A câmera mostra o caminho. Ninguém aparece pronto no corte.",
+   "fonte": "8 erro(s) corrigido(s) em #1, #2, #5",
+   "area": "roteiro",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "regra_QA_13",
+   "pts": 20,
+   "texto": "Tela limpa: nenhum barulho escrito, nenhuma marca de trabalho.",
+   "fonte": "3 erro(s) corrigido(s) em #1, #5",
+   "area": "roteiro",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "regra_QA_03",
+   "pts": 20,
+   "texto": "Objeto que entra em cena tem de terminar em algum lugar que a câmera mostra.",
+   "fonte": "2 erro(s) corrigido(s) em #2, todos",
+   "area": "roteiro",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "regra_QA_08",
+   "pts": 20,
+   "texto": "Nada pode ficar entre a câmera e o rosto de quem reage.",
+   "fonte": "1 erro(s) corrigido(s) em todos",
+   "area": "roteiro",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "regra_QA_11",
+   "pts": 20,
+   "texto": "Tudo que a história cita precisa existir na tela, com quem usa encostando de verdade.",
+   "fonte": "1 erro(s) corrigido(s) em #1",
+   "area": "roteiro",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "regra_QA_14",
+   "pts": 20,
+   "texto": "Imagem nova a cada 2 ou 3 segundos. Plano parado além de 2,5 s perde gente.",
+   "fonte": "1 erro(s) corrigido(s) em #1",
+   "area": "roteiro",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "regra_QA_16",
+   "pts": 20,
+   "texto": "A história muda a vida de alguém no fim, e a última imagem emenda na primeira.",
+   "fonte": "1 erro(s) corrigido(s) em #2",
+   "area": "roteiro",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "licao_1",
+   "pts": 5,
+   "texto": "Corrigido: Barulho da mordida escrito na tela, três vezes seguidas.",
+   "fonte": "wiki_memory.json, #1",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_2",
+   "pts": 5,
+   "texto": "Corrigido: O Lorde aparece na sala sem atravessar o telão.",
+   "fonte": "wiki_memory.json, #1",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_3",
+   "pts": 5,
+   "texto": "Corrigido: O balde some quando o Lorde sai da poltrona.",
+   "fonte": "wiki_memory.json, #1",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_4",
+   "pts": 5,
+   "texto": "Corrigido: O Bix cai em cima da capa e do pé do Lorde.",
+   "fonte": "wiki_memory.json, #1",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_5",
+   "pts": 5,
+   "texto": "Corrigido: O Lorde mastiga por 5 s quase sem mudar a imagem.",
+   "fonte": "wiki_memory.json, #1",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_6",
+   "pts": 5,
+   "texto": "Corrigido: O Bix foi soterrado no palco e aparece sentado na plateia.",
+   "fonte": "wiki_memory.json, #1",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_7",
+   "pts": 5,
+   "texto": "Corrigido: O Cris está na bandeirinha e, no corte, já aparece na marca do pênalti.",
+   "fonte": "wiki_memory.json, #2",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_8",
+   "pts": 5,
+   "texto": "Corrigido: A bola some depois do pulo do Bix e nunca chega ao gol.",
+   "fonte": "wiki_memory.json, #2",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_9",
+   "pts": 5,
+   "texto": "Corrigido: O Brutus estava sentado na grama e aparece de pé.",
+   "fonte": "wiki_memory.json, #2",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_10",
+   "pts": 5,
+   "texto": "Corrigido: O gol é anulado e a história termina sem consequência.",
+   "fonte": "wiki_memory.json, #2",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_11",
+   "pts": 5,
+   "texto": "Corrigido: O Ney cai atravessando a porta de vidro.",
+   "fonte": "wiki_memory.json, #5",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_12",
+   "pts": 5,
+   "texto": "Corrigido: Os dois estão no chão e aparecem de pé sem levantar.",
+   "fonte": "wiki_memory.json, #5",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_13",
+   "pts": 5,
+   "texto": "Corrigido: Círculo vermelho de depuração em volta do halter.",
+   "fonte": "wiki_memory.json, #5",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_14",
+   "pts": 5,
+   "texto": "Corrigido: O círculo vermelho aparece de novo.",
+   "fonte": "wiki_memory.json, #5",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_15",
+   "pts": 5,
+   "texto": "Corrigido: A queda do Brutus tem um corte no meio e a perna dele atravessa o Bix.",
+   "fonte": "wiki_memory.json, #5",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_16",
+   "pts": 5,
+   "texto": "Corrigido: Braço dentro da cabeça e mão atravessando objeto.",
+   "fonte": "wiki_memory.json, todos",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_17",
+   "pts": 5,
+   "texto": "Corrigido: Boneco parado mexendo só um braço.",
+   "fonte": "wiki_memory.json, todos",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_18",
+   "pts": 5,
+   "texto": "Corrigido: Objeto fora de escala ou letreiro cortado.",
+   "fonte": "wiki_memory.json, todos",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "licao_19",
+   "pts": 5,
+   "texto": "Corrigido: Som agudo ou apito estridente.",
+   "fonte": "wiki_memory.json, todos",
+   "area": "roteiro",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "cena_ep01_mastiga",
+   "pts": 3,
+   "texto": "#1: a cena \"Mastigada\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep01.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep01_sai",
+   "pts": 3,
+   "texto": "#1: a cena \"Sai do telão\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep01.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep01_sabre",
+   "pts": 3,
+   "texto": "#1: a cena \"Saca o sabre\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep01.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep01_sozinho",
+   "pts": 3,
+   "texto": "#1: a cena \"Volta ao palco\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep01.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep01_cem",
+   "pts": 3,
+   "texto": "#1: a cena \"100 %\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep01.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep01_prova",
+   "pts": 3,
+   "texto": "#1: a cena \"Prova a pipoca\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep01.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep01_shhh",
+   "pts": 3,
+   "texto": "#1: a cena \"Shhh\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep01.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "pers_bix",
+   "pts": 10,
+   "texto": "Bix entrou em cena",
+   "fonte": "tools/blender/pro/ep01.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "pers_brutus",
+   "pts": 10,
+   "texto": "Brutus entrou em cena",
+   "fonte": "tools/blender/pro/ep01.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "est_sombrio",
+   "pts": 15,
+   "texto": "Lorde Sombrio estreou num roteiro",
+   "fonte": "tools/blender/pro/ep01.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "obj_sabre",
+   "pts": 5,
+   "texto": "Sabre de luz virou objeto de cena",
+   "fonte": "tools/blender/pro/ep01.py",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "obj_pipoca",
+   "pts": 5,
+   "texto": "Balde de pipoca virou objeto de cena",
+   "fonte": "tools/blender/pro/ep01.py",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "lug_cinema",
+   "pts": 15,
+   "texto": "Cinema virou cenário de episódio",
+   "fonte": "tools/blender/pro/ep01.py",
+   "area": "cidade",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "exp_angry",
+   "pts": 2,
+   "texto": "Cara brava usada em cena",
+   "fonte": "tools/blender/pro/ep01.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "exp_happy",
+   "pts": 2,
+   "texto": "Cara feliz usada em cena",
+   "fonte": "tools/blender/pro/ep01.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "exp_panic",
+   "pts": 2,
+   "texto": "Cara de pânico usada em cena",
+   "fonte": "tools/blender/pro/ep01.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "exp_rage",
+   "pts": 2,
+   "texto": "Cara de fúria usada em cena",
+   "fonte": "tools/blender/pro/ep01.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "exp_shocked",
+   "pts": 2,
+   "texto": "Cara de choque usada em cena",
+   "fonte": "tools/blender/pro/ep01.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "exp_suspicious",
+   "pts": 2,
+   "texto": "Cara desconfiada usada em cena",
+   "fonte": "tools/blender/pro/ep01.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "exp_tired",
+   "pts": 2,
+   "texto": "Cara cansada usada em cena",
+   "fonte": "tools/blender/pro/ep01.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "rot_ep01",
+   "pts": 50,
+   "texto": "#1: roteiro sem bloqueio nos testes 9 a 16",
+   "fonte": "qa_guard.py",
+   "area": "roteiro",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep02_vibra",
+   "pts": 3,
+   "texto": "#2: a cena \"Comemoração\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep02.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep02_aponta",
+   "pts": 3,
+   "texto": "#2: a cena \"Bix aponta\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep02.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep02_bandeira",
+   "pts": 3,
+   "texto": "#2: a cena \"Bandeirinha\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep02.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep02_carrega",
+   "pts": 3,
+   "texto": "#2: a cena \"Debaixo do braço\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep02.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep02_abraco",
+   "pts": 3,
+   "texto": "#2: a cena \"Segura o Cris\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep02.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep02_explode",
+   "pts": 3,
+   "texto": "#2: a cena \"Escapou\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep02.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep02_rola",
+   "pts": 3,
+   "texto": "#2: a cena \"A bola rola\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep02.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep02_mania",
+   "pts": 3,
+   "texto": "#2: a cena \"Siiiiu e gol\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep02.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep02_levanta",
+   "pts": 3,
+   "texto": "#2: a cena \"Árbitro levanta\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep02.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep02_apita",
+   "pts": 3,
+   "texto": "#2: a cena \"Gol validado\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep02.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep02_confuso",
+   "pts": 3,
+   "texto": "#2: a cena \"Quem chutou?\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep02.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "est_cris",
+   "pts": 15,
+   "texto": "Cris R7 estreou num roteiro",
+   "fonte": "tools/blender/pro/ep02.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "obj_bola",
+   "pts": 5,
+   "texto": "Bola virou objeto de cena",
+   "fonte": "tools/blender/pro/ep02.py",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "obj_bandeira",
+   "pts": 5,
+   "texto": "Bandeirinha de escanteio virou objeto de cena",
+   "fonte": "tools/blender/pro/ep02.py",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "obj_apito",
+   "pts": 5,
+   "texto": "Apito virou objeto de cena",
+   "fonte": "tools/blender/pro/ep02.py",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "lug_stadium",
+   "pts": 15,
+   "texto": "Estádio virou cenário de episódio",
+   "fonte": "tools/blender/pro/ep02.py",
+   "area": "cidade",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "exp_scheming",
+   "pts": 2,
+   "texto": "Cara de quem trama usada em cena",
+   "fonte": "tools/blender/pro/ep02.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "exp_smug",
+   "pts": 2,
+   "texto": "Cara convencida usada em cena",
+   "fonte": "tools/blender/pro/ep02.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "rot_ep02",
+   "pts": 50,
+   "texto": "#2: roteiro sem bloqueio nos testes 9 a 16",
+   "fonte": "qa_guard.py",
+   "area": "roteiro",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep05_rolando",
+   "pts": 3,
+   "texto": "#5: a cena \"Ney chega\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep05.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep05_vaga",
+   "pts": 3,
+   "texto": "#5: a cena \"Vaga única\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep05.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep05_desmaio",
+   "pts": 3,
+   "texto": "#5: a cena \"Desmaios\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep05.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep05_rolam",
+   "pts": 3,
+   "texto": "#5: a cena \"Rolam no chão\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep05.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep05_olha",
+   "pts": 3,
+   "texto": "#5: a cena \"O halter\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep05.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep05_passa",
+   "pts": 3,
+   "texto": "#5: a cena \"Emergência\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep05.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep05_descobre",
+   "pts": 3,
+   "texto": "#5: a cena \"Brutus descobre\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep05.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep05_tomba",
+   "pts": 3,
+   "texto": "#5: a cena \"O tombo\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep05.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "cena_ep05_cadeira",
+   "pts": 3,
+   "texto": "#5: a cena \"A vaga é dele\" passou no teste de corpo e objeto",
+   "fonte": "episodes/v2/ep05.qa.json",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "est_ney",
+   "pts": 15,
+   "texto": "Ney Desmaio estreou num roteiro",
+   "fonte": "tools/blender/pro/ep05.py",
+   "area": "personagens",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "obj_halter",
+   "pts": 5,
+   "texto": "Halter virou objeto de cena",
+   "fonte": "tools/blender/pro/ep05.py",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "obj_cadeira",
+   "pts": 5,
+   "texto": "Cadeira de rodas virou objeto de cena",
+   "fonte": "tools/blender/pro/ep05.py",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "lug_hospital",
+   "pts": 15,
+   "texto": "Hospital virou cenário de episódio",
+   "fonte": "tools/blender/pro/ep05.py",
+   "area": "cidade",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "ver_ep02_Versão 3, muda",
+   "pts": 10,
+   "texto": "#2: Versão 3 medida contra a Versão 2",
+   "fonte": "Medição do vídeo",
+   "area": "3d",
+   "data": "2027-01-01"
+  },
+  {
+   "id": "ver_ep01_Versão 3, muda",
+   "pts": 10,
+   "texto": "#1: Versão 3 medida contra a Versão 1",
+   "fonte": "Medição do vídeo",
+   "area": "3d",
+   "data": "2027-01-01"
+  }
+ ],
+ "regras": [
+  {
+   "qa": "QA_10",
+   "data": "2027-01-01",
+   "regra": "Mudou de lugar ou de pose? A câmera mostra o caminho. Ninguém aparece pronto no corte.",
+   "exige": "Mostrar o caminho entre uma pose e outra",
+   "forca": 8,
+   "episodios": [
+    "#1",
+    "#2",
+    "#5"
+   ],
+   "exemplo": "O balde some quando o Lorde sai da poltrona.",
+   "correcao": "o balde vai na mão dele da poltrona até o palco.",
+   "mudou": "2027-01-01"
+  },
+  {
+   "qa": "QA_13",
+   "data": "2027-01-01",
+   "regra": "Tela limpa: nenhum barulho escrito, nenhuma marca de trabalho.",
+   "exige": "Tela sem barulho escrito",
+   "forca": 3,
+   "episodios": [
+    "#1",
+    "#5"
+   ],
+   "exemplo": "Barulho da mordida escrito na tela, três vezes seguidas.",
+   "correcao": "nenhum barulho escrito. Sobra só o visor de 99 % e 100 % no sabre.",
+   "mudou": "2027-01-01"
+  },
+  {
+   "qa": "QA_03",
+   "data": "2027-01-01",
+   "regra": "Objeto que entra em cena tem de terminar em algum lugar que a câmera mostra.",
+   "exige": "Dizer onde cada objeto termina",
+   "forca": 2,
+   "episodios": [
+    "#2",
+    "todos"
+   ],
+   "exemplo": "A bola some depois do pulo do Bix e nunca chega ao gol.",
+   "correcao": "no mesmo plano a bola passa embaixo do Bix, cruza a linha e estufa a rede.",
+   "mudou": "2027-01-01"
+  },
+  {
+   "qa": "QA_08",
+   "data": "2027-01-01",
+   "regra": "Nada pode ficar entre a câmera e o rosto de quem reage.",
+   "exige": "Rosto livre na hora da reação",
+   "forca": 1,
+   "episodios": [
+    "todos"
+   ],
+   "exemplo": "Objeto fora de escala ou letreiro cortado.",
+   "correcao": "Abrir cada lugar com plano geral e conferir o recorte ampliado.",
+   "mudou": "2027-01-01"
+  },
+  {
+   "qa": "QA_11",
+   "data": "2027-01-01",
+   "regra": "Tudo que a história cita precisa existir na tela, com quem usa encostando de verdade.",
+   "exige": "Pôr na tela tudo que a história cita",
+   "forca": 1,
+   "episodios": [
+    "#1"
+   ],
+   "exemplo": "O Lorde aparece na sala sem atravessar o telão.",
+   "correcao": "ele toca a tela, ela ondula e brilha, e saem a mão, o peito e o corpo, sem corte.",
+   "mudou": "2027-01-01"
+  },
+  {
+   "qa": "QA_14",
+   "data": "2027-01-01",
+   "regra": "Imagem nova a cada 2 ou 3 segundos. Plano parado além de 2,5 s perde gente.",
+   "exige": "Imagem nova a cada 2 ou 3 segundos",
+   "forca": 1,
+   "episodios": [
+    "#1"
+   ],
+   "exemplo": "O Lorde mastiga por 5 s quase sem mudar a imagem.",
+   "correcao": "seis ângulos, um a cada mordida, cada vez mais perto.",
+   "mudou": "2027-01-01"
+  },
+  {
+   "qa": "QA_16",
+   "data": "2027-01-01",
+   "regra": "A história muda a vida de alguém no fim, e a última imagem emenda na primeira.",
+   "exige": "Fim com consequência, emendado no começo",
+   "forca": 1,
+   "episodios": [
+    "#2"
+   ],
+   "exemplo": "O gol é anulado e a história termina sem consequência.",
+   "correcao": "o Brutus apita e aponta o centro, o placar vira 1 x 0 e ninguém sabe quem chutou.",
+   "mudou": "2027-01-01"
+  },
+  {
+   "qa": "passou_ep01",
+   "data": "2027-01-01",
+   "mudou": "2027-01-01",
+   "regra": "O #1 passou sem bloqueio nos testes 9 a 16: 8 batidas em 46 s, com 2 objetos que empurram a história.",
+   "exige": "",
+   "forca": 1,
+   "episodios": [
+    "#1"
+   ],
+   "exemplo": "",
+   "correcao": ""
+  },
+  {
+   "qa": "passou_ep02",
+   "data": "2027-01-01",
+   "mudou": "2027-01-01",
+   "regra": "O #2 passou sem bloqueio nos testes 9 a 16: 11 batidas em 49 s, com 3 objetos que empurram a história.",
+   "exige": "",
+   "forca": 1,
+   "episodios": [
+    "#2"
+   ],
+   "exemplo": "",
+   "correcao": ""
+  }
+ ],
+ "propostas": 1,
+ "aprovados": {},
+ "publicados": {},
+ "nivel": 1,
+ "marcos_em": {
+  "#1 Cinema: versão 3 montada": "2027-01-01",
+  "#2 Estádio: versão 3 montada": "2027-01-01",
+  "#2 Estádio: nenhum bloqueio na auditoria": "2027-01-01"
+ },
+ "abertos": {
+  "ep01": {
+   "senta|QA_03_PROP_LIFECYCLE": {
+    "erro": "O cotovelo do Lorde encosta no ombro do Brutus (62 mm por dentro).",
+    "proposta": "Afastar os dois no script da cena e medir de novo.",
+    "regra": "QA_03_PROP_LIFECYCLE"
+   }
+  },
+  "ep02": {}
+ },
+ "atualizado": "2027-01-01 08:09"
+}

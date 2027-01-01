@@ -10,15 +10,15 @@ export const TELAO = { x: 10, z: -13.12, w: 9.2, h: 5.3, y: .75 }               
 export const MURAL = { x: 0, z: 1.55, w: 4.5, h: 2.9, y: .55 }
 // Câmeras de passeio: posição, alvo, largura e altura que precisam caber na tela.
 export const CAMERAS = {
-  drone: { rotulo: 'Drone geral do estúdio', de: [0, 21, 25], para: [0, 0, -2.6], larg: 38, estreito: 21 },
-  set: { rotulo: 'Set de gravação', de: [-2.6, 7.4, 5.2], para: [-5.4, .75, -5.7], larg: 14.2, estreito: 7.4 },
+  cidade: { rotulo: 'Cidade e estúdio', de: [2, 50, 58], para: [0, 0, -12.5], larg: 92, estreito: 44 },
+  set: { rotulo: 'Set de gravação', de: [-2.6, 7.4, 5.2], para: [-5.4, 1.5, -5.9], larg: 14.6, estreito: 7.4 },
   roteiro: { rotulo: 'Sala de roteiro', de: [-7.4, 3.0, 12.6], para: [-8.7, 1.5, 3.1], larg: 10.6, estreito: 5 },
-  oficina: { rotulo: 'Oficina 3D', de: [7.4, 2.9, 12.4], para: [8.6, 1.35, 4.2], larg: 11.4, estreito: 5.4 },
-  ilha: { rotulo: 'Ilha de montagem', de: [10, 3.7, -1.0], para: [10, 3.05, -11.6], larg: 12, estreito: 6 },
+  oficina: { rotulo: 'Oficina 3D e props', de: [7.4, 2.9, 12.4], para: [8.6, 1.35, 4.2], larg: 11.4, estreito: 5.4 },
+  ilha: { rotulo: 'Ilha e telão', de: [10, 3.7, -1.0], para: [10, 3.05, -11.6], larg: 12, estreito: 6 },
   telao: { rotulo: 'Telão cheio', de: [TELAO.x, TELAO.y + TELAO.h / 2, -5], para: [TELAO.x, TELAO.y + TELAO.h / 2, TELAO.z], larg: 9.3, estreito: 2.9, alt: 5.2, reto: true },
   mural: { de: [0, 2.05, 8], para: [0, 2.0, MURAL.z], larg: 4.7, estreito: 4.6, alt: 3.0 },
 }
-export const BOTOES = ['drone', 'set', 'roteiro', 'oficina', 'ilha', 'telao']
+export const BOTOES = ['cidade', 'set', 'roteiro', 'oficina', 'ilha']
 // Altura do chão: só o palco do cinema tem degrau.
 export const PALCO = { x0: -8.7, x1: -1.3, z0: -13.0, z1: -7.92, h: .95, e0: -10.1 }
 export function chao(x, z, cinema) {

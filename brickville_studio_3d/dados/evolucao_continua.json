@@ -1,6 +1,160 @@
 {
  "registros": [
   {
+   "id": 40,
+   "data": "2027-01-01",
+   "area": "roteiro",
+   "titulo": "#2 passou nos testes 9 a 16",
+   "texto": "O #2 passou sem bloqueio nos testes 9 a 16: 11 batidas em 49 s, com 3 objetos que empurram a história.",
+   "estado": "aplicado",
+   "fonte": "Motor de auto-evolução"
+  },
+  {
+   "id": 39,
+   "data": "2027-01-01",
+   "area": "roteiro",
+   "titulo": "#1 passou nos testes 9 a 16",
+   "texto": "O #1 passou sem bloqueio nos testes 9 a 16: 8 batidas em 46 s, com 2 objetos que empurram a história.",
+   "estado": "aplicado",
+   "fonte": "Motor de auto-evolução"
+  },
+  {
+   "id": 38,
+   "data": "2027-01-01",
+   "area": "roteiro",
+   "titulo": "Regra nova: rosto livre na hora da reação",
+   "texto": "Nada pode ficar entre a câmera e o rosto de quem reage. Já entrou no estúdio, na bíblia e nas próximas propostas.",
+   "estado": "aplicado",
+   "fonte": "Motor de auto-evolução"
+  },
+  {
+   "id": 37,
+   "data": "2027-01-01",
+   "area": "roteiro",
+   "titulo": "Regra nova: fim com consequência, emendado no começo",
+   "texto": "A história muda a vida de alguém no fim, e a última imagem emenda na primeira. Já entrou no estúdio, na bíblia e nas próximas propostas.",
+   "estado": "aplicado",
+   "fonte": "Motor de auto-evolução"
+  },
+  {
+   "id": 36,
+   "data": "2027-01-01",
+   "area": "roteiro",
+   "titulo": "Regra nova: dizer onde cada objeto termina",
+   "texto": "Objeto que entra em cena tem de terminar em algum lugar que a câmera mostra. Já entrou no estúdio, na bíblia e nas próximas propostas.",
+   "estado": "aplicado",
+   "fonte": "Motor de auto-evolução"
+  },
+  {
+   "id": 35,
+   "data": "2027-01-01",
+   "area": "roteiro",
+   "titulo": "Regra nova: imagem nova a cada 2 ou 3 segundos",
+   "texto": "Imagem nova a cada 2 ou 3 segundos. Plano parado além de 2,5 s perde gente. Já entrou no estúdio, na bíblia e nas próximas propostas.",
+   "estado": "aplicado",
+   "fonte": "Motor de auto-evolução"
+  },
+  {
+   "id": 34,
+   "data": "2027-01-01",
+   "area": "roteiro",
+   "titulo": "Regra nova: mostrar o caminho entre uma pose e outra",
+   "texto": "Mudou de lugar ou de pose? A câmera mostra o caminho. Ninguém aparece pronto no corte. Já entrou no estúdio, na bíblia e nas próximas propostas.",
+   "estado": "aplicado",
+   "fonte": "Motor de auto-evolução"
+  },
+  {
+   "id": 33,
+   "data": "2027-01-01",
+   "area": "roteiro",
+   "titulo": "Regra nova: pôr na tela tudo que a história cita",
+   "texto": "Tudo que a história cita precisa existir na tela, com quem usa encostando de verdade. Já entrou no estúdio, na bíblia e nas próximas propostas.",
+   "estado": "aplicado",
+   "fonte": "Motor de auto-evolução"
+  },
+  {
+   "id": 32,
+   "data": "2027-01-01",
+   "area": "roteiro",
+   "titulo": "Regra nova: tela sem barulho escrito",
+   "texto": "Tela limpa: nenhum barulho escrito, nenhuma marca de trabalho. Já entrou no estúdio, na bíblia e nas próximas propostas.",
+   "estado": "aplicado",
+   "fonte": "Motor de auto-evolução"
+  },
+  {
+   "id": 31,
+   "data": "2027-01-01",
+   "area": "roteiro",
+   "titulo": "Só Mais Um Pouco, na Pizzaria do Tony",
+   "texto": "A massa no forno já está do tamanho do Bix quando o vídeo abre, e ele está embaixo.",
+   "estado": "ideia",
+   "fonte": "Motor de auto-evolução",
+   "estrutura": 1,
+   "lugar": "Pizzaria do Tony",
+   "elenco": "Bix, Brutus, Tony",
+   "virada": "O Bix tinha pedido uma borda extra. O Brutus entende \"mais\" ao pé da letra, e a massa no forno não para: pega também o Tony.",
+   "loop": "Alguém pede uma borda extra de novo, e a massa no forno cresce outra vez.",
+   "exige": [
+    "Mostrar o caminho entre uma pose e outra",
+    "Tela sem barulho escrito",
+    "Dizer onde cada objeto termina"
+   ]
+  },
+  {
+   "id": 30,
+   "data": "2027-01-01",
+   "area": "personagens",
+   "titulo": "Garoto Aranha no fliperama",
+   "texto": "Estreia dele na história 3 da Etapa 7, já escrita: o Bix preso dentro da máquina de garra.",
+   "estado": "ideia",
+   "fonte": "Banco de ideias"
+  },
+  {
+   "id": 29,
+   "data": "2027-01-01",
+   "area": "camera",
+   "titulo": "Chicote da causa para o efeito",
+   "texto": "Giro de 6 quadros entre quem provocou e quem recebeu, no lugar de um corte seco.",
+   "estado": "ideia",
+   "fonte": "Banco de ideias"
+  },
+  {
+   "id": 28,
+   "data": "2027-01-01",
+   "area": "roteiro",
+   "titulo": "Trinta Segundos",
+   "texto": "O peito do Capitão Ferro abre no meio da fila e cospe pipoca em todo mundo.",
+   "estado": "ideia",
+   "fonte": "Banco de ideias",
+   "estrutura": 3,
+   "lugar": "Padaria",
+   "elenco": "Capitão Ferro, Confeiteiro, Bix",
+   "virada": "O forno da padaria quebrou. O Confeiteiro olha para o peito dele e começa a enfiar pão lá dentro.",
+   "loop": "Ele decola com a fornada dentro, e a fila fica olhando para o teto."
+  },
+  {
+   "id": 27,
+   "data": "2027-01-01",
+   "area": "camera",
+   "titulo": "#2: Versão 3 medida contra a Versão 2",
+   "texto": "Bloqueios da auditoria: 4 para 0; novo enquadramento a cada 2,7 s (antes 2,4 s); fala em 37 % do tempo (antes 60 %); 11 batidas visuais (antes 8).",
+   "estado": "aplicado",
+   "ep": "ep02",
+   "versao": "Versão 3, muda",
+   "fonte": "Medição do vídeo"
+  },
+  {
+   "id": 26,
+   "data": "2027-01-01",
+   "area": "camera",
+   "titulo": "#1: Versão 3 medida contra a Versão 1",
+   "texto": "Bloqueios da auditoria: 6 para 1; novo enquadramento a cada 2,5 s (antes 3,3 s); fala em 39 % do tempo (antes 51 %).",
+   "estado": "aplicado",
+   "ep": "ep01",
+   "versao": "Versão 3, muda",
+   "fonte": "Medição do vídeo"
+  },
+  {
    "id": 25,
    "data": "2026-12-29",
    "area": "camera",
@@ -282,7 +436,9 @@
   "videos": [
    "ep01/antes_v1/396",
    "ep02/antes_v2/474",
-   "ep05/antes_v2/301"
+   "ep05/antes_v2/301",
+   "ep01/v3_mudo/447",
+   "ep02/v3_mudo/639"
   ],
   "blender_ep01": "efa4e185f7e2",
   "blender_ep02": "4a03d83962ac",
@@ -326,7 +482,7 @@
    18,
    19
   ],
-  "ideia_do_dia": "2026-12-29",
+  "ideia_do_dia": "2027-01-01",
   "partida": true
  },
  "numeros": {
@@ -340,6 +496,16 @@
     "fala": 0.51,
     "bloqueios": 6,
     "cenas": 8
+   },
+   {
+    "versao": "Versão 3, muda",
+    "segundos": 45.6,
+    "plano": 2.53,
+    "parado": 0.0,
+    "gancho": 1.0,
+    "fala": 0.39,
+    "bloqueios": 1,
+    "cenas": 8
    }
   ],
   "ep02": [
@@ -352,6 +518,16 @@
     "fala": 0.6,
     "bloqueios": 4,
     "cenas": 8
+   },
+   {
+    "versao": "Versão 3, muda",
+    "segundos": 49.2,
+    "plano": 2.74,
+    "parado": 0.0,
+    "gancho": 0.5,
+    "fala": 0.37,
+    "bloqueios": 0,
+    "cenas": 11
    }
   ],
   "ep05": [
@@ -367,5 +543,5 @@
    }
   ]
  },
- "atualizado": "2026-12-29 20:18"
+ "atualizado": "2027-01-01 08:09"
 }

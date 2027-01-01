@@ -122,7 +122,8 @@ def episodios():
     ids = list(PILOTOS) + sorted({p.name for p in MIDIA.iterdir() if p.is_dir()} - set(PILOTOS)); out = []
     for ep in ids:
         num, lugar, chave = PILOTOS.get(ep, ('+', ep, 'novo')); L = linha_do_tempo(ep); v = videos(ep)
-        if L or v: out.append(dict(id=ep, numero=num, lugar=lugar, chave=chave, titulo=L['titulo'] if L else ep, segundos=round(L['quadros'] / FPS, 1) if L else None, videos=len(v)))
+        if not (L or v): continue
+        import auto_evolucao as AE; out.append(dict(id=ep, clima=AE.clima(ep), numero=num, lugar=lugar, chave=chave, titulo=L['titulo'] if L else ep, segundos=round(L['quadros'] / FPS, 1) if L else None, videos=len(v)))
     return out
 
 

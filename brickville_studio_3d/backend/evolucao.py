@@ -3,7 +3,7 @@ Registra sozinho: versão nova de vídeo (medida contra a anterior), relatório 
     python backend/evolucao.py          atualiza e mostra o resumo"""
 import hashlib, json, re, threading, time
 from pathlib import Path
-import medidas as M, memoria, projeto as P, qa_guard as Q
+import auto_evolucao as AE, medidas as M, memoria, projeto as P, qa_guard as Q
 
 ARQ, BANCO, _t = P.DADOS / 'evolucao_continua.json', Path(__file__).with_name('banco_ideias.json'), threading.RLock()
 AREAS = {'roteiro': 'Roteiro', 'camera': '3D e câmera', 'personagens': 'Personagens'}
@@ -72,7 +72,7 @@ def atualizar():
                 try: b = medir(ep, v)
                 except Exception as x: print('  evolução: não medi', v['arquivo'], x); continue
                 H = e['numeros'].setdefault(ep, []); a = next((x for x in reversed(H) if x['versao'] != b['versao']), None); H[:] = [x for x in H if x['versao'] != b['versao']] + [b]; V.setdefault('videos', []).append(k); sujo = True
-                if a and (T := comparar(a, b)): anotar(e, 'camera', f'{num}: {v["rotulo"]} medida contra a {a["versao"]}', '; '.join(T).capitalize() + '.', ep=ep, versao=v['rotulo'], fonte='Medição do vídeo')
+                if a and (T := comparar(a, b)): anotar(e, 'camera', f'{num}: {v["rotulo"].split(",")[0]} medida contra a {a["versao"].split(",")[0]}', '; '.join(T).capitalize() + '.', ep=ep, versao=v['rotulo'], fonte='Medição do vídeo')
             q = P.RAIZ / 'episodes' / 'v2' / f'{ep}.qa.json'
             if q.exists():
                 h = hashlib.sha1(q.read_bytes()).hexdigest()[:12]
@@ -93,7 +93,11 @@ def atualizar():
         if V.get('ideia_do_dia') != hoje:
             for a in AREAS: soltar(e, a)
             V['ideia_do_dia'] = hoje; sujo = True
-        V['partida'] = True; novas = [r for r in e['registros'] if r['id'] not in antes]
+        n0 = len(e['registros'])
+        for x in AE.passada(e):                                                       # o que foi aprendido muda o nível do estúdio e rende proposta nova
+            sujo = True
+            if not x.startswith('Nova proposta: '): anotar(e, 'personagens' if x.startswith('O estúdio') else 'roteiro', x.split('|')[0], x.split('|')[-1], fonte='Motor de auto-evolução')
+        sujo |= len(e['registros']) != n0; V['partida'] = True; novas = [r for r in e['registros'] if r['id'] not in antes]
         if sujo: gravar(e)
         if novas: resumo_na_biblia(e)
         return novas
@@ -105,8 +109,9 @@ def resumo_na_biblia(e):
     if not p.exists(): return
     L = ['', f'Última atualização: {time.strftime("%d/%m/%Y")}. Lista completa em `brickville_studio_3d/dados/evolucao_continua.json`.', '']
     for a, nome in AREAS.items():
-        ap = [r for r in e['registros'] if r['area'] == a and r['estado'] == 'aplicado'][:4]; fila = [r for r in e['registros'] if r['area'] == a and r['estado'] != 'aplicado'][:3]
+        ap = [r for r in e['registros'] if r['area'] == a and r['estado'] == 'aplicado' and r.get('fonte') != 'Motor de auto-evolução'][:4]; fila = [r for r in e['registros'] if r['area'] == a and r['estado'] != 'aplicado'][:3]
         L += [f'**{nome}, aplicado:** ' + '; '.join(r['titulo'] for r in ap) + '.', f'**{nome}, esperando aprovação:** ' + ('; '.join(r['titulo'] for r in fila) or 'nada') + '.', '']
+    L += AE.na_biblia(AE.ler())
     t, bloco = p.read_text('utf8'), INI + '\n'.join(L) + FIM
     if INI in t: t = re.sub(re.escape(INI) + '.*?' + re.escape(FIM), lambda _: bloco, t, flags=re.S)
     else: t = t.rstrip() + '\n\n# Evolução contínua\nO estúdio anota aqui o que entrou nos episódios e o que está na fila. Ideia da fila nunca vira episódio sem aprovação escrita do dono do canal.\n\n' + bloco + '\n'
@@ -116,7 +121,7 @@ def resumo_na_biblia(e):
 def painel():
     """O que a tela e o mural 3D mostram."""
     e = ler(); U = {k: [P.PILOTOS[p][0] for p, s in USADAS.items() if s == k] for k in ESTRUTURAS}; F = [r.get('estrutura') for r in e['registros'] if r['estado'] != 'aplicado']; vez = min(ESTRUTURAS, key=lambda k: (len(U[k]), -F.count(k), k))
-    return dict(atualizado=e.get('atualizado', ''), registros=e['registros'], numeros=e['numeros'], estruturas=[dict(id=k, nome=v, episodios=U[k], ideias=F.count(k), vez=k == vez) for k, v in ESTRUTURAS.items()])
+    return dict(nivel=AE.painel(), atualizado=e.get('atualizado', ''), registros=e['registros'], numeros=e['numeros'], estruturas=[dict(id=k, nome=v, episodios=U[k], ideias=F.count(k), vez=k == vez) for k, v in ESTRUTURAS.items()])
 
 
 if __name__ == '__main__':

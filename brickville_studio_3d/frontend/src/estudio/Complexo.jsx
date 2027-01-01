@@ -128,16 +128,6 @@ function ilha(o) {
   o.em(8.0, 0, -4.4, Math.PI, q => { q.cx('#c8583a', 0, .12, 0, 2.6, .32, .95, { r: .08 }); q.cx('#b34c31', 0, .4, -.38, 2.6, .5, .24, { r: .08 }); for (const s of [-1, 1]) { q.cx('#b34c31', s * 1.3, .12, 0, .24, .55, .95, { r: .08 }); q.cx('#d9653b', s * .58, .42, .08, 1.08, .12, .7, { r: .05 }) } }); o.cx(MAD, 8.0, 0, -5.9, 1.3, .36, .6); o.cil('#f5f5f0', 7.7, .36, -5.9, .12, .2, { r2: .16 }); for (let i = 0; i < 9; i++) o.esf('#fff3cf', 7.7 + Math.sin(i * 2.4) * .08, .57, -5.9 + Math.cos(i * 2.4) * .08, .04, { n: 6 })
 }
 
-function fora(o) {
-  // pátio do estúdio: asfalto, árvores, trailer, carrinho e caixa-d'água
-  const r = rnd(21); o.cx('#59666a', 0, -.42, -1, 74, .1, 58, { r: 0 }); for (let i = 0; i < 9; i++) o.cx('#e9dfc8', -30 + i * 7.5, -.32, 15.2, 3.4, .015, .16, { r: 0 }); o.cx('#6f9a55', 0, -.36, -20.5, 74, .1, 11, { r: 0 }); for (const s of [-1, 1]) o.cx('#6f9a55', s * 27, -.36, 2, 14, .1, 34, { r: 0 })
-  const arv = (x, z, h) => { o.cx('#6b4a30', x, -.3, z, .36, h * .5, .36); for (let i = 0; i < 4; i++) o.cx(['#4f8f4a', '#5fa556', '#3f7a3e'][i % 3], x + (r() - .5) * .7, h * .38 + i * .5, z + (r() - .5) * .7, 1.9 - i * .32, .8, 1.9 - i * .32, { r: .1 }) }
-  for (const [x, z, h] of [[-20.5, -11, 4], [-22.5, -4, 3.4], [-20.8, 4, 3.8], [20.8, 3.5, 3.6], [22.8, -3, 4], [21.5, 9.5, 3.2], [-9, -18, 4.2], [2, -19, 3.8], [10, -18.4, 4.4], [-21.5, 11, 3.3], [-15, -19, 3.6]]) arv(x, z, h)
-  o.em(19.6, -.3, -12.4, 0, q => { for (const a of [-1, 1]) for (const b of [-1, 1]) q.cx('#8f9aa0', a * 1.0, 0, b * 1.0, .16, 6, .16, { m: 'metal' }); for (const y of [2, 4]) for (const s of [-1, 1]) { q.cx('#8f9aa0', 0, y, s, 2, .1, .1, { m: 'metal' }); q.cx('#8f9aa0', s, y, 0, .1, .1, 2, { m: 'metal' }) } q.cil('#e2633a', 0, 5.9, 0, 1.65, 2.4, { n: 20 }); q.cil('#fbf1dd', 0, 6.7, 0, 1.67, .8, { n: 20 }); q.cil('#b34c31', 0, 8.3, 0, 1.8, 1.0, { r2: .1, n: 20 }) })
-  o.em(-19.6, -.3, 8.2, .4, q => { q.cx('#eef1ec', 0, .5, 0, 2.3, 2.2, 5.4, { r: .15, s: 2 }); q.cx('#e2633a', 0, 1.1, 0, 2.34, .3, 5.42); q.cx('#9fd4e8', 1.17, 1.7, .9, .02, .6, 1.2); q.cx('#6b3a22', 1.17, .5, -1, .03, 1.8, .8); for (const z of [-1.6, 1.6]) for (const s of [-1, 1]) q.cil('#15191c', s * 1.0, .38, z, .38, .25, { rz: 1.57 }) })
-  o.em(5.4, -.32, 14.2, 1.2, q => { q.cx('#fbf1dd', 0, .3, 0, 1.2, .35, 2.2, { r: .08 }); q.cx('#3d6f74', 0, .62, -.2, 1.0, .14, .6); q.cx('#3d6f74', 0, .7, -.5, 1.0, .5, .12); for (const a of [-1, 1]) { for (const b of [-.8, .7]) { q.cil('#15191c', a * .56, .24, b, .24, .16, { rz: 1.57 }); q.cx('#2b3236', a * .52, .6, b, .05, 1.25, .05) } } q.cx('#e2633a', 0, 1.84, -.05, 1.3, .07, 1.9) })
-}
-
 const SETS = {
   ep01(o) {                                                                    // cinema: palco com degraus, telão com cortina e a primeira fila
     const w = PALCO.x1 - PALCO.x0, cx = (PALCO.x0 + PALCO.x1) / 2; o.cx('#3a1f2a', cx, 0, (PALCO.z0 + PALCO.z1) / 2, w, .91, PALCO.z1 - PALCO.z0, { r: 0 }); for (let i = 0; i < 12; i++) o.cx(i % 2 ? '#8b5733' : '#7f4f2e', PALCO.x0 + w * (i + .5) / 12, .91, (PALCO.z0 + PALCO.z1) / 2, w / 12 - .01, .04, PALCO.z1 - PALCO.z0, { r: 0 })
@@ -166,7 +156,7 @@ const SETS = {
 }
 
 export default function Complexo() {
-  const fixo = useMemo(() => { const o = new Obra(); fora(o); piso(o); paredes(o); setBase(o); roteiro(o); oficina(o); ilha(o); return o.grupo() }, [])
+  const fixo = useMemo(() => { const o = new Obra(); piso(o); paredes(o); setBase(o); roteiro(o); oficina(o); ilha(o); return o.grupo() }, [])
   const ep = usar(s => s.ep), set = useMemo(() => { const o = new Obra(); (SETS[ep] || SETS.ep02)(o); return o.grupo() }, [ep])
   return <><primitive object={fixo} /><primitive key={ep} object={set} /><Letreiros key={ep} ep={ep} /></>
 }
@@ -179,7 +169,6 @@ function Letreiros({ ep }) {
     return [
       [nome('SET DE GRAVAÇÃO', '#fbf1dd', '#c8322a'), [-11.6, 5.35, -13.2], [4.6, .72], 0], [nome('ILHA DE MONTAGEM', '#17343a', '#f4b942'), [TELAO.x, 6.38, -13.2], [3.4, .5], 0],
       [nome('SALA DE ROTEIRO', '#17343a', '#f4b942'), [QUADRO.x, 3.86, QUADRO.z - .16], [3.6, .56], 0], [nome('OFICINA 3D', '#fbf1dd', '#2f7f78'), [9.4, 3.86, 1.96], [3.0, .56], 0],
-      [placa(1024, 256, (x, w, h) => { caixa(x, 0, 0, w, h, 0, '#fbf1dd'); escrever(x, 'BRICKVILLE', w / 2, 178, 150, '#c8322a', 900, 0, 1, 'center') }), [19.6, 6.8, -10.7], [2.4, .62], 0],
       ep === 'ep05' && [placa(1024, 256, (x, w, h) => { caixa(x, 0, 0, w, h, 0, '#f6faf8'); escrever(x, 'HOSPITAL', w / 2, 172, 150, '#1f6f68', 900, 0, 1, 'center') }), [-4.72, 3.17, -10.545], [1.8, .44], 0],
     ].filter(Boolean)
   }, [])

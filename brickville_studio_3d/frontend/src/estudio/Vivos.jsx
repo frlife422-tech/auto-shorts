@@ -25,7 +25,7 @@ export function Dolly() {
     if (S.fase !== 'corta') D.x = sm(D.x, alvoX, S.fase === 'gravando' ? 3 : .9, dt)
     g.current.position.x = D.x; if (a) { w.set(a.x, a.y + 1.25, a.z); D.foco.lerp(w, 1 - Math.exp(-4 * dt)) } cab.current.lookAt(D.foco)
     rel.current -= dt; const c = usar.getState().camera.nome
-    if (rel.current <= 0 && (c === 'set' || c === 'drone' || c === 'livre')) {
+    if (rel.current <= 0 && (c === 'set' || c === 'cidade' || c === 'livre')) {
       rel.current = usar.getState().nivel === 'leve' ? .5 : .1; cab.current.getWorldPosition(cam.position); cam.position.addScaledVector(v.copy(D.foco).sub(cam.position).normalize(), .6); cam.lookAt(D.foco); cam.updateMatrixWorld()
       const s = gl.shadowMap.autoUpdate, t = gl.toneMapping; gl.shadowMap.autoUpdate = false; mon.current.visible = false; gl.setRenderTarget(alvo); gl.clear(); gl.render(scene, cam); gl.setRenderTarget(null); mon.current.visible = true; gl.shadowMap.autoUpdate = s; gl.toneMapping = t
     }
@@ -126,7 +126,7 @@ export function pintarEvolucao(x, W, H, ev) {
   if (!ev) return; const cw = (W - 48 * 2 - 40) / 3
   Object.keys(AREA_NOME).forEach((a, i) => {
     const X = 48 + i * (cw + 20), L = ev.registros.filter(r => r.area === a), ap = L.filter(r => r.estado === 'aplicado').slice(0, 4), id = L.filter(r => r.estado !== 'aplicado').slice(0, 2); caixa(x, X, 182, cw, H - 220, 20, '#f3e6c8'); caixa(x, X, 182, cw, 74, 20, AREA_COR[a]); escrever(x, AREA_NOME[a], X + 24, 234, 46, '#fff', 800)
-    let y = 306; for (const r of [...ap, ...id]) { const f = r.estado === 'aplicado'; caixa(x, X + 20, y - 30, 12, 62, 5, f ? '#3f8f5a' : '#e2a23c'); const b = escrever(x, r.titulo, X + 46, y, 32, '#2a2320', 700, cw - 62, 2); escrever(x, f ? (r.versao || 'aplicado') : 'ideia, espera aprovação', X + 46, b + 32, 25, f ? '#3f7f58' : '#9a6414', 650, cw - 76, 1); y = b + 80 }
+    let y = 306; for (const r of [...ap, ...id]) { const f = r.estado === 'aplicado'; caixa(x, X + 20, y - 30, 12, 62, 5, f ? '#3f8f5a' : '#e2a23c'); const b = escrever(x, r.titulo, X + 46, y, 32, '#2a2320', 700, cw - 62, 2); escrever(x, f ? (r.versao?.startsWith('Vers') ? r.versao.split(',')[0] : 'aplicado') : 'ideia, espera aprovação', X + 46, b + 32, 25, f ? '#3f7f58' : '#9a6414', 650, cw - 76, 1); y = b + 80 }
   })
 }
 export function MuralEvolucao() {

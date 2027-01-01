@@ -19,5 +19,5 @@ def leve(x):
 with ThreadPoolExecutor(2) as T: list(T.map(leve, filas))
 (OUT / 'demo').mkdir(exist_ok=True); (OUT / 'demo' / 'dados.json').write_text(json.dumps(F, ensure_ascii=False), 'utf8')
 p = OUT / 'index.html'; h = p.read_text('utf8')
-if 'claude:search' not in h: p.write_text(h.replace('</title>', '</title>\n<meta name="claude:search" content="Estúdio de gravação 3D ao vivo com personagens de bloco trabalhando sozinhos em quatro setores: set de gravação, sala de roteiro, oficina 3D e ilha de montagem. A pessoa troca de câmera, escolhe o episódio, assiste ao vídeo no telão e abre o painel de evolução do canal.">', 1), 'utf8')
+if 'claude:search' not in h: p.write_text(h.replace('</title>', '</title>\n<meta name="claude:search" content="Cidade de blocos 3D viva com um estúdio de gravação no centro. A pessoa escolhe o episódio, o clima e a câmera, assiste ao vídeo no telão, abre a árvore de evolução do canal e vê a linha do tempo dos três níveis do estúdio.">', 1), 'utf8')
 print(sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file()) // 1000, 'kB,', sum(1 for f in OUT.rglob('*') if f.is_file()), 'arquivos')
