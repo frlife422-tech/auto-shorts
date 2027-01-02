@@ -254,6 +254,39 @@ As cinco aparecem a cada bloco de seis episódios.
 2. **Emenda de loop sem contradição:** se algo do cenário muda durante a história (placar, porta, objeto quebrado), a emenda acontece num plano fechado em que esse item não aparece.
 3. **Entrega de todo animatic em duas versões:** uma 100 % muda e sem legenda, outra com legendas guia. Só depois da aprovação das duas se fala em orçamento de voz.
 
+# Parte V: fluidez, continuidade e duração (Padrão Ouro)
+
+**Status: ordem do dono do canal em 02/01/2027, depois de ver `ep01_v3` e `ep05_v3` quadro a quadro.** Onde for mais rígida que as anteriores, vale esta. Os roteiros expandidos estão em `docs/bases_de_roteiro.md`.
+
+## A. Fluidez (fim do boneco robótico)
+| Regra | Como o motor faz (`tools/blender/pro/fluid.py`) | O que reprova |
+|---|---|---|
+| **Ease-in e ease-out** | todo deslocamento acelera e freia; nenhum canal começa ou termina seco | tranco de velocidade acima do limite fora de um impacto |
+| **Follow-through e sobreposição** | o tronco manda; cabeça, braço, antebraço e mão chegam depois, passam um pouco do ponto e assentam em 4 a 6 quadros; cabelo e capa por último | tronco, cabeça e mãos parando no mesmo quadro |
+| **Antecipação** | 6 a 10 quadros (0,25 a 0,4 s) de recuo ou agachamento na direção oposta, antes de pular, correr, cair ou apontar | salto ou queda sem agachamento antes |
+| **Squash & stretch** | o corpo achata no impacto e estica na subida, guardando o volume | queda que para seca no chão |
+| **Vida contínua** | respiração, piscada irregular, micromovimento de cabeça e troca de peso entre os pés, também calado e também deitado | alguém em cena parado por mais de 1 s |
+| **Peso** | quem cai dobra o joelho, tenta se equilibrar, perde o centro e bate em partes; ninguém tomba reto | queda em linha reta |
+
+## B. Duração e ritmo
+- **60 a 65 s:** 1.440 a 1.560 quadros a 24 por segundo.
+- Plano, ângulo ou ação nova a cada **1,5 a 2,5 s**. Plano mais longo só com ação contínua e câmera viva.
+- O tempo extra vem de batida visual e reação física. Proibido esticar plano parado ou encher de fala.
+
+## C. Continuidade
+1. **Um relógio só por episódio:** posição e pose de cada personagem são funções do tempo do episódio inteiro. O corte troca a câmera, nunca o corpo.
+2. Queda, escorregão e levantar aparecem do começo ao fim na tela.
+3. Objeto não troca de mão sem mostrar a troca. No #1: sabre na direita, balde na esquerda, do início ao fim.
+4. Quem está coberto ou escondido deixa um pedaço visível até reaparecer.
+
+## D. Legenda
+Só fala real. Proibido descrever gesto entre parênteses, como "(a plateia pede silêncio)".
+
+## E. Ordem de entrega
+1. Prévia rápida de **um** episódio, em baixa amostra e 540p, para aprovar fluidez e continuidade.
+2. Só depois do sim, os outros episódios e a qualidade alta.
+3. Voz só depois disso, com custo mostrado antes.
+
 # Evolução contínua
 O estúdio anota aqui o que entrou nos episódios e o que está na fila. Ideia da fila nunca vira episódio sem aprovação escrita do dono do canal.
 
