@@ -37,6 +37,15 @@ def shove(name, box, d):
         if box[0] < q.x < box[1] and box[2] < q.y < box[3]: v.co = I @ rooms.world('hospital', (q.x + d[0], q.y + d[1], q.z))
 
 
+def pavement(s):
+    """The street behind the door is a picture: this is the real pavement in front of it, so that whoever runs out has ground under the feet."""
+    b = kit.Batch('pavement'); tile = [surf(c, .85) for c in (0xd8cebf, 0xd1c7b7, 0xddd4c6)]; i = 0
+    b.box((9, -1.9, -.075), (13, 3.3, .11), surf(0xa89f92, .9), 0)
+    for ix in range(21):
+        for iy in range(5): i += 1; b.box((2.8 + .62 * ix, -.58 - .62 * iy, -.022), (.60, .60, .044), tile[(i * 7 + iy) % 3], .006)
+    b.box((9, -3.62, -.05), (13, .18, .10), surf(0xb9b4ab, .8), .015); o = b.done(coll='set' if 'set' in bpy.data.collections else 'cast'); o.matrix_world = Matrix.Translation(s.at(0, 0)) @ Matrix.Rotation(rad(s.rz), 4, 'Z'); o.location.z = s.fz + .002; return o
+
+
 def heavy(s):
     """The dumbbell: one head on the toes of his right shoe, the other on the floor."""
     b = kit.Batch('heavy'); iron, rim, chrome, red = surf(0x1d2026, .55), surf(0x3a3f49, .45), surf(0xc9ced6, .2, 1.0), surf(0xd62828, .4)
@@ -131,6 +140,9 @@ def g_out(b, f): w = .03 * math.sin(f * .5); return {sd: dict(p=('spine_02', (sg
 def g_up(b, f): w = .05 * math.sin(f * .9); return {sd: dict(p=('spine_02', (sg * (b.TW / 2 + b.AL * .22), -.10, b.top + b.AL * .62 + sg * w)), pole=(sg, .3, .1), thumb=(-sg, 0, .2), hand=(sg * .25, 0, 1), shape='open') for sd, sg in (('l', 1), ('r', -1))}
 
 
+def g_high(b, f): w = .05 * math.sin(f * .9); return {sd: dict(p=('spine_02', (sg * (b.TW / 2 + b.AL * .02), -.12, b.top + b.AL * .66 + sg * w)), pole=(sg, .2, .1), thumb=(-sg, 0, .1), hand=(sg * .15, -.1, 1), shape='open') for sd, sg in (('l', 1), ('r', -1))}
+
+
 def g_mill(rate=.62, ph=0.0):
     """Arms like a windmill: looking for the balance that is no longer there."""
     def g(b, f):
@@ -194,8 +206,8 @@ HUNT, PALE, SWAY, DOOM, KNEE, CRASH = 1001, 1039, 1085, 1128, 1178, 1206
 DAZED, WHEEL, SNACK, IDEA, OUT, END = 1241, 1291, 1349, 1397, 1446, 1512
 BL = {k: cast.CAST[k]['dims'][0] for k in ('bix', 'ney', 'brutus')}
 NX, NY, XB, YB = 8.95, 3.42, 9.0, 2.22                                             # where the two stand for the championship
-BU, NU = (8.60, 1.60), (8.28, 3.84)                                                # on their feet again, a lane between them
-BN, NN = (9.20, 1.60), (9.20, 3.84)                                                # closer: what is wrong with him?
+BU, NU = (8.60, 1.72), (8.28, 3.72)                                                # on their feet again, a lane between them
+BN, NN = (9.20, 1.72), (9.20, 3.72)                                                # closer: what is wrong with him?
 BP, NP = (6.95, 1.62), (6.85, 3.80)                                                # where the shock wave drops them
 
 
@@ -203,8 +215,8 @@ def tuck(k, kn=None): return dict(l=(88 * k, (kn or 108) * k), r=(88 * k, (kn or
 
 
 # ------------------------------------------------------------------ Ney Desmaio
-RUN1 = play.Path([(KNEE + 2, *NN), (CRASH + 2, 7.42, 3.82)], 270, 270)
-RUN2 = play.Path([(1418, 6.55, 3.66), (1428, 5.85, 2.55), (1441, 7.20, 1.42), (1456, 8.30, 1.40), (1467, 8.84, .05)], 250, None, 6, ease=False)
+RUN1 = play.Path([(KNEE + 2, *NN), (CRASH + 2, 7.32, 3.80)], 270, 270)
+RUN2 = play.Path([(1418, 6.55, 3.66), (1428, 5.66, 2.28), (1448, 8.14, 1.40), (1457, 8.46, 1.10), (1467, 8.84, .05)], 250, None, 6, ease=False)
 ny_roll = lambda f: 3.50 - 2.80 * (1 - min(1, f / ROLL)) ** 1.85                    # from the street to the line
 ny_spin = lambda f: -360 * (ny_roll(f) - 3.50) / 1.35
 
@@ -238,16 +250,16 @@ def ney_route(f):
         a = TELL + 8; q = (f - a) / 9; i = max(0, min(4, int(q))); xs = [NU[0] + (NN[0] - NU[0]) * (i + smooth(q - i)) / 4 if f > a else NU[0], NN[0]][f >= a + 36]; return dict(x=xs, y=key(f, [(a, NU[1]), (a + 36, NN[1])]), yaw=450 + key(f, [(KNEE - 9, 0), (KNEE, -180)]), air=sum(hop(f, a + 9 * j, a + 9 * j + 9, .035) for j in range(4)) + hop(f, DOOM + 14, DOOM + 21, .05) + hop(f, KNEE - 9, KNEE, .16), sink=key(f, [(DOOM + 8, 0), (DOOM + 13, .05), (DOOM + 16, 0), (DOOM + 22, .06), (DOOM + 30, 0), (KNEE - 15, 0), (KNEE - 10, .08), (KNEE - 7, 0), (KNEE, .05)]), moving=1 if a < f < a + 37 or DOOM + 12 < f < DOOM + 23 or f > KNEE - 11 else 0)
     if f < CRASH + 3: return dict(RUN1.at(f), lean=1, pitch=10 * smooth((f - KNEE - 2) / 8))
     if f < IDEA + 8:                                                               # the floor throws him; face down, and it hurts for real this time
-        u = (f - CRASH - 3) / 13; k = min(1, max(0, u)); fl = (1 - smooth((f - CRASH - 30) / 30)) * (f > CRASH + 16); return dict(x=7.42 + (NP[0] + .12 - 7.42) * k - .12 * smooth((f - CRASH - 16) / 10), y=3.82 + (NP[1] - 3.82) * k, yaw=270, pitch=10 + 80 * smooth(k * 1.05), prone=smooth((k - .75) * 4), air=hop(f, CRASH + 3, CRASH + 16, .34) + hop(f, CRASH + 16, CRASH + 23, .05), legs=dict(l=(0, 46 * fl * (.5 + .5 * math.sin(f * .7)) + 30 * smooth((k - .1) * 3) * (1 - k)), r=(0, 46 * fl * (.5 - .5 * math.sin(f * .7)) + 30 * smooth((k - .1) * 3) * (1 - k))), moving=1)
+        u = (f - CRASH - 3) / 13; k = min(1, max(0, u)); fl = (1 - smooth((f - CRASH - 30) / 30)) * (f > CRASH + 16); return dict(x=7.32 + (NP[0] + .12 - 7.32) * k - .12 * smooth((f - CRASH - 16) / 10), y=3.80 + (NP[1] - 3.80) * k, yaw=270, pitch=10 + 80 * smooth(k * 1.05), prone=smooth((k - .75) * 4), air=hop(f, CRASH + 3, CRASH + 16, .34) + hop(f, CRASH + 16, CRASH + 23, .05), legs=dict(l=(0, 46 * fl * (.5 + .5 * math.sin(f * .7)) + 30 * smooth((k - .1) * 3) * (1 - k)), r=(0, 46 * fl * (.5 - .5 * math.sin(f * .7)) + 30 * smooth((k - .1) * 3) * (1 - k))), moving=1)
     if f < 1418:                                                                   # an idea
         a = IDEA + 8; u = smooth((f - a) / 13); return dict(x=NP[0] + (6.55 - NP[0]) * u, y=NP[1] - .04 * u, yaw=270 - 20 * u, pitch=90 - 74 * u, prone=1 - smooth(u * 2), legs=tuck(.8 * math.sin(math.pi * u)), moving=1, grab=dict(l=(floor_hand(.40, -.72), smooth((f - a + 6) / 5) * (1 - smooth((f - a - 6) / 5))), r=(floor_hand(-.40, -.72), smooth((f - a + 6) / 5) * (1 - smooth((f - a - 6) / 5)))))
-    if f < 1468: return dict(RUN2.at(f), pitch=16, air=hop(f, 1428, 1441, .56), moving=1)          # over Bix: the jump of the first second, returned
+    if f < 1468: return dict(RUN2.at(f), pitch=16, air=hop(f, 1428, 1448, .84), moving=1)          # over Bix: the jump of the first second, returned
     a = 1468; z = END - 20; y1 = ny_roll(-20); e = RUN2.at(1467)['yaw']                  # outside: brakes, turns, sinks into the knees, and throws himself back in
     return dict(x=8.84, y=key(f, [(a, .0), (a + 6, -.14, 'o'), (z, y1)]), yaw=key(f, [(a - 1, e), (z - 4, 270 + 360 * round((e - 270) / 360))]), pitch=key(f, [(a - 1, 16), (a + 7, 20), (z, -90)]), spin=key(f, [(a + 8, 0), (z, ny_spin(-20) + 360 * round(-ny_spin(-20) / 360))]), sink=key(f, [(a, 0), (a + 6, .14), (a + 11, 0)]), air=hop(f, a + 8, z, .30), moving=1)
 
 
 def ney_spec(b, f):
-    A = arms(b, f, [(-99, 0, g_fold), (ROLL - 2, 8, g_out), (RISE + 2, 10, g_out), (RISE + 34, 9, g_rest), (RISE + 48, 7, g_dust), (RISE + 60, 6, g_hips), (DUEL + 10, 5, g_out), (DUEL + 24, 4, g_up), (DUEL + 34, 9, g_hips), (SHIN + 2, 8, g_out), (LIGHT, 9, g_hips), (TWO + 6, 9, g_shrug), (TWO + 24, 8, g_brow), (NFALL - 8, 9, g_side), (WAKE + 2, 8, g_fold), (WAKE + 18, 8, g_rest), (GO + 4, 8, g_thumbs), (GO + 28, 5, g_mill(.7)), (GO + 54, 10, g_rest), (TELL + 50, 10, g_hips), (DOOM + 12, 6, g_out), (DOOM + 34, 9, g_wipe), (KNEE - 10, 4, g_up), (KNEE + 3, 6, g_run), (CRASH + 3, 6, g_dive), (IDEA + 10, 8, g_fold), (1418, 7, g_run), (1428, 5, g_up), (1441, 5, g_run), (1466, 6, g_rest), (1475, 7, g_up), (1484, 7, g_fold)])
+    A = arms(b, f, [(-99, 0, g_fold), (ROLL - 2, 8, g_out), (RISE + 2, 10, g_out), (RISE + 34, 9, g_rest), (RISE + 48, 7, g_dust), (RISE + 60, 6, g_hips), (DUEL + 10, 5, g_out), (DUEL + 24, 4, g_up), (DUEL + 34, 9, g_hips), (SHIN + 2, 8, g_out), (LIGHT, 9, g_hips), (396, 8, g_rest), (TWO + 6, 9, g_shrug), (TWO + 24, 8, g_brow), (NFALL - 8, 9, g_side), (WAKE + 2, 8, g_fold), (WAKE + 18, 8, g_rest), (GO + 4, 8, g_thumbs), (GO + 18, 7, g_up), (GO + 54, 10, g_rest), (TELL + 50, 10, g_fold), (DOOM + 12, 6, g_out), (DOOM + 34, 9, g_wipe), (KNEE - 10, 4, g_up), (KNEE + 3, 6, g_run), (CRASH + 3, 6, g_dive), (IDEA + 10, 8, g_fold), (1418, 7, g_run), (1428, 5, g_up), (1448, 5, g_run), (1466, 6, g_rest), (1475, 7, g_up), (1484, 7, g_fold)])
     w = lambda a, z, r=6: smooth((f - a) / r) * (1 - smooth((f - z) / r)); hd = (-8 * w(ROLL, RISE - 4) + 26 * w(RISE - 2, RISE + 14, 9) - 10 * w(RISE + 36, RISE + 50) + 20 * w(SHIN + 4, SHIN + 44) + 22 * w(TWO, TWO + 17) - 16 * w(TWO + 24, NFALL - 6) - 8 * w(PEEK, WAKE) - 40 * up_(f) + 6 * w(GO, GO + 24) + 10 * w(TELL + 40, SWAY - 10) - 8 * w(SWAY, KNEE - 8) - 26 * w(CRASH + 8, CRASH + 30) - 44 * w(DAZED - 4, IDEA + 22) - 10 * w(1438, 1464),
         12 * math.sin(f * .3) * w(ROLL, RISE - 8) - 20 * w(RISE + 54, DUEL + 26) + 34 * w(TWO, TWO + 17) + 14 * w(DUEL + 44, SHIN) + 20 * w(LIGHT, TWO - 8) - 42 * w(SWAY + 8, SWAY + 24) + 24 * w(WHEEL + 4, SNACK + 40, 10) + 30 * w(IDEA + 2, IDEA + 14), 6 * math.sin(f * .4) * w(ROLL, RISE - 8) + 9 * w(LIGHT + 6, TWO - 6))
     emo = pick(f, [(-99, 'panic'), (ROLL, 'sad'), (RISE, 'shocked'), (RISE + 9, 'happy'), (DUEL - 6, 'smug'), (DUEL + 24, 'shocked'), (DUEL + 36, 'angry'), (SHIN + 1, 'sad'), (LIGHT, 'suspicious'), (TWO, 'shocked'), (TWO + 12, 'smug'), (474, 'sad'), (NFALL, 'tired'), (546, 'panic'), (574, 'tired'), (PEEK + 24, 'suspicious'), (TOP, 'tired'), (WAKE - 2, 'shocked'), (WAKE + 20, 'happy'), (GO + 30, 'shocked'), (GO + 62, 'angry'), (TELL + 40, 'suspicious'), (SWAY, 'shocked'), (DOOM + 32, 'happy'), (KNEE - 12, 'panic'), (CRASH + 16, 'tired'), (DAZED + 2, 'sad'), (WHEEL + 6, 'angry'), (IDEA + 2, 'scheming'), (1418, 'happy'), (1476, 'panic'), (END, 'panic')])
@@ -266,7 +278,7 @@ NEY_LOCK = [(RISE + 62, DUEL + 3), (DUEL + 45, SHIN + 1), (LIGHT + 5, 473), (GO 
 
 
 # ------------------------------------------------------------------ Bix
-BRUN = play.Path([(KNEE, *BN), (CRASH + 2, 7.48, 1.61)], 270, 270)
+BRUN = play.Path([(KNEE, *BN), (CRASH + 2, 7.34, 1.62)], 270, 270)
 
 
 def bix_route(f):
@@ -281,14 +293,14 @@ def bix_route(f):
     if f < KNEE:
         a = TELL + 12; q = (f - a) / 8; i = max(0, min(3, int(q))); xs = BU[0] if f <= a else BN[0] if f >= a + 32 else BU[0] + (BN[0] - BU[0]) * (i + smooth(q - i)) / 4; return dict(x=xs, y=BN[1], yaw=450 + key(f, [(KNEE - 11, 0), (KNEE - 2, 180)]), air=sum(hop(f, a + 8 * j, a + 8 * j + 8, .035) for j in range(4)) + hop(f, DOOM + 11, DOOM + 18, .05) + hop(f, KNEE - 11, KNEE - 2, .17), sink=key(f, [(DOOM + 5, 0), (DOOM + 10, .05), (DOOM + 13, 0), (DOOM + 19, .05), (DOOM + 27, 0), (KNEE - 17, 0), (KNEE - 12, .07), (KNEE - 9, 0), (KNEE - 1, .05)]), moving=1 if a < f < a + 33 or DOOM + 9 < f < DOOM + 20 or f > KNEE - 13 else 0)
     if f < CRASH + 4: return dict(BRUN.at(f), pitch=12 * smooth((f - KNEE) / 8))
-    k = min(1, max(0, (f - CRASH - 4) / 14)); fl = (1 - smooth((f - CRASH - 34) / 26)) * (f > CRASH + 18); return dict(x=7.48 + (BP[0] + .14 - 7.48) * k - .14 * smooth((f - CRASH - 18) / 10), y=1.61 + (BP[1] - 1.61) * k, yaw=630, pitch=12 + 78 * smooth(k * 1.05), prone=smooth((k - .75) * 4), roll=0, air=hop(f, CRASH + 4, CRASH + 18, .42) + hop(f, CRASH + 18, CRASH + 25, .05), legs=dict(l=(0, 60 * fl * (.5 + .5 * math.sin(f * .8))), r=(0, 60 * fl * (.5 - .5 * math.sin(f * .8)))), moving=1)
+    k = min(1, max(0, (f - CRASH - 4) / 14)); fl = (1 - smooth((f - CRASH - 34) / 26)) * (f > CRASH + 18); return dict(x=7.34 + (BP[0] + .14 - 7.34) * k - .14 * smooth((f - CRASH - 18) / 10), y=1.61 + (BP[1] - 1.61) * k, yaw=630, pitch=12 + 78 * smooth(k * 1.05), prone=smooth((k - .75) * 4), roll=0, air=hop(f, CRASH + 4, CRASH + 18, .42) + hop(f, CRASH + 18, CRASH + 25, .05), legs=dict(l=(0, 60 * fl * (.5 + .5 * math.sin(f * .8))), r=(0, 60 * fl * (.5 - .5 * math.sin(f * .8)))), moving=1)
 
 
 def g_crisp(b, f): return g_dive(b, f)
 
 
 def bix_spec(b, f):
-    A = arms(b, f, [(-99, 0, g_rest), (4, 6, g_up), (LAND - 2, 9, g_out), (LAND + 14, 8, g_windup), (LAND + 24, 7, g_point), (94, 10, g_hips), (RISE + 24, 9, g_out), (RISE + 52, 9, g_rest), (DUEL + 9, 5, g_mill(.9)), (DUEL + 21, 4, g_push), (DUEL + 32, 8, g_hips), (FING - 9, 8, g_finger), (SHIN + 8, 10, g_hips), (LIGHT + 2, 10, g_brow), (392, 7, g_out), (411, 7, g_sprawl), (WAKE + 3, 8, g_sprawl), (WAKE + 22, 9, g_rest), (GO + 2, 8, g_thumbs), (GO + 26, 5, g_mill(.75)), (GO + 52, 10, g_rest), (TELL + 46, 10, g_hips), (DOOM + 8, 6, g_up), (DOOM + 32, 9, g_shrug), (KNEE - 12, 4, g_up), (KNEE + 1, 6, g_run), (CRASH + 4, 6, g_dive), (DAZED - 6, 12, g_sprawl)])
+    A = arms(b, f, [(-99, 0, g_rest), (4, 6, g_up), (LAND - 2, 9, g_out), (LAND + 14, 8, g_windup), (LAND + 24, 7, g_point), (94, 10, g_hips), (RISE + 24, 9, g_out), (RISE + 52, 9, g_rest), (DUEL + 9, 5, g_mill(.9)), (DUEL + 21, 4, g_push), (DUEL + 32, 8, g_hips), (FING - 9, 8, g_finger), (SHIN + 8, 10, g_hips), (LIGHT + 2, 10, g_brow), (392, 7, g_high), (412, 8, g_sprawl), (WAKE + 3, 8, g_sprawl), (WAKE + 22, 9, g_rest), (GO + 2, 8, g_thumbs), (GO + 16, 7, g_fold), (GO + 52, 10, g_rest), (TELL + 46, 10, g_fold), (DOOM + 8, 6, g_up), (DOOM + 32, 9, g_fold), (KNEE - 12, 4, g_up), (KNEE + 1, 6, g_run), (CRASH + 4, 6, g_dive), (DAZED - 6, 12, g_sprawl)])
     w = lambda a, z, r=6: smooth((f - a) / r) * (1 - smooth((f - z) / r)); hd = (26 * w(-9, LAND + 8) + 20 * w(LAND + 10, LAND + 26) - 8 * w(RISE + 18, RISE + 60) + 6 * w(FING - 4, SHIN) + 16 * w(SHIN + 10, SHIN + 40) - 16 * w(LIGHT + 4, 392) - 46 * up_(f) - 16 * w(WAKE - 2, WAKE + 16) + 8 * w(TELL + 40, SWAY - 8) - 12 * w(SWAY, KNEE - 10) - 26 * w(CRASH + 8, CRASH + 30) - 46 * w(DAZED, IDEA, 9) - 24 * w(1430, OUT + 20, 5),
         -30 * w(LAND + 10, LAND + 24) + 26 * w(LAND + 30, LAND + 40) - 24 * w(RISE + 4, DUEL + 4) - 14 * w(SHIN + 8, LIGHT - 8) - 66 * w(BFALL + 12, WAKE + 2, 12) + 32 * up_(f) + 40 * w(SWAY + 6, SWAY + 22) - 24 * w(WHEEL + 4, SNACK + 30, 10) - 58 * w(IDEA + 2, 1428, 8), 7 * math.sin(f * .24) * w(LIGHT + 8, 390))
     emo = pick(f, [(-99, 'shocked'), (LAND + 10, 'angry'), (92, 'suspicious'), (RISE + 14, 'shocked'), (DUEL - 12, 'angry'), (DUEL + 10, 'shocked'), (DUEL + 20, 'angry'), (FING - 4, 'sad'), (SHIN + 4, 'suspicious'), (LIGHT + 2, 'sad'), (386, 'panic'), (BFALL, 'tired'), (528, 'panic'), (562, 'tired'), (PEEK - 4, 'suspicious'), (TOP, 'tired'), (WAKE - 2, 'shocked'), (WAKE + 22, 'happy'), (GO + 27, 'shocked'), (GO + 60, 'angry'), (TELL + 36, 'suspicious'), (SWAY - 2, 'shocked'), (DOOM + 30, 'happy'), (KNEE - 14, 'panic'), (CRASH + 18, 'tired'), (DAZED + 6, 'sad'), (WHEEL + 10, 'shocked'), (SNACK, 'sad'), (IDEA, 'tired'), (1428, 'shocked')])
@@ -316,7 +328,7 @@ def g_eat(b, f): return eat(b, f)[0]
 def g_belly(b, f): return dict(l=dict(p=b.front(.42, .30, .20), pole=(.35, .5, -1)), r=dict(p=b.front(-.60, .20, .16), pole=(-.6, .4, -1), thumb=UP, shape='open'))
 
 
-def g_over(b, f): return {sd: dict(p=('spine_02', (sg * (b.TW / 2 + .36), .17, b.top + b.AL * .46)), pole=(sg * .5, 1, .1), thumb=(-sg, 0, .3), hand=(sg * .25, 0, 1), shape='open') for sd, sg in (('l', 1), ('r', -1))}
+def g_over(b, f): return {sd: dict(p=('spine_02', (sg * (b.TW / 2 + .36), .17, b.top + b.AL * .36)), pole=(sg * .5, 1, .1), thumb=(-sg, 0, .3), hand=(sg * .25, 0, 1), shape='open') for sd, sg in (('l', 1), ('r', -1))}
 
 
 def g_nibble(b, f):                                                                # lying down: one crisp off the floor, into the mouth
@@ -328,12 +340,12 @@ def brutus_route(f):
     if f < HUNT: return r
     if f < DOOM: return dict(r, pitch=key(f, [(HUNT + 4, 0), (HUNT + 9, -2), (HUNT + 20, 6), (PALE - 2, 6), (PALE + 10, 0)]) + 2.0 * smooth((f - SWAY + 8) / 14) * math.sin((f - SWAY) * .19), roll=3.0 * smooth((f - SWAY + 8) / 14) * math.sin((f - SWAY) * .26))
     a = DOOM; back = 2.0 * math.sin((a - SWAY) * .19); side = 3.0 * math.sin((a - SWAY) * .26); kn = key(f, [(KNEE - 9, 0), (KNEE, 1, 'i')]); gr = smooth((f - CRASH + 3) / 7); gr_ = gr * (1 - smooth((f - SNACK - 16) / 5) * (1 - smooth((f - SNACK - 44) / 8))); th = key(f, [(a, back), (a + 9, 5), (a + 17, -11), (a + 26, 9), (a + 33, -3), (a + 39, 0), (KNEE - 10, 2), (KNEE, 4), (KNEE + 6, -5), (KNEE + 12, 2), (CRASH, 90, 'i'), (CRASH + 5, 86.5, 'o'), (CRASH + 10, 90, 'i'), (CRASH + 14, 89, 'o'), (CRASH + 18, 90)])
-    return dict(r, pitch=th, roll=key(f, [(a, side), (a + 8, 8), (a + 18, -8), (a + 28, 5), (a + 38, 0), (KNEE - 6, 0), (KNEE + 5, -5), (KNEE + 13, 3), (CRASH - 6, 0)]), legs=dict(l=(key(f, [(a, 0), (a + 8, 30), (a + 15, 4), (a + 24, 20), (a + 32, 0)]), key(f, [(a, 0), (a + 8, 54), (a + 15, 6), (a + 24, 34), (a + 32, 0)]))) if f < a + 33 else {}, sink=key(f, [(a + 32, 0), (a + 37, .05), (a + 42, 0), (KNEE - 14, 0), (KNEE - 9, .07), (KNEE - 2, 0)]), kneel=kn, toes=1 if f >= a else 0, prone=smooth((th - 70) / 18), moving=1, grab=dict(l=(floor_hand(1.02, -1.42, up=.165), gr), r=(floor_hand(-.86, -1.50, up=.165), gr_)) if gr > 0 else {})
+    return dict(r, pitch=th, roll=key(f, [(a, side), (a + 8, 8), (a + 18, -8), (a + 28, 5), (a + 38, 0), (KNEE - 6, 0), (KNEE + 5, -5), (KNEE + 13, 3), (CRASH - 6, 0)]), legs=dict(l=(key(f, [(a, 0), (a + 8, 30), (a + 15, 4), (a + 24, 20), (a + 32, 0)]), key(f, [(a, 0), (a + 8, 54), (a + 15, 6), (a + 24, 34), (a + 32, 0)]))) if f < a + 33 else {}, sink=key(f, [(a + 32, 0), (a + 37, .05), (a + 42, 0), (KNEE - 14, 0), (KNEE - 9, .07), (KNEE - 2, 0)]), kneel=kn, toes=1 if f >= a else 0, prone=smooth((th - 70) / 18), moving=1, grab=dict(l=(floor_hand(.88, -1.42, up=.165), gr), r=(floor_hand(-.86, -1.50, up=.165), gr_)) if gr > 0 else {})
 
 
 def brutus_spec(b, f):
     E, k, t = eat(b, f); w = lambda a, z, r=6: smooth((f - a) / r) * (1 - smooth((f - z) / r))
-    A = E if f < HUNT - 12 else arms(b, f, [(-99, 0, g_eat), (HUNT - 12, 10, g_belly), (DOOM + 3, 6, g_mill(.55)), (DOOM + 38, 9, g_shrug), (KNEE - 12, 6, g_mill(.8)), (KNEE + 8, 8, g_up), (CRASH - 4, 8, g_over), (SNACK, 10, g_nibble), (SNACK + 46, 8, g_over)])
+    A = E if f < HUNT - 12 else arms(b, f, [(-99, 0, g_eat), (HUNT - 12, 10, g_belly), (DOOM + 3, 6, g_mill(.55)), (DOOM + 38, 9, g_shrug), (KNEE - 12, 6, g_mill(.8)), (KNEE + 8, 8, g_high), (CRASH - 4, 8, g_over), (SNACK, 10, g_nibble), (SNACK + 46, 8, g_over)])
     calm = f < HUNT - 12; hd = (6 * (1 - k) - 2 * k, 0, 0) if calm else (38 * w(HUNT + 6, PALE - 2, 9) - 8 * w(PALE + 4, DOOM + 30, 10) + 14 * w(DOOM + 34, KNEE - 16) - 24 * w(KNEE - 10, CRASH - 6) - 34 * smooth((f - CRASH + 2) / 8), -18 * w(HUNT + 8, PALE - 2, 9) + 10 * w(SWAY, DOOM, 8) * math.sin(f * .3), 8 * w(SWAY, DOOM, 8) * math.sin(f * .3 + 1))
     chew = ('E' if k > .75 else ('M', 'A', 'M', 'E')[int(t) // 3 % 4] if t > 21 else None); emo = pick(f, [(-99, 'happy'), (HUNT, 'neutral'), (HUNT + 24, 'shocked'), (SWAY - 4, 'sad'), (DOOM + 4, 'panic'), (DOOM + 33, 'happy'), (KNEE - 12, 'panic'), (KNEE + 6, 'sad'), (CRASH - 2, 'tired'), (SNACK + 4, 'suspicious'), (SNACK + 30, 'happy')])
     vis = chew if f < HUNT - 12 else talk(f, PALE + 14, PALE + 36, 5) or (talk(f, SNACK + 32, IDEA - 2, 3) if f > SNACK else None) or pick(f, [(-99, None), (DOOM + 4, 'O'), (DOOM + 33, None), (KNEE - 12, 'O'), (CRASH + 8, None)])
@@ -345,7 +357,7 @@ NW, NE, NB = (6.30, 2.76), (9.80, 2.72), (5.14, 5.10)                           
 WALK1 = play.Path([(694, *N0[:2]), (712, 4.95, 4.30), (738, 5.40, 3.10), (762, *NW)], N0[2], 90)
 DASH = play.Path([(GO - 2, *NW), (GO + 26, 8.45, 2.71), (GO + 46, *NE)], 90, 90)
 BACK = play.Path([(PALE + 14, *NE), (PALE + 40, 7.9, 2.72), (PALE + 66, 5.5, 3.2), (PALE + 90, 4.75, 4.55), (PALE + 104, *NB)], 90, 65)
-PUSH = play.Path([(1270, *NB), (1291, 4.98, 4.05), (1312, 5.16, 2.98), (1341, 7.62 - .84, 2.68)], 65, 90)
+PUSH = play.Path([(1270, *NB), (1291, 4.98, 4.05), (1312, 5.16, 2.98), (1341, 7.62 - .84, 2.72)], 65, 90)
 D_ = .84
 
 
@@ -358,7 +370,7 @@ def nurse_route(f):
     if f <= PALE + 104: return dict(BACK.at(f), pitch=8 * smooth((f - PALE - 16) / 8) * (1 - smooth((f - PALE - 90) / 10)))
     if f < 1270: return dict(x=NB[0], y=NB[1], yaw=65, sink=hop(f, CRASH, CRASH + 10, .05), air=hop(f, CRASH + 1, CRASH + 7, .05))
     if f <= 1341: return dict(PUSH.at(f), pitch=5)
-    return dict(x=7.62 - D_, y=2.68, yaw=90, pitch=5 * (1 - smooth((f - 1341) / 9)))
+    return dict(x=7.62 - D_, y=2.72, yaw=90, pitch=5 * (1 - smooth((f - 1341) / 9)))
 
 
 def chair_at(f):
@@ -516,10 +528,10 @@ def cameras(s):
 @shot(PLACE, END)
 def filme(s):
     """The whole episode. WIN=a:z builds only those frames."""
-    s.t0, s.n = play.win(END); t0, n = s.t0, s.n; s.scene.f1 = n; clear(s); shove('hospital_kids', (4, 7, 0, 3), (-1.25, -.14)); shove('hospital_plants', (10, 13, 0, 2), (1.05, 0)); chair(s, chair_at); o = heavy(s); s.off = {}
+    s.t0, s.n = play.win(END); t0, n = s.t0, s.n; s.scene.f1 = n; clear(s); shove('hospital_kids', (4, 7, 0, 3), (-1.25, -.14)); shove('hospital_plants', (10, 13, 0, 2), (1.05, 0)); pavement(s); chair(s, chair_at); o = heavy(s); s.off = {}
     only = os.environ.get('ONLY', 'brutus,bix,ney,r09').split(','); br, bx, nz, nu = (ACT[k](s) if k in only else None for k in ('brutus', 'bix', 'ney', 'r09'))
     if br: pale(br, *[(f - t0, v) for f, v in ((0, 0), (PALE + 2, 0), (SWAY - 4, 1), (END, 1))]); flatshoe(s, br, KNEE - 8); tipped(s, KNEE - 6); bag(s, br, KNEE - 12)
-    doors(s, lambda f: key(f, [(0, 1), (96, 1), (132, 0), (1430, 0), (1449, 1)]))
+    doors(s, lambda f: key(f, [(0, 1), (96, 1), (132, 0), (1424, 0), (1436, -1)]))
     if br and bx: flick(s, br, bx); nibble(s, br); splinter(s, bx)
     near = lambda f, a=40: -a < f - t0 < n + a; D = lambda p, f, k, **q: near(f) and fx.dust(s.at(*p, .01), f - t0, k, col=0xdfe8ee, **q)
     for i in range(6): D((8.95 + (.5, -.5)[i % 2], ny_roll(8 * i)), 2 + 8 * i, .28, seed=5 + i); D((8.95 + (.5, -.5)[i % 2], ny_roll(-18 + 4 * i)), END - 18 + 4 * i, .22, seed=15 + i)
