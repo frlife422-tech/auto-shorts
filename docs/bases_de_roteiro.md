@@ -19,6 +19,8 @@
 | **Causa e efeito** | Toda batida se liga à anterior por "por isso" ou "mas". Se a ligação for "e aí", a batida sai. |
 | **Estrutura interna** | Começo, escalada, clímax, reviravolta e loop. |
 | **Pergunta aberta** | Cada resposta abre a próxima dúvida, até o fim. |
+| **Dois loops abertos** | Pelo menos duas perguntas visuais pendentes no meio, antes do clímax. Nenhuma cena resolve o problema cedo demais. |
+| **Fechamento** | Loop visual perfeito, mais uma pergunta de debate na legenda do post. Nunca "comente X" no vídeo. |
 | **Promessa** | O que o começo promete aparece no final, e muda a vida de alguém. |
 | **Continuidade** | Quem caiu levanta na tela. Quem muda de lugar é visto no caminho. Mão, objeto e pose são iguais dos dois lados do corte. |
 | **Objetos** | Tudo que a fala cita existe na tela. Todo objeto tem origem, uso e destino visíveis. |
@@ -101,7 +103,7 @@ Cada linha é um plano ou uma ação nova. **Negrito na última coluna = correç
 | 58,2 a 60,0 | Bix deita a cara no chão. Ney tem uma ideia e sorri | Nos dois | | Mas |
 | 60,0 a 63,0 | Ney sai rolando pela porta que se abre | Na porta | NEY: Vou entrar de novo! | **Loop:** ele entra rolando |
 
-**Conversa natural:** em que segundo você viu o halter?
+**Pergunta na legenda do post:** em que segundo você viu o halter?
 
 ---
 
@@ -174,7 +176,7 @@ Cada linha é um plano ou uma ação nova. **Negrito na última coluna = correç
 | 56,8 a 59,0 | A bola salta da rede e rola de volta. A placa solta cai: **0 x 0** outra vez | Bola, depois placar | | **Placar volta na tela** |
 | 59,0 a 62,0 | A bola para sozinha na marca. Cris olha para ela, sorri e agacha para pular | Fecha na bola e sobe | | **Loop:** ele já está no ar |
 
-**Conversa natural:** ninguém chutou. Esse gol valeu?
+**Pergunta na legenda do post:** ninguém chutou. Esse gol valeu?
 
 ---
 

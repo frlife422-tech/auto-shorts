@@ -282,7 +282,19 @@ As cinco aparecem a cada bloco de seis episódios.
 ## D. Legenda
 Só fala real. Proibido descrever gesto entre parênteses, como "(a plateia pede silêncio)".
 
-## E. Ordem de entrega
+## E. Montanha-Russa de 8 Peças: duas travas (ordem do dono do canal, 02/01/2027)
+1. **Dois loops abertos no meio (peças 4 e 6).** Todo episódio de 60 s ou mais abre **pelo menos duas perguntas visuais pendentes** no meio, antes de resolver o clímax. Nenhuma cena resolve o problema cedo demais: cada resposta chega junto com um problema novo.
+2. **Peça 8 sem pedido comercial.** Nunca "comente X" dentro do vídeo. O fecho é sempre o **loop visual perfeito**, somado a uma **pergunta de debate na legenda do post**.
+
+| Episódio | Loop aberto 1 (peça 4) | Loop aberto 2 (peça 6) | Pergunta na legenda do post |
+|---|---|---|---|
+| #1 | O sabre vai carregar? Chega a 100 %, mas o calor estoura o balde antes do golpe | O Bix vai sair de baixo da pipoca? O topete treme enquanto o Lorde come | Quem fez mais barulho: o Brutus ou o Lorde? |
+| #2 | Alguém vai chutar essa bola? O gol sai sem chute | A mania pegou o Brutus. E o gol? O pulo dele desfaz o placar | Ninguém chutou. Esse gol valeu? |
+| #5 | Quem fica com a única vaga? O desmaio dos dois não decide | O que a enfermeira viu? O rosto dela muda antes de a câmera mostrar | Em que segundo você viu o halter? |
+
+**Reprova (QA_17):** menos de duas perguntas abertas entre 25 % e 75 % do vídeo, ou uma delas respondida sem abrir outra. **Reprova (QA_18):** pedido de comentário, curtida ou inscrição dentro do vídeo, ou post sem pergunta de debate.
+
+## F. Ordem de entrega
 1. Prévia rápida de **um** episódio, em baixa amostra e 540p, para aprovar fluidez e continuidade.
 2. Só depois do sim, os outros episódios e a qualidade alta.
 3. Voz só depois disso, com custo mostrado antes.
