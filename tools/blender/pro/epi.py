@@ -4,7 +4,7 @@ python3 ep02.py gate <scene> <place.blend> [step]        planted shoes, floor, o
 python3 ep02.py strip <scene> <place.blend> <out.jpg> [n] [height] [spp] [a z]
 python3 ep02.py render <scene> <place.blend> <out_dir> [a z step height spp]
 python3 ep02.py jobs [frames per runner] [height] [spp]  -> jobs/<episode>.txt"""
-import math, os, sys, time
+import json, math, os, sys, time
 import bpy, numpy as np
 from mathutils import Matrix, Vector
 import actclip, acts, cast, figure_rig as rig, starclip
@@ -48,16 +48,18 @@ def move(o, n, at, f0=0, s=None):
     starclip.keyed(o, n, at, f0); return o
 
 
-def body(s, key, seq, route, spec, lock=(), walk=None, flight=None, mark=(0, 0), hold=(), hook=None, thin=1):
-    """An actor who may leave the floor, spin or lie down. route(f) in place coordinates (starclip.free); hold: names of hand props that stay."""
+def body(s, key, seq, route, spec, lock=(), walk=None, flight=None, mark=(0, 0), hold=(), hook=None, thin=1, hits=(), t0=0, fluent=True):
+    """An actor who may leave the floor, spin or lie down. route(f) in place coordinates (starclip.free); hold: names of hand props that stay.
+    t0: the scene is a window of a longer performance that starts at frame t0 of it; route, spec, seq, lock and hits then count in the frames of the whole episode, so a pose goes through a cut untouched."""
+    if t0: route, spec = (lambda q: lambda f: q(t0 + f))(route), (lambda q: lambda b_, f: q(b_, t0 + f))(spec); lock = [(x - t0, y - t0) for x, y in lock if y > t0 and x < t0 + s.n]; hits = [(x - t0, y) for x, y in hits if 0 <= x - t0 <= s.n]
     a = cast.build(key); [bpy.data.objects.remove(o) for o in list(a.children_recursive) if o.get('held') and not any(h in o['kind'] for h in hold) and o.name in bpy.data.objects]; hook and hook(a); b = rig.prepare(a); s.who.append(a)
     def R(f):
-        r = dict(route(f)); p = s.at(r['x'], r['y']); r.update(x=p.x, y=p.y, yaw=r.get('yaw', 0) + s.rz, air=r.get('air', 0) + r.get('z', 0) + s.fz)
+        r = dict(route(f)); p = s.at(r['x'], r['y']); r.update(x=p.x, y=p.y, yaw=r.get('yaw', 0) + s.rz, lift=r.get('air', 0), air=r.get('air', 0) + r.get('z', 0) + s.fz)
         if r.get('hands'): h = r['hands']; r['hands'] = lambda q, z: h(q, z + s.fz / a.scale.z)
         r['ground'] = s.fz
         return r
-    if thin > 1: a['thin'] = thin; starclip.free(a, s.clips, -(-s.n // thin), [(int(q[0] / thin), q[1], q[2] * thin if not callable(q[2]) else q[2], *q[3:]) for q in seq], lambda f: R(f * thin), lambda b_, f: spec(b_, f * thin), (), s.fd_)          # people in the background: a key every `thin` frames
-    else: starclip.free(a, s.clips, s.n, seq, R, spec, lock, s.fd_, walk, flight)
+    if thin > 1: a['thin'] = thin; starclip.free(a, s.clips, -(-s.n // thin), [(int(q[0] / thin), q[1], q[2] * thin if not callable(q[2]) else q[2], *q[3:]) for q in seq], lambda f: R(f * thin), lambda b_, f: spec(b_, f * thin), (), s.fd_, fluent=False)          # people in the background: a key every `thin` frames
+    else: starclip.free(a, s.clips, s.n, seq, R, spec, lock, s.fd_, walk, flight, hits, t0, fluent)
     s.loose.append((a, [(int(x), int(y)) for x, y in lock])); return a, b
 
 
@@ -142,6 +144,20 @@ def make(name, blend, fd):
     f, place, n, mood = actclip.X[name]; s = actclip.Set(place, blend, n, mood, fd); s.fd_ = fd; s.loose = []; s.touch = {}; s.fz = s.o.z; s.asp = V; s.moving = []; f(s); unpark(s); return s
 
 
+def reopen(name, path, mod):
+    """A saved film: the acting is already in it, only the cameras are set again (from the shot list as it is now)."""
+    s = actclip.Set.__new__(actclip.Set); bpy.ops.wm.open_mainfile(filepath=path); s.sc = bpy.context.scene; d = json.loads(s.sc['film']); s.place = actclip.X[name][1]; s.t0, s.n, s.fz, s.asp = d['t0'], d['n'], d['fz'], d['asp']; s.film = True
+    if d['tip']: s.tip = Vector(d['tip'])
+    mod.cameras(s); return s
+
+
+def size(s, H, spp):
+    """Picture size and samples; a saved film has its light set already."""
+    if not getattr(s, 'film', False): return s.look(H, spp)
+    s.sc.cycles.samples = spp; s.sc.render.resolution_y = H; s.sc.render.resolution_x = int(H * s.asp) // 2 * 2
+    if os.environ.get('THREADS'): s.sc.render.threads_mode = 'FIXED'; s.sc.render.threads = int(os.environ['THREADS'])
+
+
 def main(ep):
     A = sys.argv[1:]; t0 = time.time(); names = [k for k, v in actclip.X.items() if v[0].__module__ in ('__main__', ep)]
     if A[0] == 'jobs':
@@ -149,16 +165,30 @@ def main(ep):
         for k in names:
             _, pl, n, _ = actclip.X[k]; c = max(1, round(n / q)); e = [round(n * i / c) for i in range(c + 1)]; L += [f'{k}{i:02d} python3 -m city.rooms build {pl} /tmp/{pl}.blend && python3 {ep}.py render {k} /tmp/{pl}.blend $OUT {e[i]} {e[i + 1] - 1} 1 {H} {spp}' for i in range(c)]
         open(f'jobs/{ep}.txt', 'w').write('\n'.join(L) + '\n'); print(len(L), 'jobs,', sum(actclip.X[k][2] for k in names), 'frames'); return
-    name, blend = A[1], A[2]; fd = os.path.join(os.environ.get('TMPDIR', '/tmp'), f'faces_{name}_{os.getpid()}'); s = make(name, blend, fd if A[0] != 'gate' else None); print('built', name, round(time.time() - t0), 's', flush=True); n = s.n
+    if A[0] == 'parts':                                                            # one performance, rendered in pieces that begin and end on a cut
+        most, H, spp = (int(v) for v in (A[1:] + ['95', '960', '16'][len(A) - 1:])); m = sys.modules['__main__']; name = names[0]; _, pl, n, _ = actclip.X[name]; C = [q[0] for q in m.SHOTS] + [n]; P = [[0, 0]]
+        for a, z in zip(C, C[1:]): P[-1][1] - P[-1][0] and z - P[-1][0] > most and P.append([a, a]); P[-1][1] = z
+        open(f'jobs/{ep}.txt', 'w').write(''.join(f'{name}{i:02d} python3 -m city.rooms build {pl} /tmp/{pl}.blend && python3 {ep}.py part {name} /tmp/{pl}.blend $OUT {a} {z - 1} {H} {spp}\n' for i, (a, z) in enumerate(P))); print(len(P), 'parts', P); return
+    if A[0] == 'part':                                                             # frames A..Z of the whole; the springs get two seconds to settle before the first one
+        a, z, H, spp = (int(v) for v in A[4:8]); t = max(0, a - 48); os.environ['WIN'] = f'{t}:{z + 1}'; s = make(A[1], A[2], os.path.join(os.environ.get('TMPDIR', '/tmp'), f'faces_{os.getpid()}')); s.film = False; size(s, H, spp); os.makedirs(A[3], exist_ok=True); st = int(A[8]) if len(A) > 8 else 1; print('built', round(time.time() - t0), 's', flush=True)
+        for f in range(a, z + 1, st): s.sc.frame_set(f - t); s.sc.render.filepath = os.path.join(A[3], f'f_{f:04d}.png'); bpy.ops.render.render(write_still=True)
+        print('part', a, z, round(time.time() - t0), 's'); return
+    if A[0] in ('strip', 'render') and A[2].endswith('.film.blend'): s = reopen(A[1], A[2], sys.modules['__main__']); n = s.n
+    else:
+        name, blend = A[1], A[2]; fd = os.path.join(os.environ.get('TMPDIR', '/tmp'), f'faces_{name}_{os.getpid()}'); s = make(name, blend, fd if A[0] != 'gate' else None); print('built', name, round(time.time() - t0), 's', flush=True); n = s.n; s.film = False
+    name = A[1]
+    if A[0] == 'save':                                                             # the performance once, to be filmed as often as needed
+        s.look(960, 16); s.sc['film'] = json.dumps(dict(t0=getattr(s, 't0', 0), n=s.n, fz=s.fz, asp=s.asp, tip=list(getattr(s, 'tip', ()))))
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(A[3]), compress=False); print('saved', A[3], round(time.time() - t0), 's'); return
     if A[0] == 'gate':
         st = int(A[3]) if len(A) > 3 else 3; near = s.near(*s.moving); s.scene.A and s.scene.gate(st, near); s.loose and loosegate(s, st, near); s.sight(); actclip.extra(s, st); [print('CHECK', *c(s)) for c in getattr(s, 'checks', [])]; print('gate', round(time.time() - t0), 's'); return
     if A[0] == 'strip':
         from PIL import Image, ImageDraw
-        k, H, spp = (int(v) for v in (A[4:7] + ['10', '480', '6'][len(A[4:7]):])); a, z = (int(A[7]), int(A[8])) if len(A) > 8 else (0, n - 1); s.look(H, spp); I = []
+        k, H, spp = (int(v) for v in (A[4:7] + ['10', '480', '6'][len(A[4:7]):])); a, z = (int(A[7]), int(A[8])) if len(A) > 8 else (0, n - 1); size(s, H, spp); I = []
         for i in range(k):
             f = round(a + (z - a) * i / max(1, k - 1)); s.sc.frame_set(f); p = f'{A[3]}.{i}.png'; s.sc.render.filepath = p; bpy.ops.render.render(write_still=True); m = Image.open(p).convert('RGB'); ImageDraw.Draw(m).text((5, 3), str(f), fill=(255, 255, 0)); I.append(m)
         c = min(k, 6 if k > 5 else k); w, h = I[0].size; S = Image.new('RGB', (w * c, h * math.ceil(k / c))); [S.paste(m, (i % c * w, i // c * h)) for i, m in enumerate(I)]; S.save(A[3], quality=90); print('strip', round(time.time() - t0), 's'); return
-    a, z, st, H, spp = [int(v) for v in A[4:9]] + [0, n - 1, 1, 960, 20][len(A[4:9]):]; s.look(H, spp); os.makedirs(A[3], exist_ok=True)
+    a, z, st, H, spp = [int(v) for v in A[4:9]] + [0, n - 1, 1, 960, 20][len(A[4:9]):]; size(s, H, spp); os.makedirs(A[3], exist_ok=True)
     for f in range(a, min(z, n) + 1, st):
         p = os.path.join(A[3], f'f_{f:04d}.png')
         if os.path.exists(p): continue

@@ -1,27 +1,21 @@
-rolando00 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render rolando /tmp/hospital.blend $OUT 0 36 1 960 20
-rolando01 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render rolando /tmp/hospital.blend $OUT 37 74 1 960 20
-rolando02 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render rolando /tmp/hospital.blend $OUT 75 111 1 960 20
-vaga00 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render vaga /tmp/hospital.blend $OUT 0 37 1 960 20
-vaga01 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render vaga /tmp/hospital.blend $OUT 38 75 1 960 20
-vaga02 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render vaga /tmp/hospital.blend $OUT 76 113 1 960 20
-vaga03 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render vaga /tmp/hospital.blend $OUT 114 151 1 960 20
-desmaio00 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render desmaio /tmp/hospital.blend $OUT 0 44 1 960 20
-desmaio01 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render desmaio /tmp/hospital.blend $OUT 45 88 1 960 20
-desmaio02 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render desmaio /tmp/hospital.blend $OUT 89 133 1 960 20
-rolam00 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render rolam /tmp/hospital.blend $OUT 0 41 1 960 20
-rolam01 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render rolam /tmp/hospital.blend $OUT 42 83 1 960 20
-rolam02 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render rolam /tmp/hospital.blend $OUT 84 125 1 960 20
-olha00 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render olha /tmp/hospital.blend $OUT 0 37 1 960 20
-olha01 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render olha /tmp/hospital.blend $OUT 38 75 1 960 20
-olha02 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render olha /tmp/hospital.blend $OUT 76 113 1 960 20
-passa00 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render passa /tmp/hospital.blend $OUT 0 47 1 960 20
-passa01 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render passa /tmp/hospital.blend $OUT 48 95 1 960 20
-descobre00 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render descobre /tmp/hospital.blend $OUT 0 38 1 960 20
-descobre01 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render descobre /tmp/hospital.blend $OUT 39 78 1 960 20
-descobre02 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render descobre /tmp/hospital.blend $OUT 79 117 1 960 20
-tomba00 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render tomba /tmp/hospital.blend $OUT 0 34 1 960 20
-tomba01 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render tomba /tmp/hospital.blend $OUT 35 68 1 960 20
-tomba02 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render tomba /tmp/hospital.blend $OUT 69 103 1 960 20
-cadeira00 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render cadeira /tmp/hospital.blend $OUT 0 38 1 960 20
-cadeira01 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render cadeira /tmp/hospital.blend $OUT 39 78 1 960 20
-cadeira02 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py render cadeira /tmp/hospital.blend $OUT 79 117 1 960 20
+filme00 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 0 90 960 16
+filme01 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 91 138 960 16
+filme02 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 139 196 960 16
+filme03 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 197 280 960 16
+filme04 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 281 335 960 16
+filme05 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 336 429 960 16
+filme06 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 430 472 960 16
+filme07 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 473 529 960 16
+filme08 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 530 623 960 16
+filme09 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 624 712 960 16
+filme10 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 713 769 960 16
+filme11 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 770 851 960 16
+filme12 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 852 879 960 16
+filme13 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 880 949 960 16
+filme14 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 950 1038 960 16
+filme15 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 1039 1127 960 16
+filme16 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 1128 1240 960 16
+filme17 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 1241 1317 960 16
+filme18 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 1318 1396 960 16
+filme19 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 1397 1445 960 16
+filme20 python3 -m city.rooms build hospital /tmp/hospital.blend && python3 ep05.py part filme /tmp/hospital.blend $OUT 1446 1511 960 16

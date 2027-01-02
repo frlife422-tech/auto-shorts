@@ -2,203 +2,174 @@
  "titulo": "Quem Dói Mais?",
  "cenas": [
   [
-   "rolando",
-   112
-  ],
-  [
-   "vaga",
-   152
-  ],
-  [
-   "desmaio",
-   134
-  ],
-  [
-   "rolam",
-   126
-  ],
-  [
-   "olha",
-   114
-  ],
-  [
-   "passa",
-   96
-  ],
-  [
-   "descobre",
-   118
-  ],
-  [
-   "tomba",
-   104
-  ],
-  [
-   "cadeira",
-   118
+   "filme",
+   1512
   ]
  ],
  "batidas": {
-  "rolando": "Ney entra rolando e para na frente do Bix; o halter já está em cima do pé do Brutus",
-  "vaga": "Mas só sobrou uma cadeira de rodas. Por isso Ney levanta num pulo, e a disputa começa: farpa contra canela",
-  "desmaio": "Por isso o Bix desmaia. Ney desmaia melhor, dentro da recepção",
-  "rolam": "Por isso os dois rolam, param lado a lado e abrem um olho para ver quem ganha",
-  "olha": "Mas a enfermeira olha para baixo: o halter está esmagando o pé do Brutus",
-  "passa": "Por isso ela grita \"Emergência!\". Os dois levantam na hora, e ela passa direto",
-  "descobre": "Por isso ela aponta, o Brutus olha o próprio pé e fica branco",
-  "tomba": "Por isso ele desaba como um guarda-roupa em cima dos dois, num plano só",
-  "cadeira": "Por isso a cadeira é do Brutus. A porta abre de novo"
+  "filme": "Uma atuação só, 63 s, 30 câmeras. A tabela plano a plano está em docs/bases_de_roteiro.md (#5)"
  },
  "legendas": [
   [
-   "rolando",
-   4,
-   44,
+   "filme",
+   3,
+   42,
    "ney",
    "Ai! Ai! Ai! Minha canela!"
   ],
   [
-   "rolando",
-   76,
-   104,
+   "filme",
+   56,
+   89,
    "bix",
    "Ei! A fila começa ali!"
   ],
   [
-   "vaga",
-   12,
-   38,
+   "filme",
+   102,
+   131,
    "enfermeira",
    "Só cabe mais um."
   ],
   [
-   "vaga",
-   85,
-   107,
+   "filme",
+   242,
+   276,
    "bix",
    "É uma farpa enorme!"
   ],
   [
-   "vaga",
-   118,
-   148,
+   "filme",
+   293,
+   328,
    "ney",
    "A minha dói até no cabelo!"
   ],
   [
-   "desmaio",
-   4,
-   32,
+   "filme",
+   344,
+   380,
    "bix",
    "Estou vendo uma luz..."
   ],
   [
-   "desmaio",
-   56,
-   86,
+   "filme",
+   438,
+   470,
    "ney",
    "Eu estou vendo DUAS!"
   ],
   [
-   "rolam",
-   24,
-   44,
-   "ney",
-   "AIIIII!"
-  ],
-  [
-   "rolam",
-   98,
-   122,
+   "filme",
+   585,
+   612,
    "bix",
    "Quem está ganhando?"
   ],
   [
-   "olha",
-   78,
-   98,
-   "enfermeira",
-   "Ah, não..."
-  ],
-  [
-   "passa",
-   2,
-   24,
+   "filme",
+   852,
+   876,
    "enfermeira",
    "Emergência!"
   ],
   [
-   "passa",
-   34,
-   54,
+   "filme",
+   880,
+   903,
    "bix",
    "Aqui! Sou eu!"
   ],
   [
-   "descobre",
-   4,
-   32,
+   "filme",
+   953,
+   994,
    "enfermeira",
    "Isso não está doendo?!"
   ],
   [
-   "descobre",
-   84,
-   108,
+   "filme",
+   1053,
+   1077,
    "brutus",
    "Ah. Isso."
   ],
   [
-   "tomba",
-   68,
-   102,
+   "filme",
+   1246,
+   1282,
    "ney",
    "Agora está doendo de verdade!"
   ],
   [
-   "cadeira",
-   56,
-   82,
+   "filme",
+   1320,
+   1346,
    "enfermeira",
    "A vaga é dele!"
+  ],
+  [
+   "filme",
+   1432,
+   1466,
+   "ney",
+   "Vou entrar de novo!"
   ]
  ],
  "sons": [
   [
-   "rolando",
-   4,
-   50,
+   "filme",
+   2,
+   46,
    "corpo rolando"
   ],
   [
-   "desmaio",
-   28,
-   40,
+   "filme",
+   408,
+   420,
    "queda"
   ],
   [
-   "desmaio",
-   95,
-   108,
+   "filme",
+   520,
+   532,
    "queda"
   ],
   [
-   "olha",
-   4,
-   38,
+   "filme",
+   624,
+   664,
    "mastigando"
   ],
   [
-   "tomba",
-   42,
-   56,
+   "filme",
+   1174,
+   1182,
+   "joelhos no chão"
+  ],
+  [
+   "filme",
+   1202,
+   1222,
    "tombo pesado"
   ],
   [
-   "cadeira",
-   2,
-   50,
+   "filme",
+   1256,
+   1332,
    "rodinhas"
+  ],
+  [
+   "filme",
+   1358,
+   1392,
+   "mastigando"
+  ],
+  [
+   "filme",
+   1490,
+   1512,
+   "corpo rolando"
   ]
  ],
  "en": {
@@ -209,14 +180,13 @@
   "A minha dói até no cabelo!": "Mine hurts all the way up to my hair!",
   "Estou vendo uma luz...": "I see a light...",
   "Eu estou vendo DUAS!": "I see TWO!",
-  "AIIIII!": "OWWWW!",
   "Quem está ganhando?": "Who is winning?",
-  "Ah, não...": "Oh, no...",
   "Emergência!": "Emergency!",
   "Aqui! Sou eu!": "Over here! That is me!",
   "Isso não está doendo?!": "Does that not hurt?!",
   "Ah. Isso.": "Oh. That.",
   "Agora está doendo de verdade!": "Now it hurts for real!",
-  "A vaga é dele!": "The spot is his!"
+  "A vaga é dele!": "The spot is his!",
+  "Vou entrar de novo!": "I'm going in again!"
  }
 }

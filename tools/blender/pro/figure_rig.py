@@ -4,10 +4,10 @@ secondary motion for every soft piece (aprons, coats, skirts, capes, hair, scarv
     perform(arm, clips, f0, f1, base='Idle_Loop', tic='wipe_hands', path=None, emo='happy', face_dir=...)
     settle(arm)            still pose: soft pieces hang right for the pose the actor is in (standing or seated)
 """
-import math, os
+import math, os, sys
 import bpy, numpy as np
 from mathutils import Matrix, Quaternion, Vector
-import blocky, chars, faces, hands
+import blocky, chars, faces, fluid, hands
 import stars
 from wear import FIST
 
@@ -345,11 +345,17 @@ HOLD = {   # default arm for a carried object while walking or idling (no tic): 
 SWING = {'case', 'bag', 'can', 'board'}                                           # carried low: the arm keeps a little of the walk's swing
 
 
+def target(arm, s):
+    """Where a spec wants the hand, in armature space."""
+    pt = lambda q: pt(q[1]).lerp(pt(q[2]), q[3]) if q[0] == 'mix' else (frame(arm, q[0]) if q[0] else Matrix()) @ Vector(q[1])
+    if 'mix' not in s: return pt(s['p'])
+    a, b, k = s['mix']; T = pt(a).lerp(pt(b), k); T.y -= 0.05 * math.sin(math.pi * k); return T     # arcs forward, round the chest
+
+
 def arm_to(arm, side, s):
     """Resolve one arm spec from a tic: p or mix=(p0, p1, k) are (bone or None, rest point)."""
-    pt = lambda q: pt(q[1]).lerp(pt(q[2]), q[3]) if q[0] == 'mix' else (frame(arm, q[0]) if q[0] else Matrix()) @ Vector(q[1])
-    if 'mix' in s: a, b, k = s['mix']; T = pt(a).lerp(pt(b), k); T.y -= 0.05 * math.sin(math.pi * k)     # arcs forward, round the chest
-    else: T = pt(s['p'])
+    T = target(arm, s); flow = fluid.FLOW.get(arm.name)
+    if flow: T = flow.hand(sys.modules[__name__], side, T, s)
     o = next((c for c in arm.children if c.get('held') == side and c.get('grip') and not c.hide_render), None)
     if o is not None and o['grip'] == 'plate' and o['mode'] == 'fist': sg = 1 if side == 'l' else -1; s = dict(s, hand=(-sg * .88, -.30, .16), thumb=(-sg * .16, -.12 if o['kind'] == 'clipboard' else -.30, 1))
     elif o is not None and o['mode'] == 'up' and o['grip'] == 'post' and s.get('hand') is None: ik(arm, side, T, s.get('pole'), s.get('thumb')); v = arm.pose.bones[f'hand_{side}'].head - arm.pose.bones[f'lowerarm_{side}'].head; v.z *= .15; s = dict(s, hand=tuple(v.normalized() if v.length > .02 else (0, -1, 0)), thumb=UP)
@@ -374,7 +380,7 @@ def wide(arm, deg):
 def overlay(arm, b, spec, posture, t):
     """Apply posture, head, spine and arm targets for one instant. spec may be None (only carried things)."""
     sp = (spec or {}).get('spine', (0, 0)); pi = sp[0] + posture.get('hunch', 0) * .6 + posture.get('slouch', 0) * .5 - posture.get('chestout', 0)
-    if abs(pi) + abs(sp[1]) > .01: turn(arm, 'spine_02', pi, sp[1]); 
+    if abs(pi) + abs(sp[1]) > .01 or (spec or {}).get('tilt'): turn(arm, 'spine_02', pi, sp[1], (spec or {}).get('tilt', 0.0))
     if posture.get('hunch') or posture.get('slouch'): turn(arm, 'neck_01', posture.get('hunch', 0) * .3)
     if spec and 'head' in spec: h = spec['head']; turn(arm, 'Head', *h)
     held = {o['held']: o for o in arm.children if o.get('held') and not o.hide_render}
@@ -383,7 +389,9 @@ def overlay(arm, b, spec, posture, t):
         if s is None and o is not None and o['kind'].split('_')[-1].split('.')[0] in HOLD:
             k = o['kind'].split('_')[-1].split('.')[0]; s = HOLD[k](b, sg)
             if k in SWING: q = s['p']; y = (frame(arm, 'spine_02').inverted() @ arm.pose.bones[f'hand_{sd}'].matrix.translation).y; s['p'] = (q[0], (q[1][0], q[1][1] + .35 * y, q[1][2]))
-        if s: arm_to(arm, sd, s)
+        if s:
+            arm_to(arm, sd, s)
+            if arm.name in fluid.FLOW and not s.get('stiff'): fluid.FLOW[arm.name].wrist(sys.modules[__name__], sd)
     fingers(arm, spec, .3)
     if spec and spec.get('aim'):
         for o in arm.children:

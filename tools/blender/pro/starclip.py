@@ -7,7 +7,7 @@ import sys, os, math, time, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, numpy as np
 from mathutils import Matrix, Vector, Quaternion
-import chars, cast, castshow as cs, castclip, blocky, effects as fx, figure_rig as rig, mixamo, stars
+import chars, cast, castshow as cs, castclip, blocky, effects as fx, figure_rig as rig, fluid, mixamo, stars
 from city import kit
 from figure import surf
 W, hold, UP, FWD = rig.W, rig.hold, Vector((0, 0, 1)), Vector((0, -1, 0)); FPS = 24; S_ = {}
@@ -20,16 +20,16 @@ def scene(n, tint, lens=50):
 
 
 # ------------------------------------------------------------------ a body that may leave the floor, spin, lie down
-def poses(arm, clips, n, seq):
+def poses(arm, clips, n, seq, t0=0):
     """seq = [(frame, clip or 'mx:key', rate, phase, cross-fade frames)] -> one pose per frame. Each clip runs on while the next one fades in."""
     sc = bpy.context.scene; tr = []
     for i, (f0, c, rate, ph, fade) in enumerate(seq):
-        act = mixamo.action(arm, c[3:]) if c.startswith('mx:') else blocky.play(arm, clips[c]); arm.animation_data_create(); arm.animation_data.action = act; a, z = act.frame_range; end = seq[i + 1][0] + seq[i + 1][4] if i + 1 < len(seq) else n; loop = 'Loop' in c; P = {}
-        for f in range(f0, min(end, n) + 1):
+        act = mixamo.action(arm, c[3:]) if c.startswith('mx:') else blocky.play(arm, clips[c]); arm.animation_data_create(); arm.animation_data.action = act; a, z = act.frame_range; end = seq[i + 1][0] + seq[i + 1][4] if i + 1 < len(seq) else t0 + n; loop = 'Loop' in c; P = {}
+        for f in range(max(f0, t0), min(end, t0 + n) + 1):
             q = ph + (rate(f - f0) if callable(rate) else rate * (f - f0)); q = a + (q % (z - a) if loop else min(max(q, 0), z - a)); sc.frame_set(int(q), subframe=q % 1); P[f] = rig._snap(arm)
         tr.append(P)
     out = []
-    for f in range(n + 1):
+    for f in range(t0, t0 + n + 1):
         i = max(j for j in range(len(seq)) if seq[j][0] <= f); p = tr[i][f]
         if i and f < seq[i][0] + seq[i][4]: p = rig._blend(tr[i - 1][f], p, W(f, seq[i][0], seq[i][0] + seq[i][4]))
         out.append(p)
@@ -39,7 +39,7 @@ def poses(arm, clips, n, seq):
 class Low:
     """Lowest point of the body, exact (vertices), for feet, hands, knees, hair."""
     def __init__(s, arm):
-        s.o = [o for o in arm.children if o.type == 'MESH' and o.parent_type == 'BONE' and not o.get('held') and not o.get('flap') and not o.get('fx') and not o.hide_render]; s.v = []
+        s.o = [o for o in arm.children if o.type == 'MESH' and o.parent_type == 'BONE' and not o.get('held') and not o.get('flap') and not o.get('fx') and not o.hide_render and 'stretcher' not in o.name]; s.v = []          # what hangs on the back does not carry the body
         s.rig = arm; s.shin = [o.parent_bone if o.parent_bone.startswith('calf') else None for o in s.o]
         s.arm = [o.parent_bone.startswith(('hand', 'lowerarm', 'upperarm', 'x_f', 'x_t')) for o in s.o]
         for o in s.o: V = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', V); s.v.append(V.reshape(-1, 3))
@@ -53,57 +53,85 @@ class Low:
         return z
 
 
-def free(arm, clips, n, seq, route, spec, lock=(), fd=None, walk=None, flight=None):
+def free(arm, clips, n, seq, route, spec, lock=(), fd=None, walk=None, flight=None, hits=(), t0=0, fluent=True):
     """route(f) -> dict(x, y, yaw, spin, pitch, roll, air, stance, sink): spin turns the body about its own long axis, pitch tips it forward (- backward), roll to its left, all about the hips; it always rests on its lowest point, `air` metres up.
     lock = [(first, last)] frames during which both shoes stay where they landed; walk = frame up to which the shoes carry the body (figure_rig.plant), arriving where route says;
     flight = (first, last) frames of a run: between two strides both shoes leave the floor."""
-    K = poses(arm, clips, n, seq); low = Low(arm); st = {}; raw = {}; G = lambda f: route(max(0, f)); X = None
+    K = poses(arm, clips, n, seq, t0); low = Low(arm); st = {}; raw = {}; G = lambda f: route(f if t0 else max(0, f)); X = None; airs = {}; flow = fluid.FLOW[arm.name] = fluid.Flow(arm, n, spec, G, t0) if fluent else None
+    if not fluent: del fluid.FLOW[arm.name]
     if walk: e = G(walk); K2, X = rig.plant(arm, K[:walk + 1], [G(f)['yaw'] for f in range(walk + 1)], still=walk, end=(e['x'], e['y'])); K = list(K2) + K[walk + 1:]
     def P(f): g = G(f); return (*X[max(0, f)], g['yaw']) if X and f <= walk else (g['x'], g['y'], g['yaw'])
-    rig.TICS['_free'] = lambda b, t: spec(b, t * FPS - 30)
+    rig.TICS['_free'] = lambda b, t: (flow or spec)(b, round(t * FPS - 30))
     def hook(f, b):
         r = G(f); T = lambda **k: rig.turn(arm, 'pelvis', **k)
+        for sd, (hip, knee, *out_) in (r.get('legs') or {}).items():                # one leg on its own, before the body turns: hip forward, knee back, thigh outwards (degrees)
+            rig.turn(arm, f'thigh_{sd}', pitch=-hip, roll=-(out_[0] if out_ else 0) * (1 if sd == 'l' else -1)); rig.turn(arm, f'calf_{sd}', pitch=knee)
         if r.get('spin'): T(yaw=r['spin'])
         if r.get('pitch'): T(pitch=r['pitch'])
         if r.get('roll'): T(roll=r['roll'])
-        if r.get('sink'):                                                          # knees bend, the shoes keep their place
-            p = arm.pose.bones['pelvis']; A = {sd: arm.pose.bones[f'foot_{sd}'].matrix.translation.copy() for sd in 'lr'}; p.matrix = Matrix.Translation((0, 0, -r['sink'])) @ p.matrix; rig.up()
+        dx = dz = 0.0
+        if flow:                                                                   # weight from one foot to the other, as long as both stand
+            on = not (r.get('pitch') or r.get('kneel') or r.get('prone') or r.get('seat') or r.get('lift', 0) > .003 or r.get('moving') or (walk and f < walk + 8)); t = flow.shift(f + t0) if on else (0.0, 0.0); o = st.get('wt', t); st['wt'] = dx, dz = tuple(a + .22 * (b_ - a) for a, b_ in zip(o, t))
+        if r.get('sink') or dx or dz:                                                          # knees bend, the shoes keep their place
+            p = arm.pose.bones['pelvis']; A = {sd: arm.pose.bones[f'foot_{sd}'].matrix.translation.copy() for sd in 'lr'}; p.matrix = Matrix.Translation((dx, 0, -r.get('sink', 0) - dz)) @ p.matrix; rig.up()
             for sd in 'lr': rig.lift(arm, sd, A[sd] - arm.pose.bones[f'foot_{sd}'].matrix.translation)
         if r.get('stance'): [rig.lift(arm, sd, (sg * r['stance'], 0, 0)) for sd, sg in (('l', 1), ('r', -1))]
         if r.get('square'):                                                        # chest square to the front (both hands on something): the run no longer twists the shoulders
             rig.up(); x = rig.frame(arm, 'spine_02').col[0]; rig.turn(arm, 'spine_01', roll=math.degrees(math.asin(max(-1, min(1, x.z)))) * r['square'], yaw=-math.degrees(math.atan2(x.y, x.x)) * r['square']); rig.up()
+        def toes(w):                                                               # the toes stay, the knees go forward
+            rig.up(); t = sum((o.matrix_world @ c for o, L in st['tv'] for c in L), Vector()) / 24; st['toe'] = st['toe'] or t.copy(); arm.location.x += (st['toe'].x - t.x) * w; arm.location.y += (st['toe'].y - t.y) * w; rig.up()
+        if 'toes' in r and not r['toes']: st['toe'] = None
+        if r.get('toeat') and st.get('toe') is None: st['toe'] = Vector((*r['toeat'], 0))
         if 'kneel' in r and 'toe' not in st:
             rig.up(); st['tv'] = [(o, [v.co.copy() for v in sorted(o.data.vertices, key=lambda v: (o.matrix_world @ v.co).dot(Vector((math.sin(rad(r['yaw'])), -math.cos(rad(r['yaw']))  , 0))))[-12:]]) for o in rig.soles(arm)]; st['toe'] = None
         if r.get('kneel'):                                                         # down on both knees, square to the front: thighs upright, shins and insteps flat on the floor behind
             k = r['kneel']; q = 30 * math.sin(math.pi * k); P = arm.pose.bones
             def to(n_, deg, w):
                 pb = P[n_]; R0 = (Matrix.Rotation(rad(deg), 4, 'X') @ arm.data.bones[n_].matrix_local).to_quaternion(); pb.matrix = Matrix.LocRotScale(pb.matrix.translation, pb.matrix.to_quaternion().slerp(R0, w), pb.matrix.to_scale()); rig.up()
-            to('pelvis', 0, k)
-            for sd in 'lr': to(f'thigh_{sd}', -q, k); to(f'calf_{sd}', 88 * k, k); u = W(k, .45, 1); to(f'foot_{sd}', 150 * u, max(u, min(1, k * 4)))
+            tp = max(0.0, r.get('pitch', 0) - 8) * 90 / 82; to('pelvis', r.get('pitch', 0), k)                     # tipping over from the knees: the shins stay on the floor, thighs and trunk come down in one line
+            for sd in 'lr': to(f'thigh_{sd}', tp - q, k); to(f'calf_{sd}', 88 * k, k); u = W(k, .45, 1); to(f'foot_{sd}', 150 * u, max(u, min(1, k * 4)))
             x = rig.frame(arm, 'spine_02').col[0]; rig.turn(arm, 'spine_01', roll=math.degrees(math.asin(max(-1, min(1, x.z)))) * k, yaw=-math.degrees(math.atan2(x.y, x.x)) * k); rig.up()
-            t = sum((o.matrix_world @ c for o, L in st['tv'] for c in L), Vector()) / 24; st['toe'] = st['toe'] or t.copy(); arm.location.x += st['toe'].x - t.x; arm.location.y += st['toe'].y - t.y; rig.up()          # the toes stay, the knees go forward
+            'toes' in r or toes(1.0)
+        if r.get('toes'): toes(r['toes'])
+        g_ = r.get('gait', 0.0)                                                     # a run along a path: the shoe that carries the weight holds its spot, then lets go
+        if flow and (g_ or st.get('grip')):
+            rig.up(); M3 = arm.matrix_world.to_3x3().inverted(); Z = {sd: arm.matrix_world @ arm.pose.bones[f'foot_{sd}'].matrix.translation for sd in 'lr'}; G_ = st.setdefault('grip', {}); m = min(q.z for q in Z.values())
+            for sd in 'lr':
+                e = G_.setdefault(sd, [None, Vector((0, 0, 0))]); q = Z[sd]
+                if g_ and q.z < m + .012 and not r.get('lift'):
+                    e[0] = e[0] or q + e[1]; d = e[0] - q; d.z = 0
+                    if d.length > .11: e[0], d = None, e[1] * .6
+                else: e[0], d = None, e[1] * .6
+                e[1] = d.copy()
+                if d.length > 1e-4: v = M3 @ d; rig.lift(arm, sd, (v.x, v.y, 0))
         for a, z in lock:
             if a <= f <= z:
                 for sd in 'lr':
                     q = arm.matrix_world @ arm.pose.bones[f'foot_{sd}'].matrix.translation
-                    if f == a: st[sd] = q.copy()
-                    else: d = arm.matrix_world.to_3x3().inverted() @ (st[sd] - q); rig.lift(arm, sd, (d.x, d.y, 0))
+                    d = arm.matrix_world.to_3x3().inverted() @ (st.setdefault((a, sd), q.copy()) - q); d.length > 1e-5 and rig.lift(arm, sd, (d.x, d.y, 0))
         if r.get('prone'):                                                         # face down: level across the shoulders, insteps flat
-            e = r['prone']; x = rig.frame(arm, 'spine_02').col[0]; T(roll=math.degrees(math.asin(max(-1, min(1, x.z)))) * e); [rig.turn(arm, f'foot_{sd}', pitch=58 * e) for sd in 'lr']
+            e = r['prone']; x = rig.frame(arm, 'spine_02').col[0]; T(roll=math.degrees(math.asin(max(-1, min(1, x.z)))) * e); [rig.turn(arm, f'foot_{sd}', pitch=58 * e * (1 - r.get('kneel', 0))) for sd in 'lr']
         if r.get('seat') and r['seat'][0] > r['seat'][1]:                          # seat = (frame of the sitting down, first, last, acts.seat(...)): run the frame backwards to stand up again
             import acts
             zs = low(False); w = min(1.0, (r['seat'][0] - r['seat'][1]) / 6); arm.location.z += (r.get('air', 0.0) - zs) * (1 - w) + (r['ground'] - arm.location.z) * w; rig.up(); acts.sit_down(arm, *r['seat'], arms=False); rig.up(); raw[f] = 0.0
             for sd, q in (r['hands'](b, r['ground']) if r.get('hands') else {}).items(): q and rig.arm_to(arm, sd, q)
             rig.up(); return None
-        own = bool(r.get('hands')); rig.up(); z_ = low(not own); raw[f] = z_ - arm.location.z; arm.location.z += r.get('air', 0.0) - z_; rig.up()
+        own = bool(r.get('hands')); rig.up(); z_ = low(not own and not r.get('noarm')); raw[f] = z_ - arm.location.z; arm.location.z += r.get('air', 0.0) - z_; rig.up()
         if own:                                                                    # hands(b, floor height in the actor's space) -> arms, aimed after the body has come to rest
             for sd, q in r['hands'](b, -arm.location.z / arm.scale.z).items(): q and rig.arm_to(arm, sd, q)
             rig.up()
+        for sd, (q, w) in (r.get('grab') or {}).items():                           # grab = {side: (arm spec, share 0..1)}: from wherever the hand is to a place that only exists now (own shin, the floor)
+            if w <= 0: continue
+            if callable(q): q = q(b, (r['ground'] - arm.location.z) / arm.scale.z)
+            pb = arm.pose.bones[f'hand_{sd}']; q0 = pb.matrix.to_quaternion(); F = rig.frame(arm, f'hand_{sd}'); h0 = F @ (arm.data.bones[f'hand_{sd}'].head_local + Vector(((1 if sd == 'l' else -1) * arm['fist'], 0, 0))); t = rig.target(arm, q); rig.arm_to(arm, sd, dict({k: v for k, v in q.items() if k not in ('p', 'mix')}, p=(None, tuple(h0.lerp(t, w))), stiff=True)); q1 = pb.matrix.to_quaternion(); q1 = -q1 if q0.dot(q1) < 0 else q1; pb.matrix = Matrix.LocRotScale(pb.matrix.translation, q0.slerp(q1, w), pb.matrix.to_scale()); rig.up(); flow and flow.q.pop(sd, None)
         return None
-    lean = lambda f: 0.0; rig.perform(arm, clips, 0, n, 'Idle_Loop', '_free', face_dir=fd, plan=dict(keep=K, path=P, lean=lean, cue=-30), hook=hook)
+    def hook_(f, b):
+        x = hook(f, b); airs[f] = G(f).get('lift', G(f).get('air', 0.0)); rig.up(); flow and flow.after(rig); return x
+    lean = lambda f: 0.0; rig.perform(arm, clips, 0, n, 'Idle_Loop', '_free', face_dir=fd, plan=dict(keep=K, path=P, lean=lean, cue=-30), hook=hook_)
     if flight:
         a, z = flight; m = min(raw[f] for f in range(a, z + 1)); fc = next(c_ for c_ in arm.animation_data.action.fcurves if c_.data_path == 'location' and c_.array_index == 2) if hasattr(arm.animation_data.action, 'fcurves') else None
         for f in range(a, z + 1): bpy.context.scene.frame_set(f); arm.location.z += (raw[f] - m) * W(z + 1 - f, 0, 4); arm.keyframe_insert('location', index=2, frame=f)
+    if flow: fluid.FLOW.pop(arm.name, None); fluid.scale(arm, n, airs, raw, hits); fluid.breathe(arm, flow, n, t0)
 
 
 def walked(arm, clips, a, z, start, mark, clip='Walk_Loop'):
