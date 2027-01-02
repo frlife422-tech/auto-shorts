@@ -86,7 +86,7 @@ Cada linha é um plano ou uma ação nova. **Negrito na última coluna = correç
 | 26,0 a 27,7 | De cima: Bix **ainda de bruços**, Ney **ainda de lado**, respirando. O halter aparece na borda | De cima | | **Mesma pose da queda** |
 | 27,7 a 29,7 | Brutus mastiga feliz. Um salgadinho cai em cima do Bix | Brutus | | Enquanto isso |
 | 29,7 a 32,1 | A enfermeira anda até eles, para e olha os dois com tédio | Acompanha os passos | | Por isso |
-| 32,1 a 34,0 | Os olhos dela seguem o farelo, sobem pelo sapato e param | No rosto dela | ENFERMEIRA: Ah, não... | Mas |
+| 32,1 a 34,0 | Os olhos dela seguem o farelo, sobem pelo sapato e param | No rosto dela | | Mas, só com o rosto |
 | 34,0 a 35,5 | O halter esmagando o sapato do Brutus | No pé | | Pista revelada, sem círculo |
 | 35,5 a 37,5 | Ela corre. Os dois acordam, apoiam as mãos e levantam | Frente, aberta | ENFERMEIRA: Emergência! | **Levantam na tela** |
 | 37,5 a 39,6 | De joinha, cheios de saúde. Ela passa no meio e os dois giram com o vento | Frente, aberta | BIX: Aqui! Sou eu! | Mas |
@@ -186,4 +186,4 @@ Cada linha é um plano ou uma ação nova. **Negrito na última coluna = correç
 | #2 | 49,3 s | 62 s | A mania pega o Brutus, e o pulo dele desfaz o gol |
 | #5 | 44,8 s | 63 s | Duelo de empurrões; Ney sai rolando para entrar de novo |
 
-As falas novas são poucas: "Vou entrar de novo!" (Ney), "Ah, não..." e "SIIIIIU!" (Brutus). Nenhuma foi gravada.
+A fala ocupa por volta de 40 % no #5 e 32 % no #1 e no #2, estimada pelo número de palavras. As falas novas são poucas: "Vou entrar de novo!" (Ney), "Ah, não..." e "SIIIIIU!" (Brutus). Nenhuma foi gravada.
