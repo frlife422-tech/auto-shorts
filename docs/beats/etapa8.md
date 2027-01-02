@@ -1,6 +1,6 @@
 # Beats dos três episódios da Etapa 8
 
-> **Versão 3**, com as regras da Parte IV da bíblia. As versões anteriores ficam no histórico do Git.
+> **Versão 3** no #1 e no #2, com as regras da Parte IV da bíblia; **versão 4** no #5, com as da Parte V. As versões anteriores ficam no histórico do Git.
 
 Animatics coloridos, sem voz. Cada batida é uma cena de `tools/blender/pro/<ep>.py`; falas e sons ficam em `episodes/v2/<ep>.guide.json`. Os sons são notas para a edição: nunca aparecem escritos na tela.
 
@@ -33,16 +33,10 @@ Animatics coloridos, sem voz. Cada batida é uma cena de `tools/blender/pro/<ep>
 | 10 | `apita` | 4.7 | Por isso apita, aponta o centro, e o placar vira 1 x 0 | **brutus:** Gol! | apito baixo, torcida |
 | 11 | `confuso` | 5.1 | Por isso Cris comemora de novo, e o Bix não entende nada | **bix:** Quem chutou?<br>**cris:** SIIII... |  |
 
-## Quem Dói Mais? (`ep05`, 44.8 s)
+## Quem Dói Mais? (`ep05`, 63 s, versão 4)
 
-| # | Cena | Segundos | O que acontece | Falas guia | Sons |
-|---|---|---|---|---|---|
-| 1 | `rolando` | 4.7 | Ney entra rolando e para na frente do Bix; o halter já está em cima do pé do Brutus | **ney:** Ai! Ai! Ai! Minha canela!<br>**bix:** Ei! A fila começa ali! | corpo rolando |
-| 2 | `vaga` | 6.3 | Mas só sobrou uma cadeira de rodas. Por isso Ney levanta num pulo, e a disputa começa: farpa contra canela | **enfermeira:** Só cabe mais um.<br>**bix:** É uma farpa enorme!<br>**ney:** A minha dói até no cabelo! |  |
-| 3 | `desmaio` | 5.6 | Por isso o Bix desmaia. Ney desmaia melhor, dentro da recepção | **bix:** Estou vendo uma luz...<br>**ney:** Eu estou vendo DUAS! | queda |
-| 4 | `rolam` | 5.2 | Por isso os dois rolam, param lado a lado e abrem um olho para ver quem ganha | **ney:** AIIIII!<br>**bix:** Quem está ganhando? |  |
-| 5 | `olha` | 4.8 | Mas a enfermeira olha para baixo: o halter está esmagando o pé do Brutus | **enfermeira:** Ah, não... | mastigando |
-| 6 | `passa` | 4.0 | Por isso ela grita "Emergência!". Os dois levantam na hora, e ela passa direto | **enfermeira:** Emergência!<br>**bix:** Aqui! Sou eu! |  |
-| 7 | `descobre` | 4.9 | Por isso ela aponta, o Brutus olha o próprio pé e fica branco | **enfermeira:** Isso não está doendo?!<br>**brutus:** Ah. Isso. |  |
-| 8 | `tomba` | 4.3 | Por isso ele desaba como um guarda-roupa em cima dos dois, num plano só | **ney:** Agora está doendo de verdade! | tombo pesado |
-| 9 | `cadeira` | 4.9 | Por isso a cadeira é do Brutus. A porta abre de novo | **enfermeira:** A vaga é dele! | rodinhas |
+O episódio agora é **uma atuação só, do quadro 0 ao 1512**: os atores nunca são reposicionados num corte, e trinta câmeras filmam essa atuação. A tabela batida a batida, com câmera, fala e continuidade, está em [`docs/bases_de_roteiro.md`](../bases_de_roteiro.md).
+
+- **Código:** `tools/blender/pro/ep05.py` (rotas, gestos e câmeras no tempo do filme), `fluid.py` (molas, antecipação, respiração, peso) e `play.py` (caminhos em que o passo segue a distância andada).
+- **Render em partes:** `python3 ep05.py parts` divide o filme nos cortes e grava `jobs/ep05.txt`. Cada parte simula dois segundos antes de começar, para o movimento chegar já solto no primeiro quadro.
+- **Conferência:** `WIN=a:z python3 ep05.py gate filme <sala.blend>` mede travessias, pés escorregando e gente parada.

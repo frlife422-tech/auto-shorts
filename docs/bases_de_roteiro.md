@@ -75,7 +75,7 @@ Cada linha é um plano ou uma ação nova. **Negrito na última coluna = correç
 | 0,0 a 1,7 | Ney entra rolando pela porta. Bix agacha e pula por cima dele. Atrás, Brutus come, com o halter no pé | Acompanha o rolo | NEY: Ai! Ai! Ai! Minha canela! | Gancho e pista |
 | 1,7 a 3,8 | Ney para aos pés do Bix e agarra a canela. Bix aponta o fim da fila | Baixa, perto do chão | BIX: Ei! A fila começa ali! | Por isso |
 | 3,8 a 5,8 | A enfermeira bate na única cadeira de rodas e mostra um dedo | Nela e na cadeira | ENFERMEIRA: Só cabe mais um. | Mas |
-| 5,8 a 8,2 | Ney para de chorar na hora. Vira de lado, apoia a mão, o joelho, o pé e levanta | Sobe junto com ele | | **Ney levanta na tela** |
+| 5,8 a 8,2 | Ney para de chorar na hora. Senta com a mão no chão, passa o peso para os pés e levanta | Sobe junto com ele | | **Ney levanta na tela** |
 | 8,2 a 10,0 | Ney empurra o Bix com o quadril. Bix cambaleia e empurra de volta | Frente, os dois e o Brutus | | Por isso |
 | 10,0 a 11,7 | A farpa no dedo do Bix, tremendo | Muito perto | BIX: É uma farpa enorme! | Por isso |
 | 11,7 a 14,0 | Ney pula num pé só, segurando a canela, e quase cai | Lateral | NEY: A minha dói até no cabelo! | Mas |
@@ -98,10 +98,10 @@ Cada linha é um plano ou uma ação nova. **Negrito na última coluna = correç
 | 45,2 a 47,0 | Bix e Ney se olham, olham para ele. Ele balança | Atrás dos dois | | A tensão sobe |
 | 47,0 a 51,7 | **Plano único:** o joelho dobra, os braços giram, ele quase se equilibra, perde o centro, bate o joelho e depois o tronco. Bix e Ney correm e são derrubados pela onda de choque | Contínua, recuando | | **Clímax refeito** |
 | 51,7 a 53,8 | Poeira. Os três no chão. Bix e Ney erguem a cabeça | Baixa | NEY: Agora está doendo de verdade! | Por isso |
-| 53,8 a 56,2 | A enfermeira traz a cadeira entre os dois e para no nariz do Brutus | Acompanha a cadeira | ENFERMEIRA: A vaga é dele! | Reviravolta |
+| 53,5 a 56,2 | A enfermeira traz a cadeira entre os dois e para no nariz do Brutus | Por trás do Brutus; depois no rosto dela | ENFERMEIRA: A vaga é dele! | Reviravolta |
 | 56,2 a 58,2 | Brutus abre um olho, acha um salgadinho no chão e come | Rosto | | Piada do personagem |
 | 58,2 a 60,0 | Bix deita a cara no chão. Ney tem uma ideia e sorri | Nos dois | | Mas |
-| 60,0 a 63,0 | Ney sai rolando pela porta que se abre | Na porta | NEY: Vou entrar de novo! | **Loop:** ele entra rolando |
+| 59,1 a 63,0 | Ney levanta, sai correndo, salta por cima do Bix (o salto do começo, devolvido), freia na calçada e mergulha rolando de volta | Atrás deles; depois na porta | NEY: Vou entrar de novo! | **Loop:** ele entra rolando |
 
 **Pergunta na legenda do post:** em que segundo você viu o halter?
 
@@ -188,4 +188,4 @@ Cada linha é um plano ou uma ação nova. **Negrito na última coluna = correç
 | #2 | 49,3 s | 62 s | A mania pega o Brutus, e o pulo dele desfaz o gol |
 | #5 | 44,8 s | 63 s | Duelo de empurrões; Ney sai rolando para entrar de novo |
 
-A fala ocupa por volta de 40 % no #5 e 32 % no #1 e no #2, estimada pelo número de palavras. As falas novas são poucas: "Vou entrar de novo!" (Ney), "Ah, não..." e "SIIIIIU!" (Brutus). Nenhuma foi gravada.
+A fala ocupa 31 % do tempo no #5, medida na guia de legendas; no #1 e no #2 a estimativa, pelo número de palavras, é de 32 %. As falas novas são poucas: "Vou entrar de novo!" (Ney) no #5 e "SIIIIIU!" (Brutus) no #2. O "Ah, não..." da enfermeira saiu do #5: o rosto dela conta sozinho. Nenhuma foi gravada.
